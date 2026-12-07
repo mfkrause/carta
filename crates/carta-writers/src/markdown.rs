@@ -403,9 +403,6 @@ struct State {
     /// Whether the next block opens content hung under a list marker or quote prefix, where a
     /// space that opens its paragraph stays between the prefix and the first word.
     hang: bool,
-    /// The closing count of the note body recorded last, which a single-paragraph list item
-    /// holding notes takes as its own.
-    note_closing: usize,
 }
 
 impl State {
@@ -425,7 +422,6 @@ impl State {
             in_list_item: false,
             in_list_content: false,
             hang: false,
-            note_closing: 0,
         }
     }
 
@@ -811,7 +807,6 @@ impl State {
         if let Some(inlines) = single_paragraph(item)
             && !self.opens_on_break(item)
         {
-            self.note_closing = 0;
             let outer = std::mem::replace(&mut self.in_list_content, true);
             let pieces = self.paragraph_pieces(inlines);
             self.in_list_content = outer;
@@ -828,8 +823,7 @@ impl State {
             };
             return BlockText {
                 text,
-                closing: self.note_closing,
-                soft_opening: false,
+                ..BlockText::default()
             };
         }
         self.hang = initial == 0;
@@ -1276,15 +1270,12 @@ impl NotesHost for State {
     }
 
     fn record_note(&mut self, blocks: &[Block]) -> String {
-        let index = self.notes().len();
         // Without `footnotes` there is no `[^n]` syntax; notes degrade to the numbered `[n]` form.
-        let marker = if self.config.has(Extension::Footnotes) {
+        if self.config.has(Extension::Footnotes) {
             self.footnote(blocks)
         } else {
             self.numbered_note(blocks)
-        };
-        self.note_closing = self.footnotes.get(index).map_or(0, |note| note.closing);
-        marker
+        }
     }
 
     fn offset_note_body(&mut self, blocks: &[Block], initial: usize) -> BlockText {

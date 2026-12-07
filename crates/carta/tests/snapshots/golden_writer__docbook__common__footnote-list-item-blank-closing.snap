@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<itemizedlist>
+  <listitem>
+    <para>
+      a<footnote>
+      </footnote>
+    </para>
+  </listitem>
+  <listitem>
+    <para>
+      b
+    </para>
+  </listitem>
+</itemizedlist>

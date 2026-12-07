@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{itemize}
+\item
+  a\footnote{}
+\item
+  b
+\end{itemize}

@@ -665,6 +665,28 @@ fn separators_keep_lists_apart_in_notes_and_before_indented_code() {
 }
 
 #[test]
+fn a_note_body_closing_in_blank_lines_keeps_its_loose_list_item_apart() {
+    use super::GfmWriter;
+    use carta_ast::{Block, Document, Format, Inline};
+    use carta_core::{Writer, WriterOptions};
+    let note = Inline::Note(vec![Block::RawBlock(
+        Format("markdown".into()),
+        "x\n\n\n".into(),
+    )]);
+    let document = Document {
+        blocks: vec![Block::BulletList(vec![
+            vec![Block::Para(vec![Inline::Str("a".into()), note])],
+            vec![Block::Para(vec![Inline::Str("b".into())])],
+        ])],
+        ..Document::default()
+    };
+    let output = GfmWriter
+        .write(&document, &WriterOptions::default())
+        .unwrap();
+    assert!(output.starts_with("- a[^1]\n\n- b\n\n[^1]:"), "{output}");
+}
+
+#[test]
 fn simple_table_header_needs_a_cell_with_a_block() {
     use super::MarkdownWriter;
     use carta_ast::{
