@@ -207,7 +207,7 @@ impl TableHost for State {
     }
 
     fn cell_lines(&mut self, content: &[Block], width: usize) -> Vec<String> {
-        let rendered = self.item_to_string(content, width.max(1), 0);
+        let rendered = self.item_to_string(content, width.max(1), 0).text;
         if rendered.is_empty() {
             Vec::new()
         } else {

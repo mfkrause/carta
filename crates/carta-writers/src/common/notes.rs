@@ -3,7 +3,7 @@
 
 use std::collections::VecDeque;
 
-use super::{FILL_COLUMN, join_loose, push_after_closing, push_merging_blanks};
+use super::{BlockText, FILL_COLUMN, join_loose};
 use carta_ast::{Block, Inline};
 
 /// Numbers footnotes breadth-first: the notes of the running text in reading order, then the notes
@@ -139,13 +139,13 @@ impl NoteOrder {
 )]
 pub(crate) trait NotesHost {
     /// The accumulated note bodies, by slot.
-    fn notes(&mut self) -> &mut Vec<String>;
+    fn notes(&mut self) -> &mut Vec<BlockText>;
 
     /// The numbering of the notes in [`notes`](Self::notes).
     fn note_order(&mut self) -> &mut NoteOrder;
 
     /// Render a block at the given fill width.
-    fn render_block(&mut self, block: &Block, width: usize) -> String;
+    fn render_block(&mut self, block: &Block, width: usize) -> BlockText;
 
     /// Render a leading paragraph's text with its first line beginning `initial` columns in.
     fn render_offset_paragraph(
@@ -178,7 +178,7 @@ pub(crate) trait NotesHost {
     /// when [`record_note`](Self::record_note) is overridden with a richer footnote syntax.
     fn numbered_note(&mut self, blocks: &[Block]) -> String {
         let index = self.notes().len();
-        self.notes().push(String::new());
+        self.notes().push(BlockText::default());
         let number = self.note_order().reserve(index);
         let marker = format!("[{number}]");
         let gap = note_label_gap(number, self.tab_stop());
@@ -187,17 +187,21 @@ pub(crate) trait NotesHost {
         self.note_order().leave(outer);
         // Only paragraph-led note bodies share the marker line.
         let starts_inline = matches!(blocks.first(), Some(Block::Plain(_) | Block::Para(_)));
-        let rendered = if starts_inline {
-            format!("{marker}{}{body}", " ".repeat(gap))
-        } else if body.is_empty() {
+        let text = if starts_inline {
+            format!("{marker}{}{}", " ".repeat(gap), body.text)
+        } else if body.text.is_empty() {
             marker.clone()
         } else if self.note_opens_apart(blocks) {
-            format!("{marker}\n\n{body}")
+            format!("{marker}\n\n{}", body.text)
         } else {
-            format!("{marker}\n{body}")
+            format!("{marker}\n{}", body.text)
         };
         if let Some(slot) = self.notes().get_mut(index) {
-            *slot = rendered;
+            *slot = BlockText {
+                text,
+                closing: body.closing,
+                soft_opening: false,
+            };
         }
         marker
     }
@@ -205,25 +209,25 @@ pub(crate) trait NotesHost {
     /// Render a footnote's body: the first block's opening line is offset by the marker width, every
     /// later block and continuation line sits at the margin.
     #[cfg_attr(not(any(feature = "gfm", feature = "markdown")), allow(dead_code))]
-    fn note_body(&mut self, blocks: &[Block], initial: usize) -> String {
+    fn note_body(&mut self, blocks: &[Block], initial: usize) -> BlockText {
         self.offset_note_body(blocks, initial)
     }
 
     /// The marker-offset note body: the first block's opening line begins `initial` columns in and
     /// every later block sits at the margin. Kept separate from [`note_body`](Self::note_body) so an
     /// overriding writer can still reach the generic layout from [`numbered_note`](Self::numbered_note).
-    fn offset_note_body(&mut self, blocks: &[Block], initial: usize) -> String {
+    fn offset_note_body(&mut self, blocks: &[Block], initial: usize) -> BlockText {
         let width = self.base_width();
         let rendered = blocks
             .iter()
             .enumerate()
             .map(|(position, block)| {
-                let text = if position == 0 {
+                let part = if position == 0 {
                     self.note_block_offset(block, width, initial)
                 } else {
                     self.render_block(block, width)
                 };
-                (block, text)
+                (block, part)
             })
             .collect();
         join_loose(rendered)
@@ -231,10 +235,10 @@ pub(crate) trait NotesHost {
 
     /// Render a block whose first line begins `initial` columns in. Only a leading paragraph wraps,
     /// so the offset is meaningful for it alone; other block kinds render at the margin.
-    fn note_block_offset(&mut self, block: &Block, width: usize, initial: usize) -> String {
+    fn note_block_offset(&mut self, block: &Block, width: usize, initial: usize) -> BlockText {
         match block {
             Block::Plain(inlines) | Block::Para(inlines) => {
-                self.render_offset_paragraph(inlines, width, initial)
+                BlockText::new(self.render_offset_paragraph(inlines, width, initial))
             }
             other => self.render_block(other, width),
         }
@@ -258,45 +262,28 @@ pub(crate) fn note_label_gap(number: usize, tab_stop: usize) -> usize {
         .max(1)
 }
 
-/// Append a gathered footnote section to a rendered body, keeping the closing blank lines.
-/// Unlike [`append_notes`], blank lines closing the body merge with the blank line before the
-/// notes, and blank lines closing the whole text stay.
-#[cfg_attr(not(feature = "plain"), allow(dead_code))]
-pub(crate) fn append_notes_keeping_blanks(body: String, notes: &[String]) -> String {
-    let mut out = body;
-    for note in notes {
-        if out.trim_end_matches('\n').is_empty() {
-            out.clone_from(note);
-        } else {
-            push_merging_blanks(&mut out, "\n\n", note);
-        }
-    }
-    out
-}
-
-/// Append a gathered footnote section to a body whose closing blank lines are counted.
-/// Unlike [`append_notes_keeping_blanks`], the body and each note carry the count of blank lines
-/// closing them, which need not be empty lines (see [`push_after_closing`]).
+/// Append a gathered footnote section to a body, a blank line before each note. Blank lines
+/// closing the body or a note merge with that blank line, and blank lines closing the whole text
+/// stay.
 #[cfg_attr(
-    not(any(feature = "commonmark", feature = "gfm", feature = "markdown")),
+    not(any(
+        feature = "commonmark",
+        feature = "gfm",
+        feature = "markdown",
+        feature = "plain"
+    )),
     allow(dead_code)
 )]
-pub(crate) fn append_notes_after_closing(
-    body: String,
-    closing: usize,
-    notes: &[(String, usize)],
-) -> String {
+pub(crate) fn append_notes_after_closing(body: BlockText, notes: Vec<BlockText>) -> String {
     let mut out = body;
-    let mut closing = closing;
-    for (note, note_closing) in notes {
-        if out.trim_end_matches('\n').is_empty() {
-            out.clone_from(note);
+    for note in notes {
+        if out.text.trim_end_matches('\n').is_empty() {
+            out = note;
         } else {
-            push_after_closing(&mut out, closing, "\n\n", note);
+            out.push("\n\n", &note);
         }
-        closing = *note_closing;
     }
-    out
+    out.text
 }
 
 /// Append a gathered footnote section to a rendered body, separated by a blank line, and trim the

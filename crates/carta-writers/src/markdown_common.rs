@@ -8,6 +8,10 @@ use carta_core::{Extension, Extensions};
 use crate::common::{Piece, display_width, is_list_number, is_space, is_uri, label_escapes_to};
 use crate::entities::entity_value;
 
+mod layout;
+
+pub(crate) use layout::*;
+
 /// What an emoji span (a bare `emoji` class around a single string) writes in place of a span.
 pub(crate) enum EmojiText<'a> {
     /// The `:name:` shortcode, written verbatim.

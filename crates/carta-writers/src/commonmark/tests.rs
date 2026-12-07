@@ -1,4 +1,5 @@
 use super::*;
+use crate::markdown_common::needs_separator;
 use carta_ast::{Format, QuoteType};
 
 fn render(blocks: Vec<Block>) -> String {

@@ -9,20 +9,19 @@ use carta_ast::{
 use carta_core::{Extensions, Result, WrapMode, Writer, WriterOptions};
 
 use crate::common::{
-    DEFAULT_TAB_STOP, FILL_COLUMN, NoteOrder, NotesHost, Piece, append_notes_after_closing,
-    chomp_breaks, closing_newlines, escape_html_attr, escape_xml, fill, fill_groups,
-    fill_paragraph, has_line_break, hold_block_markers, indent_block, indent_code, is_blank_lines,
-    is_loose, item_separator, join_after_closing, join_loose_after_closing, normalize_image_attr,
-    opens_with_text_lines, ordered_field, ordered_marker, push_after_closing, push_enclosed,
+    BlockText, DEFAULT_TAB_STOP, FILL_COLUMN, NoteOrder, NotesHost, Piece,
+    append_notes_after_closing, chomp_breaks, closing_newlines, escape_html_attr, escape_xml, fill,
+    fill_groups, fill_paragraph, has_line_break, hold_block_markers, indent_block, indent_code,
+    is_loose, item_separator, normalize_image_attr, ordered_field, ordered_marker, push_enclosed,
     quote_block, quote_marks, render_html_attr, render_html_fragment_attr, term_lines,
 };
 use crate::markdown_common::{
-    EmojiText, attr_is_empty, atx_heading_marker, autolink, begins_character_reference,
-    begins_named_entity, code_span, collapse_html_block, destination, emoji_text,
-    escaped_leading_marker, heading_lines, is_autolink_class, is_html_format, is_markdown_format,
-    is_word_boundary, longest_backtick_run, math_digit_separator, needs_separator,
-    offset_horizontal_rule, opens_with_rule, push_html, push_open_tag, setext_heading,
-    verbatim_raw_block, wiki_link,
+    BlockLayout, EmojiText, Joined, Lead, attr_is_empty, atx_heading_marker, autolink,
+    bare_definition_list, begins_character_reference, begins_named_entity, code_span,
+    collapse_html_block, destination, emoji_text, escaped_leading_marker, heading_lines, html_div,
+    is_autolink_class, is_html_format, is_markdown_format, is_word_boundary, join_blocks,
+    longest_backtick_run, math_digit_separator, offset_horizontal_rule, opens_with_rule, push_html,
+    push_open_tag, setext_heading, verbatim_raw_block, wiki_link,
 };
 
 /// Renders a document to `CommonMark` text.
@@ -41,19 +40,15 @@ impl Writer for CommonmarkWriter {
                 note_order,
                 ..State::default()
             };
-            let body = state.blocks_to_string(&document.blocks, width, false);
+            let body = join_blocks(&mut state, &document.blocks, width, Lead::default());
             (state, body)
         };
         let (mut state, mut body) = render(NoteOrder::default());
         if let Some(plan) = state.note_order.plan(state.footnotes.len()) {
             (state, body) = render(plan);
         }
-        let closing = state.closing_blanks;
-        let mut closings = state.footnote_closings;
-        closings.resize(state.footnotes.len(), 0);
-        let notes: Vec<(String, usize)> = state.footnotes.into_iter().zip(closings).collect();
-        let notes = state.note_order.arrange(notes);
-        Ok(append_notes_after_closing(body, closing, &notes))
+        let notes = state.note_order.arrange(state.footnotes);
+        Ok(append_notes_after_closing(body.into(), notes))
     }
 
     fn body_ends_with_newline(&self) -> bool {
@@ -71,7 +66,7 @@ impl Writer for CommonmarkWriter {
 #[allow(clippy::struct_excessive_bools)]
 #[derive(Debug)]
 struct State {
-    footnotes: Vec<String>,
+    footnotes: Vec<BlockText>,
     note_order: NoteOrder,
     wrap: WrapMode,
     width: usize,
@@ -93,14 +88,6 @@ struct State {
     in_list_content: bool,
     /// Whether a hard line break renders as a space: inside a single-line heading, notes included.
     breaks_as_spaces: bool,
-    /// Whether the paragraph rendered last opens with the empty line left where its opening space
-    /// broke, which any line above it absorbs.
-    soft_opening: bool,
-    /// How many lines closing the block quote, list, or block sequence rendered last stand for
-    /// blank lines, a quote's bare `>` lines included, which merge with the blank line after it.
-    closing_blanks: usize,
-    /// The [`State::closing_blanks`] of each footnote body, by slot.
-    footnote_closings: Vec<usize>,
 }
 
 impl Default for State {
@@ -117,166 +104,92 @@ impl Default for State {
             in_item: false,
             in_list_content: false,
             breaks_as_spaces: false,
-            soft_opening: false,
-            closing_blanks: 0,
-            footnote_closings: Vec::new(),
         }
     }
 }
 
+impl BlockLayout for State {
+    fn sequence_block(&mut self, block: &Block, width: usize, lead: Lead) -> BlockText {
+        self.block(block, width, lead.hang)
+    }
+
+    fn definition_block(&mut self, block: &Block, width: usize) -> Joined {
+        let outer = std::mem::replace(&mut self.in_list_content, true);
+        let body = join_blocks(self, std::slice::from_ref(block), width, Lead::default());
+        self.in_list_content = outer;
+        body
+    }
+
+    fn definition_term(&mut self, term: &[Inline]) -> String {
+        self.term_line(term)
+    }
+
+    fn in_item(&self) -> bool {
+        self.in_item
+    }
+}
+
 impl State {
-    /// Render a block sequence, dropping blocks that produce no output. Blocks are separated by a
-    /// blank line, except that inside a list item a [`Block::Plain`] is followed by a single newline
-    /// and that certain neighbors require an HTML-comment separator (see [`needs_separator`]). This
-    /// is the layout used for the document body, blockquotes, divs, list items, and definitions.
-    /// When `hang` is set the first non-empty block keeps a space that opens it, so content laid out
-    /// under a list marker or block-quote prefix keeps the gap the source put after that prefix,
-    /// and an empty opening paragraph stays as an empty first line.
-    fn blocks_to_string(&mut self, blocks: &[Block], width: usize, hang: bool) -> String {
-        let mut out = String::new();
-        let mut previous: Option<&Block> = None;
-        let mut first = true;
-        let mut dropped_raw_after_plain = false;
-        // A skipped empty paragraph still leaves its blank line before the next block.
-        let mut skipped_para = false;
-        // Blank lines closing `out`, which merge with the blank line of the next separator.
-        let mut closing_blanks = 0;
-        for block in blocks {
-            self.soft_opening = false;
-            let text = self.block(block, width, hang && first);
-            let soft_opening =
-                matches!(block, Block::Plain(_) | Block::Para(_)) && self.soft_opening;
-            if hang
-                && text.is_empty()
-                && previous.is_none()
-                && matches!(block, Block::Plain(_) | Block::Para(_))
-            {
-                previous = Some(block);
-                first = false;
-                continue;
-            }
-            if text.is_empty() {
-                // A dropped raw block leaves a plain paragraph joined to what follows by a newline.
-                dropped_raw_after_plain |= matches!(block, Block::RawBlock(..))
-                    && matches!(previous, Some(Block::Plain(_)));
-                skipped_para |= previous.is_some() && matches!(block, Block::Para(_));
-                continue;
-            }
-            if is_blank_lines(&text) {
-                if previous.is_some() {
-                    for _ in closing_blanks..text.len() {
-                        out.push('\n');
-                    }
-                    closing_blanks = closing_blanks.max(text.len());
-                    skipped_para = true;
-                }
-                continue;
-            }
-            let mut text = text.as_str();
-            if let Some(previous) = previous {
-                let separator = if needs_separator(previous, block) {
-                    "\n\n<!-- -->\n\n"
-                } else if skipped_para || matches!(block, Block::HorizontalRule) {
-                    "\n\n"
-                } else if dropped_raw_after_plain
-                    || (matches!(previous, Block::Plain(_))
-                        && (self.in_item || matches!(block, Block::RawBlock(..))))
-                {
-                    "\n"
-                } else {
-                    "\n\n"
-                };
-                // Leading empty lines merge into a blank line above.
-                if soft_opening {
-                    text = text.strip_prefix('\n').unwrap_or(text);
-                } else if separator.ends_with("\n\n") && opens_with_text_lines(block) {
-                    text = text.trim_start_matches('\n');
-                }
-                if separator.bytes().all(|byte| byte == b'\n') {
-                    push_after_closing(&mut out, closing_blanks, separator, "");
-                } else {
-                    out.push_str(separator);
-                }
-            }
-            dropped_raw_after_plain = false;
-            skipped_para = false;
-            out.push_str(text);
-            closing_blanks = self.block_closing(block, text);
-            previous = Some(block);
-            first = false;
-        }
-        self.closing_blanks = closing_blanks;
-        out
-    }
-
-    /// The count of blank lines closing `text`, which `block` has just rendered to.
-    fn block_closing(&self, block: &Block, text: &str) -> usize {
-        match block {
-            Block::BlockQuote(_)
-            | Block::BulletList(_)
-            | Block::OrderedList(..)
-            | Block::DefinitionList(_) => closing_newlines(text).max(self.closing_blanks),
-            _ => closing_newlines(text),
-        }
-    }
-
-    /// Render a list item's blocks, which run on as [`Self::blocks_to_string`] describes, together
-    /// with everything nested inside them.
-    fn item_to_string(&mut self, blocks: &[Block], width: usize) -> String {
+    /// Render a list item's blocks, which run on as [`join_blocks`] describes, together with
+    /// everything nested inside them. A space that opens the content stays after the marker, and
+    /// an empty opening paragraph stays as an empty first line.
+    fn item_to_string(&mut self, blocks: &[Block], width: usize) -> Joined {
         let outer = std::mem::replace(&mut self.in_item, true);
         let outer_content = std::mem::replace(&mut self.in_list_content, true);
-        let body = self.blocks_to_string(blocks, width, true);
+        let lead = Lead {
+            hang: true,
+            initial: 0,
+        };
+        let body = join_blocks(self, blocks, width, lead);
         self.in_item = outer;
         self.in_list_content = outer_content;
         body
     }
 
-    fn block(&mut self, block: &Block, width: usize, hang: bool) -> String {
+    /// Render a block. With `hang` a space that opens a paragraph stays, so content laid out under
+    /// a list marker or block-quote prefix keeps the gap the source put after that prefix.
+    fn block(&mut self, block: &Block, width: usize, hang: bool) -> BlockText {
         match block {
             Block::Plain(inlines) | Block::Para(inlines) => {
                 let pieces = self.laid_pieces(inlines, true);
                 let (text, soft_opening) = fill_paragraph(&pieces, width, hang, self.wrap);
-                self.soft_opening = soft_opening;
-                text
-            }
-            Block::Header(level, _, inlines) => self.header(*level, inlines),
-            Block::CodeBlock(attr, text) => code_block(attr, text, self.tab_stop),
-            Block::RawBlock(format, text) => {
-                if is_html_format(format) {
-                    collapse_html_block(text)
-                } else if is_markdown_format(format, true) {
-                    verbatim_raw_block(text)
-                } else {
-                    String::new()
+                BlockText {
+                    soft_opening,
+                    ..BlockText::new(text)
                 }
             }
+            Block::Header(level, _, inlines) => BlockText::new(self.header(*level, inlines)),
+            Block::CodeBlock(attr, text) => BlockText::new(code_block(attr, text, self.tab_stop)),
+            Block::RawBlock(format, text) => BlockText::new(if is_html_format(format) {
+                collapse_html_block(text)
+            } else if is_markdown_format(format, true) {
+                verbatim_raw_block(text)
+            } else {
+                String::new()
+            }),
             Block::BlockQuote(blocks) => {
-                let body = self.blocks_to_string(blocks, width.saturating_sub(2), true);
-                let closing_blanks = closing_newlines(&body).max(self.closing_blanks);
-                let quoted = quote_block(&offset_horizontal_rule(blocks, body));
-                self.closing_blanks = closing_blanks;
-                quoted
+                let lead = Lead {
+                    hang: true,
+                    initial: 0,
+                };
+                let body = join_blocks(self, blocks, width.saturating_sub(2), lead);
+                let closing = closing_newlines(&body.text).max(body.closing);
+                let quoted = quote_block(&offset_horizontal_rule(blocks, body.text));
+                BlockText::closed_by(quoted, closing)
             }
             Block::BulletList(items) => self.bullet_list(items, width),
             Block::OrderedList(attrs, items) => self.ordered_list(attrs, items, width),
-            Block::DefinitionList(items) => self.definition_list(items, width),
-            Block::HorizontalRule => "-".repeat(self.width),
+            Block::DefinitionList(items) => {
+                let list = bare_definition_list(self, items, width);
+                BlockText::closed_by(list.text, list.closing)
+            }
+            Block::HorizontalRule => BlockText::new("-".repeat(self.width)),
             Block::Div(attr, blocks) => {
                 let mut tag = Vec::new();
                 push_open_tag(&mut tag, &format!("<div{}>", render_html_attr(attr)));
                 let open = fill(&tag, width, self.wrap);
-                let mut body = self.blocks_to_string(blocks, width, false);
-                if blocks.first().is_some_and(opens_with_text_lines) {
-                    body = body.trim_start_matches('\n').to_owned();
-                }
-                let mut out = format!("{open}\n\n{body}");
-                if body.is_empty() {
-                    out.push_str("</div>");
-                } else {
-                    let closing = closing_newlines(&out).max(self.closing_blanks);
-                    push_after_closing(&mut out, closing, "\n\n", "</div>");
-                }
-                out
+                let body = join_blocks(self, blocks, width, Lead::default());
+                BlockText::new(html_div(&open, blocks, &body))
             }
             Block::LineBlock(lines) => {
                 // The breaks between lines are the block's own, even inside a heading's note.
@@ -285,38 +198,32 @@ impl State {
                 self.breaks_as_spaces = outer;
                 body
             }
-            Block::Figure(..) => {
-                crate::html::render_fragment(std::slice::from_ref(block), self.wrap, self.width)
-            }
-            Block::Table(_) => collapse_html_block(&crate::html::render_fragment(
+            Block::Figure(..) => BlockText::new(crate::html::render_fragment(
                 std::slice::from_ref(block),
                 self.wrap,
                 self.width,
             )),
+            Block::Table(_) => BlockText::new(collapse_html_block(&crate::html::render_fragment(
+                std::slice::from_ref(block),
+                self.wrap,
+                self.width,
+            ))),
         }
     }
 
-    fn bullet_list(&mut self, items: &[Vec<Block>], width: usize) -> String {
+    fn bullet_list(&mut self, items: &[Vec<Block>], width: usize) -> BlockText {
         let loose = is_loose(items);
         let body_width = width.saturating_sub(2);
-        let rendered: Vec<(String, usize)> = items
+        let rendered = items
             .iter()
             .map(|item| {
                 let rendered = self.item_to_string(item, body_width);
-                let body = offset_horizontal_rule(item, rendered);
-                let text = indent_block(&body, "- ", "  ");
-                let closing = closing_newlines(&text).max(self.closing_blanks);
-                (text, closing)
+                let body = offset_horizontal_rule(item, rendered.text);
+                BlockText::closed_by(indent_block(&body, "- ", "  "), rendered.closing)
             })
             .collect();
-        self.join_items(&rendered, item_separator(loose))
-    }
-
-    /// Join rendered list items or definition groups, each paired with its
-    /// [`State::closing_blanks`], and leave the last one's count as the joined text's.
-    fn join_items(&mut self, parts: &[(String, usize)], separator: &str) -> String {
-        self.closing_blanks = parts.last().map_or(0, |(_, closing)| *closing);
-        join_after_closing(parts, separator)
+        let list = BlockText::join(rendered, item_separator(loose));
+        BlockText::closed_by(list.text, list.closing)
     }
 
     fn ordered_list(
@@ -324,88 +231,27 @@ impl State {
         attrs: &ListAttributes,
         items: &[Vec<Block>],
         width: usize,
-    ) -> String {
+    ) -> BlockText {
         let loose = is_loose(items);
         let delim = match attrs.delim {
             ListNumberDelim::OneParen | ListNumberDelim::TwoParens => ListNumberDelim::OneParen,
             ListNumberDelim::Period | ListNumberDelim::DefaultDelim => ListNumberDelim::Period,
         };
-        let rendered: Vec<(String, usize)> = items
+        let rendered = items
             .iter()
             .enumerate()
             .map(|(offset, item)| {
                 let marker = ordered_marker(attrs.start, offset, ListNumberStyle::Decimal, delim);
                 let field = ordered_field(&marker, self.tab_stop);
                 let rendered = self.item_to_string(item, width.saturating_sub(field));
-                let body = offset_horizontal_rule(item, rendered);
+                let body = offset_horizontal_rule(item, rendered.text);
                 let first = format!("{marker:<field$}");
                 let rest = " ".repeat(field);
-                let text = indent_block(&body, &first, &rest);
-                let closing = closing_newlines(&text).max(self.closing_blanks);
-                (text, closing)
+                BlockText::closed_by(indent_block(&body, &first, &rest), rendered.closing)
             })
             .collect();
-        self.join_items(&rendered, item_separator(loose))
-    }
-
-    fn definition_list(
-        &mut self,
-        items: &[(Vec<Inline>, Vec<Vec<Block>>)],
-        width: usize,
-    ) -> String {
-        let groups: Vec<(String, usize)> = items
-            .iter()
-            .map(|(term, definitions)| {
-                let term_line = self.term_line(term);
-                // Each block stands alone, with no separator between neighbors.
-                let mut bodies: Vec<(&Block, String, usize)> = definitions
-                    .iter()
-                    .flatten()
-                    .map(|block| {
-                        let outer = std::mem::replace(&mut self.in_list_content, true);
-                        let body = self.blocks_to_string(std::slice::from_ref(block), width, false);
-                        self.in_list_content = outer;
-                        let body = if opens_with_text_lines(block) {
-                            body.trim_start_matches('\n').to_owned()
-                        } else {
-                            body
-                        };
-                        (block, body, self.closing_blanks)
-                    })
-                    .collect();
-                let opens_empty = bodies.first().is_some_and(|(_, body, _)| body.is_empty());
-                bodies.retain(|(_, body, _)| !body.is_empty());
-                let mut body = String::new();
-                let mut closing = 0;
-                let mut previous: Option<&Block> = None;
-                for (block, text, text_closing) in bodies {
-                    if let Some(previous) = previous {
-                        if needs_separator(previous, block) {
-                            push_after_closing(&mut body, closing, "\n\n", "<!-- -->");
-                            closing = 0;
-                        }
-                        push_after_closing(&mut body, closing, "\n\n", &text);
-                    } else {
-                        body = text;
-                    }
-                    closing = text_closing;
-                    previous = Some(block);
-                }
-                let leads_with_rule = definitions
-                    .first()
-                    .is_some_and(|first| matches!(first.first(), Some(Block::HorizontalRule)));
-                let group = if body.is_empty() {
-                    closing = 0;
-                    format!("{term_line}  ")
-                } else if opens_empty || leads_with_rule {
-                    format!("{term_line}  \n\n{body}")
-                } else {
-                    format!("{term_line}  \n{body}")
-                };
-                (group, closing)
-            })
-            .collect();
-        self.join_items(&groups, "\n\n")
+        let list = BlockText::join(rendered, item_separator(loose));
+        BlockText::closed_by(list.text, list.closing)
     }
 
     /// Render a definition-list term, collapsing breakable breaks to spaces but keeping a forced
@@ -771,7 +617,7 @@ impl State {
 }
 
 impl NotesHost for State {
-    fn notes(&mut self) -> &mut Vec<String> {
+    fn notes(&mut self) -> &mut Vec<BlockText> {
         &mut self.footnotes
     }
 
@@ -779,7 +625,7 @@ impl NotesHost for State {
         &mut self.note_order
     }
 
-    fn render_block(&mut self, block: &Block, width: usize) -> String {
+    fn render_block(&mut self, block: &Block, width: usize) -> BlockText {
         self.block(block, width, false)
     }
 
@@ -803,38 +649,6 @@ impl NotesHost for State {
 
     fn note_opens_apart(&self, blocks: &[Block]) -> bool {
         opens_with_rule(blocks)
-    }
-
-    fn record_note(&mut self, blocks: &[Block]) -> String {
-        let index = self.notes().len();
-        let marker = self.numbered_note(blocks);
-        if self.footnote_closings.len() <= index {
-            self.footnote_closings.resize(index + 1, 0);
-        }
-        if let Some(slot) = self.footnote_closings.get_mut(index) {
-            *slot = self.closing_blanks;
-        }
-        marker
-    }
-
-    fn offset_note_body(&mut self, blocks: &[Block], initial: usize) -> String {
-        let width = self.base_width();
-        let rendered = blocks
-            .iter()
-            .enumerate()
-            .map(|(position, block)| {
-                let text = if position == 0 {
-                    self.note_block_offset(block, width, initial)
-                } else {
-                    self.render_block(block, width)
-                };
-                let closing = self.block_closing(block, &text);
-                (block, text, closing)
-            })
-            .collect();
-        let (body, closing) = join_loose_after_closing(rendered);
-        self.closing_blanks = closing;
-        body
     }
 }
 

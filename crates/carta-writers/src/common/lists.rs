@@ -87,24 +87,75 @@ pub(crate) fn push_after_closing(out: &mut String, closing: usize, separator: &s
     out.push_str(text);
 }
 
-/// Join rendered parts, each paired with the count of blank lines closing it, with `separator`
-/// as [`push_after_closing`] places it between each pair.
+/// Rendered block text with how it meets the text around it.
 #[cfg_attr(
-    not(any(feature = "commonmark", feature = "gfm", feature = "markdown")),
+    not(any(
+        feature = "commonmark",
+        feature = "gfm",
+        feature = "markdown",
+        feature = "plain"
+    )),
     allow(dead_code)
 )]
-pub(crate) fn join_after_closing(parts: &[(String, usize)], separator: &str) -> String {
-    let mut out = String::new();
-    let mut closing = 0;
-    for (index, (part, part_closing)) in parts.iter().enumerate() {
-        if index == 0 {
-            out.push_str(part);
-        } else {
-            push_after_closing(&mut out, closing, separator, part);
-        }
-        closing = *part_closing;
+#[derive(Debug, Default)]
+pub(crate) struct BlockText {
+    pub(crate) text: String,
+    /// How many lines closing `text` stand for blank lines, a block quote's bare `>` lines
+    /// included, which merge with the blank line after it (see [`push_after_closing`]).
+    pub(crate) closing: usize,
+    /// Whether `text` opens with the empty line left where a paragraph's opening space broke,
+    /// which any line above it absorbs.
+    #[cfg_attr(
+        not(any(feature = "commonmark", feature = "gfm", feature = "markdown")),
+        allow(dead_code)
+    )]
+    pub(crate) soft_opening: bool,
+}
+
+#[cfg_attr(
+    not(any(
+        feature = "commonmark",
+        feature = "gfm",
+        feature = "markdown",
+        feature = "plain"
+    )),
+    allow(dead_code)
+)]
+impl BlockText {
+    /// Text closed by the line breaks it ends with.
+    pub(crate) fn new(text: String) -> Self {
+        Self::closed_by(text, 0)
     }
-    out
+
+    /// Text closed by the line breaks it ends with or by `nested`, the closing of the content it
+    /// ends with, whichever is more.
+    pub(crate) fn closed_by(text: String, nested: usize) -> Self {
+        Self {
+            closing: closing_newlines(&text).max(nested),
+            text,
+            soft_opening: false,
+        }
+    }
+
+    /// Append `part` after `separator` as [`push_after_closing`] places it, taking its closing.
+    pub(crate) fn push(&mut self, separator: &str, part: &Self) {
+        push_after_closing(&mut self.text, self.closing, separator, &part.text);
+        self.closing = part.closing;
+    }
+
+    /// Join parts with `separator` between each pair, closed as the last part is.
+    #[cfg_attr(
+        not(any(feature = "commonmark", feature = "gfm", feature = "markdown")),
+        allow(dead_code)
+    )]
+    pub(crate) fn join(parts: Vec<Self>, separator: &str) -> Self {
+        let mut parts = parts.into_iter();
+        let mut out = parts.next().unwrap_or_default();
+        for part in parts {
+            out.push(separator, &part);
+        }
+        out
+    }
 }
 
 /// The count of line breaks closing `text`.
@@ -178,34 +229,13 @@ pub(crate) fn is_blank_lines(text: &str) -> bool {
     )),
     allow(dead_code)
 )]
-pub(crate) fn join_loose(rendered: Vec<(&Block, String)>) -> String {
-    let rendered = rendered
-        .into_iter()
-        .map(|(block, text)| {
-            let closing = closing_newlines(&text);
-            (block, text, closing)
-        })
-        .collect();
-    join_loose_after_closing(rendered).0
-}
-
-/// Join already-rendered blocks as [`join_loose`] does, each paired with the count of blank lines
-/// closing it (see [`push_after_closing`]), and return the joined text with its own count.
-#[cfg_attr(
-    not(any(
-        feature = "commonmark",
-        feature = "gfm",
-        feature = "markdown",
-        feature = "plain"
-    )),
-    allow(dead_code)
-)]
-pub(crate) fn join_loose_after_closing(rendered: Vec<(&Block, String, usize)>) -> (String, usize) {
+pub(crate) fn join_loose(rendered: Vec<(&Block, BlockText)>) -> BlockText {
     let mut out = String::new();
     let mut closing = 0;
     let mut previous_was_plain: Option<bool> = None;
     let mut dropped_raw_since_previous = false;
-    for (block, text, text_closing) in rendered {
+    for (block, part) in rendered {
+        let text = part.text;
         if text.is_empty() {
             match previous_was_plain {
                 Some(_) => dropped_raw_since_previous |= matches!(block, Block::RawBlock(..)),
@@ -236,11 +266,15 @@ pub(crate) fn join_loose_after_closing(rendered: Vec<(&Block, String, usize)>) -
         } else {
             out.push_str(&text);
         }
-        closing = text_closing;
+        closing = part.closing;
         previous_was_plain = Some(matches!(block, Block::Plain(_)));
         dropped_raw_since_previous = false;
     }
-    (out, closing)
+    BlockText {
+        text: out,
+        closing,
+        soft_opening: false,
+    }
 }
 
 /// Wrap an ordered-list numeral in its delimiter: `n.`, `n)`, or `(n)`.
@@ -642,9 +676,10 @@ mod tests {
             join_loose(
                 blocks
                     .iter()
-                    .map(|(block, text)| (*block, (*text).to_owned()))
+                    .map(|(block, text)| (*block, BlockText::new((*text).to_owned())))
                     .collect(),
             )
+            .text
         };
         assert_eq!(join(&[(&a, "a"), (&empty_para, ""), (&b, "b")]), "a\n\nb");
         assert_eq!(join(&[(&a, "a"), (&raw, ""), (&b, "b")]), "a\nb");

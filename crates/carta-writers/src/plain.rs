@@ -10,13 +10,13 @@ use carta_core::{
 };
 
 use crate::common::{
-    DEFAULT_TAB_STOP, FILL_COLUMN, NoteOrder, NotesHost, Piece, TableHost, TableMeasurements,
-    append_notes_keeping_blanks, ascii_punctuation, close_with_blank_lines, closing_newlines, fill,
-    fill_groups, fill_hang, fill_offset, fill_paragraph, hold_block_markers, indent_block,
-    indent_code, is_blank_lines, is_columnless_table, is_literate_code, is_loose, is_uri,
-    item_separator, join_merging_blanks, label_matches_url, layout_table, literate_tracks,
-    offset_quoted_table, opens_with_text_lines, ordered_field, ordered_marker, pad_marker,
-    push_enclosed, push_merging_blanks, quote_block, quote_marks,
+    BlockText, DEFAULT_TAB_STOP, FILL_COLUMN, NoteOrder, NotesHost, Piece, TableHost,
+    TableMeasurements, append_notes_after_closing, ascii_punctuation, close_with_blank_lines,
+    closing_newlines, fill, fill_groups, fill_hang, fill_offset, fill_paragraph,
+    hold_block_markers, indent_block, indent_code, is_blank_lines, is_columnless_table,
+    is_literate_code, is_loose, is_uri, item_separator, join_merging_blanks, label_matches_url,
+    layout_table, literate_tracks, offset_quoted_table, opens_with_text_lines, ordered_field,
+    ordered_marker, pad_marker, push_enclosed, push_merging_blanks, quote_block, quote_marks,
 };
 
 /// Renders a document to plain text.
@@ -47,7 +47,7 @@ impl Writer for PlainWriter {
             body.truncate(body.trim_end_matches('\n').len());
         }
         let notes = state.note_order.arrange(state.footnotes);
-        Ok(append_notes_keeping_blanks(body, &notes))
+        Ok(append_notes_after_closing(BlockText::new(body), notes))
     }
 
     fn default_template(&self) -> Option<&'static str> {
@@ -142,7 +142,7 @@ fn title_lines(fields: &[String; 3]) -> String {
 #[allow(clippy::struct_excessive_bools)]
 #[derive(Debug)]
 struct State {
-    footnotes: Vec<String>,
+    footnotes: Vec<BlockText>,
     note_order: NoteOrder,
     wrap: WrapMode,
     width: usize,
@@ -816,7 +816,7 @@ impl State {
 }
 
 impl NotesHost for State {
-    fn notes(&mut self) -> &mut Vec<String> {
+    fn notes(&mut self) -> &mut Vec<BlockText> {
         &mut self.footnotes
     }
 
@@ -824,11 +824,11 @@ impl NotesHost for State {
         &mut self.note_order
     }
 
-    fn render_block(&mut self, block: &Block, width: usize) -> String {
+    fn render_block(&mut self, block: &Block, width: usize) -> BlockText {
         let outer = std::mem::replace(&mut self.in_item, false);
         let text = self.block(block, width, false);
         self.in_item = outer;
-        text
+        BlockText::new(text)
     }
 
     fn render_offset_paragraph(
