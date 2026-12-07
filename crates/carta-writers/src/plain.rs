@@ -3,26 +3,21 @@
 use std::collections::BTreeMap;
 
 use carta_ast::{
-    Alignment, Attr, Block, ColWidth, Document, Format, Inline, ListAttributes, MathType,
-    MetaValue, QuoteType, Row, Table, Text,
+    Attr, Block, Document, Format, Inline, ListAttributes, MathType, MetaValue, QuoteType, Text,
 };
 use carta_core::{
-    Extension, Extensions, FLUSH_LINE, Result, WrapMode, Writer, WriterOptions, budget,
-    meta_string_inlines,
+    Extension, Extensions, FLUSH_LINE, Result, WrapMode, Writer, WriterOptions, meta_string_inlines,
 };
 
 use crate::common::{
-    DEFAULT_TAB_STOP, FILL_COLUMN, MEASURE_WIDTH, NoteOrder, NotesHost, Piece, TableForm,
-    append_notes_keeping_blanks, ascii_punctuation, body_rows, caption_inlines, cell_inlines,
-    close_with_blank_lines, closing_newlines, dash_rule, extend_multiline_body, fill, fill_groups,
-    fill_hang, fill_offset, fill_paragraph, filled_cells, head_rows, hold_block_markers,
-    indent_block, indent_code, indent_lines, is_blank_lines, is_columnless_table, is_literate_code,
-    is_loose, is_uri, item_separator, join_merging_blanks, label_matches_url, lay_row,
-    literate_tracks, measure_pieces, offset_quoted_table, opens_with_text_lines, ordered_field,
-    ordered_marker, pad_marker, push_caption_suffix, push_enclosed, push_merging_blanks,
-    quote_block, quote_marks, simple_cell_lines, table_form,
+    DEFAULT_TAB_STOP, FILL_COLUMN, NoteOrder, NotesHost, Piece, TableHost, TableMeasurements,
+    append_notes_keeping_blanks, ascii_punctuation, close_with_blank_lines, closing_newlines, fill,
+    fill_groups, fill_hang, fill_offset, fill_paragraph, hold_block_markers, indent_block,
+    indent_code, is_blank_lines, is_columnless_table, is_literate_code, is_loose, is_uri,
+    item_separator, join_merging_blanks, label_matches_url, layout_table, literate_tracks,
+    offset_quoted_table, opens_with_text_lines, ordered_field, ordered_marker, pad_marker,
+    push_enclosed, push_merging_blanks, quote_block, quote_marks,
 };
-use crate::grid;
 
 /// Renders a document to plain text.
 #[derive(Debug, Default, Clone, Copy)]
@@ -154,7 +149,7 @@ struct State {
     /// The spaces per tab stop that ordered-list fields, code, and note text are indented with.
     tab_stop: usize,
     extensions: Extensions,
-    table_measurements: BTreeMap<(usize, usize), [Vec<usize>; 2]>,
+    table_measurements: TableMeasurements,
     /// Whether a hard line break renders as a space: inside a heading, notes included.
     breaks_as_spaces: bool,
     /// Whether blocks are laid out inside a list item or definition, where text runs on.
@@ -428,7 +423,7 @@ impl State {
             Block::OrderedList(attrs, items) => self.ordered_list(attrs, items, width),
             Block::DefinitionList(items) => self.definition_list(items, width),
             Block::HorizontalRule => "-".repeat(self.width),
-            Block::Table(table) => self.table(table, width),
+            Block::Table(table) => layout_table(self, table, width),
             Block::Figure(attr, caption, blocks) => {
                 match self.simple_figure(attr, &caption.long, blocks) {
                     Some(rendered) => rendered,
@@ -634,356 +629,6 @@ impl State {
         }
         let lines: Vec<&str> = text.split('\n').filter(|line| !line.is_empty()).collect();
         lines.join("\n")
-    }
-
-    /// Every layout pads its cells out to their column width, so a table nested in a cell is paid
-    /// for once per row of the enclosing column; the rendering is charged against the write's
-    /// output ceiling and abandoned once that ceiling is passed, both before the rows are rendered
-    /// and once they are in hand.
-    fn table(&mut self, table: &Table, width: usize) -> String {
-        if budget::exhausted() {
-            return String::new();
-        }
-        if table.col_specs.is_empty() {
-            // With no columns only the blank line after the table, or its caption, remains.
-            return self
-                .table_caption(table, TableForm::Simple, width)
-                .unwrap_or_else(|| "\n".to_owned());
-        }
-        // Bound fractional widths by the fill column even during unconstrained measurement.
-        let width = width.min(self.width);
-        let form = table_form(table);
-        let body = match form {
-            TableForm::Simple => self.simple_table(table),
-            TableForm::Multiline => self.multiline_table(table, self.width),
-            TableForm::Grid => self.grid_table(table, self.width),
-        };
-        if budget::exhausted() {
-            return String::new();
-        }
-        let rendered = match self.table_caption(table, form, width) {
-            Some(caption) if body.is_empty() => caption,
-            Some(caption) => format!("{body}\n\n{caption}"),
-            None => body,
-        };
-        budget::charge(rendered.len());
-        rendered
-    }
-
-    /// A simple table: one line per cell, column width sized to the widest cell. A non-empty header
-    /// is underlined with a per-column dash rule; a headerless table is fenced by dash rules above
-    /// and below. Indented two columns.
-    fn simple_table(&mut self, table: &Table) -> String {
-        let columns = table.col_specs.len();
-        let aligns: Vec<&Alignment> = table.col_specs.iter().map(|spec| &spec.align).collect();
-        let header: Vec<Vec<SimpleCell>> = head_rows(table)
-            .iter()
-            .map(|row| self.simple_row(row, columns))
-            .collect();
-        let body: Vec<Vec<SimpleCell>> = body_rows(table)
-            .iter()
-            .map(|row| self.simple_row(row, columns))
-            .collect();
-        let has_header = !header.is_empty();
-
-        let mut field = vec![2usize; columns];
-        for row in header.iter().chain(body.iter()) {
-            for (index, cell) in row.iter().enumerate() {
-                if let Some(width) = field.get_mut(index) {
-                    *width = (*width).max(cell.width + 2);
-                }
-            }
-        }
-        let rule = dash_rule(&field);
-
-        let mut lines: Vec<String> = Vec::new();
-        let lay = |row: &[SimpleCell]| {
-            let cells: Vec<Vec<String>> = row.iter().map(|cell| cell.lines.clone()).collect();
-            lay_row(&cells, &field, &aligns)
-        };
-        if has_header {
-            for row in &header {
-                lines.extend(lay(row));
-            }
-            lines.push(rule);
-            for row in &body {
-                lines.extend(lay(row));
-            }
-        } else {
-            lines.push(rule.clone());
-            for row in &body {
-                lines.extend(lay(row));
-            }
-            lines.push(rule);
-        }
-        indent_lines(&lines, 2)
-    }
-
-    /// A multiline table: cells wrap within their column and rows are separated by blank lines.
-    /// Column widths come from explicit fractional specs (floored at the widest unbreakable word)
-    /// or, lacking those, from the natural content width. Indented two columns.
-    fn multiline_table(&mut self, table: &Table, width: usize) -> String {
-        let columns = table.col_specs.len();
-        let aligns: Vec<&Alignment> = table.col_specs.iter().map(|spec| &spec.align).collect();
-        let header: Vec<Vec<Vec<Piece>>> = head_rows(table)
-            .iter()
-            .map(|row| self.row_pieces(row, columns))
-            .collect();
-        let body: Vec<Vec<Vec<Piece>>> = body_rows(table)
-            .iter()
-            .map(|row| self.row_pieces(row, columns))
-            .collect();
-        let has_header = !header.is_empty();
-
-        let mut natural = vec![0usize; columns];
-        let mut minword = vec![0usize; columns];
-        for row in header.iter().chain(body.iter()) {
-            for (index, cell) in row.iter().enumerate() {
-                let (cell_width, word) = measure_pieces(cell);
-                if let Some(value) = natural.get_mut(index) {
-                    *value = (*value).max(cell_width);
-                }
-                if let Some(value) = minword.get_mut(index) {
-                    *value = (*value).max(word);
-                }
-            }
-        }
-        let field: Vec<usize> = (0..columns)
-            .map(
-                |index| match table.col_specs.get(index).map(|spec| &spec.width) {
-                    Some(ColWidth::ColWidth(fraction)) if *fraction > 0.0 => {
-                        // Clamp fractions to the line width before allocating rules.
-                        #[allow(
-                            clippy::cast_precision_loss,
-                            clippy::cast_possible_truncation,
-                            clippy::cast_sign_loss
-                        )]
-                        let scaled = (fraction * width.saturating_sub(1) as f64)
-                            .floor()
-                            .max(0.0)
-                            .min(width as f64) as usize;
-                        scaled.max(minword.get(index).copied().unwrap_or(0) + 2)
-                    }
-                    _ => natural.get(index).copied().unwrap_or(0) + 2,
-                },
-            )
-            .collect();
-
-        let contiguous = "-".repeat(field.iter().sum::<usize>() + columns.saturating_sub(1));
-        let percolumn = dash_rule(&field);
-        let mut lines: Vec<String> = Vec::new();
-        if has_header {
-            lines.push(contiguous.clone());
-            for row in &header {
-                lines.extend(lay_row(&filled_cells(row, &field), &field, &aligns));
-            }
-            lines.push(percolumn);
-            extend_multiline_body(&mut lines, &body, &field, &aligns);
-            lines.push(contiguous);
-        } else {
-            lines.push(percolumn.clone());
-            extend_multiline_body(&mut lines, &body, &field, &aligns);
-            lines.push(percolumn);
-        }
-        indent_lines(&lines, 2)
-    }
-
-    /// A grid table: bordered cells that carry spans, block-level content, or a footer. Column
-    /// widths come from explicit fractional specs or a content-proportional fit; the engine in
-    /// [`crate::grid`] draws the borders. Not indented.
-    fn grid_table(&mut self, table: &Table, width: usize) -> String {
-        let columns = table.col_specs.len();
-        let aligns: Vec<Alignment> = table
-            .col_specs
-            .iter()
-            .map(|spec| spec.align.clone())
-            .collect();
-        let head: Vec<&Row> = table.head.rows.iter().collect();
-        let body = body_rows(table);
-        let foot: Vec<&Row> = table.foot.rows.iter().collect();
-        let head_layout = grid::place_columns(&head, columns);
-        let body_layout = grid::place_columns(&body, columns);
-        let foot_layout = grid::place_columns(&foot, columns);
-
-        // Deferred note numbers affect the measured cell widths.
-        let key = (std::ptr::from_ref(table) as usize, self.footnotes.len());
-        let [natural, minword] = if let Some(measured) = self.table_measurements.get(&key) {
-            measured.clone()
-        } else {
-            let mut natural = vec![0usize; columns];
-            let mut minword = vec![0usize; columns];
-            let snapshot = self.footnotes.len();
-            budget::refunded(|| {
-                for (rows, layout) in [
-                    (&head, &head_layout),
-                    (&body, &body_layout),
-                    (&foot, &foot_layout),
-                ] {
-                    self.measure_grid(rows, layout, &mut natural, &mut minword);
-                }
-            });
-            self.footnotes.truncate(snapshot);
-            let measured = [natural, minword];
-            self.table_measurements.insert(key, measured.clone());
-            measured
-        };
-
-        let colspans: Vec<(usize, usize)> = [&head_layout, &body_layout, &foot_layout]
-            .into_iter()
-            .flatten()
-            .flatten()
-            .copied()
-            .filter(|&(_, span)| span > 1)
-            .collect();
-        let content = grid::grid_content_widths(
-            &table.col_specs,
-            &natural,
-            &minword,
-            &colspans,
-            columns,
-            width,
-            self.wrap,
-        );
-        let col_widths: Vec<usize> = content
-            .iter()
-            .map(|content_width| content_width + 2)
-            .collect();
-        let head_grid = self.grid_rows(&head, &head_layout, &content);
-        let body_grid = self.grid_rows(&body, &body_layout, &content);
-        let foot_grid = self.grid_rows(&foot, &foot_layout, &content);
-
-        grid::render(&grid::GridTable {
-            col_widths,
-            aligns: Some(aligns.as_slice()),
-            head: head_grid,
-            body: body_grid,
-            foot: foot_grid,
-        })
-    }
-
-    /// Render a row's cells, one per column, padding a short row with empty cells. A cell is one
-    /// line, or one line per source line when soft breaks are preserved.
-    fn simple_row(&mut self, row: &Row, columns: usize) -> Vec<SimpleCell> {
-        let mut out = vec![SimpleCell::default(); columns];
-        for (index, cell) in row.cells.iter().enumerate() {
-            if let Some(slot) = out.get_mut(index) {
-                let pieces = self.pieces(cell_inlines(cell));
-                let (lines, width) = simple_cell_lines(&pieces, self.wrap == WrapMode::Preserve);
-                *slot = SimpleCell { lines, width };
-            }
-        }
-        out
-    }
-
-    /// Render a row's cells to inline pieces, one entry per column, padding a short row with empty
-    /// cells. Building the pieces once records any footnotes a single time.
-    fn row_pieces(&mut self, row: &Row, columns: usize) -> Vec<Vec<Piece>> {
-        let mut out: Vec<Vec<Piece>> = (0..columns).map(|_| Vec::new()).collect();
-        for (index, cell) in row.cells.iter().enumerate() {
-            if let Some(slot) = out.get_mut(index) {
-                *slot = self.pieces(cell_inlines(cell));
-            }
-        }
-        out
-    }
-
-    /// Accumulate the natural and longest-word widths of every single-column cell into the
-    /// per-column maxima, rendering each cell at an unconstrained width.
-    fn measure_grid(
-        &mut self,
-        rows: &[&Row],
-        layout: &[Vec<(usize, usize)>],
-        natural: &mut [usize],
-        minword: &mut [usize],
-    ) {
-        for (row_index, row) in rows.iter().enumerate() {
-            for (cell_index, cell) in row.cells.iter().enumerate() {
-                let Some(&(start, span)) = layout
-                    .get(row_index)
-                    .and_then(|placements| placements.get(cell_index))
-                else {
-                    continue;
-                };
-                let lines = self.cell_lines(&cell.content, MEASURE_WIDTH);
-                let (width, word) = grid::measure_lines(&lines);
-                let share_natural = width.div_ceil(span.max(1));
-                let share_word = word.div_ceil(span.max(1));
-                for column in start..start + span {
-                    if let Some(value) = natural.get_mut(column) {
-                        *value = (*value).max(share_natural);
-                    }
-                    if let Some(value) = minword.get_mut(column) {
-                        *value = (*value).max(share_word);
-                    }
-                }
-            }
-        }
-    }
-
-    /// Build the grid rows for one section, rendering each cell's content to lines at the width of
-    /// the columns it spans.
-    fn grid_rows(
-        &mut self,
-        rows: &[&Row],
-        layout: &[Vec<(usize, usize)>],
-        content: &[usize],
-    ) -> Vec<grid::GridRow> {
-        let mut result = Vec::with_capacity(rows.len());
-        for (row_index, row) in rows.iter().enumerate() {
-            let mut cells = Vec::with_capacity(row.cells.len());
-            for (cell_index, cell) in row.cells.iter().enumerate() {
-                let Some(&(start, span)) = layout
-                    .get(row_index)
-                    .and_then(|placements| placements.get(cell_index))
-                else {
-                    continue;
-                };
-                let width = grid::merged_width(content, start, span);
-                let lines = self.cell_lines(&cell.content, width);
-                cells.push(grid::GridCell {
-                    lines,
-                    row_span: grid::span_count(cell.row_span),
-                    col_span: grid::span_count(cell.col_span),
-                });
-            }
-            result.push(grid::GridRow { cells });
-        }
-        result
-    }
-
-    /// Render a cell's block content to lines at the given width.
-    fn cell_lines(&mut self, content: &[Block], width: usize) -> Vec<String> {
-        let outer = std::mem::replace(&mut self.in_item, false);
-        let text = self.blocks_to_string(content, width, false, 0);
-        self.in_item = outer;
-        if text.is_empty() {
-            Vec::new()
-        } else {
-            text.split('\n').map(str::to_owned).collect()
-        }
-    }
-
-    /// The caption block, prefixed `: ` and indented to match the table form (two columns for
-    /// simple and multiline tables, none for grids). A non-empty caption carries any table
-    /// attributes as a trailing `{#id .class key="value"}` suffix.
-    fn table_caption(&mut self, table: &Table, form: TableForm, width: usize) -> Option<String> {
-        let base = if matches!(form, TableForm::Grid) {
-            0
-        } else {
-            2
-        };
-        let inlines = caption_inlines(&table.caption.long);
-        if inlines.is_empty() {
-            return None;
-        }
-        let mut pieces = self.pieces(&inlines);
-        if let Some(suffix) = attribute_suffix(&table.attr) {
-            push_caption_suffix(&mut pieces, suffix);
-        }
-        let body = fill_offset(&pieces, width.saturating_sub(base), 2, self.wrap);
-        let first = format!("{}: ", " ".repeat(base));
-        let rest = " ".repeat(base);
-        Some(indent_block(&body, &first, &rest))
     }
 
     fn pieces(&mut self, inlines: &[Inline]) -> Vec<Piece> {
@@ -1209,12 +854,60 @@ impl NotesHost for State {
     }
 }
 
-/// A simple-table cell: its non-blank lines, with edge spaces dropped and inner runs collapsed, and
-/// the width its column reserves, which still counts every space.
-#[derive(Debug, Clone, Default)]
-struct SimpleCell {
-    lines: Vec<String>,
-    width: usize,
+impl TableHost for State {
+    const TRIMS_SIMPLE_CELL_EDGES: bool = false;
+
+    fn fill_width(&self) -> usize {
+        self.width
+    }
+
+    fn wrap_mode(&self) -> WrapMode {
+        self.wrap
+    }
+
+    fn cell_pieces(&mut self, inlines: &[Inline]) -> Vec<Piece> {
+        self.pieces(inlines)
+    }
+
+    fn caption_pieces(&mut self, inlines: &[Inline]) -> Vec<Piece> {
+        self.pieces(inlines)
+    }
+
+    fn cell_lines(&mut self, content: &[Block], width: usize) -> Vec<String> {
+        let outer = std::mem::replace(&mut self.in_item, false);
+        let text = self.blocks_to_string(content, width, false, 0);
+        self.in_item = outer;
+        if text.is_empty() {
+            Vec::new()
+        } else {
+            text.split('\n').map(str::to_owned).collect()
+        }
+    }
+
+    fn attribute_suffix(&self, attr: &Attr) -> Option<String> {
+        if attr.id.is_empty() && attr.classes.is_empty() && attr.attributes.is_empty() {
+            return None;
+        }
+        let mut parts: Vec<String> = Vec::new();
+        if !attr.id.is_empty() {
+            parts.push(format!("#{}", attr.id));
+        }
+        for class in attr.classes.iter().filter(|class| !class.is_empty()) {
+            parts.push(format!(".{class}"));
+        }
+        for (key, value) in &attr.attributes {
+            parts.push(format!("{key}=\"{value}\""));
+        }
+        Some(format!("{{{}}}", parts.join(" ")))
+    }
+
+    fn measurements(&mut self) -> &mut TableMeasurements {
+        &mut self.table_measurements
+    }
+
+    fn measurement_variant(&self) -> bool {
+        false
+    }
 }
 
 /// Whether blocks open with a horizontal rule, definition list, or table with no columns.
@@ -1315,25 +1008,6 @@ fn figure_caption_inlines(blocks: &[Block]) -> Option<Vec<Inline>> {
 /// header on one line.
 fn header_text(pieces: &[Piece]) -> String {
     join_pieces(pieces, ' ')
-}
-
-/// Render a table's attributes as a trailing `{#id .class key="value"}` suffix, or `None` when the
-/// table carries no attributes.
-fn attribute_suffix(attr: &Attr) -> Option<String> {
-    if attr.id.is_empty() && attr.classes.is_empty() && attr.attributes.is_empty() {
-        return None;
-    }
-    let mut parts: Vec<String> = Vec::new();
-    if !attr.id.is_empty() {
-        parts.push(format!("#{}", attr.id));
-    }
-    for class in attr.classes.iter().filter(|class| !class.is_empty()) {
-        parts.push(format!(".{class}"));
-    }
-    for (key, value) in &attr.attributes {
-        parts.push(format!("{key}=\"{value}\""));
-    }
-    Some(format!("{{{}}}", parts.join(" ")))
 }
 
 #[derive(Debug, Clone, Copy)]

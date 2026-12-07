@@ -315,7 +315,9 @@ fn formatted_subscript_content_flips_the_whole_run_to_superscript() {
 
 #[test]
 fn absurd_column_width_stays_bounded() {
-    use carta_ast::{Caption, Cell, ColSpec, TableBody, TableFoot, TableHead};
+    use carta_ast::{
+        Alignment, Caption, Cell, ColSpec, ColWidth, Row, Table, TableBody, TableFoot, TableHead,
+    };
     let cell = Cell {
         attr: Attr::default(),
         align: Alignment::AlignLeft,

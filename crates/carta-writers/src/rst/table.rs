@@ -225,9 +225,10 @@ impl State {
             self.wrap,
         );
         let col_widths: Vec<usize> = content.iter().map(|width| width + 2).collect();
-        let head_grid = self.grid_rows(&head, &head_layout, &content);
-        let body_grid = self.grid_rows(&body, &body_layout, &content);
-        let foot_grid = self.grid_rows(&foot, &foot_layout, &content);
+        let mut cell_lines = |content: &[Block], width| self.cell_lines(content, width);
+        let head_grid = grid::section_rows(&head, &head_layout, &content, &mut cell_lines);
+        let body_grid = grid::section_rows(&body, &body_layout, &content, &mut cell_lines);
+        let foot_grid = grid::section_rows(&foot, &foot_layout, &content, &mut cell_lines);
 
         grid::render(&grid::GridTable {
             col_widths,
@@ -293,37 +294,6 @@ impl State {
                 }
             }
         }
-    }
-
-    /// Build the grid rows for one section, rendering each cell's content to lines at the width of
-    /// the columns it spans.
-    fn grid_rows(
-        &mut self,
-        rows: &[&Row],
-        layout: &[Vec<(usize, usize)>],
-        content: &[usize],
-    ) -> Vec<grid::GridRow> {
-        let mut result = Vec::with_capacity(rows.len());
-        for (row_index, row) in rows.iter().enumerate() {
-            let mut cells = Vec::with_capacity(row.cells.len());
-            for (cell_index, cell) in row.cells.iter().enumerate() {
-                let Some(&(start, span)) = layout
-                    .get(row_index)
-                    .and_then(|placements| placements.get(cell_index))
-                else {
-                    continue;
-                };
-                let width = grid::merged_width(content, start, span);
-                let lines = self.cell_lines(&cell.content, width);
-                cells.push(grid::GridCell {
-                    lines,
-                    row_span: grid::span_count(cell.row_span),
-                    col_span: grid::span_count(cell.col_span),
-                });
-            }
-            result.push(grid::GridRow { cells });
-        }
-        result
     }
 
     /// Render a cell's block content to lines at the given width.

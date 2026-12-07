@@ -2,7 +2,7 @@
 //! `-` separators between rows, `=` separators at section boundaries, row and column spans
 //! drawn as merged rectangles, and optional alignment colons.
 
-use carta_ast::{Alignment, ColSpec, ColWidth, Row};
+use carta_ast::{Alignment, Block, ColSpec, ColWidth, Row};
 use carta_core::{WrapMode, budget};
 
 use crate::common::display_width;
@@ -429,6 +429,45 @@ pub(crate) fn place_columns(rows: &[&Row], columns: usize) -> Vec<Vec<(usize, us
             col += col_span;
         }
         result.push(placements);
+    }
+    result
+}
+
+/// Build the grid rows for one table section, rendering each placed cell's content to lines at the
+/// width of the columns it spans.
+#[cfg_attr(
+    not(any(
+        feature = "plain",
+        feature = "rst",
+        feature = "markdown",
+        feature = "gfm"
+    )),
+    allow(dead_code)
+)]
+pub(crate) fn section_rows(
+    rows: &[&Row],
+    layout: &[Vec<(usize, usize)>],
+    content: &[usize],
+    mut cell_lines: impl FnMut(&[Block], usize) -> Vec<String>,
+) -> Vec<GridRow> {
+    let mut result = Vec::with_capacity(rows.len());
+    for (row_index, row) in rows.iter().enumerate() {
+        let mut cells = Vec::with_capacity(row.cells.len());
+        for (cell_index, cell) in row.cells.iter().enumerate() {
+            let Some(&(start, span)) = layout
+                .get(row_index)
+                .and_then(|placements| placements.get(cell_index))
+            else {
+                continue;
+            };
+            let width = merged_width(content, start, span);
+            cells.push(GridCell {
+                lines: cell_lines(&cell.content, width),
+                row_span: span_count(cell.row_span),
+                col_span: span_count(cell.col_span),
+            });
+        }
+        result.push(GridRow { cells });
     }
     result
 }
