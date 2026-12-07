@@ -44,18 +44,18 @@ impl Writer for DjotWriter {
         true
     }
 
-    fn keeps_blank_meta_blocks(&self) -> bool {
-        true
-    }
-
-    fn render_meta_blocks_ending(
+    fn write_meta_blocks(
         &self,
         blocks: &[Block],
         options: &WriterOptions,
-    ) -> Result<(String, BodyEnding)> {
+    ) -> Result<Option<(String, BodyOpening)>> {
+        let line_ended = BodyOpening {
+            ending: BodyEnding::Line,
+            ..BodyOpening::default()
+        };
         // No blocks still make a set value: a line end that shows only after text.
         if blocks.is_empty() {
-            return Ok((String::new(), BodyEnding::Line));
+            return Ok(Some((String::new(), line_ended)));
         }
         let document = Document {
             blocks: blocks.to_vec(),
@@ -65,11 +65,11 @@ impl Writer for DjotWriter {
             Ok(render_sections(&document, options, Level::Metadata))
         })?;
         // Notes end the value with their own line end; any other ending merges as a blank line.
-        let ending = match opening.ending {
-            BodyEnding::Line => BodyEnding::Line,
-            _ => BodyEnding::Blank,
+        let layout = match opening.ending {
+            BodyEnding::Line => line_ended,
+            _ => BodyOpening::default(),
         };
-        Ok((text.trim_end_matches('\n').to_owned(), ending))
+        Ok(Some((text.trim_end_matches('\n').to_owned(), layout)))
     }
 }
 

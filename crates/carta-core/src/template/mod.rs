@@ -15,13 +15,25 @@ use std::fmt;
 
 pub use node::Template;
 
+use crate::BodyOpening;
+
 /// A value a template can interpolate. Maps are ordered, so iteration and `pairs` are deterministic
 /// and key-sorted.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Value {
     /// A string, inserted as-is.
     Str(String),
-    /// A sequence; iterated by `$for$`, concatenated (no separator) when interpolated directly.
+    /// Rendered blocks, inserted as their text and laid out against the template text around them
+    /// as `layout` says. The case-mapping pipes and those passing a value through keep the layout;
+    /// every other pipe gives a plain string.
+    Blocks {
+        /// The rendered text.
+        text: String,
+        /// How the text meets the template text around it.
+        layout: BodyOpening,
+    },
+    /// A sequence; iterated by `$for$`, concatenated (no separator) when interpolated directly,
+    /// then ending as its last non-empty element does.
     List(Vec<Value>),
     /// A keyed record; fields reached with `$x.field$`, enumerated with the `pairs` pipe.
     Map(BTreeMap<String, Value>),
@@ -42,7 +54,7 @@ impl Value {
     #[must_use]
     pub fn is_truthy(&self) -> bool {
         match self {
-            Value::Str(s) => !s.is_empty(),
+            Value::Str(s) | Value::Blocks { text: s, .. } => !s.is_empty(),
             Value::List(items) => items.iter().any(Value::is_truthy),
             Value::Map(_) => true,
             Value::Bool(b) => *b,

@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 
 use super::Value;
 use super::node::{Align, Pipe};
+use crate::BodyEnding;
 
 pub(crate) fn apply(value: &Value, pipe: &Pipe) -> Value {
     match pipe {
@@ -17,8 +18,8 @@ pub(crate) fn apply(value: &Value, pipe: &Pipe) -> Value {
         Pipe::Rest => drop_end(value, End::First),
         Pipe::AllButLast => drop_end(value, End::Last),
         Pipe::Pairs => pairs(value),
-        Pipe::Alpha => Value::Str(alpha(value)),
-        Pipe::Roman => Value::Str(roman(value)),
+        Pipe::Alpha => alpha(value).map_or_else(|| as_text(value), Value::Str),
+        Pipe::Roman => roman(value).map_or_else(|| as_text(value), Value::Str),
         Pipe::Chomp => Value::Str(stringify(value).trim_end_matches(['\n', '\r']).to_string()),
         Pipe::Nowrap => value.clone(),
         Pipe::Block {
@@ -34,18 +35,45 @@ pub(crate) fn apply(value: &Value, pipe: &Pipe) -> Value {
 /// non-empty value whose bare form is `true`, so it reads the same way a boolean `true` does.
 pub(crate) fn stringify(value: &Value) -> Cow<'_, str> {
     match value {
-        Value::Str(s) => Cow::Borrowed(s),
+        Value::Str(s) | Value::Blocks { text: s, .. } => Cow::Borrowed(s),
         Value::Bool(b) => Cow::Borrowed(if *b { "true" } else { "false" }),
         Value::List(items) => Cow::Owned(items.iter().map(stringify).collect()),
         Value::Map(_) => Cow::Borrowed("true"),
     }
 }
 
-/// Apply a text transformation to a string-shaped value. A boolean or map is not textual, so the
-/// string filters leave it untouched and it keeps rendering as `true`/`false`.
+/// Whether interpolating `value` ends in a line end of its own, after which every template line end
+/// shows.
+pub(crate) fn ends_own_line(value: &Value) -> bool {
+    match value {
+        Value::Blocks { layout, .. } => layout.ending == BodyEnding::Line,
+        Value::List(items) => items
+            .iter()
+            .rev()
+            .find(|item| !stringify(item).is_empty())
+            .is_some_and(ends_own_line),
+        Value::Str(_) | Value::Map(_) | Value::Bool(_) => false,
+    }
+}
+
+/// A value's text: rendered blocks as they are, anything else as its bare string form.
+fn as_text(value: &Value) -> Value {
+    match value {
+        Value::Blocks { .. } => value.clone(),
+        other => Value::Str(stringify(other).into_owned()),
+    }
+}
+
+/// Apply a text transformation to a string-shaped value, keeping the layout of rendered blocks. A
+/// boolean or map is not textual, so the string filters leave it untouched and it keeps rendering as
+/// `true`/`false`.
 fn map_str(value: &Value, f: impl Fn(&str) -> String) -> Value {
     match value {
         Value::Bool(_) | Value::Map(_) => value.clone(),
+        Value::Blocks { text, layout } => Value::Blocks {
+            text: f(text),
+            layout: layout.clone(),
+        },
         other => Value::Str(f(&stringify(other))),
     }
 }
@@ -61,14 +89,14 @@ fn length(value: &Value) -> usize {
         Value::List(items) => items.len(),
         Value::Map(map) => map.len(),
         Value::Bool(_) => 0,
-        Value::Str(s) => s.chars().count(),
+        Value::Str(s) | Value::Blocks { text: s, .. } => s.chars().count(),
     }
 }
 
 fn reverse(value: &Value) -> Value {
     match value {
         Value::List(items) => Value::List(items.iter().rev().cloned().collect()),
-        Value::Str(s) => Value::Str(s.chars().rev().collect()),
+        Value::Str(s) | Value::Blocks { text: s, .. } => Value::Str(s.chars().rev().collect()),
         Value::Bool(_) | Value::Map(_) => value.clone(),
     }
 }
@@ -147,25 +175,20 @@ fn as_int(value: &Value) -> Option<i64> {
 }
 
 /// Single-letter cyclic numbering over the lowercase alphabet: `1`→`a` … `25`→`y`, with the cycle
-/// boundary (`0`, `26`, …) landing on the character just before `a`. Non-integer or negative values
-/// are left as their own text.
-fn alpha(value: &Value) -> String {
-    match as_int(value) {
-        Some(n) if n >= 0 => {
-            let offset = u8::try_from(n % 26).unwrap_or(0);
-            char::from(b'a' - 1 + offset).to_string()
-        }
-        _ => stringify(value).into_owned(),
-    }
+/// boundary (`0`, `26`, …) landing on the character just before `a`. `None` for a non-integer or
+/// negative value, which is left as its own text.
+fn alpha(value: &Value) -> Option<String> {
+    let n = as_int(value).filter(|n| *n >= 0)?;
+    let offset = u8::try_from(n % 26).unwrap_or(0);
+    Some(char::from(b'a' - 1 + offset).to_string())
 }
 
-/// Lowercase Roman numerals over their defined range `1..=3999`; `0` renders empty. A value outside
-/// that range (non-integer, negative, or `4000` and above) is left as its own text, since Roman
-/// numerals are undefined there and an unbounded input must not drive unbounded work.
-fn roman(value: &Value) -> String {
-    let Some(mut n) = as_int(value).filter(|n| (0..=3999).contains(n)) else {
-        return stringify(value).into_owned();
-    };
+/// Lowercase Roman numerals over their defined range `1..=3999`; `0` renders empty. `None` for a
+/// value outside that range (non-integer, negative, or `4000` and above), which is left as its own
+/// text, since Roman numerals are undefined there and an unbounded input must not drive unbounded
+/// work.
+fn roman(value: &Value) -> Option<String> {
+    let mut n = as_int(value).filter(|n| (0..=3999).contains(n))?;
     let mut out = String::new();
     for (amount, glyph) in [
         (1000, "m"),
@@ -187,7 +210,7 @@ fn roman(value: &Value) -> String {
             n -= amount;
         }
     }
-    out
+    Some(out)
 }
 
 /// Pad `content` into a `width`-wide field with the given alignment, framed by the border strings.

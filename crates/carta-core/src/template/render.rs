@@ -2,6 +2,7 @@
 //!
 //! An ASCII-space-only line prefix indents multiline values; other prefixes do not.
 //! Literal text stays verbatim. [`FLUSH_LINE`] removes its mark and leading indentation.
+//! [`Value::Blocks`] lay out against the template text around them as their layout says.
 
 use std::borrow::Cow;
 use std::cell::RefCell;
@@ -69,8 +70,6 @@ impl<'a> Partials<'a> {
 struct Sink {
     buf: String,
     absorb: Absorb,
-    /// The blank lines the `body` value opens with.
-    opening: BodyOpening,
     /// Whether a blank line is owed before the next text; line ends meanwhile vanish into it.
     pending: bool,
 }
@@ -87,6 +86,15 @@ enum Absorb {
 }
 
 impl Sink {
+    /// Append an interpolated value as its form and layout say.
+    fn push(&mut self, value: &Value) {
+        match value {
+            Value::Blocks { text, layout } => self.push_blocks(text, layout),
+            other if pipe::ends_own_line(other) => self.push_line_ended(&pipe::stringify(other)),
+            other => self.push_value(&pipe::stringify(other)),
+        }
+    }
+
     /// Append literal template text verbatim, save that a preceding value's trailing newline first
     /// swallows leading newlines of this text.
     fn push_literal(&mut self, text: &str) {
@@ -183,10 +191,9 @@ impl Sink {
         }
     }
 
-    /// Append the `body` value after the blank lines it opens with, ending it as the opening says.
-    fn push_body(&mut self, text: &str) {
-        let opening = std::mem::take(&mut self.opening);
-        if let Some(marks) = &opening.marked_line
+    /// Append rendered blocks after the blank lines they open with, ending them as `layout` says.
+    fn push_blocks(&mut self, text: &str, layout: &BodyOpening) {
+        if let Some(marks) = &layout.marked_line
             && self.shows_text()
         {
             self.end_line(1);
@@ -195,33 +202,28 @@ impl Sink {
                 self.buf.push('\n');
             }
         }
-        if opening.gap {
+        if layout.gap {
             if self.buf.ends_with('\n') {
                 self.buf.pop();
             }
             self.pending = true;
         }
         // Past the second, an empty line finds its blank line already shown.
-        for _ in 0..opening.empty_lines.min(2) {
+        for _ in 0..layout.empty_lines.min(2) {
             self.settle();
             self.pending = true;
         }
-        if opening.hard_lines > 0 {
+        if layout.hard_lines > 0 {
             self.settle();
-            self.buf.push_str(&"\n".repeat(opening.hard_lines));
+            self.buf.push_str(&"\n".repeat(layout.hard_lines));
             self.absorb = Absorb::None;
             // The text's own copies of these line ends vanish into the blank line after them.
             self.pending = true;
         }
         let content = text.trim_end_matches('\n');
-        match opening.ending {
+        match layout.ending {
             BodyEnding::Blank => self.push_value(text),
-            BodyEnding::Line => {
-                // Only the blank line closing every body goes; the body's own empty lines stay.
-                self.push_value(text.strip_suffix("\n\n").unwrap_or(content));
-                self.buf.push('\n');
-                self.absorb = Absorb::None;
-            }
+            BodyEnding::Line => self.push_line_ended(text),
             BodyEnding::Soft => {
                 if !content.is_empty() {
                     self.push_value(&format!("{content}\n\n"));
@@ -237,7 +239,16 @@ impl Sink {
                 }
             }
         }
-        self.opening = opening;
+    }
+
+    /// Append a value ending in a line end of its own, which absorbs no template line ends after it.
+    fn push_line_ended(&mut self, text: &str) {
+        // Line ends alone still show the blank line pending before them.
+        if text.bytes().all(|byte| byte == b'\n') {
+            self.settle();
+        }
+        self.push_value(text);
+        self.absorb = Absorb::None;
     }
 
     /// Drop the leading newlines of `text` while a blank line is pending, showing it once text
@@ -311,9 +322,9 @@ impl Template {
         Ok(sink.buf)
     }
 
-    /// Render the template as a standalone document whose `body` value opens with `opening` (see
-    /// [`BodyOpening`]). A final empty line is dropped, so a template whose last line interpolates
-    /// nothing ends early; a blank line still pending at the end only ends the last line.
+    /// Render the template as a standalone document. A final empty line is dropped, so a template
+    /// whose last line interpolates nothing ends early; a blank line still pending at the end only
+    /// ends the last line.
     ///
     /// # Errors
     /// As [`Template::render`].
@@ -321,13 +332,9 @@ impl Template {
         &self,
         context: &Value,
         resolve_partial: &dyn Fn(&str) -> Option<String>,
-        opening: BodyOpening,
     ) -> Result<String, TemplateError> {
         let partials = Partials::new(resolve_partial);
-        let mut sink = Sink {
-            opening,
-            ..Sink::default()
-        };
+        let mut sink = Sink::default();
         let mut scopes = Vec::new();
         render_nodes(&self.nodes, context, &mut scopes, &partials, 0, &mut sink)?;
         if sink.pending {
@@ -367,11 +374,7 @@ fn render_node<'a>(
         Node::Literal(text) => out.push_literal(text),
         Node::Var(expr) => {
             if let Some(value) = eval(expr, ctx, scopes) {
-                if expr.pipes.is_empty() && expr.path == ["body"] {
-                    out.push_body(&pipe::stringify(&value));
-                } else {
-                    out.push_value(&pipe::stringify(&value));
-                }
+                out.push(&value);
             } else if !expr.pipes.is_empty() {
                 // An absent path is an empty value whose pipes still apply: `$x/length$` gives `0`.
                 let mut value = Value::Str(String::new());

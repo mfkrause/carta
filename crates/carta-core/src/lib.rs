@@ -304,11 +304,11 @@ fn is_word_gap(ch: char) -> bool {
     matches!(ch, ' ' | '\t' | '\n' | '\r')
 }
 
-/// How a body meets the template text around it: the blank lines it opens with before its first
-/// line, which a template shows only between text (such a blank line separates text before it
-/// from text after it, swallowing the template's line ends in between, and only ends the current
-/// line when nothing follows), and how its last line ends. The default opens at the first line
-/// and ends in a blank line.
+/// How rendered blocks (a body, or a block metadata value) meet the template text around them: the
+/// blank lines they open with before their first line, which a template shows only between text
+/// (such a blank line separates text before it from text after it, swallowing the template's line
+/// ends in between, and only ends the current line when nothing follows), and how their last line
+/// ends. The default opens at the first line and ends in a blank line.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct BodyOpening {
     /// Whether blocks rendering nothing open the body, their blank line taking the place of one
@@ -334,7 +334,7 @@ pub enum BodyEnding {
     /// of the document drops.
     #[default]
     Blank,
-    /// The body's own line end: every template line end after it shows.
+    /// A line end of the text's own, which ends the text: every template line end after it shows.
     Line,
     /// A blank line that merges like [`BodyEnding::Blank`] but stays at the end of the document.
     Soft,
@@ -668,7 +668,7 @@ pub trait Writer {
     fn render_document(&self, document: &Document, options: &WriterOptions) -> Result<String>;
 
     /// Renders `document` as the body of a standalone document: the text [`Writer::write`] gives,
-    /// with the blank lines it opens with. The default opens at the first line.
+    /// with how it meets the template text around it. The default is [`BodyOpening::default`].
     ///
     /// # Errors
     /// As [`Writer::write`].
@@ -713,18 +713,19 @@ pub trait Writer {
             .to_string())
     }
 
-    /// Renders a block sequence for a metadata value as [`Writer::render_meta_blocks`] does, with
-    /// how its last line meets the template text after it: [`BodyEnding::Line`] for a value ending
-    /// in a line end of its own, else [`BodyEnding::Blank`] (the default).
+    /// Renders a block sequence as a metadata value of a standalone document: its text, with how it
+    /// meets the template text around it, or `None` when the blocks render nothing and leave the
+    /// value empty. The default renders as [`Writer::render_meta_blocks`] does.
     ///
     /// # Errors
     /// As [`Writer::render_meta_blocks`].
-    fn render_meta_blocks_ending(
+    fn write_meta_blocks(
         &self,
         blocks: &[Block],
         options: &WriterOptions,
-    ) -> Result<(String, BodyEnding)> {
-        Ok((self.render_meta_blocks(blocks, options)?, BodyEnding::Blank))
+    ) -> Result<Option<(String, BodyOpening)>> {
+        let text = self.render_meta_blocks(blocks, options)?;
+        Ok((!text.is_empty()).then(|| (text, BodyOpening::default())))
     }
 
     /// Renders a generated list-style table of contents.
@@ -770,12 +771,6 @@ pub trait Writer {
     /// contributes its inline text and any other block shape contributes nothing. The default `false`
     /// renders block metadata as blocks.
     fn flatten_block_metadata(&self) -> bool {
-        false
-    }
-
-    /// Whether block metadata rendering nothing still stands for a blank line, a value that is
-    /// set. The default `false` leaves such metadata empty and unset.
-    fn keeps_blank_meta_blocks(&self) -> bool {
         false
     }
 

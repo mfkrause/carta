@@ -515,10 +515,17 @@ fn newline_only_value_merges_with_the_newlines_before_it() {
     assert_eq!(render("a$blank$b\n", &ctx), "a\n\nb\n");
 }
 
-fn render_document(src: &str, body: &str, opening: crate::BodyOpening) -> String {
+fn blocks(text: &str, layout: crate::BodyOpening) -> Value {
+    Value::Blocks {
+        text: text.to_string(),
+        layout,
+    }
+}
+
+fn render_document(src: &str, body: &str, layout: crate::BodyOpening) -> String {
     Template::parse(src)
         .expect("template should parse")
-        .render_document(&map(&[("body", s(body))]), &no_partials, opening)
+        .render_document(&map(&[("body", blocks(body, layout))]), &no_partials)
         .expect("template should render")
 }
 
@@ -587,13 +594,10 @@ fn body_endings_meet_the_template_text_after_them() {
     };
     let line = || ending(BodyEnding::Line, 0);
     assert_eq!(
-        render_document("$body$\n\nB\n", "x\n\n", line()),
+        render_document("$body$\n\nB\n", "x\n", line()),
         "x\n\n\nB\n"
     );
-    assert_eq!(
-        render_document("[$body$]\n", "x\n\n\n", line()),
-        "[x\n\n]\n"
-    );
+    assert_eq!(render_document("[$body$]\n", "x\n\n", line()), "[x\n\n]\n");
     let soft = || ending(BodyEnding::Soft, 0);
     assert_eq!(render_document("$body$\n$x$\n", "x\n\n\n", soft()), "x\n\n");
     assert_eq!(
@@ -607,10 +611,10 @@ fn body_endings_meet_the_template_text_after_them() {
         "A\n\n\n\nB\n"
     );
     // An empty body leaves the line ends of the value before it absorbing the template's.
-    let ctx = map(&[("x", s("x\n\n")), ("body", s(""))]);
+    let ctx = map(&[("x", s("x\n\n")), ("body", blocks("", line_end()))]);
     let rendered = Template::parse("$x$\n$body$\n")
         .expect("template should parse")
-        .render_document(&ctx, &no_partials, line_end())
+        .render_document(&ctx, &no_partials)
         .expect("template should render");
     assert_eq!(rendered, "x\n");
     let hard = |count| ending(BodyEnding::Blank, count);
@@ -619,6 +623,28 @@ fn body_endings_meet_the_template_text_after_them() {
         render_document("A$body$B\n", "\nx\n\n", hard(1)),
         "A\n\nx\n\nB\n"
     );
+}
+
+#[test]
+fn blocks_keep_their_layout_under_any_name() {
+    let line = || crate::BodyOpening {
+        ending: crate::BodyEnding::Line,
+        ..crate::BodyOpening::default()
+    };
+    let ctx = map(&[
+        ("note", blocks("x\n", line())),
+        ("notes", Value::List(vec![blocks("x\n", line()), s("")])),
+    ]);
+    let partials = [("p", "$note$\nB")];
+    let expected = Ok("x\n\nB".to_owned());
+    assert_eq!(try_render_with("$p()$", &ctx, &partials), expected);
+    for source in [
+        "$for(note)$$it$$endfor$\n\nB\n",
+        "$note/uppercase$\n\nB\n",
+        "$notes$\n\nB\n",
+    ] {
+        assert_eq!(render(source, &ctx).to_lowercase(), "x\n\n\nb\n");
+    }
 }
 
 #[test]

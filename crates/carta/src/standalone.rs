@@ -9,8 +9,8 @@ use carta_ast::{
 use carta_core::sections::build_toc;
 use carta_core::template::{Template, Value};
 use carta_core::{
-    BodyEnding, BodyOpening, Extension, FLUSH_LINE, MathMethod, MetaVarStyle, Result, Slot,
-    TocStyle, Writer, WriterOptions, meta_string_inlines,
+    BodyEnding, BodyOpening, Extension, MathMethod, MetaVarStyle, Result, Slot, TocStyle, Writer,
+    WriterOptions, meta_string_inlines,
 };
 
 /// The deepest heading level a table of contents includes when no explicit depth is given.
@@ -52,7 +52,7 @@ pub(crate) fn merge_metadata(document: &mut Document, options: &WriterOptions) {
 pub(crate) fn render(
     writer: &dyn Writer,
     document: &Document,
-    (body, opening): (String, BodyOpening),
+    body: (String, BodyOpening),
     options: &WriterOptions,
     to_base: &str,
     toc_source: TocSource,
@@ -64,7 +64,7 @@ pub(crate) fn render(
         Some(text) => text.as_ref(),
         None => match writer.default_template() {
             Some(text) => text,
-            None => return Ok(body),
+            None => return Ok(body.0),
         },
     };
     let template = Template::parse(source)?;
@@ -85,7 +85,7 @@ pub(crate) fn render(
         .clone()
         .unwrap_or_else(|| to_base.to_owned());
     let resolve = move |name: &str| resolve_partial(dir.as_deref(), datadir.as_deref(), &ext, name);
-    Ok(template.render_document(&context, &resolve, opening)?)
+    Ok(template.render_document(&context, &resolve)?)
 }
 
 /// Assemble the template context: every metadata entry rendered through the target writer, the
@@ -93,15 +93,14 @@ pub(crate) fn render(
 fn build_context(
     document: &Document,
     writer: &dyn Writer,
-    mut body: String,
+    (body, layout): (String, BodyOpening),
     options: &WriterOptions,
     toc_source: TocSource,
     template: &Template,
     latex: bool,
 ) -> Result<Value> {
     let line_oriented = writer.body_ends_with_newline();
-    // Block metadata ends in two newlines, JSON in one; glyph-ending formats add neither.
-    let context_trailing = if line_oriented { "\n\n" } else { "" };
+    // JSON block metadata ends in one newline; glyph-ending formats add none.
     let json_trailing = if line_oriented { "\n" } else { "" };
 
     let mut context: BTreeMap<String, Value> = BTreeMap::new();
@@ -131,7 +130,7 @@ fn build_context(
             )?;
             (context_value, value_to_json(&json_value))
         } else {
-            meta_to_value_pair(value, writer, options, context_trailing, json_trailing)?
+            meta_to_value_pair(value, writer, options, line_oriented, json_trailing)?
         };
         meta_json.insert(key.to_string(), json);
         context.insert(key.to_string(), context_value);
@@ -140,10 +139,6 @@ fn build_context(
         "meta-json".to_owned(),
         Value::Str(serde_json::Value::Object(meta_json).to_string()),
     );
-    // A line-oriented body ends in a blank line, even when its blocks render nothing.
-    if line_oriented && (!body.is_empty() || !document.blocks.is_empty()) {
-        body.push_str("\n\n");
-    }
     insert_identity_vars(&mut context, document, writer, options, template)?;
     insert_output_vars(
         &mut context,
@@ -157,7 +152,9 @@ fn build_context(
     if latex {
         insert_book_class_vars(&mut context, document, options);
     }
-    context.insert("body".to_owned(), Value::Str(body));
+    // A line-oriented body is closed even when its blocks render nothing.
+    let closed = line_oriented && (!body.is_empty() || !document.blocks.is_empty());
+    context.insert("body".to_owned(), blocks_value(body, layout, closed));
     if let Some(block) = writer.title_block(document, options)? {
         context.insert("titleblock".to_owned(), Value::Str(block));
     }
@@ -209,7 +206,7 @@ fn insert_book_class_vars(
 
 fn contains_text(value: &Value, text: &str) -> bool {
     match value {
-        Value::Str(value) => value.contains(text),
+        Value::Str(value) | Value::Blocks { text: value, .. } => value.contains(text),
         Value::List(values) => values.iter().any(|value| contains_text(value, text)),
         Value::Map(values) => values.values().any(|value| contains_text(value, text)),
         Value::Bool(_) => false,
@@ -320,13 +317,13 @@ fn meta_to_value(
 
 /// Convert one metadata value to its template form and its `meta-json` form together, rendering
 /// each inline or block leaf through the target writer once. The two forms are identical except
-/// for the trailing appended to non-empty block-shaped content: `context_trailing` on the template
-/// side, `json_trailing` on the JSON side.
+/// for how block-shaped content ends: closed as [`blocks_value`] says when `line_oriented` on the
+/// template side, followed by `json_trailing` when not empty on the JSON side.
 fn meta_to_value_pair(
     value: &MetaValue,
     writer: &dyn Writer,
     options: &WriterOptions,
-    context_trailing: &str,
+    line_oriented: bool,
     json_trailing: &str,
 ) -> Result<(Value, serde_json::Value)> {
     Ok(match value {
@@ -345,34 +342,28 @@ fn meta_to_value_pair(
                 serde_json::Value::String(rendered),
             )
         }
-        MetaValue::MetaBlocks(blocks) => {
-            let (rendered, ending) = writer.render_meta_blocks_ending(blocks, options)?;
-            let mut json_form = rendered.clone();
-            let mut context_form = rendered;
-            if ending == BodyEnding::Line && !context_trailing.is_empty() {
-                // An empty last line keeps the value's own line end from merging with the
-                // template's line ends after it.
-                context_form.push('\n');
-                context_form.push(FLUSH_LINE);
-            } else if !context_form.is_empty()
-                || !blocks.is_empty() && writer.keeps_blank_meta_blocks()
-            {
-                context_form.push_str(context_trailing);
+        MetaValue::MetaBlocks(blocks) => match writer.write_meta_blocks(blocks, options)? {
+            Some((text, layout)) => {
+                let mut json_form = text.clone();
+                if !json_form.is_empty() {
+                    json_form.push_str(json_trailing);
+                }
+                (
+                    blocks_value(text, layout, line_oriented),
+                    serde_json::Value::String(json_form),
+                )
             }
-            if !json_form.is_empty() {
-                json_form.push_str(json_trailing);
-            }
-            (
-                Value::Str(context_form),
-                serde_json::Value::String(json_form),
-            )
-        }
+            None => (
+                Value::Str(String::new()),
+                serde_json::Value::String(String::new()),
+            ),
+        },
         MetaValue::MetaList(items) => {
             let mut context_items = Vec::with_capacity(items.len());
             let mut json_items = Vec::with_capacity(items.len());
             for item in items {
                 let (context_item, json_item) =
-                    meta_to_value_pair(item, writer, options, context_trailing, json_trailing)?;
+                    meta_to_value_pair(item, writer, options, line_oriented, json_trailing)?;
                 context_items.push(context_item);
                 json_items.push(json_item);
             }
@@ -386,7 +377,7 @@ fn meta_to_value_pair(
             let mut json_entries = serde_json::Map::new();
             for (key, item) in map {
                 let (context_item, json_item) =
-                    meta_to_value_pair(item, writer, options, context_trailing, json_trailing)?;
+                    meta_to_value_pair(item, writer, options, line_oriented, json_trailing)?;
                 context_entries.insert(key.to_string(), context_item);
                 json_entries.insert(key.to_string(), json_item);
             }
@@ -398,11 +389,24 @@ fn meta_to_value_pair(
     })
 }
 
+/// The template value of rendered blocks, `closed` the way a line-oriented writer separates blocks:
+/// with a blank line, or with only a line end under [`BodyEnding::Line`].
+fn blocks_value(mut text: String, layout: BodyOpening, closed: bool) -> Value {
+    if closed {
+        text.push_str(if layout.ending == BodyEnding::Line {
+            "\n"
+        } else {
+            "\n\n"
+        });
+    }
+    Value::Blocks { text, layout }
+}
+
 /// Encode a rendered metadata value as JSON for the `meta-json` variable: strings, booleans, lists,
 /// and keyed maps map to their JSON counterparts, with map keys in sorted order.
 fn value_to_json(value: &Value) -> serde_json::Value {
     match value {
-        Value::Str(text) => serde_json::Value::String(text.clone()),
+        Value::Str(text) | Value::Blocks { text, .. } => serde_json::Value::String(text.clone()),
         Value::Bool(flag) => serde_json::Value::Bool(*flag),
         Value::List(items) => serde_json::Value::Array(items.iter().map(value_to_json).collect()),
         Value::Map(map) => serde_json::Value::Object(

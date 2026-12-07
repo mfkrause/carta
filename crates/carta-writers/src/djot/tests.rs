@@ -645,9 +645,11 @@ fn a_metadata_value_with_notes_ends_on_its_own_line_end() {
     use carta_core::{BodyEnding, Writer, WriterOptions};
 
     let ending = |inlines| {
-        super::DjotWriter
-            .render_meta_blocks_ending(&[Block::Para(inlines)], &WriterOptions::default())
+        let (text, layout) = super::DjotWriter
+            .write_meta_blocks(&[Block::Para(inlines)], &WriterOptions::default())
             .unwrap_or_default()
+            .unwrap_or_default();
+        (text, layout.ending)
     };
     let noted = vec![
         Inline::Str("h".into()),
@@ -741,9 +743,11 @@ fn metadata_blocks_render_as_inside_a_container() {
     use carta_core::{BodyEnding, Writer, WriterOptions};
 
     let value = |blocks: Vec<Block>| {
-        super::DjotWriter
-            .render_meta_blocks_ending(&blocks, &WriterOptions::default())
+        let (text, layout) = super::DjotWriter
+            .write_meta_blocks(&blocks, &WriterOptions::default())
             .unwrap_or_default()
+            .unwrap_or_default();
+        (text, layout.ending)
     };
     // No blocks at all still end the line the value lands on.
     assert_eq!(value(vec![]), (String::new(), BodyEnding::Line));
