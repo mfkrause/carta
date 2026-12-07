@@ -4,6 +4,8 @@
 mod dimensions;
 mod fill;
 mod html_attr;
+#[cfg(feature = "html")]
+pub(crate) mod html_tokens;
 mod lists;
 #[cfg(any(feature = "odt", feature = "epub"))]
 mod metadata;
