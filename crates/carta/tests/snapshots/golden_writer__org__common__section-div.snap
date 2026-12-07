@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<<intro>>
+* Intro
+First section.
+
+<<details>>
+** Details
+Nested section.

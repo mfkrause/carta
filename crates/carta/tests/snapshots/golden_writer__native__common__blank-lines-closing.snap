@@ -1,0 +1,36 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para [ Str "a" ]
+, CodeBlock ( "" , [] , [] ) "x\n\n\n\n"
+, Para
+    [ Str "b"
+    , Note [ CodeBlock ( "" , [] , [] ) "n\n\n\n\n" ]
+    ]
+, BulletList
+    [ [ Plain [ Str "c" ]
+      , CodeBlock ( "" , [] , [] ) "y\n\n\n"
+      ]
+    , [ Plain [ Str "c" ] ]
+    ]
+, BlockQuote [ CodeBlock ( "" , [] , [] ) "q\n\n\n\n" ]
+, DefinitionList
+    [ ( [ Str "t" ]
+      , [ [ Para [ Str "d" ]
+          , CodeBlock ( "" , [] , [] ) "d\n\n\n\n"
+          ]
+        , [ Para [ Str "e" ] ]
+        ]
+      )
+    ]
+, Div
+    ( "" , [ "x" ] , [] )
+    [ Para [ Str "f" ]
+    , CodeBlock ( "" , [] , [] ) "v\n\n\n\n"
+    ]
+, RawBlock (Format "html") "<p>\n\nraw\n\n\n"
+, RawBlock (Format "markdown") "<i>md</i>\n\n\n\n"
+, Para [ Str "g" ]
+, CodeBlock ( "" , [] , [] ) "z\n\n\n\n"
+]

@@ -1,0 +1,30 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+:
+
+#+begin_quote
+a
+#+end_quote
+
+#+begin_quote
+b
+c
+#+end_quote
+
+- t ::  d
+
+- e
+
+  f
+
+g\\
+h
+
+-  term  ::  o
+
+  p
+
+| x |
+#+caption:  cap

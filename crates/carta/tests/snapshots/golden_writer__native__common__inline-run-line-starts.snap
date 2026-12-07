@@ -1,0 +1,38 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Header 1 ( "" , [] , [] ) [ LineBreak , Str "Options" ]
+, Para [ Str "Intro." ]
+, Header
+    2
+    ( "" , [] , [] )
+    [ Link
+        ( "" , [] , [] )
+        [ Str "site" ]
+        ( "https://example.org" , "" )
+    , Space
+    , Str "after"
+    ]
+, DefinitionList
+    [ ( [ LineBreak , Str "broken" ]
+      , [ [ Plain [ Str "first" ] ] ]
+      )
+    , ( [ Link
+            ( "" , [] , [] )
+            [ Str "home" ]
+            ( "https://example.org" , "" )
+        , Str ".rc"
+        ]
+      , [ [ Plain [ Str "second" ] ] ]
+      )
+    , ( [ Space , Str "padded" ]
+      , [ [ Plain [ Str "third" ] ] ]
+      )
+    ]
+, Para
+    [ Str "raw"
+    , LineBreak
+    , RawInline (Format "man") ".B bold"
+    ]
+]

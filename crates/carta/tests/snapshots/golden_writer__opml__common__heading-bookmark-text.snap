@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<outline text="“Q” a">
+  <outline text="‘“n”’">
+  </outline>
+  <outline text="&lt;span class=&quot;citation&quot; data-cites=&quot;key&quot;&gt;@key&lt;/span&gt;">
+  </outline>
+</outline>

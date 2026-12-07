@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  xay
+</para>
+<para>
+  x y z
+</para>
+<para>
+  x y z
+</para>
+<para>
+  b+
+</para>
+<para>
+  xb
+</para>
+<para>
+  d=
+</para>
+<para>
+  1😀
+</para>
+<para>
+  x (a)
+</para>

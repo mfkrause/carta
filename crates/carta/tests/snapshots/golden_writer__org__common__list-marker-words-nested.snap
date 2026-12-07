@@ -1,0 +1,26 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a b) d
+
+- /a / p) d
+
+- a
+
+  c. x
+
+- a iv) x ab. y
+
+- q
+
+  #+begin_quote
+  q #. z
+  #+end_quote
+
+- t :: a B. x
+
+- x_{ b) }
+- n[fn:1]
+
+[fn:1] a b) d

@@ -1,0 +1,134 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "BulletList",
+      "c": [
+        [
+          {
+            "t": "Plain",
+            "c": [
+              {
+                "t": "Str",
+                "c": "a"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "Plain",
+            "c": [
+              {
+                "t": "Str",
+                "c": "b"
+              },
+              {
+                "t": "Space"
+              },
+              {
+                "t": "Math",
+                "c": [
+                  {
+                    "t": "DisplayMath"
+                  },
+                  "x"
+                ]
+              },
+              {
+                "t": "Space"
+              },
+              {
+                "t": "Str",
+                "c": "c"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "Para",
+            "c": [
+              {
+                "t": "Str",
+                "c": "d"
+              },
+              {
+                "t": "Space"
+              },
+              {
+                "t": "Math",
+                "c": [
+                  {
+                    "t": "DisplayMath"
+                  },
+                  "y"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "Para",
+            "c": [
+              {
+                "t": "Str",
+                "c": "e"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "t": "DefinitionList",
+      "c": [
+        [
+          [
+            {
+              "t": "Str",
+              "c": "term"
+            }
+          ],
+          [
+            [
+              {
+                "t": "Para",
+                "c": [
+                  {
+                    "t": "Str",
+                    "c": "def"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Math",
+                    "c": [
+                      {
+                        "t": "DisplayMath"
+                      },
+                      "z"
+                    ]
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "f"
+                  }
+                ]
+              }
+            ]
+          ]
+        ]
+      ]
+    }
+  ]
+}

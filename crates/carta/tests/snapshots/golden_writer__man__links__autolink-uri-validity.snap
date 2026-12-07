@@ -1,0 +1,20 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+\c
+.MT x@y
+.ME \c
+\ a##b\(atc \c
+.MT x@y
+mailto:x\(aty
+.ME \c
+\ \c
+.UR MAILTO:x@y
+x\(aty
+.UE \c
+\ \c
+.UR HTTP://h/
+label
+.UE \c

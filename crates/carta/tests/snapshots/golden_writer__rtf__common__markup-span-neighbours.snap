@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 {\i a}  b\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\i a}-b x-{\i y}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\f1 a} {\f1 b}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\i a}cb {\i d}-\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\i a}{\super\chftn}{\*\footnote\chftn\~\plain\pard {\pard \ql \f0 \sa180 \li0 \fi0 n\par}
+} {\b s}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 -{\i a} {\i b}-\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 a\u8217's \u8220"b\u8221" c\u8212-d\u8230 ? ef\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 a {\b b}\u8217's {\i c} d\u8217's xy\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 a\u8211-{\f1 x}\u8211-b {\i y}\u8212-{\i z}\par}

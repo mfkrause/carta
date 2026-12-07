@@ -1,0 +1,84 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "Before."
+        }
+      ]
+    },
+    {
+      "t": "RawBlock",
+      "c": [
+        "html",
+        "<div class=note>"
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "Inside."
+        }
+      ]
+    },
+    {
+      "t": "RawBlock",
+      "c": [
+        "html",
+        "<p title='a &amp; b'>x &lt; y</p>\n</div>\n<section markdown=\"0\" hidden>"
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "Section."
+        }
+      ]
+    },
+    {
+      "t": "RawBlock",
+      "c": [
+        "html",
+        "<div><!-- comment -->"
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "Comment."
+        }
+      ]
+    },
+    {
+      "t": "RawBlock",
+      "c": [
+        "html",
+        "<br/>"
+      ]
+    },
+    {
+      "t": "Plain",
+      "c": [
+        {
+          "t": "Str",
+          "c": "After."
+        }
+      ]
+    }
+  ]
+}

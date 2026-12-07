@@ -1,0 +1,45 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x
+
+#figure(
+  align(center)[#table(
+    columns: 1,
+    align: (auto,),
+  )]
+  , caption: [cap one
+
+  ]
+  , kind: table
+  )
+
+y
+
+#figure(
+  align(center)[#table(
+    columns: 2,
+    align: (auto,auto,),
+    table.header(,),
+    table.hline(),
+  )]
+  , caption: [first
+
+  second
+
+  ]
+  , kind: table
+  )
+
+- d
+  #figure(
+    align(center)[#table(
+      columns: 1,
+      align: (auto,),
+    )]
+    , caption: [item cap]
+    , kind: table
+    )
+
+z

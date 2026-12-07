@@ -1,0 +1,42 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Header
+    1
+    ( "h|^`" , [] , [] )
+    [ Str "Heading"
+    , Space
+    , Link
+        ( "l|^`" , [] , [] )
+        [ Str "link" ]
+        ( "https://example.com" , "" )
+    , Space
+    , Image ( "" , [] , [] ) [] ( "pic.png" , "" )
+    ]
+, Para
+    [ Link ( "" , [] , [] ) [ Str "back" ] ( "#h|^`" , "" ) ]
+, Table
+    ( "t|^`" , [] , [] )
+    (Caption Nothing [ Plain [ Str "caption" ] ])
+    [ ( AlignDefault , ColWidthDefault ) ]
+    (TableHead ( "" , [] , [] ) [])
+    [ TableBody
+        ( "" , [] , [] )
+        (RowHeadColumns 0)
+        []
+        [ Row
+            ( "" , [] , [] )
+            [ Cell
+                ( "" , [] , [] )
+                AlignDefault
+                (RowSpan 1)
+                (ColSpan 1)
+                [ Plain [ Str "cell" ] ]
+            ]
+        ]
+    ]
+    (TableFoot ( "" , [] , [] ) [])
+, Div ( "d|^`" , [] , [] ) [ Para [ Str "div" ] ]
+, CodeBlock ( "c|^`" , [] , [] ) "code"
+]

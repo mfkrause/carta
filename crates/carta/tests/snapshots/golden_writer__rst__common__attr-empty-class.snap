@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.. container::
+
+   x
+
+.. container:: a 
+
+   y
+
+.. table:: w
+
+   +---+
+   | x |
+   +---+
+
+.. table:: v
+
+   +---+
+   | z |
+   +---+

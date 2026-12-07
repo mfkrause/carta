@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+== 
+
+- a
+
+(1) a
+
+-a
+
+{empty}a. b

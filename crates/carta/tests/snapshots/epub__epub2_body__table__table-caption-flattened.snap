@@ -1,0 +1,165 @@
+---
+source: crates/carta/tests/epub.rs
+expression: content
+---
+<!-- EPUB/nav.xhtml -->
+<div id="toc"><h1 id="toc-title">UNTITLED</h1><ol class="toc"><li id="toc-li-1"><a href="text/ch001.xhtml#section">UNTITLED</a></li></ol></div>
+<!-- EPUB/text/ch001.xhtml -->
+<div id="section" class="section level1 unnumbered">
+<h1 class="unnumbered"></h1>
+<div>
+<div class="table-caption" style="font-style: italic; margin-bottom: 0.4em; text-align: center">
+<p>Lead text </p>
+<ul>
+<li>one</li>
+<li>two</li>
+</ul>
+<h2>Heading <code>x|y</code></h2>
+<pre><code>block</code></pre>
+<dl>
+<dt>term</dt>
+<dd>
+def
+</dd>
+<dt>bare</dt>
+<dd>
+
+</dd>
+</dl>
+<hr />
+<table>
+<caption>ignored</caption>
+<thead>
+<tr>
+<th>h1</th>
+<th>h2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>c1
+c1b</td>
+<td>c2</td>
+</tr>
+<tr>
+<td>d1</td>
+<td>d2</td>
+</tr>
+</tbody>
+</table>
+<div class="float">
+figure
+<div class="figcaption">hidden</div>
+</div>
+<div class="line-block">l1<br />
+l2</div>
+<blockquote>
+<p>quoted</p>
+</blockquote>
+<ol style="list-style-type: decimal">
+<li><p>o1</p>
+<p>o2</p></li>
+</ol>
+tail
+</div>
+<table>
+<tbody>
+<tr>
+<td>a</td>
+</tr>
+</tbody>
+</table>
+</div>
+<table>
+<caption> </caption>
+<tbody>
+<tr>
+<td>a</td>
+</tr>
+</tbody>
+</table>
+<div>
+<div class="table-caption" style="font-style: italic; margin-bottom: 0.4em; text-align: center">
+<h1></h1>
+</div>
+<table>
+<tbody>
+<tr>
+<td>a</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div>
+<div class="table-caption" style="font-style: italic; margin-bottom: 0.4em; text-align: center">
+<hr />
+</div>
+<table>
+<tbody>
+<tr>
+<td>a</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div>
+<div class="table-caption" style="font-style: italic; margin-bottom: 0.4em; text-align: center">
+<div id="labelled">
+<h1>Labelled</h1>
+</div>
+</div>
+<table>
+<tbody>
+<tr>
+<td>a</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div>
+<div class="table-caption" style="font-style: italic; margin-bottom: 0.4em; text-align: center">
+<dl>
+<dt>only</dt>
+<dd>
+
+</dd>
+</dl>
+</div>
+<table>
+<tbody>
+<tr>
+<td>a</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- EPUB/text/title_page.xhtml -->
+<div class="titlepage"></div>
+<!-- EPUB/toc.ncx -->
+<?xml version="1.0" encoding="UTF-8"?>
+<ncx version="2005-1" xmlns="http://www.daisy.org/z3986/2005/ncx/">
+  <head>
+    <meta name="dtb:uid" content="urn:uuid:15c2b7d3-9a84-4610-a475-0ec2ce348e97" />
+    <meta name="dtb:depth" content="1" />
+    <meta name="dtb:totalPageCount" content="0" />
+    <meta name="dtb:maxPageNumber" content="0" />
+  </head>
+  <docTitle>
+    <text>UNTITLED</text>
+  </docTitle>
+  <navMap>
+    <navPoint id="navPoint-0">
+      <navLabel>
+        <text></text>
+      </navLabel>
+      <content src="text/title_page.xhtml" />
+    </navPoint>
+    <navPoint id="navPoint-1">
+      <navLabel>
+        <text></text>
+      </navLabel>
+      <content src="text/ch001.xhtml#section" />
+    </navPoint>
+  </navMap>
+</ncx>

@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+__a__[.c]## ## b
+
+__a__-b x-__y__
+
+`a` `b`
+
+__a__cb _d_-
+
+__a__footnote:[n] **s**
+
+-_a_ _b_-
+
+#a#’s “#b#” #c#—#d#… ##e####f##
+
+#a *b*#’s #_c_ d#’s x####y
+
+a–`x`–b _y_—latexmath:[$z$]

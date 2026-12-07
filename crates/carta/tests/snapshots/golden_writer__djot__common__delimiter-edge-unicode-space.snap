@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x_ y_z *y * ^　^ ' ' "a " x~ n~y {= a=} {_	a_} {*a *}

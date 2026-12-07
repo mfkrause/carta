@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+** nested
+* loose after an attribute block
+
+Rule.
+
+** nested
+* loose after a comment block
+
+Rule.
+
+* {anchor:heading}
+h1. {anchor:}heading
+* tight after a heading section
+
+Rule.
+
+* 
+* {panel:wrapper=1}
+** first list{panel}
+{panel:wrapper=1}
+** second list{panel}
+{panel:wrapper=1}
+** third list{panel}

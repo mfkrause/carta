@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[cols=",",]
+|===
+|a _x_ |a b ^^
+
+| _++\++t_ )
+|link:t  ps://x .y/a_b_{.c}_c[t  ps://x .y/a++_++b++_{++.c}++_++c]
+|===

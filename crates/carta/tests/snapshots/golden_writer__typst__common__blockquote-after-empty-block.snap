@@ -1,0 +1,53 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x
+
+- a
+
+#quote(block: true)[
+q
+]
+
+end
+
+```
+c
+
+
+```
+
+#quote(block: true)[
+r
+]
+
+last
+
+p
+
+- #quote(block: true)[
+  q
+  ]
+
+p
+
+- 
+
+  #quote(block: true)[
+  r
+  ]
+
+p
+
++ #quote(block: true)[
+  s
+  ]
+
+p
+
+/ t: #block[
+#quote(block: true)[
+u
+]
+]

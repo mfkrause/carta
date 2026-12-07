@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+* {blank}
+* {blank}
++
+[[i]]
+== h
+
+[[h]]
+== h
+
+* {blank}
+
+* ++[++X++]++
++
+[[j]]
+== g
+
+link:#j[g]
+
+::
+::
+  [[k]]
+  == d e
+
+link:#k[d e]

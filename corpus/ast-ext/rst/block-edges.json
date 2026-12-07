@@ -1,0 +1,215 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "LineBreak"
+        },
+        {
+          "t": "Str",
+          "c": "-"
+        }
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "LineBreak"
+        },
+        {
+          "t": "LineBreak"
+        },
+        {
+          "t": "Str",
+          "c": "after"
+        },
+        {
+          "t": "LineBreak"
+        },
+        {
+          "t": "LineBreak"
+        }
+      ]
+    },
+    {
+      "t": "BlockQuote",
+      "c": [
+        {
+          "t": "Header",
+          "c": [
+            2,
+            [
+              "",
+              [],
+              []
+            ],
+            [
+              {
+                "t": "Str",
+                "c": "first"
+              },
+              {
+                "t": "LineBreak"
+              },
+              {
+                "t": "Str",
+                "c": "second"
+              }
+            ]
+          ]
+        },
+        {
+          "t": "Header",
+          "c": [
+            3,
+            [
+              "named",
+              [],
+              []
+            ],
+            [
+              {
+                "t": "LineBreak"
+              },
+              {
+                "t": "Str",
+                "c": "opening"
+              },
+              {
+                "t": "Space"
+              },
+              {
+                "t": "Str",
+                "c": "break"
+              }
+            ]
+          ]
+        },
+        {
+          "t": "Header",
+          "c": [
+            4,
+            [
+              "",
+              [],
+              []
+            ],
+            [
+              {
+                "t": "Str",
+                "c": "a"
+              },
+              {
+                "t": "Space"
+              },
+              {
+                "t": "Str",
+                "c": "rubric"
+              },
+              {
+                "t": "Space"
+              },
+              {
+                "t": "Str",
+                "c": "long"
+              },
+              {
+                "t": "Space"
+              },
+              {
+                "t": "Str",
+                "c": "enough"
+              },
+              {
+                "t": "Space"
+              },
+              {
+                "t": "Str",
+                "c": "to"
+              },
+              {
+                "t": "Space"
+              },
+              {
+                "t": "Str",
+                "c": "wrap"
+              },
+              {
+                "t": "Space"
+              },
+              {
+                "t": "Str",
+                "c": "past"
+              },
+              {
+                "t": "Space"
+              },
+              {
+                "t": "Str",
+                "c": "the"
+              },
+              {
+                "t": "Space"
+              },
+              {
+                "t": "Str",
+                "c": "fill"
+              },
+              {
+                "t": "Space"
+              },
+              {
+                "t": "Str",
+                "c": "column"
+              },
+              {
+                "t": "Space"
+              },
+              {
+                "t": "Str",
+                "c": "of"
+              },
+              {
+                "t": "Space"
+              },
+              {
+                "t": "Str",
+                "c": "seventy-two"
+              },
+              {
+                "t": "Space"
+              },
+              {
+                "t": "Str",
+                "c": "characters"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "t": "RawBlock",
+      "c": [
+        "tex",
+        "\\macro{value}"
+      ]
+    },
+    {
+      "t": "RawBlock",
+      "c": [
+        "HTML",
+        "<b>bold</b>"
+      ]
+    }
+  ]
+}

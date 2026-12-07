@@ -10,6 +10,8 @@ use carta_ast::{
 };
 use carta_core::container::xml::escape_attribute;
 
+use crate::common::trim_surrounding_space;
+
 use super::helpers::{
     anchor_name, attr_value, collect_caption_runs, column_letter, custom_style, inlines_are_empty,
     is_block_math, is_opendocument, is_tight, table_column_count, trim_flanking_spacing,
@@ -59,7 +61,7 @@ impl Builder<'_> {
         match block {
             Block::Plain(inlines) if inlines.is_empty() && fixed.is_none() => {}
             Block::Para(inlines) | Block::Plain(inlines) => self.paragraph_like(inlines, fixed),
-            Block::LineBlock(lines) => self.line_block_like(lines, fixed),
+            Block::LineBlock(lines) => self.line_block_like(lines),
             Block::Div(attr, inner) => self.div(attr, inner),
             Block::RawBlock(..) | Block::Figure(..) => self.block_other(block, fixed),
             other => {
@@ -72,7 +74,13 @@ impl Builder<'_> {
 
     /// A paragraph node: styled with the flowing first/body distinction, or with an imposed style.
     fn paragraph_like(&mut self, inlines: &[Inline], fixed: Option<&str>) {
-        if inlines.iter().any(is_block_math) {
+        // A paragraph of display math alone keeps an imposed style; text beside it splits it.
+        let math_alone = || {
+            inlines
+                .split(is_block_math)
+                .all(|text| inlines_are_empty(trim_flanking_spacing(text)))
+        };
+        if inlines.iter().any(is_block_math) && (fixed.is_none() || !math_alone()) {
             self.paragraphs_split_on_block_math(inlines);
             return;
         }
@@ -136,15 +144,13 @@ impl Builder<'_> {
         }
     }
 
-    /// A line block: one paragraph whose source line divisions become hard breaks.
-    fn line_block_like(&mut self, lines: &[Vec<Inline>], fixed: Option<&str>) {
+    /// A line block: one paragraph in the flowing body styles, whatever style its container imposes,
+    /// whose source line divisions become hard breaks.
+    fn line_block_like(&mut self, lines: &[Vec<Inline>]) {
         if !self.keep_empty && lines.len() <= 1 && lines.iter().all(Vec::is_empty) {
             return;
         }
-        let style = match fixed {
-            Some(style) => style,
-            None => self.flowing_style(),
-        };
+        let style = self.flowing_style();
         self.body.push_str("<text:p text:style-name=\"");
         self.body.push_str(style);
         self.body.push_str("\">");
@@ -232,7 +238,7 @@ impl Builder<'_> {
                 }
             }
             Block::Para(inlines) | Block::Plain(inlines) => self.paragraph_like(inlines, None),
-            Block::LineBlock(lines) => self.line_block_like(lines, None),
+            Block::LineBlock(lines) => self.line_block_like(lines),
             Block::Div(attr, inner) => self.div(attr, inner),
         }
     }
@@ -409,11 +415,16 @@ impl Builder<'_> {
 
     fn caption(&mut self, kind: CaptionKind, identifier: &str, runs: &[Cow<'_, [Inline]>]) {
         self.caption_start(kind, identifier);
+        let joined = runs.len() > 1;
         for (index, inlines) in runs.iter().enumerate() {
             if index > 0 {
                 self.body.push_str("<text:line-break />");
             }
-            self.inlines(inlines);
+            self.inlines(if joined {
+                trim_surrounding_space(inlines)
+            } else {
+                inlines
+            });
         }
         self.body.push_str("</text:p>");
     }
@@ -458,6 +469,13 @@ impl Builder<'_> {
     }
 
     fn table(&mut self, table: &Table) {
+        // Without column specs the widest row sets the column count, which the layout would erase.
+        let table = if table.col_specs.is_empty() {
+            std::borrow::Cow::Borrowed(table)
+        } else {
+            crate::common::normalized_table(table)
+        };
+        let table = &*table;
         if !table.caption.long.is_empty() {
             let mut runs = Vec::new();
             collect_caption_runs(&table.caption.long, &mut runs);

@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a \_b
+
+a\_ 
+
+a \_ b
+
+y \_ z
+
+A \* star
+
+b\* \*
+
+c	+d +　e f \[g
+
+h
+*i*
+
+Wow![1] a\_[2]b \_[3]*c*
+
+[1] x
+
+[2] y
+
+[3] z

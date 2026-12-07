@@ -1,0 +1,18 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+& \\
+\midrule\noalign{}
+\endhead
+a \emph{ x} & a b \textsuperscript{ } \\
+\emph{ \textbackslash t} ) &
+\url{t\%20\%20ps://x\%20.y/a_b_\%7B.c\%7D_c} \\
+\bottomrule\noalign{}
+\end{longtable}
+}
+\end{frame}

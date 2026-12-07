@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+Symbols and escapes: \f[I]x\f[R] ≤ \f[I]y\f[R] ∈ ℝ50%#1.
+.PP
+Fences and scripts:
+$\(rsleft( {a,b} \(rsright)\(rsleft\(rslbrack {c;d} \(rsright\(rsrbrack\(rsmathfrak{p}\(ha{2}a_{1}\(ha{2}\(rssqrt{b + c}\(rssqrt[3]{d}$.
+.PP
+Accents and limits: $\(rshat{v}\(rssum\(rslimits_{i = 1}\(ha{n}i_{2}$.
+.PP
+.RS
+$$\(rsleft( \(rsfrac{p}{q} \(rsright) = \(rsbegin{bmatrix}
+1 & 0 \(rs\(rs
+0 & 1
+\(rsend{bmatrix}$$
+.RE
+.PP
+.RS
+~3~^4^\f[I]F\f[R]~1~^2^
+.RE

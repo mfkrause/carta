@@ -636,7 +636,7 @@ impl InlineParser<'_> {
             .get(start..self.pos)
             .map(str::to_owned)
             .unwrap_or_default();
-        self.push_str(&literal);
+        self.push_atom(&literal);
     }
 
     /// The start of the first maximal run of exactly `len` backticks at or after `from`, or `None`
@@ -765,7 +765,7 @@ impl InlineParser<'_> {
     pub(super) fn entity(&mut self) {
         if let Some((decoded, next)) = scan_entity(self.text, self.pos) {
             self.pos = next;
-            self.push_str(&decoded);
+            self.push_atom(&decoded);
         } else {
             self.pos += 1;
             self.push_text('&');
@@ -868,7 +868,7 @@ impl InlineParser<'_> {
         } else {
             fold_dash_run_thirds(len)
         };
-        self.push_str(&out);
+        self.push_atom(&out);
     }
 
     /// Fold ellipses and bind recognized Markdown abbreviations to the next word.

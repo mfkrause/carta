@@ -22,15 +22,15 @@ rustdoc-args = ["--cfg", "docsrs"]
 workspace = true
 
 [features]
-default = ["html", "json", "plain", "latex", "native", "commonmark", "markdown", "gfm", "rst", "mediawiki", "typst", "dokuwiki", "jira", "asciidoc", "man", "opml", "org", "beamer", "revealjs", "ipynb", "epub", "docx", "odt", "highlight", "rtf", "docbook"]
-html = ["carta-core/xml"]
+default = ["html", "json", "plain", "latex", "native", "commonmark", "markdown", "gfm", "rst", "mediawiki", "typst", "dokuwiki", "jira", "asciidoc", "man", "opml", "org", "beamer", "revealjs", "ipynb", "epub", "docx", "odt", "highlight", "rtf", "docbook", "djot"]
+html = ["carta-core/xml", "dep:unicode-general-category"]
 # Syntax highlighting for code blocks in the writers that colorize them (HTML family, LaTeX, DOCX, ODT).
 highlight = ["dep:carta-highlight", "carta-core/highlight"]
 # The layout of the body depends on whether a template will wrap it.
 docbook = ["dep:carta-highlight", "carta-core/template"]
 epub = ["html", "carta-core/container"]
 docx = ["carta-core/container"]
-odt = ["carta-core/container"]
+odt = ["carta-core/container", "dep:unicode-general-category"]
 json = ["carta-ast/serde", "carta-core/serde"]
 plain = []
 latex = []
@@ -38,14 +38,15 @@ native = []
 commonmark = ["html"]
 markdown = ["html"]
 gfm = ["html"]
-rst = []
+rst = ["dep:unicode-general-category"]
 rtf = []
 mediawiki = []
-typst = []
+typst = ["dep:unicode-ident"]
 dokuwiki = []
 jira = []
-asciidoc = []
-man = []
+asciidoc = ["dep:unicode-general-category"]
+djot = []
+man = ["dep:unicode-general-category"]
 org = []
 ipynb = ["markdown"]
 opml = ["markdown"]
@@ -59,6 +60,8 @@ carta-core = { workspace = true }
 carta-highlight = { workspace = true, optional = true }
 # Grow the stack during serialization to support deeply nested trees.
 stacker = { workspace = true }
+unicode-general-category = { workspace = true, optional = true }
+unicode-ident = { workspace = true, optional = true }
 
 [build-dependencies]
 serde_json = { workspace = true }

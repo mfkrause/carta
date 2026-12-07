@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+* Slides
+:PROPERTIES:
+:CUSTOM_ID: slides
+:END:
+intro
+
+<<outer>>
+*** Outer
+
+*** Sibling
+x
+
+<<deeper>>
+*** Deeper
+
+**** Child
+y

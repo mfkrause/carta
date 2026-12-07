@@ -1,0 +1,13 @@
+> - [ ] task
+>   : term
+>
+>     ::: note
+>     | a | b |
+>     |:--|--:|
+>     ^ caption
+>     :::
+
+[^n]: note with [ref][] and `code`{=html}
+
+[ref]: /url
+{#id .c}

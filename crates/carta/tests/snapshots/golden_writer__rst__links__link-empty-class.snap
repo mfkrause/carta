@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+`a <u>`__ `b <v>`__ |i|
+
+.. |i| image:: p.png
+   :class:

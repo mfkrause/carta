@@ -1,0 +1,84 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}l@{}}
+\toprule\noalign{}
+ \\
+\midrule\noalign{}
+\endhead
+x \\
+ \\
+ \\
+y \\
+\bottomrule\noalign{}
+\end{longtable}
+}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}l@{}}
+\toprule\noalign{}
+ \\
+\midrule\noalign{}
+\endhead
+y \\
+\bottomrule\noalign{}
+\end{longtable}
+}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}l@{}}
+\toprule\noalign{}
+ \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\end{longtable}
+}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}r@{}}
+\toprule\noalign{}
+xxxx \\
+\midrule\noalign{}
+\endhead
+ \\
+y \\
+\bottomrule\noalign{}
+\end{longtable}
+}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 0\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+x
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+a \\
+ \\
+ \\
+b \\
+ \\
+\bottomrule\noalign{}
+\end{longtable}
+}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 0\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+ \\
+y \\
+\bottomrule\noalign{}
+\end{longtable}
+}
+\end{frame}

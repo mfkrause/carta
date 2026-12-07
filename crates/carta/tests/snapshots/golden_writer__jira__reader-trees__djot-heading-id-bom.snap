@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{anchor:Mark}
+
+h1. {anchor:}Mark
+{anchor:Mark-1}
+
+h1. {anchor:}Mark
+[Mark|#Mark-1] and [Mark|#Mark-1] reach the second heading.
+
+{anchor:sec}
+
+h1. {anchor:}
+{anchor:sec-1}
+
+h1. {anchor:}
+{anchor:sec-2}
+
+h1. {anchor:}\!
+[#sec-1] and [#sec-1] reach an empty heading, [\!|#sec-2] the last one.

@@ -1,0 +1,66 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+| a |
+#+caption: second, which replaces the first
+
+| b |
+#+caption: replaces both lines
+
+| j |
+#+caption: second {indented} continues it - and an indented marker\\
+even after a blank line
+
+- 
+  | k |
+  #+caption: second
+
+  #+begin_quote
+  a block at the caption's column ends it
+  #+end_quote
+
+- tight item
+
+- 
+  | l |
+  #+caption: second
+
+  <<a-heading-too>>
+  * a heading too
+
+- tight item
+
+| c |
+#+caption: kept ^ indented past the mark, stays text
+
+Text.
+
+- 
+  | d |
+  #+caption: replaces it from the left
+
+- 
+  | e |
+  #+caption: kept ^ indented past the mark
+
+#+begin_quote
+| f |
+#+caption: replaces the quote
+#+end_quote
+
+| g |
+#+caption: item\\
+^ a new paragraph in the caption
+
+#+begin_src 
+code
+#+end_src
+
+#+begin_quote
+| h |
+#+caption: first ^ lazy text of the quote
+#+end_quote
+
+| i |
+#+caption: last

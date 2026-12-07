@@ -1,0 +1,104 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<informaltable>
+  <tgroup cols="2">
+    <colspec align="left" />
+    <colspec align="left" />
+    <thead>
+      <row>
+        <entry>
+          head
+        </entry>
+        <entry>
+          h
+        </entry>
+      </row>
+    </thead>
+    <tbody>
+      <row>
+        <entry>
+          body
+        </entry>
+        <entry>
+          b
+        </entry>
+      </row>
+      <row>
+        <entry>
+          A row whose first cell holds enough words to wrap well past
+          the fill column.
+        </entry>
+        <entry>
+          w
+        </entry>
+      </row>
+      <row>
+        <entry>
+          body
+        </entry>
+        <entry>
+          b
+        </entry>
+      </row>
+      <row>
+        <entry>
+          foot
+        </entry>
+        <entry>
+          f
+        </entry>
+      </row>
+    </tbody>
+  </tgroup>
+</informaltable>
+<informaltable>
+  <tgroup cols="2">
+    <colspec align="left" />
+    <colspec align="left" />
+    <tbody>
+      <row>
+        <entry>
+          Sixty-nine columns of text leave no room at all for one more
+          cell so.
+        </entry>
+        <entry>
+          t
+        </entry>
+      </row>
+      <row>
+        <entry>
+          body
+        </entry>
+        <entry>
+          b
+        </entry>
+      </row>
+    </tbody>
+  </tgroup>
+</informaltable>
+<informaltable>
+  <tgroup cols="2">
+    <colspec align="left" />
+    <colspec align="left" />
+    <tbody>
+      <row>
+        <entry>
+          body
+        </entry>
+        <entry>
+          b
+        </entry>
+      </row>
+      <row>
+        <entry>
+          xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+        </entry>
+        <entry>
+          t
+        </entry>
+      </row>
+    </tbody>
+  </tgroup>
+</informaltable>

@@ -17,7 +17,7 @@ carta - Document converter
 
 ## Synopsis
 
-**carta** \[**-f**\|**--from**\] \[**--file-scope**\] \[**-t**\|**--to**\] \[**--pdf-engine**\] \[**--pdf-engine-opt**\] \[**-o**\|**--output**\] \[**--extract-media**\] \[**--resource-path**\] \[**--embed-resources**\] \[**--self-contained**\] \[**--sandbox**\] \[**-s**\|**--standalone**\] \[**--template**\] \[**-V**\|**--variable**\] \[**--variable-json**\] \[**--wrap**\] \[**--columns**\] \[**--ascii**\] \[**--tab-stop**\] \[**-p**\|**--preserve-tabs**\] \[**--top-level-division**\] \[**--shift-heading-level-by**\] \[**-N**\|**--number-sections**\] \[**--toc**\] \[**--toc-depth**\] \[**--mathjax**\] \[**--katex**\] \[**--mathml**\] \[**--webtex**\] \[**-M**\|**--metadata**\] \[**--metadata-file**\] \[**-F**\|**--filter**\] \[**--data-dir**\] \[**-c**\|**--css**\] \[**--epub-cover-image**\] \[**--epub-embed-font**\] \[**--epub-metadata**\] \[**--epub-subdirectory**\] \[**--split-level**\] \[**--reference-doc**\] \[**--highlight-style**\] \[**--no-highlight**\] \[**--syntax-highlighting**\] \[**--syntax-definition**\] \[**--list-highlight-languages**\] \[**--list-highlight-styles**\] \[**--print-highlight-style**\] \[**--list-input-formats**\] \[**--list-output-formats**\] \[**--list-extensions**\] \[**-D**\|**--print-default-template**\] \[**--version**\] \[**-d**\|**--defaults**\] \[**-h**\|**--help**\] \[*INPUT*\]
+**carta** \[**-f**\|**--from**\] \[**--file-scope**\] \[**-t**\|**--to**\] \[**--pdf-engine**\] \[**--pdf-engine-opt**\] \[**-o**\|**--output**\] \[**--extract-media**\] \[**--resource-path**\] \[**--embed-resources**\] \[**--self-contained**\] \[**--sandbox**\] \[**-s**\|**--standalone**\] \[**--template**\] \[**-V**\|**--variable**\] \[**--variable-json**\] \[**--wrap**\] \[**--columns**\] \[**--ascii**\] \[**--tab-stop**\] \[**-p**\|**--preserve-tabs**\] \[**--top-level-division**\] \[**--section-divs**\] \[**--shift-heading-level-by**\] \[**-N**\|**--number-sections**\] \[**--number-offset**\] \[**--toc**\] \[**--toc-depth**\] \[**--mathjax**\] \[**--katex**\] \[**--mathml**\] \[**--webtex**\] \[**-M**\|**--metadata**\] \[**--metadata-file**\] \[**-F**\|**--filter**\] \[**--data-dir**\] \[**-c**\|**--css**\] \[**--epub-cover-image**\] \[**--epub-embed-font**\] \[**--epub-metadata**\] \[**--epub-subdirectory**\] \[**--split-level**\] \[**--reference-doc**\] \[**--highlight-style**\] \[**--no-highlight**\] \[**--syntax-highlighting**\] \[**--syntax-definition**\] \[**--list-highlight-languages**\] \[**--list-highlight-styles**\] \[**--print-highlight-style**\] \[**--list-input-formats**\] \[**--list-output-formats**\] \[**--list-extensions**\] \[**-D**\|**--print-default-template**\] \[**--version**\] \[**-d**\|**--defaults**\] \[**-h**\|**--help**\] \[*INPUT*\]
 
 ## Description
 
@@ -122,7 +122,7 @@ Accept the ASCII flag for ODT output, which preserves Unicode text\
 - false
 
 **--tab-stop** *\<N\>*  
-Column grid a tab in the input advances to (default 4)
+Spaces per tab: the column grid a tab in the input advances to, and the indent unit of list markers, code, and notes in markdown and plain output (default 4)
 
 **-p**, **--preserve-tabs**\[=*\<PRESERVE_TABS\>*\] \[default: false\]  
 Leave tabs as written in the input\
@@ -137,6 +137,16 @@ Leave tabs as written in the input\
 **--top-level-division** *\<default\|section\|chapter\|part\>* \[default: default\]  
 Open the document's top heading level with this division, in a format whose sectioning hierarchy is named
 
+**--section-divs**\[=*\<SECTION_DIVS\>*\] \[default: false\]  
+Wrap each heading and the content under it in a section element, in HTML output\
+
+\
+*Possible values:*
+
+- true
+
+- false
+
 **--shift-heading-level-by** *\<N\>*  
 Shift every heading level by this amount, promoting a heading past the top level into the document's title and one past that into a paragraph
 
@@ -149,6 +159,9 @@ Number section headings (`1`, `1.1`, …)\
 - true
 
 - false
+
+**--number-offset** *\<N\[,N...\]\>*  
+Start the section counters at these values, one per heading level from level 1, in HTML output. Implies `--number-sections`
 
 **--toc**\[=*\<TOC\>*\] \[default: false\]  
 Include an automatically generated table of contents in the standalone output\

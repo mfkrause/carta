@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+##b##c__x__
+
+a__y__**z**
+
+ab__x__ a1**x** éb__x__
+
+ab[.c]##x## ab##x##
+
+a)_x_ **a**$_x_

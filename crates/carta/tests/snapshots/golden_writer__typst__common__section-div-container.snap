@@ -1,0 +1,40 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#horizontalrule
+
+== Intro
+<intro>
+first
+
+== Outer
+<outer>
+#block[
+== Inner
+<inner>
+boxed
+
+]
+== One
+<group>
+x
+
+#horizontalrule
+
+y
+
+== Two
+<two>
+z
+
+= Part
+<part>
+
+#horizontalrule
+
+lead
+
+== Sub
+<sub>
+body

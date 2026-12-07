@@ -1,0 +1,5 @@
+A _quiet_ word and a *loud* one.
+
+_nested *strong* inside_ and *strong _with_ emphasis*.
+
+snake_case_name stays plain, but {_this_} is explicit.

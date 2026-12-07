@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}{Intro}
+\protect\phantomsection\label{intro}
+First section.
+
+\begin{block}{Details}
+\protect\phantomsection\label{details}
+Nested section.
+\end{block}
+\end{frame}

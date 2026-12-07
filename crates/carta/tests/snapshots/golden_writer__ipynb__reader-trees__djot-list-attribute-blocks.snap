@@ -1,0 +1,43 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "- - nested\n",
+    "\n",
+    "- loose after an attribute block\n",
+    "\n",
+    "Rule.\n",
+    "\n",
+    "- - nested\n",
+    "\n",
+    "- loose after a comment block\n",
+    "\n",
+    "Rule.\n",
+    "\n",
+    "- # heading\n",
+    "\n",
+    "- tight after a heading section\n",
+    "\n",
+    "Rule.\n",
+    "\n",
+    "- \n",
+    "\n",
+    "- - first list\n",
+    "\n",
+    "  - second list\n",
+    "\n",
+    "  - third list"
+   ],
+   "id": "c6d3d2bb-5658-4cb7-a758-99a825765506"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

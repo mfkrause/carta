@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.SH 
+\-\ a
+.PP
+(1)\ a
+.PP
+\-a
+.PP
+a.
+b

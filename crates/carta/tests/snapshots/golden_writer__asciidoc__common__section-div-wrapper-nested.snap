@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+== Top
+
+t
+
+____
+===== h
+
+p
+____
+
+____
+a
+
+==== g
+
+f
+____
+
+n[multiblock footnote omitted]

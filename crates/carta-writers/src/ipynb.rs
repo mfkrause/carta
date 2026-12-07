@@ -11,7 +11,8 @@ use carta_ast::{Attr, Block, Document, Format, Inline, MetaValue, Text, to_plain
 use carta_core::media::base64_encode_mime;
 use carta_core::{Error, Extension, Extensions, MediaBag, Result, Writer, WriterOptions};
 
-use crate::markdown::MarkdownWriter;
+use crate::common::{DEFAULT_TAB_STOP, FILL_COLUMN};
+use crate::markdown::{MarkdownConfig, render_blocks};
 
 /// The markdown dialect a notebook's cells are written in when the caller selects no extensions:
 /// the constructs a notebook's markdown cells render natively.
@@ -110,7 +111,7 @@ fn markdown_cell(
 ) -> Result<Json> {
     let mut blocks = blocks.to_vec();
     let attachments = reattach_media(&mut blocks, &options.media)?;
-    let source = render_cell_markdown(&blocks, options)?;
+    let source = render_cell_markdown(&blocks, options);
     let id = next_id(&attr.id, &source, counter);
     let mut fields = vec![
         ("cell_type".to_owned(), Json::Str("markdown".to_owned())),
@@ -219,7 +220,10 @@ fn raw_cell(attr: &Attr, content: &[Block], counter: &mut usize) -> Json {
     for block in content {
         if let Block::RawBlock(Format(format), text) = block {
             source = text.to_string();
-            metadata.push(("raw_mimetype".to_owned(), Json::Str(format_to_mime(format))));
+            // A notebook's own raw cell carries no mime type.
+            if format != "ipynb" {
+                metadata.push(("raw_mimetype".to_owned(), Json::Str(format_to_mime(format))));
+            }
             break;
         }
     }
@@ -436,19 +440,18 @@ fn meta_blocks_text(blocks: &[Block]) -> String {
 
 /// Renders a cell's blocks through the markdown engine, dropping trailing whitespace so the final
 /// source line ends with its text.
-fn render_cell_markdown(blocks: &[Block], options: &WriterOptions) -> Result<String> {
-    let mut cell_options = options.clone();
-    cell_options.extensions = if options.extensions.is_empty() {
+fn render_cell_markdown(blocks: &[Block], options: &WriterOptions) -> String {
+    let extensions = if options.extensions.is_empty() {
         CELL_MARKDOWN_EXTENSIONS
     } else {
         options.extensions
     };
-    let document = Document {
-        blocks: blocks.to_vec(),
-        ..Document::default()
-    };
-    let rendered = MarkdownWriter.write(&document, &cell_options)?;
-    Ok(rendered.trim_end().to_owned())
+    render_blocks(
+        blocks,
+        MarkdownConfig::notebook(extensions, options.tab_stop.unwrap_or(DEFAULT_TAB_STOP)),
+        options.columns.unwrap_or(FILL_COLUMN),
+        options.wrap,
+    )
 }
 
 /// Splits text into the `source`-style line array: each line keeps its trailing newline, and a
@@ -472,15 +475,18 @@ fn attribute_value<'a>(attr: &'a Attr, key: &str) -> Option<&'a str> {
         .map(|(_, value)| value.as_str())
 }
 
-/// Maps a raw-passthrough format to its mime type. An unrecognized format is used verbatim.
+/// Maps a raw-passthrough format (in any letter case) to its mime type. An unrecognized format is
+/// used verbatim.
 fn format_to_mime(format: &str) -> String {
-    match format {
-        "html" | "html5" | "html4" | "revealjs" => "text/html",
+    match format.to_ascii_lowercase().as_str() {
+        "html" | "html5" | "html4" | "revealjs" | "s5" | "slidy" | "slideous" | "dzslides" => {
+            "text/html"
+        }
         "latex" => "text/latex",
         "markdown" => "text/markdown",
         "rst" => "text/restructuredtext",
         "asciidoc" => "text/asciidoc",
-        other => other,
+        _ => format,
     }
     .to_owned()
 }

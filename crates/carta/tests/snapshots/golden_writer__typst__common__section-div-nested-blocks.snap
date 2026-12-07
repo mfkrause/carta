@@ -1,0 +1,25 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+- = Listed
+  <listed>
+  item
+
+- = Bare
+  <bare>
+
+#quote(block: true)[
+= Quoted
+<quoted>
+inside
+]
+
+/ term: #block[
+= Defined
+<defined>
+meaning
+]
+
+noted#footnote[= Noted
+<noted>]

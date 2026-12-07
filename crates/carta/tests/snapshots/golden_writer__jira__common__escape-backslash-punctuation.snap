@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+&bsol;\* a\#b a&bsol;\!b a\.b &bsol;’ a&bsol;&bsol;b x\`a` a&bsol;\_b &bsol;a end&bsol;

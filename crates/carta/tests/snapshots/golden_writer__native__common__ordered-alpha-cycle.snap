@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ OrderedList
+    ( 25 , LowerAlpha , Period )
+    [ [ Plain [ Str "y" ] ]
+    , [ Plain [ Str "z" ] ]
+    , [ Plain [ Str "past" ] ]
+    , [ Plain [ Str "b" ] ]
+    ]
+, OrderedList
+    ( 52 , UpperAlpha , OneParen )
+    [ [ Plain [ Str "Z" ] ] , [ Plain [ Str "A" ] ] ]
+, OrderedList
+    ( 0 , LowerAlpha , TwoParens )
+    [ [ Plain [ Str "zero" ] ] , [ Plain [ Str "next" ] ] ]
+, OrderedList
+    ( -2 , UpperAlpha , Period )
+    [ [ Plain [ Str "negative" ] ] ]
+]

@@ -1,0 +1,25 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="nobreak">
+  <title>no break</title>
+  <para>
+    See <link linkend="nobreak">no break</link>, <inlinemediaobject>
+      <imageobject>
+        <imagedata fileref="#nobreak" />
+      </imageobject>
+      <textobject>
+        <phrase>no break</phrase>
+      </textobject>
+    </inlinemediaobject> and
+    <link linkend="nobreak"><emphasis role="strong">no break</emphasis></link>.
+  </para>
+</section>
+<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="x-nobreak">
+  <title>x no break</title>
+  <para>
+    Also <link linkend="x-nobreak">x no break</link>, but not
+    <link xlink:href="">no break</link>.
+  </para>
+</section>

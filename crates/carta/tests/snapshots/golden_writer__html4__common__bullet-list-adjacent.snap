@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<ul>
+<li>one</li>
+<li>two</li>
+</ul>
+<ul>
+<li>three</li>
+</ul>
+<ul>
+<li>four
+<ul>
+<li>nested</li>
+</ul></li>
+</ul>
+<p>break</p>
+<ul>
+<li>five</li>
+</ul>
+<ol style="list-style-type: decimal">
+<li>six</li>
+</ol>
+<ul>
+<li>seven</li>
+</ul>

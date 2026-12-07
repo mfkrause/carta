@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<blockquote>
+<p>q</p>
+<h2 id="quoted">Quoted</h2>
+<p>i</p>
+</blockquote>

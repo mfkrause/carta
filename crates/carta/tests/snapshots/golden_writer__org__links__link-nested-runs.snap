@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[[file:u][x[[file:v][a]]y]]
+
+[[file:u][x[[file:v][a]][[file:w][b]]y]]
+
+[[file:u][x [[file:v][a]]y [[file:w][b]] z]]
+
+[[file:u][[[a:b]]x]]
+
+[[file:u][x=c=[[file:v][a]]=d=y]]

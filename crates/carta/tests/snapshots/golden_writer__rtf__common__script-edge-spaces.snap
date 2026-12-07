@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 x {\super  y } z\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 x {\sub  1 } z\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 x {\super  } z\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 x {\super  a b c} z\par}

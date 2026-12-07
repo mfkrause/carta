@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.SH \(lqquoted\(rq heading
+see \(lqquoted\(rq abc

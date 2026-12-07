@@ -33,6 +33,7 @@ const CASES: &[(&str, &str)] = &[
     ("common", "para-wrap"),
     ("common", "soft-break"),
     ("table", "table-long-cell"),
+    ("table", "table-cell-soft-break"),
 ];
 
 #[test]

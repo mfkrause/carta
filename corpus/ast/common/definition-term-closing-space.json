@@ -1,0 +1,154 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "DefinitionList",
+      "c": [
+        [
+          [
+            {
+              "t": "Str",
+              "c": "term"
+            },
+            {
+              "t": "Space"
+            }
+          ],
+          [
+            [
+              {
+                "t": "Plain",
+                "c": [
+                  {
+                    "t": "Str",
+                    "c": "plain"
+                  }
+                ]
+              }
+            ]
+          ]
+        ],
+        [
+          [
+            {
+              "t": "Str",
+              "c": "broken"
+            },
+            {
+              "t": "LineBreak"
+            }
+          ],
+          [
+            [
+              {
+                "t": "Para",
+                "c": [
+                  {
+                    "t": "Str",
+                    "c": "para"
+                  }
+                ]
+              }
+            ]
+          ]
+        ],
+        [
+          [
+            {
+              "t": "Str",
+              "c": "empty"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Emph",
+              "c": []
+            }
+          ],
+          [
+            [
+              {
+                "t": "Plain",
+                "c": [
+                  {
+                    "t": "Str",
+                    "c": "leading"
+                  }
+                ]
+              }
+            ]
+          ]
+        ],
+        [
+          [
+            {
+              "t": "Space"
+            }
+          ],
+          [
+            [
+              {
+                "t": "Plain",
+                "c": [
+                  {
+                    "t": "Str",
+                    "c": "spaced"
+                  }
+                ]
+              }
+            ]
+          ]
+        ],
+        [
+          [
+            {
+              "t": "Str",
+              "c": "soft"
+            },
+            {
+              "t": "SoftBreak"
+            }
+          ],
+          [
+            [
+              {
+                "t": "Plain",
+                "c": [
+                  {
+                    "t": "Str",
+                    "c": "two"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "words"
+                  }
+                ]
+              }
+            ],
+            [
+              {
+                "t": "Plain",
+                "c": [
+                  {
+                    "t": "Str",
+                    "c": "more"
+                  }
+                ]
+              }
+            ]
+          ]
+        ]
+      ]
+    }
+  ]
+}

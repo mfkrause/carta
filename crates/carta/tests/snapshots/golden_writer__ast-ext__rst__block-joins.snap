@@ -1,0 +1,62 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Notes [1]_ open [2]_ apart [3]_. [4]_ [5]_
+
+- 
+
+  item after empty
+
+- next
+
+raw
+follows raw
+
+spaced
+
+after blank
+
+fenced
+..
+
+   quote after raw
+
+plain
+
+after empty para
+
+term lead
+
+term
+   definition
+
+::
+
+   code
+
+after code
+
+.. [1]
+
+   - listed
+   - note
+
+.. [2]
+
+   .. container:: aside
+
+      boxed
+
+   tail
+
+.. [3]
+
+   after empty
+
+.. [4]
+
+      - quoted
+
+.. [5]
+      inline

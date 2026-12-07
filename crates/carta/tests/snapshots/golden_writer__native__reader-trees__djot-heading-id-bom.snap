@@ -1,0 +1,60 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Div
+    ( "Mark" , [ "section" ] , [] )
+    [ Header 1 ( "" , [] , [] ) [ Str "Mark" ] ]
+, Div
+    ( "Mark-1" , [ "section" ] , [] )
+    [ Header 1 ( "" , [] , [] ) [ Str "Mark" ]
+    , Para
+        [ Link ( "" , [] , [] ) [ Str "Mark" ] ( "#Mark-1" , "" )
+        , Space
+        , Str "and"
+        , Space
+        , Link ( "" , [] , [] ) [ Str "Mark" ] ( "#Mark-1" , "" )
+        , Space
+        , Str "reach"
+        , Space
+        , Str "the"
+        , Space
+        , Str "second"
+        , Space
+        , Str "heading."
+        ]
+    ]
+, Div
+    ( "sec" , [ "section" ] , [] )
+    [ Header 1 ( "" , [] , [] ) [] ]
+, Div
+    ( "sec-1" , [ "section" ] , [] )
+    [ Header 1 ( "" , [] , [] ) [] ]
+, Div
+    ( "sec-2" , [ "section" ] , [] )
+    [ Header 1 ( "" , [] , [] ) [ Str "!" ]
+    , Para
+        [ Link ( "" , [] , [] ) [] ( "#sec-1" , "" )
+        , Space
+        , Str "and"
+        , Space
+        , Link ( "" , [] , [] ) [] ( "#sec-1" , "" )
+        , Space
+        , Str "reach"
+        , Space
+        , Str "an"
+        , Space
+        , Str "empty"
+        , Space
+        , Str "heading,"
+        , Space
+        , Link ( "" , [] , [] ) [ Str "!" ] ( "#sec-2" , "" )
+        , Space
+        , Str "the"
+        , Space
+        , Str "last"
+        , Space
+        , Str "one."
+        ]
+    ]
+]

@@ -1,0 +1,70 @@
+---
+source: crates/carta/tests/epub.rs
+expression: content
+---
+<!-- EPUB/nav.xhtml -->
+<nav epub:type="toc" role="doc-toc" id="toc"><h1 id="toc-title">UNTITLED</h1><ol class="toc"><li id="toc-li-1"><a href="text/ch001.xhtml#slides">Slides</a><ol class="toc"><li id="toc-li-2"><a href="text/ch001.xhtml#deeper">Deeper</a></li></ol></li></ol></nav>
+<nav epub:type="landmarks" id="landmarks" hidden="hidden">
+  <ol>
+    <li>
+      <a href="text/title_page.xhtml" epub:type="titlepage">Title Page</a>
+    </li>
+  </ol>
+</nav>
+<!-- EPUB/text/ch001.xhtml -->
+<section id="slides" class="level1">
+<h1>Slides</h1>
+<p>intro</p>
+<section id="outer">
+<section id="outer-1" class="level3">
+<h3>Outer</h3>
+</section>
+<section id="sibling" class="level3">
+<h3>Sibling</h3>
+<p>x</p>
+</section>
+</section>
+<section id="deeper" class="level3">
+<h3>Deeper</h3>
+<section id="child" class="level4">
+<h4>Child</h4>
+<p>y</p>
+</section>
+</section>
+</section>
+<!-- EPUB/text/title_page.xhtml -->
+<section epub:type="titlepage" class="titlepage">
+</section>
+<!-- EPUB/toc.ncx -->
+<?xml version="1.0" encoding="UTF-8"?>
+<ncx version="2005-1" xmlns="http://www.daisy.org/z3986/2005/ncx/">
+  <head>
+    <meta name="dtb:uid" content="urn:uuid:27b36fda-bc36-aa9c-a3c0-2ccd28c23957" />
+    <meta name="dtb:depth" content="1" />
+    <meta name="dtb:totalPageCount" content="0" />
+    <meta name="dtb:maxPageNumber" content="0" />
+  </head>
+  <docTitle>
+    <text>UNTITLED</text>
+  </docTitle>
+  <navMap>
+    <navPoint id="navPoint-0">
+      <navLabel>
+        <text></text>
+      </navLabel>
+      <content src="text/title_page.xhtml" />
+    </navPoint>
+    <navPoint id="navPoint-1">
+      <navLabel>
+        <text>Slides</text>
+      </navLabel>
+      <content src="text/ch001.xhtml#slides" />
+      <navPoint id="navPoint-2">
+        <navLabel>
+          <text>Deeper</text>
+        </navLabel>
+        <content src="text/ch001.xhtml#deeper" />
+      </navPoint>
+    </navPoint>
+  </navMap>
+</ncx>

@@ -1,0 +1,18 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<itemizedlist spacing="compact">
+  <listitem>
+    <para>
+      <emphasis>x</emphasis><superscript>2</superscript>
+    </para>
+  </listitem>
+  <listitem>
+    <para>
+      b
+    </para>
+  </listitem>
+</itemizedlist>
+lead <emphasis>z</emphasis>
+next

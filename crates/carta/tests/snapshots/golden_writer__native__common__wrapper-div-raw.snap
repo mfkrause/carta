@@ -1,0 +1,16 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para [ Str "before" ]
+, Div
+    ( "rule" , [] , [ ( "wrapper" , "1" ) ] )
+    [ RawBlock (Format "html") "<hr>" ]
+, Div
+    ( "page"
+    , [ "break" ]
+    , [ ( "wrapper" , "1" ) , ( "k" , "v" ) ]
+    )
+    [ RawBlock (Format "latex") "\\newpage" ]
+, Para [ Str "after" ]
+]

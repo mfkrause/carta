@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}{Mark}
+\protect\phantomsection\label{Mark}
+\end{frame}
+
+\begin{frame}{Mark}
+\protect\phantomsection\label{Mark-1}
+\hyperlink{Mark-1}{Mark} and \hyperlink{Mark-1}{Mark} reach the second
+heading.
+\end{frame}
+
+\begin{frame}{}
+\protect\phantomsection\label{sec}
+\end{frame}
+
+\begin{frame}{}
+\protect\phantomsection\label{sec-1}
+\end{frame}
+
+\begin{frame}{!}
+\protect\phantomsection\label{sec-2}
+\hyperlink{sec-1}{} and \hyperlink{sec-1}{} reach an empty heading,
+\hyperlink{sec-2}{!} the last one.
+\end{frame}

@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\protect\phantomsection\label{outer}
+\section{Inner}\label{inner}
+
+body
+
+\section{Next}\label{next}
+
+more

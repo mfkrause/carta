@@ -1,0 +1,15 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+_^a^_
+
+*~a~* and _b ^a^ c_
+
+x _^^_ y _b^a x^c_
+
+https://example.com[ ^a^ ] https://example.org[b ^a^ c]
+
+x [smallcaps]#small# y
+
+x ^^n^^ y _b[smallcaps]#s#c_ _b [line-through]#s# c_

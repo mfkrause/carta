@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+😀\textbf{a} {{]}}€ ·\emph{punct} {1}\textless{}{❌} x\$\textbf{dollar}
+\emph{one}\emph{two}\emph{three}

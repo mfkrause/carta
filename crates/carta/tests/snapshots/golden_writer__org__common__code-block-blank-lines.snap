@@ -1,0 +1,57 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#+begin_src x
+
+#+end_src
+
+a
+
+#+begin_example
+
+
+leading
+#+end_example
+
+* h
+:PROPERTIES:
+:CUSTOM_ID: h
+:END:
+#+begin_example
+
+after heading
+#+end_example
+
+#+begin_example
+
+in div
+#+end_example
+
+- item
+
+#+begin_example
+
+after list
+#+end_example
+
+- tight
+  #+begin_example
+
+
+  in item
+  #+end_example
+
+#+begin_example
+inner
+
+blank
+
+#+end_example
+
+#+begin_src x
+trailing
+
+#+end_src
+
+end

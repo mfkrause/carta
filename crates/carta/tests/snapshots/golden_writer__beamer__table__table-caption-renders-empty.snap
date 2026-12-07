@@ -1,0 +1,41 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}[fragile]
+\begin{longtable}[]{@{}l@{}}
+\caption{\protect\texttt{}}\label{a}\tabularnewline
+\toprule\noalign{}
+\endfirsthead
+\endhead
+x \\
+\bottomrule\noalign{}
+\end{longtable}
+
+\begin{longtable}[]{@{}l@{}}
+\caption{\protect\texttt{}}\label{b}\tabularnewline
+\toprule\noalign{}
+\endfirsthead
+\endhead
+x \\
+\bottomrule\noalign{}
+\end{longtable}
+
+\begin{longtable}[]{@{}l@{}}
+\caption{\emph{}}\label{d}\tabularnewline
+\toprule\noalign{}
+\endfirsthead
+\endhead
+x \\
+\bottomrule\noalign{}
+\end{longtable}
+
+\begin{longtable}[]{@{}l@{}}
+\caption{\protect\texttt{}}\tabularnewline
+\toprule\noalign{}
+\endfirsthead
+\endhead
+x \\
+\bottomrule\noalign{}
+\end{longtable}
+\end{frame}

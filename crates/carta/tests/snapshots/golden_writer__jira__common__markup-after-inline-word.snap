@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+bc{_}x{_}
+
+a{_}y{_}*z*
+
+ab{_}x{_} a1{*}x{*} éb{_}x{_}
+
+abx abx
+
+a){_}x{_} *a*${_}x{_}

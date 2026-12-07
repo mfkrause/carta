@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "|         |                                                         |\n",
+    "|---------|---------------------------------------------------------|\n",
+    "| a *x*   | a b <sup>\\ </sup>                                       |\n",
+    "|  *\\t* ) | <a href=\"t  ps://x .y/a_b_{.c}_c\" class=\"uri\">t  ps://x \n",
+    "           .y/a_b_{.c}_c</a>                                        |"
+   ],
+   "id": "03a42c76-d053-4cdd-901e-eaf794fd3134"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

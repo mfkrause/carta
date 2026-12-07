@@ -1,0 +1,61 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<itemizedlist spacing="compact">
+  <listitem>
+    <para>
+      one
+    </para>
+  </listitem>
+  <listitem>
+    <para>
+      two
+    </para>
+  </listitem>
+</itemizedlist>
+<itemizedlist spacing="compact">
+  <listitem>
+    <para>
+      three
+    </para>
+  </listitem>
+</itemizedlist>
+<itemizedlist spacing="compact">
+  <listitem>
+    <para>
+      four
+    </para>
+    <itemizedlist spacing="compact">
+      <listitem>
+        <para>
+          nested
+        </para>
+      </listitem>
+    </itemizedlist>
+  </listitem>
+</itemizedlist>
+<para>
+  break
+</para>
+<itemizedlist spacing="compact">
+  <listitem>
+    <para>
+      five
+    </para>
+  </listitem>
+</itemizedlist>
+<orderedlist numeration="arabic" spacing="compact">
+  <listitem>
+    <para>
+      six
+    </para>
+  </listitem>
+</orderedlist>
+<itemizedlist spacing="compact">
+  <listitem>
+    <para>
+      seven
+    </para>
+  </listitem>
+</itemizedlist>

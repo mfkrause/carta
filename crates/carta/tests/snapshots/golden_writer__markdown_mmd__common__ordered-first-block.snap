@@ -1,0 +1,29 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+1.  > quoted
+
+    after
+
+2.      code
+
+    more
+
+3.  
+
+    ------------------------------------------------------------------------
+
+4.  <div data-markdown="1">
+
+    x
+
+    y
+
+    </div>
+
+    z
+
+5.  text
+
+    > nested

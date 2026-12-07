@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+| a |
+#+caption: second
+
+Text after the replaced caption.
+
+- 
+  | b |
+  #+caption: second
+
+  item text
+
+- tight item
+
+#+begin_quote
+| c |
+#+caption: second
+
+quoted text
+#+end_quote

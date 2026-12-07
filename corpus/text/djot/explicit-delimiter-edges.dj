@@ -1,0 +1,29 @@
+A [_{_](u) link and [_x{_] text.
+
+B _{_{} attribute.
+
+C ~^{~^ and _*x{_*a* closers.
+
+D _{=x{_=} and {+_x{_+} edits.
+
+E _x{___ run.
+
+F _x{__ y run.
+
+G ~^{~~^ and _x{___} runs.
+
+H {_}a_} and {={=} closers.
+
+I _{_}_ and {_}{.c}_} failures.
+
+J _x{__a_ and _x{__a_} after an explicit opener.
+
+K _a {_b c_ and *x{**a skip.
+
+L _x{_ y_ and x{__ y_} keep the opener.
+
+M _x{_+} y_ and x{___} keep it too.
+
+N {=a {==} y=} edit.
+
+O _x {__a_{.c} and *a {**]{.d}a*{.f} drop it.

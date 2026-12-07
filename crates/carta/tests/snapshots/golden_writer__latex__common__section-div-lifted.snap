@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\subsection{Top}\label{top}
+
+\subsubsection{Slide}\label{slide}
+
+lead
+
+\protect\phantomsection\label{mid}
+\paragraph{Mid}
+
+body
+
+\paragraph{Lifted}\label{lifted}
+
+tail
+
+\begin{quote}
+\mbox{}%
+\subparagraph{Quoted}\label{quoted}
+
+Deep
+
+inside
+\end{quote}

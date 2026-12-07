@@ -1,0 +1,81 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Span
+        ( "" , [ "\246" ] , [ ( "wrapper" , "1" ) ] ) [ Str "Word" ]
+    , Space
+    , Str "and"
+    , Space
+    , Span
+        ( "\1078" , [] , [ ( "wrapper" , "1" ) ] ) [ Str "word" ]
+    , Str "."
+    ]
+, Div
+    ( "" , [ "gr\246\223e" ] , [ ( "wrapper" , "1" ) ] )
+    [ Para
+        [ Str "Paragraph"
+        , Space
+        , Str "with"
+        , Space
+        , Str "a"
+        , Space
+        , Str "non-ASCII"
+        , Space
+        , Str "class."
+        ]
+    ]
+, Para
+    [ Str "A"
+    , Space
+    , Link ( "" , [] , [] ) [ Str "link" ] ( "u" , "" )
+    , Str "{\252=v}"
+    , Space
+    , Str "and"
+    , Space
+    , Str "word{k=\252}"
+    , Space
+    , Str "keep"
+    , Space
+    , Str "their"
+    , Space
+    , Str "text."
+    ]
+, Para [ Str "{\252=v}" ]
+, Para
+    [ Str "Paragraph"
+    , Space
+    , Str "after"
+    , Space
+    , Str "an"
+    , Space
+    , Str "attribute"
+    , Space
+    , Str "with"
+    , Space
+    , Str "a"
+    , Space
+    , Str "non-ASCII"
+    , Space
+    , Str "key."
+    ]
+, Para
+    [ Str "A"
+    , Space
+    , Str "quoted"
+    , Space
+    , Span
+        ( "" , [] , [ ( "wrapper" , "1" ) , ( "k" , "\252" ) ] )
+        [ Str "word" ]
+    , Space
+    , Str "value"
+    , Space
+    , Str "is"
+    , Space
+    , Str "valid."
+    ]
+, Div
+    ( "gr\246\223e" , [ "section" ] , [] )
+    [ Header 1 ( "" , [] , [] ) [ Str "Gr\246\223e" ] ]
+]

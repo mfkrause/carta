@@ -1,0 +1,33 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "x<span class=\"mark\">a</span>y\n",
+    "\n",
+    "x <span class=\"mark\"> y </span> z\n",
+    "\n",
+    "x<span class=\"mark\"> y </span>z\n",
+    "\n",
+    "b<span class=\"mark\">+</span>\n",
+    "\n",
+    "<span class=\"mark\">x</span>b\n",
+    "\n",
+    "<span class=\"mark\">d</span>=\n",
+    "\n",
+    "1<span class=\"mark\">😀</span>\n",
+    "\n",
+    "x (<span class=\"mark\">a</span>)"
+   ],
+   "id": "01f633a8-f69a-4a11-b1a2-86eba023811a"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

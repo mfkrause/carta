@@ -1,0 +1,44 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+- <div id="listed" class="section" data-markdown="1">
+
+  # Listed
+
+  item
+
+  </div>
+
+- <div id="bare" class="section" data-markdown="1">
+
+  # Bare
+
+  </div>
+
+> <div id="quoted" class="section" data-markdown="1">
+>
+> # Quoted
+>
+> inside
+>
+> </div>
+
+term
+
+: <div id="defined" class="section" data-markdown="1">
+
+  # Defined
+
+  meaning
+
+  </div>
+
+noted[^1]
+
+[^1]:
+    <div id="noted" class="section" data-markdown="1">
+
+    # Noted
+
+    </div>

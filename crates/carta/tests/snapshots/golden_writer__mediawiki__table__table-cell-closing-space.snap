@@ -1,0 +1,31 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{| class="wikitable"
+|-
+! head
+|-
+|  
+|-
+| x 
+|}
+
+{| class="wikitable"
+|-
+! style="text-align: left;"| a
+! style="text-align: right;"| b
+! style="text-align: center;"| c
+|-
+| style="text-align: left;"| x
+| style="text-align: right;"| wide
+| style="text-align: center;"| y
+|-
+| style="text-align: left;"| x
+| style="text-align: right;"| z
+| style="text-align: center;"| q 
+|-
+| style="text-align: left;"| x
+| style="text-align: right;"| z
+| style="text-align: center;"| lit 
+|}

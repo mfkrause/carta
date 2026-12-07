@@ -1,0 +1,87 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Table
+    ( "" , [] , [] )
+    (Caption Nothing [ Para [ Str "second" ] ])
+    [ ( AlignDefault , ColWidthDefault ) ]
+    (TableHead ( "" , [] , [] ) [ Row ( "" , [] , [] ) [] ])
+    [ TableBody
+        ( "" , [] , [] )
+        (RowHeadColumns 0)
+        []
+        [ Row
+            ( "" , [] , [] )
+            [ Cell
+                ( "" , [] , [] )
+                AlignDefault
+                (RowSpan 1)
+                (ColSpan 1)
+                [ Para [ Str "a" ] ]
+            ]
+        ]
+    ]
+    (TableFoot ( "" , [] , [] ) [])
+, Para
+    [ Str "Text"
+    , Space
+    , Str "after"
+    , Space
+    , Str "the"
+    , Space
+    , Str "replaced"
+    , Space
+    , Str "caption."
+    ]
+, BulletList
+    [ [ Table
+          ( "" , [] , [] )
+          (Caption Nothing [ Para [ Str "second" ] ])
+          [ ( AlignDefault , ColWidthDefault ) ]
+          (TableHead ( "" , [] , [] ) [ Row ( "" , [] , [] ) [] ])
+          [ TableBody
+              ( "" , [] , [] )
+              (RowHeadColumns 0)
+              []
+              [ Row
+                  ( "" , [] , [] )
+                  [ Cell
+                      ( "" , [] , [] )
+                      AlignDefault
+                      (RowSpan 1)
+                      (ColSpan 1)
+                      [ Para [ Str "b" ] ]
+                  ]
+              ]
+          ]
+          (TableFoot ( "" , [] , [] ) [])
+      , Plain [ Str "item" , Space , Str "text" ]
+      ]
+    , [ Plain [ Str "tight" , Space , Str "item" ] ]
+    ]
+, BlockQuote
+    [ Table
+        ( "" , [] , [] )
+        (Caption Nothing [ Para [ Str "second" ] ])
+        [ ( AlignDefault , ColWidthDefault ) ]
+        (TableHead ( "" , [] , [] ) [ Row ( "" , [] , [] ) [] ])
+        [ TableBody
+            ( "" , [] , [] )
+            (RowHeadColumns 0)
+            []
+            [ Row
+                ( "" , [] , [] )
+                [ Cell
+                    ( "" , [] , [] )
+                    AlignDefault
+                    (RowSpan 1)
+                    (ColSpan 1)
+                    [ Para [ Str "c" ] ]
+                ]
+            ]
+        ]
+        (TableFoot ( "" , [] , [] ) [])
+    , Para [ Str "quoted" , Space , Str "text" ]
+    ]
+]

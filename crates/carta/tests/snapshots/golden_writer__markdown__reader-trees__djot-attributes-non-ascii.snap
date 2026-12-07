@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[Word]{.ö wrapper="1"} and [word]{#ж wrapper="1"}.
+
+::: {.größe wrapper="1"}
+Paragraph with a non-ASCII class.
+:::
+
+A [link](u){ü=v} and word{k=ü} keep their text.
+
+{ü=v}
+
+Paragraph after an attribute with a non-ASCII key.
+
+A quoted [word]{wrapper="1" k="ü"} value is valid.
+
+::: {#größe .section}
+# Größe
+:::

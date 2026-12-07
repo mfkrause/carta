@@ -1,0 +1,25 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{.table}
+- 
+
+- + | Inner | Right |
+    |:------|------:|
+    | Next  |  Last |
+
+  + Outer
+
+- + Final
+
+  + Tail
+
+{.table}
+- 
+
+- + |:-------:|
+    | Grouped |
+    | Content |
+
+  + A&B

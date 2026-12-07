@@ -1,0 +1,52 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+- <table>
+  <thead>
+  <tr>
+  <th></th>
+  </tr>
+  </thead>
+  &#10;</table>
+
+- <table>
+  <thead>
+  <tr>
+  <th></th>
+  <th></th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr>
+  <td>x</td>
+  <td>y</td>
+  </tr>
+  </tbody>
+  </table>
+
+> <table>
+> <thead>
+> <tr>
+> <th></th>
+> </tr>
+> </thead>
+> <tbody>
+> <tr>
+> <td>x</td>
+> </tr>
+> </tbody>
+> </table>
+
+<table style="width:20%;">
+<colgroup>
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>h</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>

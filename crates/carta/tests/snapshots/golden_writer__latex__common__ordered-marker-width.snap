@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{enumerate}
+\def\labelenumi{\alph{enumi}.}
+\setcounter{enumi}{99}
+\item
+  a
+
+  b
+\end{enumerate}
+
+\begin{enumerate}
+\def\labelenumi{\alph{enumi})}
+\setcounter{enumi}{19871}
+\item
+  wide
+
+\begin{verbatim}
+x
+\end{verbatim}
+\end{enumerate}

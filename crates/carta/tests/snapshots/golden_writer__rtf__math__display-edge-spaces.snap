@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 {\i a}\u8197 ?+\u8197 ?{\i b}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 x {\i c} y\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\i d}{\i e}\par}

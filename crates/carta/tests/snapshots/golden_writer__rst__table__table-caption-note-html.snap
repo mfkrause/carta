@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.. table:: c [1]_
+
+   +---+
+   | a |
+   +---+
+
+.. table:: e [2]_
+
+   +---+
+   | b |
+   |   |
+   | f |
+   +---+
+
+x [3]_
+
+.. [1]
+   n
+
+.. [2]
+   o
+
+.. [3]
+   m

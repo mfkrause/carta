@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_reader.rs
+expression: json
+---
+{"pandoc-api-version":[1,23,1,2],"meta":{},"blocks":[{"t":"Para","c":[{"t":"Quoted","c":[{"t":"DoubleQuote"},[{"t":"Str","c":"Double"}]]},{"t":"Space"},{"t":"Str","c":"and"},{"t":"Space"},{"t":"Quoted","c":[{"t":"SingleQuote"},[{"t":"Str","c":"single"}]]},{"t":"Space"},{"t":"Str","c":"quotes,"},{"t":"Space"},{"t":"Str","c":"it’s"},{"t":"Space"},{"t":"Str","c":"a"},{"t":"Space"},{"t":"Str","c":"dog’s"},{"t":"Space"},{"t":"Str","c":"life."}]},{"t":"Para","c":[{"t":"Str","c":"Forced"},{"t":"Space"},{"t":"Quoted","c":[{"t":"DoubleQuote"},[{"t":"Str","c":"open"},{"t":"Space"},{"t":"Str","c":"and"},{"t":"Space"},{"t":"Str","c":"close"}]]},{"t":"Space"},{"t":"Str","c":"marks."}]}]}

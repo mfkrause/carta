@@ -1,0 +1,32 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{quote}
+\texttt{a
+b}
+\end{quote}
+
+\begin{quote}
+x \emph{a\\
+b} y
+\end{quote}
+
+\begin{quote}
+{a\\
+b}
+\end{quote}
+
+\begin{quote}
+``a\\
+b''
+\end{quote}
+
+\begin{quote}
+one
+\end{quote}
+
+\begin{quote}
+one\\
+two
+\end{quote}

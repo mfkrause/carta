@@ -1,0 +1,30 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ BulletList
+    [ [ BulletList [ [ Plain [ Str "nested" ] ] ]
+      , Plain [ Str "after" ]
+      ]
+    ]
+, Para [ Str "separator" ]
+, BulletList
+    [ [ Plain [ Str "x" ] ]
+    , [ OrderedList
+          ( 1 , Decimal , Period ) [ [ Plain [ Str "a" ] ] ]
+      , Plain [ Str "b" ]
+      ]
+    , [ Plain [ Str "y" ] ]
+    ]
+, Para [ Str "separator" ]
+, BulletList
+    [ [ Plain [ Str "x" ] ]
+    , [ BulletList [ [ Plain [ Str "only" ] ] ] ]
+    ]
+, Para [ Str "separator" ]
+, BulletList
+    [ [ BulletList [ [ Plain [ Str "a" ] ] ]
+      , BulletList [ [ Plain [ Str "b" ] ] ]
+      ]
+    ]
+]

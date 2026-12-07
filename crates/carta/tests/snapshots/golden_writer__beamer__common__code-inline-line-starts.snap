@@ -1,0 +1,26 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}[fragile]
+\texttt{a
+.b
+\textquotesingle{}c}
+
+Text \texttt{.q
+.r} after.
+
+\begin{description}
+\tightlist
+\item[\texttt{term
+.line}]
+body
+\end{description}
+
+\emph{\texttt{s
+.t}}
+
+raw.b
+
+.lead
+\end{frame}

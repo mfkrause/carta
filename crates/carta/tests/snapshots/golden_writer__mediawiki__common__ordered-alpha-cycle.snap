@@ -1,0 +1,20 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<ol start="25" style="list-style-type: lower-alpha;">
+<li>y</li>
+<li>z</li>
+<li>past</li>
+<li>b</li></ol>
+
+<ol start="52" style="list-style-type: upper-alpha;">
+<li>Z</li>
+<li>A</li></ol>
+
+<ol start="0" style="list-style-type: lower-alpha;">
+<li>zero</li>
+<li>next</li></ol>
+
+<ol start="-2" style="list-style-type: upper-alpha;">
+<li>negative</li></ol>

@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_reader.rs
+expression: json
+---
+{"pandoc-api-version":[1,23,1,2],"meta":{},"blocks":[{"t":"Header","c":[2,["a_b",[],[]],[{"t":"Str","c":"a"},{"t":"Space"},{"t":"Str","c":"ⓜ"},{"t":"Space"},{"t":"Str","c":"Ⓜ"},{"t":"Space"},{"t":"Str","c":"b"}]]},{"t":"Header","c":[2,["roman",[],[]],[{"t":"Str","c":"Ⅻ"},{"t":"Space"},{"t":"Str","c":"roman"}]]},{"t":"Header","c":[2,["हद_i_a",[],[]],[{"t":"Str","c":"हिंदी"},{"t":"Space"},{"t":"Str","c":"İ"},{"t":"Space"},{"t":"Str","c":"aͅ"}]]},{"t":"Header","c":[2,["kept_²_½_ª_ʰ",[],[]],[{"t":"Str","c":"Kept"},{"t":"Space"},{"t":"Str","c":"²"},{"t":"Space"},{"t":"Str","c":"½"},{"t":"Space"},{"t":"Str","c":"ª"},{"t":"Space"},{"t":"Str","c":"ʰ"}]]}]}

@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[[][]] [[file:a b][a b]] [[file:a b]] [[file:%C3%A9][é]] [[file:u][/u/]]
+[[file:a<b]] [[file:xy][xy]]

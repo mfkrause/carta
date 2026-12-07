@@ -1,0 +1,31 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{verbatim}
+int x;
+\end{verbatim}
+
+\begin{verbatim}
+%%
+\end{verbatim}
+
+\begin{verbatim}
+int y;
+\end{verbatim}
+
+\begin{itemize}
+\item
+  a
+
+\begin{verbatim}
+int z;
+z = 1;
+\end{verbatim}
+\item
+  b
+
+\begin{verbatim}
+plain
+\end{verbatim}
+\end{itemize}

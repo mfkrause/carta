@@ -1,0 +1,69 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a
+
+```
+x
+
+
+
+```
+
+b#footnote[```
+n
+
+
+
+```]
+
+- c
+  ```
+  y
+
+
+  ```
+- c
+
+#quote(block: true)[
+```
+q
+
+
+
+```
+]
+
+/ t: #block[
+d
+
+```
+d
+
+
+
+```
+
+e
+]
+
+#block[
+f
+
+```
+v
+
+
+
+```
+
+]
+g
+
+```
+z
+
+
+
+```

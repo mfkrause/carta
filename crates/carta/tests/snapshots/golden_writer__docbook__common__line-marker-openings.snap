@@ -1,0 +1,65 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  <emphasis>+</emphasis> <emphasis role="strong">= a</emphasis>
+  <superscript>-a</superscript> <emphasis>1. a</emphasis> <emphasis>
+  +</emphasis>
+</para>
+<para>
+  1. opens this line
+</para>
+<para>
+  12.x
+</para>
+<itemizedlist spacing="compact">
+  <listitem>
+    <para>
+      -b
+    </para>
+  </listitem>
+  <listitem>
+<literallayout>
+c</literallayout>
+  </listitem>
+  <listitem>
+    <para>
+      d
+    </para>
+  </listitem>
+  <listitem>
+    <para>
+      +1
+    </para>
+  </listitem>
+</itemizedlist>
+<orderedlist numeration="arabic" spacing="compact">
+  <listitem>
+    <para>
+      -b
+    </para>
+  </listitem>
+</orderedlist>
+<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <title>+ plus</title>
+  <variablelist spacing="compact">
+    <varlistentry>
+      <term>
+        = term
+      </term>
+      <listitem>
+        <para>
+          + def
+        </para>
+      </listitem>
+    </varlistentry>
+  </variablelist>
+  <para>
+    x<footnote>
+      <para>
+        +
+      </para>
+    </footnote> <link xlink:href="https://example.org">-</link>
+  </para>
+</section>

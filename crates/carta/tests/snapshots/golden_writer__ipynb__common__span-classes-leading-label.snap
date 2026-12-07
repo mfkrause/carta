@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<span id=\"lead\">w</span> after\n",
+    "\n",
+    "<span class=\"smallcaps\">b</span>"
+   ],
+   "id": "83c9bfb3-ced3-4b65-a110-c3ccd245be90"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

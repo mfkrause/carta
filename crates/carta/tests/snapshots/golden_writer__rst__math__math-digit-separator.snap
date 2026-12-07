@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+:math:`m`\ 1 and
+
+.. math:: m
+
+\ 2 and *:math:`m`\ 12* and :math:`m`\ a and `:math:`m`\ 3 <u>`__

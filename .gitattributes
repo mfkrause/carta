@@ -4,6 +4,7 @@
 # Preserve exact fixture bytes.
 corpus/text/csv/crlf.csv               -text
 corpus/text/jira/carriage-return.jira  -text
+corpus/text/djot/crlf.dj               -text
 
 # Whitespace carries AsciiDoc syntax.
 corpus/text/asciidoc/**      whitespace=-blank-at-eol

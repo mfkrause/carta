@@ -1,0 +1,54 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  a
+</para>
+<informaltable>
+  <tgroup cols="0">
+    <tbody>
+    </tbody>
+  </tgroup>
+</informaltable>
+<para>
+  b
+</para>
+<blockquote>
+  <informaltable>
+    <tgroup cols="0">
+      <tbody>
+      </tbody>
+    </tgroup>
+  </informaltable>
+  <para>
+    c
+  </para>
+</blockquote>
+<itemizedlist spacing="compact">
+  <listitem>
+    <para>
+      d
+    </para>
+    <table>
+      <title>cap</title>
+      <tgroup cols="0">
+        <tbody>
+        </tbody>
+      </tgroup>
+    </table>
+  </listitem>
+</itemizedlist>
+<para>
+  e<footnote>
+    <informaltable>
+      <tgroup cols="0">
+        <tbody>
+        </tbody>
+      </tgroup>
+    </informaltable>
+    <para>
+      n
+    </para>
+  </footnote>
+</para>

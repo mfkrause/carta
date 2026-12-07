@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{#intro}
+# Intro
+
+First section.
+
+{#details .aside k="v"}
+## Details
+
+Nested section.

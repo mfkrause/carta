@@ -1,0 +1,41 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Div
+    ( ""
+    , [ "alpha"
+      , "beta"
+      , "gamma"
+      , "delta"
+      , "epsilon"
+      , "zeta"
+      , "eta"
+      , "theta"
+      , "iota"
+      , "kappa"
+      , "lambda"
+      , "mu"
+      ]
+    , []
+    )
+    [ Para [ Str "text" ] ]
+, Div
+    ( "" , [ "outer" ] , [] )
+    [ Div
+        ( ""
+        , [ "inner"
+          , "second"
+          , "third"
+          , "fourth"
+          , "fifth"
+          , "sixth"
+          , "seventh"
+          , "eighth"
+          , "ninth"
+          ]
+        , []
+        )
+        [ Para [ Str "nested" ] ]
+    ]
+]

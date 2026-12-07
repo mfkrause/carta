@@ -1,0 +1,92 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+\begin{itemize}
+\item
+  a
+
+  \begin{quote}
+  x
+
+  {\def\LTcaptype{none} % do not increment counter
+  \begin{longtable}[]{@{}l@{}}
+  \toprule\noalign{}
+  \endhead
+  \bottomrule\noalign{}
+  \end{longtable}
+  }
+  \end{quote}
+\item
+  y
+\end{itemize}
+
+\begin{enumerate}
+\item
+  b
+
+  \begin{quote}
+  \begin{quote}
+  x
+
+  {\def\LTcaptype{none} % do not increment counter
+  \begin{longtable}[]{@{}l@{}}
+  \toprule\noalign{}
+  \endhead
+  \bottomrule\noalign{}
+  \end{longtable}
+  }
+  \end{quote}
+  \end{quote}
+\item
+  y
+\end{enumerate}
+
+\begin{description}
+\item[a]
+c
+
+\begin{quote}
+x
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}l@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\end{longtable}
+}
+\end{quote}
+\item[b]
+y
+\end{description}
+
+\begin{quote}
+\begin{quote}
+x
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}l@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\end{longtable}
+}
+\end{quote}
+\end{quote}
+
+z\footnote<\value{beamerpauses}->[frame]{\begin{quote}
+  x
+
+  {\def\LTcaptype{none} % do not increment counter
+  \begin{longtable}[]{@{}l@{}}
+  \toprule\noalign{}
+  \endhead
+  \bottomrule\noalign{}
+  \end{longtable}
+  }
+  \end{quote}
+
+  w}\footnote<\value{beamerpauses}->[frame]{y}
+\end{frame}

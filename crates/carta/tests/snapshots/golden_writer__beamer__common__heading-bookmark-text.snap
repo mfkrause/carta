@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\section{``Q'' a}\label{quoted}
+
+\subsection{`\,``n''\,'}\label{nested}
+
+\subsection{@key}\label{cited}

@@ -1,0 +1,15 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<div id="&quot;" class="section">
+
+# "
+
+<div id="a&amp;b" class="x&quot;y">
+
+g
+
+</div>
+
+</div>

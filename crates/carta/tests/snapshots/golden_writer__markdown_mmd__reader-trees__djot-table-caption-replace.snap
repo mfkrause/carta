@@ -1,0 +1,107 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<div class="one" data-markdown="1">
+
+|     |
+|-----|
+| a   |
+
+second, which replaces the first
+
+</div>
+
+<div class="two" data-markdown="1">
+
+|     |
+|-----|
+| b   |
+
+replaces both lines
+
+</div>
+
+<div class="three" data-markdown="1">
+
+|     |
+|-----|
+| j   |
+
+second {indented} continues it - and an indented marker  
+even after a blank line
+
+</div>
+
+- |     |
+  |-----|
+  | k   |
+
+  second
+
+  > a block at the caption’s column ends it
+
+- tight item
+
+- |     |
+  |-----|
+  | l   |
+
+  second
+
+  <div id="a-heading-too" class="section" data-markdown="1">
+
+  # a heading too
+
+  </div>
+
+- tight item
+
+|     |
+|-----|
+| c   |
+
+kept \^ indented past the mark, stays text
+
+Text.
+
+- |     |
+  |-----|
+  | d   |
+
+  replaces it from the left
+
+- |     |
+  |-----|
+  | e   |
+
+  kept \^ indented past the mark
+
+> |     |
+> |-----|
+> | f   |
+>
+> replaces the quote
+
+|     |
+|-----|
+| g   |
+
+item  
+\^ a new paragraph in the caption
+
+``` 
+code
+```
+
+> |     |
+> |-----|
+> | h   |
+>
+> first \^ lazy text of the quote
+
+|     |
+|-----|
+| i   |
+
+last

@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<pre><code>a
+```
+b</code></pre>
+<pre><code>a
+  ````
+b</code></pre>
+<pre><code>	```
+``</code></pre>

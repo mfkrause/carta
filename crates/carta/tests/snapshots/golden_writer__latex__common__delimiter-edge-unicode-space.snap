@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x\emph{~y}z \textbf{y } \textsuperscript{　} `~' ``a\,''
+x\textsubscript{~n}y \hl{~a} \emph{	a} \textbf{a }

@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Div
+    ( "\"" , [ "section" ] , [] )
+    [ Header 1 ( "" , [] , [] ) [ Str "\"" ]
+    , Div ( "a&b" , [ "x\"y" ] , [] ) [ Para [ Str "g" ] ]
+    ]
+]

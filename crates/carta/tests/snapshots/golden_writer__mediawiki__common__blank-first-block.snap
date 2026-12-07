@@ -1,0 +1,35 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<ul>
+<li>
+k</li>
+<li>
+<blockquote><p>q</p>
+</blockquote></li>
+<li><span> </span>
+<pre>c</pre></li></ul>
+
+<ol style="list-style-type: decimal;">
+<li>
+<p>m</p></li>
+<li>n</li></ol>
+
+a<ref>b</ref> c<ref><blockquote>d
+</blockquote></ref>
+
+<blockquote>
+e
+</blockquote>
+; t
+: 
+: u
+
+f
+<div>
+</div>
+
+g
+h
+<references />

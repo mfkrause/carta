@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  <emphasis> -</emphasis> b
+</para>
+<para>
+  1. c
+</para>
+<para>
+  <emphasis> 1)</emphasis> e
+</para>
+<para>
+  x<emphasis> -</emphasis> f
+</para>
+<para>
+  <emphasis> -g</emphasis> h
+</para>
+<para>
+  aaaa bbbb 12. i
+</para>

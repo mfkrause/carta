@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+afootnote:[x]
+
+b +
+
+c +
+
+[verse]
+--
+d
+e
+--
+
+....
+code
+....

@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<p>“said ‘inner’” ‘“nested”’</p>
+<p>x"‘a’" “`tick” ‘it'’</p>

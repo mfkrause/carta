@@ -1,0 +1,42 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+'''''
+
+=== Intro
+
+first
+
+[[outer]]
+=== Outer
+
+=== Inner
+
+boxed
+
+[[group]]
+[NOTE]
+====
+=== One
+
+x
+
+'''''
+
+y
+
+=== Two
+
+z
+====
+
+== Part
+
+'''''
+
+lead
+
+=== Sub
+
+body

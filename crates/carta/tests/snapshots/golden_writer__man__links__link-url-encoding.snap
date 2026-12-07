@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+pipe brackets accent kept fragment [IMAGE: photo]
+.PP
+[IMAGE: clip] [IMAGE: image] [IMAGE: image]

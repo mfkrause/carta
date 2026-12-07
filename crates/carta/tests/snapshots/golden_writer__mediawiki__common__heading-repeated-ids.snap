@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<div id="intro-1" class="section">
+= Intro =
+
+<div id="intro" class="section">
+== Intro ==
+
+</div>
+
+</div>
+
+= Notes =
+
+<div id="notes-1" class="section">
+= Notes =
+
+Text.
+
+</div>
+
+<div id="section" class="section">
+= 1 =
+
+</div>

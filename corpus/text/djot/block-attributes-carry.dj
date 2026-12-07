@@ -1,0 +1,34 @@
+{#kept}
+
+{x} first brace paragraph
+{y} second brace paragraph
+{.more}
+gets both
+
+- {#carried}
++ first
+
+  second
+
+  {.extra}
+  third
+
+  # heading
+
+  after heading
+
++ next item
+
+{.list}
+- {.item}
+1. kept
+
+- [ ] {.c}{.d}
+
+: term
+
+  {.e}
+- {.f}
+: definition term
+
+  definition

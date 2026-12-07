@@ -1,0 +1,24 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+**  Leading
+:PROPERTIES:
+:CUSTOM_ID: lead
+:END:
+** Trailing
+:PROPERTIES:
+:CUSTOM_ID: trail
+:END:
+** Soft 
+:PROPERTIES:
+:CUSTOM_ID: soft
+:END:
+** Break\\
+:PROPERTIES:
+:CUSTOM_ID: break
+:END:
+** Spanned 
+:PROPERTIES:
+:CUSTOM_ID: span
+:END:

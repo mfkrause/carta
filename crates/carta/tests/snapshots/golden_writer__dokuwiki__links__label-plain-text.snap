@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[[‘u’|‘u’]]
+
+[[u|//u//]] [[u|''%%u%%'']] [[u|u]]
+
+[[x"y|x"y]] a&b
+
+http://x/a%20b [[http://x|////]]
+
+{{i.png|“a ‘b’”}}
+
+{{f.png|“c”}}
+“c”
+
+
+===== “h” x =====

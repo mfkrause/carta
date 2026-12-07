@@ -1,0 +1,20 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 {\i +} {\b = a} {\super -a} {\i 1. a} {\i  +}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 1. opens this line\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 12.x\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab -b\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab \line c\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab  d\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab +1\sa180\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 1.\tx360\tab -b\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel1 \b \fs32 + plus\par}
+{\pard \ql \f0 \sa0 \li0 \fi0 = term\par}
+{\pard \ql \f0 \sa0 \li360 \fi0 + def\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 x{\super\chftn}{\*\footnote\chftn\~\plain\pard {\pard \ql \f0 \sa180 \li0 \fi0 +\par}
+} {\field{\*\fldinst{HYPERLINK "https://example.org"}}{\fldrslt{\ul
+-
+}}}
+\par}

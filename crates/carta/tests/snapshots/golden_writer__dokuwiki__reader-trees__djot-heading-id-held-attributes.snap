@@ -1,0 +1,29 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+  * 
+  * <WRAP>
+====== h ======
+
+</WRAP>
+
+====== h ======
+
+  * 
+
+  * <WRAP>
+[X]
+====== g ======
+
+</WRAP>
+
+[[#j|g]]
+
+  * **** 
+  * **** <WRAP>
+====== d e ======
+
+</WRAP>
+
+[[#k|d e]]

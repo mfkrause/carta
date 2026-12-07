@@ -1,0 +1,29 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a [1]_b [2]_.
+
+*emph [3]_*, `link [4]_ <http://e.com>`__.
+
+- i [5]_
+
+ [6]_
+
+.. [1]
+
+.. [2]
+
+   --------------
+
+.. [3]
+   e
+
+.. [4]
+   l
+
+.. [5]
+   j
+
+.. [6]
+   q

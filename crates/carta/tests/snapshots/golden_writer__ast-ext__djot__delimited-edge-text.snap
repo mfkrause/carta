@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Quotes " open" on ' a break.'
+
+Closing {"break "} and " empty."
+
+Edges {_ lead_} {*trail *} {^ up^} {' %'} {_ cited_} {_	ab_}.
+
+Unchanged __ _\
+x_ _a _.

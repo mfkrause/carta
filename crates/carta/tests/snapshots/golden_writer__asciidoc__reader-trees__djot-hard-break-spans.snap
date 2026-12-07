@@ -1,0 +1,34 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a [.c]# +
+# b # +
+# c [.inserted]# +
+# d [.deleted]# +
+#
+
+e  +
+++{++.c f [.d]# +
+b#
+
+x[.c]## +
+##y
+
+x [.c]## +
+##y
+
+x [.c]## +
+##y
+
+x[.c]## +
+##y
+
+x [.c]## +
+##y
+
+x [.c]## +
+##y
+
+[.d]#x[.c]## +
+###

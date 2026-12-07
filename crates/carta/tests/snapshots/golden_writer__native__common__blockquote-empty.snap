@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ BlockQuote []
+, Para [ Str "between" ]
+, BlockQuote [ Para [ Str "quoted" ] , BlockQuote [] ]
+, BulletList [ [ Plain [ Str "item" ] , BlockQuote [] ] ]
+, OrderedList ( 1 , Decimal , Period ) [ [ BlockQuote [] ] ]
+]

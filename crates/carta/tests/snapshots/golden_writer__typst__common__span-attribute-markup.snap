@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#emph[emph] #strong[strong] x#super[sup] #sub[sub] #highlight[mark]
+#box(image("pic.png", alt: "pic"))

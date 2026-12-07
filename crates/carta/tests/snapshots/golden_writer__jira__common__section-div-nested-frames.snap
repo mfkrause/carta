@@ -1,0 +1,33 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{anchor:intro}
+
+h1. {anchor:}Intro
+first
+
+{quote}
+{anchor:quoted}
+
+h1. {anchor:}Quoted
+inside
+{quote}
+boxed
+
+{anchor:boxed}
+
+h1. {anchor:}Boxed
+held
+
+h1. {anchor:left}Left
+west
+
+east
+
+{anchor:grouped}
+
+h1. {anchor:}Grouped
+member
+
+loose

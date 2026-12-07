@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ RawBlock (Format "html") "<div><?php x ?>"
+, Para [ Str "a" ]
+, RawBlock (Format "html") "<section><!DOCTYPE html>"
+, Para [ Str "b" ]
+, RawBlock (Format "html") "<div><![CDATA[c]]>"
+, Para [ Str "c" ]
+]

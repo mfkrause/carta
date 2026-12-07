@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Wow!{\kern0pt}`` said ?{\kern0pt}`q !{\kern0pt}` ?{\kern0pt}``
+!{\kern0pt}``\,`` !`` !'' \emph{!}` a!b?c

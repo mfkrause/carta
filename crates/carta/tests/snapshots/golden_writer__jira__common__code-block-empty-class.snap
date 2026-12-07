@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{code:}
+plain text
+{code}
+{code:}
+x = 1
+{code}

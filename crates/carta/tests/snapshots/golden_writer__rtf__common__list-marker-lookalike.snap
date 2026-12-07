@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 \par}
+{\pard \ql \f0 \sa180 \li0 \fi0 -\u160 ?a\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 (1)\u160 ?a\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 -a\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 a. b\par}

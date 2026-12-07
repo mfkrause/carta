@@ -1,0 +1,79 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.IP
+.EX
+x = 1 # c
+.EE
+.IP
+.EX
+x = 1 # c
+.EE
+.IP
+.EX
+x = 1 # c
+.EE
+.IP
+.EX
+x = 1 # c
+.EE
+.IP
+.EX
+x = 1 # c
+.EE
+.IP
+.EX
+x = 1 # c
+.EE
+.IP
+.EX
+x = 1 # c
+.EE
+.IP
+.EX
+x = 1 # c
+.EE
+.IP
+.EX
+x = 1 # c
+.EE
+.IP
+.EX
+x = 1 # c
+.EE
+.IP
+.EX
+x = 1 # c
+.EE
+.IP
+.EX
+x = 1 # c
+.EE
+.IP
+.EX
+x = 1 # c
+.EE
+.IP
+.EX
+x = 1 # c
+.EE
+.IP
+.EX
+x = 1 # c
+.EE
+.IP
+.EX
+x = 1 # c
+.EE
+.IP
+.EX
+x = 1 # c
+.EE
+.IP
+.EX
+x = 1 # c
+.EE
+.PP
+\f[CR]x = 1\f[R] \f[CR]x = 1\f[R] \f[CR]x = 1\f[R] \f[CR]x = 1\f[R]
+\f[CR]x = 1\f[R]

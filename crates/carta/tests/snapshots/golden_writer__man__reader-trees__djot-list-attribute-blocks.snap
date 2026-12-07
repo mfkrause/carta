@@ -1,0 +1,40 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.IP \(bu 2
+.RS 2
+.IP \(bu 2
+nested
+.RE
+.IP \(bu 2
+loose after an attribute block
+.PP
+Rule.
+.IP \(bu 2
+.RS 2
+.IP \(bu 2
+nested
+.RE
+.IP \(bu 2
+loose after a comment block
+.PP
+Rule.
+.IP \(bu 2
+.RS 2
+.SH heading
+.RE
+.IP \(bu 2
+tight after a heading section
+.PP
+Rule.
+.IP \(bu 2
+.IP \(bu 2
+.RS 2
+.IP \(bu 2
+first list
+.IP \(bu 2
+second list
+.IP \(bu 2
+third list
+.RE

@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 {\i m}1 and {\i m}2 and {\i {\i m}12} and {\i m}a and {\field{\*\fldinst{HYPERLINK "u"}}{\fldrslt{\ul
+{\i m}3
+}}}
+\par}

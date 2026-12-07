@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+: s x
+
+  d e
+
+: _f g_ h
+
+  i
+
+  - j

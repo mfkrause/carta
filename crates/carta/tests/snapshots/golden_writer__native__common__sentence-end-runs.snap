@@ -1,0 +1,90 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Str "One"
+    , Space
+    , Str "a."
+    , Emph [ Space , Str "b" ]
+    , Space
+    , Str "c?"
+    , Strong [ Space , Str "d" ]
+    , Space
+    , Str "e!"
+    , Emph [ Space ]
+    , Str "f."
+    ]
+, Para
+    [ Emph [ Str "Two." ]
+    , Space
+    , Str "a"
+    , Space
+    , Strong [ Str "b?" ]
+    , Space
+    , Code ( "" , [] , [] ) "c."
+    , Space
+    , Str "d"
+    ]
+, Para
+    [ Emph
+        [ Str "Three"
+        , Space
+        , Strong [ Str "e." ]
+        , Space
+        , Str "f."
+        ]
+    , Space
+    , Str "g"
+    ]
+, Para
+    [ Str "Four"
+    , Space
+    , Span ( "" , [] , [] ) [ Str "a." ]
+    , Space
+    , Str "b"
+    , Span ( "" , [] , [] ) [ Space , Str "c." ]
+    , Space
+    , Emph
+        [ Span ( "" , [] , [] ) [ Str "d." ] , Space , Str "e" ]
+    ]
+, Para
+    [ Str "(a.)"
+    , Space
+    , Str "b"
+    , Space
+    , Str "[c?]"
+    , Space
+    , Str "d!)"
+    , Space
+    , Str "e.))"
+    , Space
+    , Str "f.)]"
+    , Space
+    , Str "g.\""
+    , Space
+    , Str "h"
+    ]
+, Para
+    [ Str "A."
+    , Space
+    , Str "B?"
+    , Space
+    , Str "\931."
+    , Space
+    , Str "\453."
+    , Space
+    , Str "\8544."
+    , Space
+    , Str "\9398."
+    , Space
+    , Str "\233."
+    , Space
+    , Str "A.)"
+    , Space
+    , Str "C"
+    , Str "."
+    , Space
+    , Str "z"
+    ]
+]

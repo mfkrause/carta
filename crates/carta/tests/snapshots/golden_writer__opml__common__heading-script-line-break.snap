@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<outline text="x&lt;sub&gt;a&lt;br /&gt;&#10;b&lt;/sub&gt; &lt;sup&gt;c&lt;br /&gt;&#10;d&lt;/sup&gt;">
+</outline>

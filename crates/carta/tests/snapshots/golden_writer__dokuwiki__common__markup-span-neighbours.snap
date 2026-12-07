@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+//a//  b
+
+//a//-b x-//y//
+
+''%%a%%'' ''%%b%%''
+
+//a//cb //d//-
+
+//a//((n
+)) **s**
+
+-//a// //b//-
+
+a’s “b” c—d… ef
+
+a **b**’s //c// d’s xy
+
+a–''%%x%%''–b //y//—$z$

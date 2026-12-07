@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\emph{a}b\textbf{c}
+
+\textbf{a}b\emph{c}
+
+\textsuperscript{a}b\textbf{c}
+
+\emph{a}b\st{c}

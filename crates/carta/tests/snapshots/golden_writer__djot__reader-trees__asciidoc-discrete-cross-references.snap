@@ -1,0 +1,18 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{#x}
+# A
+
+[x](#x){.cross-reference} [x](#x){.cross-reference}
+[`x`](#x){.cross-reference}
+
+{#y}
+# B
+
+[B](#y){.cross-reference} [B](#y){.cross-reference}
+
+[]{#z}
+
+[Inline label](#z){.cross-reference}

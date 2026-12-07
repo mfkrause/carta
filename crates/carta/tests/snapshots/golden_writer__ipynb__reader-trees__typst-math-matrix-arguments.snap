@@ -1,0 +1,36 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Alignment: $\\begin{pmatrix}\n",
+    "1 & 2\n",
+    "\\end{pmatrix}$.\n",
+    "\n",
+    "Rows: $\\begin{pmatrix}\n",
+    "1 & 2 \\\\\n",
+    "3 & 4\n",
+    "\\end{pmatrix}$.\n",
+    "\n",
+    "Vector: $\\begin{pmatrix}\n",
+    "a \\\\\n",
+    "b\n",
+    "\\end{pmatrix}$.\n",
+    "\n",
+    "Cases: $\\begin{cases}\n",
+    "a \\\\\n",
+    "b\n",
+    "\\end{cases}$."
+   ],
+   "id": "184803fe-ec3a-4d9e-b28f-a9c6e36fd2e4"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

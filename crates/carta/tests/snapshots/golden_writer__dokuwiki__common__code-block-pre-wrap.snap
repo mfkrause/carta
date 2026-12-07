@@ -1,0 +1,24 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<code c>
+int x;
+</code>
+
+<code y>
+%%
+</code>
+
+<code cpp>
+int y;
+</code>
+
+  * a<code c>
+int z;
+z = 1;
+</code>
+
+  * b<code abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwx>
+plain
+</code>

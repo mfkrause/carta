@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<ol start="4000" type="i">
+<li>a</li>
+<li>b</li>
+</ol>
+<ol start="5000" type="I">
+<li>c</li>
+</ol>

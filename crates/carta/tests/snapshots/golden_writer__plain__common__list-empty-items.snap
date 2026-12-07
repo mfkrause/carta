@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+- 
+
+Between.
+
+1.  a
+2.  
+3.  b
+
+Between.
+
+- a
+- 
+- b

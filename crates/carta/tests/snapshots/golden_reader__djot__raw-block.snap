@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_reader.rs
+expression: json
+---
+{"pandoc-api-version":[1,23,1,2],"meta":{},"blocks":[{"t":"RawBlock","c":["html","<aside>raw</aside>\n"]},{"t":"RawBlock","c":["latex","\\newpage\n"]},{"t":"Div","c":[["r",["c"],[["wrapper","1"],["k","v"]]],[{"t":"RawBlock","c":["latex","\\clearpage\n"]}]]},{"t":"Div","c":[["h",[],[["wrapper","1"]]],[{"t":"RawBlock","c":["html","<hr>\n"]}]]},{"t":"RawBlock","c":["html","<br>\n"]}]}

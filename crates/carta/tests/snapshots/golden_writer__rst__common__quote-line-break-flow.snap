@@ -1,0 +1,26 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+   ``a
+   b``
+
+..
+
+   x *a
+   b* y
+
+   a
+   b
+
+..
+
+   “a
+   b”
+
+   | one
+
+..
+
+   | one
+   | two

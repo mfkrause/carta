@@ -1,0 +1,20 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  <link xlink:href="u">x<link xlink:href="v">a</link>y</link>
+</para>
+<para>
+  <link xlink:href="u">x<link xlink:href="v">a</link><link xlink:href="w">b</link>y</link>
+</para>
+<para>
+  <link xlink:href="u">x <link xlink:href="v">a</link>y
+  <link xlink:href="w">b</link> z</link>
+</para>
+<para>
+  <link xlink:href="u"><link xlink:href="a:b">a:b</link>x</link>
+</para>
+<para>
+  <link xlink:href="u">x<literal>c</literal><link xlink:href="v">a</link><literal>d</literal>y</link>
+</para>

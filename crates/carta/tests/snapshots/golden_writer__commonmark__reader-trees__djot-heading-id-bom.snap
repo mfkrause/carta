@@ -1,0 +1,38 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<div id="Mark" class="section">
+
+# Mark
+
+</div>
+
+<div id="Mark-1" class="section">
+
+# Mark
+
+[Mark](#Mark-1) and [Mark](#Mark-1) reach the second heading.
+
+</div>
+
+<div id="sec" class="section">
+
+# 
+
+</div>
+
+<div id="sec-1" class="section">
+
+# 
+
+</div>
+
+<div id="sec-2" class="section">
+
+# !
+
+[](#sec-1) and [](#sec-1) reach an empty heading, [!](#sec-2) the last
+one.
+
+</div>

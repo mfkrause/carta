@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+- 
+
+  1. b
+
+separator
+
+- 
+
+  - a
+
+- x
+
+separator
+
+#. 
+
+   - c
+
+#. d

@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level6">
+
+<p><a href="a b">space</a> <a href="u|v">pipe</a> <a
+href="https://example.org/x&lt;y&gt;^`[z]{w}">delimiters</a> <a
+href="u&quot;v">quote</a></p>
+</section>

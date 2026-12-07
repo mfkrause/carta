@@ -1,0 +1,15 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{#first-level-heading}
+# First level heading
+
+Body text under the first heading.
+
+{#second-level-heading}
+## Second level heading [[work]{.smallcaps}]{.tag
+tag-name="work"} [[urgent]{.smallcaps}]{.tag tag-name="urgent"}
+
+{#third-level-heading}
+### Third level heading

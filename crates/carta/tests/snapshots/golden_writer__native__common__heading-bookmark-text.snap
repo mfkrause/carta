@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Header
+    1
+    ( "quoted" , [] , [] )
+    [ Quoted DoubleQuote [ Str "Q" ] , Space , Str "a" ]
+, Header
+    2
+    ( "nested" , [] , [] )
+    [ Quoted SingleQuote [ Quoted DoubleQuote [ Str "n" ] ] ]
+, Header
+    2
+    ( "cited" , [] , [] )
+    [ Cite
+        [ Citation
+            { citationId = "key"
+            , citationPrefix = []
+            , citationSuffix = []
+            , citationMode = AuthorInText
+            , citationNoteNum = 1
+            , citationHash = 0
+            }
+        ]
+        [ Str "@key" ]
+    ]
+]

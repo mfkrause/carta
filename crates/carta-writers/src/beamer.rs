@@ -3,11 +3,10 @@
 use std::sync::LazyLock;
 
 use carta_ast::{Attr, Block, Document, Inline};
-use carta_core::{Extension, MetaVarStyle, Result, TocStyle, WrapMode, Writer, WriterOptions};
+use carta_core::{MetaVarStyle, Result, TocStyle, Writer, WriterOptions};
 
 use crate::latex::{
-    Dialect, Hl, anchor, code_highlighting, render_blocks, render_heading, render_slide_body,
-    render_titled_open,
+    Context, Dialect, anchor, render_blocks, render_heading, render_slide_body, render_titled_open,
 };
 use crate::slides::{FrameTitle, Slide, segment, slide_level};
 
@@ -20,14 +19,14 @@ impl Writer for BeamerWriter {
         if document.blocks.is_empty() {
             return Ok("\\begin{frame}\n\\end{frame}".to_owned());
         }
-        let smart = options.extensions.contains(Extension::Smart);
-        let hl = code_highlighting(options);
         let blocks = carta_core::sections::merge_heading_divs(&document.blocks);
         let level = slide_level(&blocks);
         let width = options.columns.unwrap_or(crate::common::FILL_COLUMN);
+        let context = Context::new(options, Dialect::slide(level))
+            .with_division(options.top_level_division, false);
         let units: Vec<String> = segment(&blocks, level)
             .iter()
-            .map(|slide| render_slide(slide, width, options.wrap, smart, hl))
+            .map(|slide| render_slide(slide, width, context))
             .collect();
         Ok(units.join("\n\n"))
     }
@@ -69,11 +68,7 @@ fn render_metadata(blocks: Vec<Block>, options: &WriterOptions) -> Result<String
         Ok(render_blocks(
             &document.blocks,
             options.columns.unwrap_or(crate::common::FILL_COLUMN),
-            0,
-            Dialect::SLIDE,
-            options.wrap,
-            options.extensions.contains(Extension::Smart),
-            code_highlighting(options),
+            Context::new(options, Dialect::slide(crate::slides::MAX_LEVEL)),
         )
         .trim_end_matches('\n')
         .to_owned())
@@ -101,21 +96,53 @@ const FRAME_CLASSES: &[&str] = &[
     "t",
 ];
 
-fn render_slide(slide: &Slide, width: usize, wrap: WrapMode, smart: bool, hl: Hl<'_>) -> String {
+/// Render one slide unit. A section's own blocks follow its heading as a frame under the section's
+/// title; a slide-holding division contributes only an anchor for its identifier before its slides.
+fn render_slide(slide: &Slide, width: usize, context: Context<'_>) -> String {
     match slide {
         Slide::Section {
             level,
             attr,
             section,
             title,
+            body,
         } => {
-            let attr = Attr {
+            let heading_attr = Attr {
                 id: section.id.clone(),
                 ..(*attr).clone()
             };
-            render_heading(*level, &attr, title, width, wrap, smart, hl)
+            let heading = render_heading(*level, &heading_attr, title, width, context);
+            if body.is_empty() {
+                return heading;
+            }
+            // the heading already carries the anchor
+            let frame_section = Attr {
+                id: carta_ast::Text::default(),
+                ..(*section).clone()
+            };
+            let frame_title = FrameTitle {
+                attr,
+                section: &frame_section,
+                inlines: title,
+            };
+            let frame = render_frame(Some(&frame_title), body, width, context);
+            format!("{heading}\n\n{frame}")
         }
-        Slide::Frame { title, body } => render_frame(title.as_ref(), body, width, wrap, smart, hl),
+        Slide::Frame { title, body } => render_frame(title.as_ref(), body, width, context),
+        Slide::Division { attr, slides, .. } => {
+            let units: Vec<String> = carta_core::with_stack(|| {
+                slides
+                    .iter()
+                    .map(|slide| render_slide(slide, width, context))
+                    .collect()
+            });
+            let units = units.join("\n\n");
+            if attr.id.is_empty() {
+                units
+            } else {
+                format!("{}\n{units}", anchor(&attr.id))
+            }
+        }
     }
 }
 
@@ -125,9 +152,7 @@ fn render_frame(
     title: Option<&FrameTitle>,
     body: &[Block],
     width: usize,
-    wrap: WrapMode,
-    smart: bool,
-    hl: Hl<'_>,
+    context: Context<'_>,
 ) -> String {
     let fragile = contains_code(body);
     let options = frame_options(title, fragile);
@@ -138,10 +163,7 @@ fn render_frame(
                 &format!("\\begin{{frame}}{options}{{"),
                 title.inlines,
                 width,
-                Dialect::SLIDE,
-                wrap,
-                smart,
-                hl,
+                context,
             ));
             if !title.section.id.is_empty() {
                 lines.push(anchor(&title.section.id));
@@ -149,10 +171,15 @@ fn render_frame(
         }
         None => lines.push(format!("\\begin{{frame}}{options}")),
     }
-    let rendered = render_slide_body(body, width, 0, Dialect::SLIDE, wrap, smart, hl);
+    let run = render_slide_body(body, width, context);
+    let blank_after = run.blank_after;
+    let rendered = run.into_text();
     let rendered = rendered.trim_end_matches('\n');
     if !rendered.is_empty() {
         lines.push(rendered.to_owned());
+        if blank_after {
+            lines.push(String::new());
+        }
     }
     lines.push("\\end{frame}".to_owned());
     lines.join("\n")
@@ -271,6 +298,8 @@ fn table_contains_code(table: &carta_ast::Table) -> bool {
 mod tests {
     use super::*;
     use carta_ast::{Attr, Target};
+    use carta_core::TopLevelDivision;
+    use carta_core::WrapMode;
 
     fn render(blocks: Vec<Block>) -> String {
         BeamerWriter
@@ -408,6 +437,29 @@ mod tests {
     }
 
     #[test]
+    fn larger_divisions_open_parts_above_sections() {
+        let blocks = vec![
+            header(1, "a", "A"),
+            header(2, "b", "B"),
+            header(3, "c", "C"),
+            para("y"),
+        ];
+        for division in [TopLevelDivision::Chapter, TopLevelDivision::Part] {
+            let mut options = WriterOptions::default();
+            options.top_level_division = division;
+            let document = Document {
+                blocks: blocks.clone(),
+                ..Document::default()
+            };
+            let out = BeamerWriter.write(&document, &options).unwrap();
+            assert!(
+                out.starts_with("\\part{A}\\label{a}\n\n\\section{B}\\label{b}"),
+                "{out}"
+            );
+        }
+    }
+
+    #[test]
     fn code_block_marks_frame_fragile() {
         let out = render(vec![Block::CodeBlock(
             Box::default(),
@@ -521,6 +573,36 @@ mod tests {
 
     fn bullet(items: Vec<&str>) -> Block {
         Block::BulletList(items.into_iter().map(|item| vec![para(item)]).collect())
+    }
+
+    fn section(id: &str, level: i64, body: Vec<Block>) -> Block {
+        let mut blocks = vec![header(level, "", id)];
+        blocks.extend(body);
+        Block::Div(
+            Box::new(Attr {
+                id: id.into(),
+                classes: vec!["section".into()],
+                ..Attr::default()
+            }),
+            blocks,
+        )
+    }
+
+    #[test]
+    fn nested_sections_never_open_a_frame() {
+        // Above the slide level a nested section keeps its sectioning command.
+        let item = Block::BulletList(vec![vec![section("h", 1, Vec::new())]]);
+        assert_eq!(
+            render(vec![item]),
+            "\\begin{frame}\n\\begin{itemize}\n\\item\n  \\section{h}\\label{h}\n\\end{itemize}\n\\end{frame}"
+        );
+        // At the slide level it becomes a block, labeled inside.
+        let quoted = Block::BlockQuote(vec![section("b", 1, vec![para("y")])]);
+        let out = render(vec![section("a", 1, vec![para("x"), quoted])]);
+        assert!(out.contains(
+            "\\begin{quote}\n\\begin{block}{b}\n\\protect\\phantomsection\\label{b}\ny\n\\end{block}\n\\end{quote}"
+        ));
+        assert_eq!(out.matches("\\begin{frame}").count(), 1);
     }
 
     #[test]

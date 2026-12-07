@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 a bc\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 a bc e\par}
+{\pard \ql \f0 \sa180 \li0 \fi0  c\par}
+{\pard \ql \f0 \sa0 \li0 \fi0 a --b\par}
+{\pard \ql \f0 \sa0 \li0 \fi0 a $b\par}
+{\pard \ql \f0 \sa0 \li0 \fi0 a\tab bxd\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 y zb\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 y zb\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 y zab\par}

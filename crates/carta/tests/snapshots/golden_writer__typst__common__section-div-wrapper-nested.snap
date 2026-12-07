@@ -1,0 +1,43 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+= Top
+<top>
+t
+
+#quote(block: true)[
+#block[
+==== h
+#block[
+p
+
+]
+]
+]
+
+#quote(block: true)[
+#block[
+a
+
+=== g
+#block[
+#block[
+f
+
+]
+]
+]
+]
+
+n#footnote[#block[
+a
+
+=== g
+#block[
+#block[
+f
+
+]
+]
+]]

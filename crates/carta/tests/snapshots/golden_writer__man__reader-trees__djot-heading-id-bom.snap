@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.SH Mark
+.SH Mark
+Mark and Mark reach the second heading.
+.SH 
+.SH 
+.SH !
+\ and  reach an empty heading, !
+the last one.

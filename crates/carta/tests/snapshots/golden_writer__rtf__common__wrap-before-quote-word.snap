@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0  >x m\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa >> b\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa {\i >:} c\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa >de f\par}
+{\pard \ql \f0 \sa180 \li0 \fi0  >g\par}

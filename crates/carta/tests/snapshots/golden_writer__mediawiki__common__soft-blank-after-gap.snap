@@ -1,0 +1,30 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<ul>
+<li><p></p>
+<blockquote><p></p>
+</blockquote></li></ul>
+
+a
+
+<ul>
+<li>e
+<ul>
+<li><p></p>
+<blockquote><p></p>
+</blockquote></li></ul></li></ul>
+
+<dl>
+<dt></dt>
+<dd><p></p>
+<blockquote><p></p>
+</blockquote></dd></dl>
+
+z
+
+<ul>
+<li><p></p>
+<blockquote><p></p>
+</blockquote></li></ul>

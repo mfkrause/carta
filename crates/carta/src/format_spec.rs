@@ -333,6 +333,8 @@ pub(crate) fn supported_extensions(base: &str) -> Option<Extensions> {
             set.insert(Extension::RawMarkdown);
             set
         }
+        // not modeled: sourcepos
+        "djot" => Extensions::from_list(&[Extension::EastAsianLineBreaks]),
         "docbook" | "docbook5" | "jira" | "native" | "json" | "csv" | "tsv" | "rtf"
         | "revealjs" => Extensions::from_list(&[Extension::EastAsianLineBreaks]),
         _ => return None,
@@ -624,6 +626,7 @@ mod tests {
             "commonmark",
             "commonmark_x",
             "csv",
+            "djot",
             "docbook",
             "docbook5",
             "docx",

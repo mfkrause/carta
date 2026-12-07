@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+inline: <b>HTML</b> '''MediaWiki''' end
+
+''MediaWiki block''
+<div>HTML block</div>
+after

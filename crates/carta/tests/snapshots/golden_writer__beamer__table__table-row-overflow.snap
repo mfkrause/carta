@@ -1,0 +1,43 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+head & h \\
+\midrule\noalign{}
+\endhead
+body & b \\
+A row whose first cell holds enough words to wrap well past the fill
+column. & w \\
+body & b \\
+\midrule\noalign{}
+foot & f \\
+\bottomrule\noalign{}
+\end{longtable}
+}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+\endhead
+Sixty-nine columns of text leave no room at all for one more cell so. &
+t \\
+body & b \\
+\bottomrule\noalign{}
+\end{longtable}
+}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+\endhead
+body & b \\
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+& t \\
+\bottomrule\noalign{}
+\end{longtable}
+}
+\end{frame}

@@ -1,0 +1,15 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<table>
+<caption><h1 id="captioned">Captioned</h1></caption>
+<tbody>
+<tr>
+<td>cell</td>
+</tr>
+</tbody>
+</table>
+<ol type="1">
+<li><h1 id="numbered">Numbered</h1></li>
+</ol>

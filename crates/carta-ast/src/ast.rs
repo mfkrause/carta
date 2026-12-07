@@ -581,7 +581,8 @@ fn is_combining_mark(ch: char) -> bool {
 /// Whether a character is a Unicode letter: general category `Lu`, `Ll`, `Lt`, `Lm`, or `Lo`. This
 /// is narrower than [`char::is_alphabetic`], which also admits the `Other_Alphabetic` property
 /// (letter-like marks and symbols) that does not count toward a heading identifier.
-fn is_letter(ch: char) -> bool {
+#[must_use]
+pub fn is_letter(ch: char) -> bool {
     use unicode_general_category::GeneralCategory::{
         LowercaseLetter, ModifierLetter, OtherLetter, TitlecaseLetter, UppercaseLetter,
     };
@@ -610,16 +611,18 @@ pub fn slug(text: &str) -> String {
 }
 
 /// Derive a heading identifier in the `gfm_auto_identifiers` style: full-Unicode lowercasing, keep
-/// alphanumerics, combining marks, `_`, and `-`, turn each whitespace character into a single `-`,
-/// and drop everything else (including `.`). Unlike [`slug`], whitespace runs are not collapsed and
-/// no leading characters are stripped, so punctuation removed between words leaves its surrounding
+/// letters and numbers (by general category, so letter-like symbols such as circled letters go),
+/// combining marks, `_`, and `-`, turn each whitespace character into a single `-`, and drop
+/// everything else (including `.`). Unlike [`slug`], whitespace runs are not collapsed and no
+/// leading characters are stripped, so punctuation removed between words leaves its surrounding
 /// separators in place, and combining marks (including any introduced by case-folding) are retained.
 #[must_use]
 pub fn slug_gfm(text: &str) -> String {
     text.chars()
         .flat_map(char::to_lowercase)
         .filter_map(|ch| {
-            if ch.is_alphanumeric() || is_combining_mark(ch) || matches!(ch, '_' | '-') {
+            if is_letter(ch) || ch.is_numeric() || is_combining_mark(ch) || matches!(ch, '_' | '-')
+            {
                 Some(ch)
             } else if ch.is_whitespace() {
                 Some('-')
@@ -774,6 +777,10 @@ mod tests {
         assert_eq!(slug_gfm("Foo & Bar"), "foo--bar");
         assert_eq!(slug_gfm("a - b"), "a---b");
         assert_eq!(slug_gfm("Über Café"), "über-café");
+        assert_eq!(
+            slug_gfm("a \u{24dc} \u{24c2}b \u{2170}\u{b2}"),
+            "a--b-\u{2170}\u{b2}"
+        );
         // The caller chooses a fallback for an empty slug.
         assert_eq!(slug_gfm("!!!"), "");
     }

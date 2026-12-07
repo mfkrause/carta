@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+::::
+![alt text](pic.png){title="t" width="200"}
+
+{.caption}
+:::
+alt text
+
+:::
+
+::::

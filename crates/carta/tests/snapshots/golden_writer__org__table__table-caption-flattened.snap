@@ -1,0 +1,36 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+| a |
+#+caption: Lead text\\
+onetwo\\
+Heading =x|y=\\
+=block=\\
+term: defbare:\\
+\\
+h1h2\\
+c1\\
+c1bc2\\
+d1d2\\
+figure\\
+l1\\
+l2\\
+\relax\\
+quoted\\
+o1\\
+o2\\
+tail
+
+| a |
+#+caption: 
+
+| a |
+
+| a |
+
+| a |
+#+caption: Labelled
+
+| a |
+#+caption: only:

@@ -1,0 +1,15 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+\f[I]\f[BI]both\f[I]\f[R] x\f[I]\f[BI]inside\f[I]\f[R]y
+\f[I]\f[BI]\f[B]deep\f[BI]\f[I]\f[R]
+\f[I]\f[BI]\f[I]twice\f[BI]\f[I]\f[R] \f[I]\f[BI]two words\f[I]\f[R]
+.PP
+x\f[B]\f[BI] lead\f[B]\f[R] x\f[I]\f[BI]trail \f[I]\f[R]y
+.PP
+x^ sup^y x~sub ~y x[STRIKEOUT:\f[B]struck \f[R]]y
+.PP
+a\-long\-run\-of\-text\-that\-fills\-most\-of\-the\-line\-before\-the\-sup
+^upper words^ end

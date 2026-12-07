@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para xml:id="overview">
+  text
+</para>
+<para xml:id="long">
+  body
+</para>

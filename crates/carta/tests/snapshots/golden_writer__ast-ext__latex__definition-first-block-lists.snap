@@ -1,0 +1,104 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{description}
+\item[div]
+p
+
+\hfill
+\begin{itemize}
+\tightlist
+\item
+  x
+
+  \hfill
+  \begin{itemize}
+  \tightlist
+  \item
+    y
+  \end{itemize}
+\end{itemize}
+
+q\footnote{\hfill
+  \begin{itemize}
+  \tightlist
+  \item
+    n
+  \end{itemize}}
+
+\hfill
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  o
+\end{enumerate}
+
+\begin{itemize}
+\tightlist
+\item
+  after
+\end{itemize}
+\item[section]
+\section{h}\label{h}
+
+\hfill
+\begin{itemize}
+\tightlist
+\item
+  x
+\end{itemize}
+\item[quote]
+\begin{quote}
+p
+
+\hfill
+\begin{itemize}
+\item
+  \begin{quote}
+  \hfill
+  \begin{enumerate}
+  \def\labelenumi{\arabic{enumi}.}
+  \tightlist
+  \item
+    o
+  \end{enumerate}
+  \end{quote}
+\end{itemize}
+\end{quote}
+\item[nested]
+\begin{description}
+\item[inner]
+p
+\end{description}
+
+\begin{itemize}
+\tightlist
+\item
+  x
+\end{itemize}
+\item[empty]
+\begin{itemize}
+\tightlist
+\item
+  x
+\end{itemize}
+\item[later]
+p
+
+p
+
+\begin{itemize}
+\tightlist
+\item
+  x
+\end{itemize}
+\item[heading]
+\hfill
+\begin{itemize}
+\item
+  \protect\phantomsection\label{k}
+  \subsection{k}\label{k}
+\end{itemize}
+\end{description}

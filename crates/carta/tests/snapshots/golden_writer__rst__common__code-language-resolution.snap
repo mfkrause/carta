@@ -1,0 +1,77 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.. code:: h
+
+   x = 1 # c
+
+.. code:: H
+
+   x = 1 # c
+
+.. code:: m
+
+   x = 1 # c
+
+.. code:: cl
+
+   x = 1 # c
+
+.. code:: s
+
+   x = 1 # c
+
+.. code:: asm
+
+   x = 1 # c
+
+.. code:: txt
+
+   x = 1 # c
+
+.. code:: Js
+
+   x = 1 # c
+
+.. code:: Py
+
+   x = 1 # c
+
+.. code:: YACC
+
+   x = 1 # c
+
+.. code:: y
+
+   x = 1 # c
+
+.. code:: CSharp
+
+   x = 1 # c
+
+.. code:: csharp
+
+   x = 1 # c
+
+.. code:: x.py
+
+   x = 1 # c
+
+.. code:: zshrc
+
+   x = 1 # c
+
+.. code:: ui.rc
+
+   x = 1 # c
+
+.. code:: control
+
+   x = 1 # c
+
+.. code:: htm
+
+   x = 1 # c
+
+``x = 1`` ``x = 1`` ``x = 1`` ``x = 1`` ``x = 1``

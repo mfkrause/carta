@@ -1,0 +1,38 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#+begin_quote
+=a
+b=
+#+end_quote
+
+#+begin_quote
+x /a\\
+b/ y
+#+end_quote
+
+#+begin_quote
+a\\
+b
+#+end_quote
+
+#+begin_quote
+“a\\
+b”
+#+end_quote
+
+#+begin_quote
+
+#+begin_verse
+  one
+#+end_verse
+#+end_quote
+
+#+begin_quote
+
+#+begin_verse
+  one
+  two
+#+end_verse
+#+end_quote

@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_wrap.rs
+expression: output
+---
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+h
+k & j \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+a
+x & z \\
+\end{longtable}
+}

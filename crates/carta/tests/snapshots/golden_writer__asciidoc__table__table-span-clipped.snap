@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[cols=",,",]
+|===
+|x |y .2+|z
+|p 2.2+|q
+|r |s
+|===
+
+[cols=",,,",]
+|===
+|a .2+|b |c .2+|d
+4.2+|e |f
+|h |i |j |k
+|===

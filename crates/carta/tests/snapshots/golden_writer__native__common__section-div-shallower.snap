@@ -1,0 +1,25 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Header 1 ( "slides" , [] , [] ) [ Str "Slides" ]
+, Para [ Str "intro" ]
+, Div
+    ( "outer" , [ "section" ] , [] )
+    [ Header 3 ( "" , [] , [] ) [ Str "Outer" ]
+    , Div
+        ( "" , [] , [] )
+        [ Header 3 ( "" , [] , [] ) [ Str "Sibling" ]
+        , Para [ Str "x" ]
+        ]
+    ]
+, Div
+    ( "deeper" , [ "section" ] , [] )
+    [ Header 3 ( "" , [] , [] ) [ Str "Deeper" ]
+    , Div
+        ( "" , [] , [] )
+        [ Header 4 ( "" , [] , [] ) [ Str "Child" ]
+        , Para [ Str "y" ]
+        ]
+    ]
+]

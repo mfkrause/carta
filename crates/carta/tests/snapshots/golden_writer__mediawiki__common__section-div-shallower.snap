@@ -1,0 +1,32 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<span id="slides"></span>
+= Slides =
+
+intro
+
+<div id="outer" class="section">
+=== Outer ===
+
+<div>
+=== Sibling ===
+
+x
+
+</div>
+
+</div>
+
+<div id="deeper" class="section">
+=== Deeper ===
+
+<div>
+==== Child ====
+
+y
+
+</div>
+
+</div>

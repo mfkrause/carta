@@ -1,0 +1,487 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "DefinitionList",
+      "c": [
+        [
+          [
+            {
+              "t": "Str",
+              "c": "alpha"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "beta"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "gamma"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "delta"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "epsilon"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "zeta"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "eta"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "theta"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "iota"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "kappa"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "lambda"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "mu"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "nu"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "xi"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "omicron"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "pi"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "rho"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Emph",
+              "c": [
+                {
+                  "t": "Str",
+                  "c": "sigma"
+                },
+                {
+                  "t": "Space"
+                },
+                {
+                  "t": "Str",
+                  "c": "tau"
+                }
+              ]
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "upsilon"
+            }
+          ],
+          [
+            [
+              {
+                "t": "Para",
+                "c": [
+                  {
+                    "t": "Str",
+                    "c": "d1"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "d2"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "d3"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "d4"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "d5"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "d6"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "d7"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "d8"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "d9"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "d10"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "d11"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "d12"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "d13"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "d14"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "d15"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "d16"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "d17"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "d18"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "d19"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "d20"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "d21"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "d22"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "d23"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "d24"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "d25"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "d26"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "d27"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "d28"
+                  }
+                ]
+              }
+            ]
+          ]
+        ],
+        [
+          [
+            {
+              "t": "Str",
+              "c": "alpha"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "beta"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "gamma"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "delta"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "epsilon"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "zeta"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "eta"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "theta"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "iota"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "kappa"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "lambda"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "mu"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "nu"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "xi"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "omicron"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "pi"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "rho"
+            }
+          ],
+          [
+            []
+          ]
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "trailing\n",
+    "\n",
+    "both\n",
+    "\n",
+    " lone  two  spaces x\n",
+    "\n",
+    "div\n",
+    "\n",
+    "next\n",
+    "\n",
+    "> quote\n",
+    "\n",
+    "term  \n",
+    "def\n",
+    "\n",
+    "- item\n",
+    "  more\n",
+    "\n",
+    "run of spaces\n",
+    "\n",
+    "a long word run whose lone spaces are break points so that it fills to the column like spaces\n",
+    "and  double  spaces  stay  literal"
+   ],
+   "id": "627902ec-2d4b-4a80-8d1c-ffc420d74230"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

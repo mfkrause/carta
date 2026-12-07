@@ -1,0 +1,25 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<p><em>a</em><span class="c" data-wrapper="1"> </span> b</p>
+<p><em>a</em><span>-b</span> <span>x-</span><em>y</em></p>
+<p><code>a</code><span> </span><code>b</code></p>
+<p><span><em>a</em>c</span>b <span><em>d</em></span>-</p>
+<p><em>a</em><a href="#fn1" class="footnote-ref" id="fnref1"
+role="doc-noteref"><sup>1</sup></a> <strong>s</strong></p>
+<p>-<em><i>a</em> <em>b</i></em>-</p>
+<p><mark>a</mark>’s “<mark>b</mark>” <mark>c</mark>—<mark>d</mark>…
+<mark>e</mark><mark>f</mark></p>
+<p><mark>a <strong>b</strong></mark>’s <mark><em>c</em> d</mark>’s
+x<mark></mark>y</p>
+<p>a–<code>x</code>–b <em>y</em>—<span
+class="math inline"><em>z</em></span></p>
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>n<a href="#fnref1" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>

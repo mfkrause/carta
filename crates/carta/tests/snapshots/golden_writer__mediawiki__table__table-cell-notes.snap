@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+before<ref>A</ref>
+
+{| class="wikitable"
+|-
+!
+!
+|-
+| x<ref>B</ref>
+| y
+|-
+| z<ref>C</ref>
+| w
+|}
+
+{| class="wikitable"
+|-
+! h<ref>D</ref>
+|-
+| b<ref>E</ref>
+|}
+
+after<ref>F</ref>
+
+<references />

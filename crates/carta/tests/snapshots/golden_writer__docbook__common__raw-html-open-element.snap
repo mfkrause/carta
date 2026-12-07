@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  Before.
+</para>
+<para>
+  Inside.
+</para>
+<para>
+  Section.
+</para>
+<para>
+  Comment.
+</para>
+After.

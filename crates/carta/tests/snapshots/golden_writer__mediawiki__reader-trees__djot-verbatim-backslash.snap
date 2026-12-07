@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Use <code>C:\</code> and <code>D:\</code> drives.
+
+{| class="wikitable"
+|-
+!
+!
+|-
+| <code>C:\</code>
+| <code>D:\</code>
+|}
+
+<code>a\</code>b<code> c</code>
+
+Path <code>C:\</code>
+
+Open <code>a\</code>b and <code>\</code>
+
+End <code>a\</code>b

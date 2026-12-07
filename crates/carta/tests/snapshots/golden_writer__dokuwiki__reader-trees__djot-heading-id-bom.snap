@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+====== Mark ======
+
+
+====== Mark ======
+
+[[#Mark-1|Mark]] and [[#Mark-1|Mark]] reach the second heading.
+
+
+======  ======
+
+
+======  ======
+
+
+====== ! ======
+
+[[#sec-1|]] and [[#sec-1|]] reach an empty heading, [[#sec-2|!]] the last one.

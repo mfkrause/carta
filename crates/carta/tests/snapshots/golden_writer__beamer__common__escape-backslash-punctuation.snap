@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+\textbackslash* a\textbackslash\#b a\textbackslash!b a\textbackslash.b
+\textbackslash' a\textbackslash\textbackslash b x\textbackslash`a`
+a\textbackslash\_b \textbackslash a end\textbackslash{}
+\end{frame}

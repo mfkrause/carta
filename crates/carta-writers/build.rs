@@ -1,10 +1,10 @@
-//! Generate semicolon-terminated entity names from the vendored WHATWG data.
+//! Generate the named character references from the vendored WHATWG data.
 //!
 //! Keep the crate-local data identical to the readers crate so both build independently.
 
 #![allow(clippy::expect_used)]
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::env;
 use std::fmt::Write as _;
 use std::fs;
@@ -16,20 +16,35 @@ fn main() {
     println!("cargo:rerun-if-changed={ENTITIES_JSON}");
 
     let source = fs::read_to_string(ENTITIES_JSON).expect("read entities.json");
-    let table: std::collections::BTreeMap<String, serde_json::Value> =
+    let table: BTreeMap<String, serde_json::Value> =
         serde_json::from_str(&source).expect("parse entities.json");
 
-    let names: BTreeSet<String> = table
-        .into_keys()
-        .filter_map(|name| {
-            name.strip_prefix('&')
-                .and_then(|rest| rest.strip_suffix(';'))
-                .map(str::to_owned)
-        })
-        .collect();
+    let mut entities = BTreeMap::new();
+    let mut legacy = BTreeSet::new();
+    for (key, value) in &table {
+        let Some(name) = key.strip_prefix('&') else {
+            continue;
+        };
+        let characters = value
+            .get("characters")
+            .and_then(serde_json::Value::as_str)
+            .expect("entity characters");
+        match name.strip_suffix(';') {
+            Some(name) => {
+                entities.insert(name.to_owned(), characters.to_owned());
+            }
+            None => {
+                legacy.insert(name.to_owned());
+            }
+        }
+    }
 
-    let mut generated = String::from("pub(crate) static ENTITY_NAMES: &[&str] = &[\n");
-    for name in &names {
+    let mut generated = String::from("pub(crate) static ENTITIES: &[(&str, &str)] = &[\n");
+    for (name, characters) in &entities {
+        let _ = writeln!(generated, "    ({name:?}, {characters:?}),");
+    }
+    generated.push_str("];\n\npub(crate) static LEGACY_ENTITIES: &[&str] = &[\n");
+    for name in &legacy {
         let _ = writeln!(generated, "    {name:?},");
     }
     generated.push_str("];\n");

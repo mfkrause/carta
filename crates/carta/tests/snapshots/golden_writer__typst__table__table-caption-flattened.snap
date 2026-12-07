@@ -1,0 +1,121 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#figure(
+  align(center)[#table(
+    columns: 1,
+    align: (auto,),
+    [a],
+  )]
+  , caption: [Lead text
+
+  - one
+  - two
+
+  == Heading `x|y`
+  ```
+  block
+  ```
+
+  / term: #block[
+  def
+  ]
+
+  / bare: #block[
+  ]
+
+  #horizontalrule
+
+  #figure(
+    align(center)[#table(
+      columns: 2,
+      align: (auto,auto,),
+      table.header([h1], [h2],),
+      table.hline(),
+      [c1
+      c1b], [c2],
+      [d1], [d2],
+    )]
+    , caption: [ignored]
+    , kind: table
+    )
+
+  #figure([figure],
+    caption: [
+      hidden
+    ]
+  )
+
+  l1 \ l2
+
+  #quote(block: true)[
+  quoted
+  ]
+
+  + o1
+
+    o2
+
+  tail]
+  , kind: table
+  )
+
+#figure(
+  align(center)[#table(
+    columns: 1,
+    align: (auto,),
+    [a],
+  )]
+  , caption: [ ]
+  , kind: table
+  )
+
+#figure(
+  align(center)[#table(
+    columns: 1,
+    align: (auto,),
+    [a],
+  )]
+  , caption: [= 
+  ]
+  , kind: table
+  )
+
+#figure(
+  align(center)[#table(
+    columns: 1,
+    align: (auto,),
+    [a],
+  )]
+  , caption: [
+
+  #horizontalrule
+
+  ]
+  , kind: table
+  )
+
+#figure(
+  align(center)[#table(
+    columns: 1,
+    align: (auto,),
+    [a],
+  )]
+  , caption: [= Labelled
+  <labelled>]
+  , kind: table
+  )
+
+#figure(
+  align(center)[#table(
+    columns: 1,
+    align: (auto,),
+    [a],
+  )]
+  , caption: [/ only: #block[
+  ]
+
+  ]
+  , kind: table
+  )

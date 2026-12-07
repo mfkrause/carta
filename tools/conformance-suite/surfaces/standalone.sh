@@ -18,7 +18,7 @@ date: 2026-06-20
 Text wibble wobble here.
 EOF
 
-TARGETS="html html4 latex beamer revealjs typst markdown gfm rst asciidoc plain man opml rtf"
+TARGETS="html html4 latex beamer revealjs typst markdown gfm rst asciidoc djot plain man opml rtf"
 
 html_blocks() { "$OX" -f html -t json <"$1" | jq -S '.blocks'; }
 

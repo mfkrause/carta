@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<outline text="h&lt;a href=&quot;#fn1&quot; class=&quot;footnote-ref&quot; id=&quot;fnref1&quot;&#10;role=&quot;doc-noteref&quot;&gt;&lt;sup&gt;1&lt;/sup&gt;&lt;/a&gt;&#10;&lt;section id=&quot;footnotes&quot; class=&quot;footnotes footnotes-end-of-document&quot;&#10;role=&quot;doc-endnotes&quot;&gt;&#10;&lt;hr /&gt;&#10;&lt;ol&gt;&#10;&lt;li id=&quot;fn1&quot;&gt;&lt;ul&gt;&#10;&lt;li&gt;c&lt;/li&gt;&#10;&lt;/ul&gt;&#10;&lt;a href=&quot;#fnref1&quot; class=&quot;footnote-back&quot; role=&quot;doc-backlink&quot;&gt;↩︎&lt;/a&gt;&lt;/li&gt;&#10;&lt;/ol&gt;&#10;&lt;/section&gt;" _note="- b">
+</outline>

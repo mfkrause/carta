@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.SH Overview
+Text.
+.SH intro
+.RS
+.SS Quoted
+.RE
+.SS details

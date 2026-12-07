@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#+begin_quote
+
+<<Lazy>>
+* Lazy
+text continued lazily
+#+end_quote
+
+<<Lazy-1>>
+* Lazy

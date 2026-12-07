@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<p><a href="http://a|b">http://a|b</a> <a
+href="http://a^b">http://a^b</a> <a href="http://a{b}">http://a{b}</a>
+<a href="http://a\b">http://a\b</a></p>
+<p><a href="u">[<span class="email">a@b</span></a></p>

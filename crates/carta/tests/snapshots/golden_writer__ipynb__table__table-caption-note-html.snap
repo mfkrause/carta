@@ -1,0 +1,48 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "|     |\n",
+    "|-----|\n",
+    "| a   |\n",
+    "\n",
+    "c[1]\n",
+    "\n",
+    "<table>\n",
+    "<caption><p>e<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\"\n",
+    "role=\"doc-noteref\"><sup>1</sup></a></p></caption>\n",
+    "<tbody>\n",
+    "<tr>\n",
+    "<td><p>b</p>\n",
+    "<p>f</p></td>\n",
+    "</tr>\n",
+    "</tbody>\n",
+    "</table>\n",
+    "<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\"\n",
+    "role=\"doc-endnotes\">\n",
+    "<hr />\n",
+    "<ol>\n",
+    "<li id=\"fn1\"><p>o<a href=\"#fnref1\" class=\"footnote-back\"\n",
+    "role=\"doc-backlink\">↩︎</a></p></li>\n",
+    "</ol>\n",
+    "</section>\n",
+    "\n",
+    "x[2]\n",
+    "\n",
+    "[1] n\n",
+    "\n",
+    "[2] m"
+   ],
+   "id": "ec1dc0c9-5f1a-40c2-9182-321286c736d0"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

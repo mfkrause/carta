@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+[IMAGE: a \f[I]b\f[R] \f[B]c\f[R]^2^]

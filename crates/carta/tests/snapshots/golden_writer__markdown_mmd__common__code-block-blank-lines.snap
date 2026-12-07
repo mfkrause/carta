@@ -1,0 +1,46 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+``` x
+
+```
+
+a
+
+    leading
+
+# h
+
+    after heading
+
+<div data-markdown="1">
+
+    in div
+
+</div>
+
+- item
+
+<!-- -->
+
+
+    after list
+
+- tight
+
+
+      in item
+
+<!-- -->
+
+    inner
+
+    blank
+
+``` x
+trailing
+
+```
+
+end

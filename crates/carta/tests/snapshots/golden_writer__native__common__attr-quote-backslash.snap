@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para [ Code ( "x\\y" , [] , [ ( "k" , "v\"w\\" ) ] ) "c" ]
+, CodeBlock ( "q\"\\" , [] , [] ) "z"
+]

@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para [ Str "intro" ]
+, BlockQuote
+    [ Div
+        ( "quoted" , [ "section" ] , [] )
+        [ Header 2 ( "" , [] , [] ) [ Str "Quoted" ]
+        , Para [ Str "inside" ]
+        ]
+    ]
+, BulletList
+    [ [ Div
+          ( "listed" , [ "section" ] , [] )
+          [ Header 3 ( "" , [] , [] ) [ Str "Listed" ]
+          , Plain [ Str "item" ]
+          ]
+      ]
+    ]
+, Para [ Str "after" ]
+]

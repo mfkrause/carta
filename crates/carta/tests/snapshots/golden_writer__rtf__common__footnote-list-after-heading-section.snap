@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 x{\super\chftn}{\*\footnote\chftn\~\plain\pard {\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab a\sa180\par}
+}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 h{\super\chftn}{\*\footnote\chftn\~\plain\pard {\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab c\sa180\par}
+}\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab b\sa180\par}

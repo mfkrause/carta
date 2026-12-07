@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<outline text="Overview" _note="Text.">
+</outline>
+<outline text="intro" _note="&gt; ## Quoted {#intro}">
+  <outline text="details">
+  </outline>
+</outline>

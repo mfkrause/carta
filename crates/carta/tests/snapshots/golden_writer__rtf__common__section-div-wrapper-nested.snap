@@ -1,0 +1,15 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 Top\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 t\par}
+{\pard \ql \f0 \sa180 \li720 \fi0 \outlinelevel3 \b \fs24 h\par}
+{\pard \ql \f0 \sa180 \li720 \fi0 p\par}
+{\pard \ql \f0 \sa180 \li720 \fi0 a\par}
+{\pard \ql \f0 \sa180 \li720 \fi0 \outlinelevel2 \b \fs28 g\par}
+{\pard \ql \f0 \sa180 \li720 \fi0 f\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 n{\super\chftn}{\*\footnote\chftn\~\plain\pard {\pard \ql \f0 \sa180 \li0 \fi0 a\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel2 \b \fs28 g\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 f\par}
+}\par}

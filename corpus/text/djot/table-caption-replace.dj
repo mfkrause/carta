@@ -1,0 +1,66 @@
+::: one
+| a |
+^ first
+^ second, which replaces the first
+:::
+
+::: two
+| b |
+^ first
+lazy
+^ replaces both lines
+:::
+
+::: three
+| j |
+^ first
+^ second
+ {indented} continues it
+ - and an indented marker
+
+ even after a blank line
+:::
+
+- | k |
+  ^ first
+  ^ second
+  > a block at the caption's column ends it
+- tight item
+- | l |
+  ^ first
+  ^ second
+  # a heading too
+- tight item
+
+| c |
+^ kept
+  ^ indented past the mark, stays text
+
+Text.
+
+- | d |
+  ^ first
+^ replaces it from the left
+- | e |
+  ^ kept
+   ^ indented past the mark
+
+> | f |
+> ^ > quoted
+> ^ replaces the quote
+
+| g |
+^ - item
+
+  ^ a new paragraph in the caption
+  ```
+  code
+  ```
+
+> | h |
+> ^ first
+^ lazy text of the quote
+
+| i |
+^ first
+^ last

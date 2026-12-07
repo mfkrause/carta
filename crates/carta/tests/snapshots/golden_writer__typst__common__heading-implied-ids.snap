@@ -1,0 +1,16 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+= Overview
+<intro>
+Text.
+
+= intro
+<intro>
+#quote(block: true)[
+== Quoted
+<intro>
+]
+
+== details

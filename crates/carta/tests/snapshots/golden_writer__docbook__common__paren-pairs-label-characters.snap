@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="a½">
+  <title>Half</title>
+  <para>
+  </para>
+</section>
+<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="b·‿">
+  <title>Dot</title>
+<literallayout>x  (a (b
+(c <emphasis> (d</emphasis>( ; <link linkend="a½">half</link> <link linkend="b·‿">dot</link></literallayout>
+</section>

@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x
+
+{| class="wikitable"
+|+ cap one
+|}
+
+y
+
+{| class="wikitable"
+|+ first
+
+second
+|-
+!
+!
+|}
+
+<ul>
+<li>d
+{| class="wikitable"
+|+ item cap
+|}</li></ul>
+
+z

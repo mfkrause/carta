@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+😀a ]€ ·punct 1<❌ x$dollar onetwothree

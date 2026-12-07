@@ -1,0 +1,25 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.TP
+term 
+plain
+.TP
+broken
+.PD 0
+.P
+.PD
+para
+.TP
+empty \f[I]\f[R]
+leading
+.TP
+\ 
+spaced
+.TP
+soft 
+two words
+.RS
+more
+.RE

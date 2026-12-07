@@ -1,0 +1,20 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<div id="nobreak" class="section" data-markdown="1">
+
+# no break
+
+See [no break](#nobreak), ![no break](#nobreak) and
+[**no break**](#nobreak).
+
+</div>
+
+<div id="x-nobreak" class="section" data-markdown="1">
+
+# x no break
+
+Also [x no break](#x-nobreak), but not [no break]().
+
+</div>

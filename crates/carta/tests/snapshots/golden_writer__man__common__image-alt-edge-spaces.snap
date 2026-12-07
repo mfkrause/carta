@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+Blank: [IMAGE:  ]
+.PP
+Trailing: [IMAGE: x ]
+.PP
+Leading: [IMAGE:  x]
+.PP
+Unnamed: [IMAGE: image]
+.PP
+Long: [IMAGE: an alternative text long enough to pass the line width]

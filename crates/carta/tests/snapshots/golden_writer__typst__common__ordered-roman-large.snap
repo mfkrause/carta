@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#block[
+#set enum(numbering: "i.", start: 4000)
++ a
++ b
+]
+
+#block[
+#set enum(numbering: "I)", start: 5000)
++ c
+]

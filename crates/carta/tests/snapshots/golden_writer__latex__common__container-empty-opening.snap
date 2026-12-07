@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{quote}
+a
+\end{quote}
+
+b
+
+x\footnote{n}
+
+\begin{itemize}
+\item
+  c
+\end{itemize}
+
+\begin{description}
+\item[t]
+d
+\end{description}
+
+\begin{quote}
+e
+
+f
+\end{quote}

@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<span class=\"mark\">bare</span> <span class=\"c mark\">classed</span>\n",
+    "<span class=\"mark\" data-k=\"\">keyed</span>\n",
+    "<span class=\"mark\">`code`</span> ~~`struck`~~"
+   ],
+   "id": "6abd700f-c636-451f-8fad-56efe2d5b9b4"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

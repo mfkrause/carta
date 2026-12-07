@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#figure(
+  align(center)[#table(
+    columns: 3,
+    align: (auto,auto,auto,),
+    [a],
+    [b], [c], [d],
+    table.cell(colspan: 2)[e],
+  )]
+  , kind: table
+  )

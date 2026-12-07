@@ -1,0 +1,15 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+Run of two: a\\
+b
+
+Run of three: a\textbackslash\textbackslash b
+
+Run of four: a\textbackslash{}\\
+b
+
+Run of five: a\textbackslash\textbackslash\textbackslash b
+\end{frame}

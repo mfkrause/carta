@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li1080 \fi-360 1.\tx360\tab quoted\par}
+{\pard \ql \f0 \sa180 \li360 \fi0 after\par}
+{\pard \ql \f0 \sa180 \li360 \fi-360 2.\tx360\tab \f1 code\par}
+{\pard \ql \f0 \sa180 \li360 \fi0 more\par}
+{\pard \qc \f0 \sa180 \li360 \fi-360 3.\tx360\tab \emdash\emdash\emdash\emdash\emdash\par}
+{\pard \ql \f0 \sa180 \li360 \fi-360 4.\tx360\tab x\par}
+{\pard \ql \f0 \sa180 \li360 \fi0 y\par}
+{\pard \ql \f0 \sa180 \li360 \fi0 z\par}
+{\pard \ql \f0 \sa180 \li360 \fi-360 5.\tx360\tab text\par}
+{\pard \ql \f0 \sa180 \li1080 \fi0 nested\sa180\par}

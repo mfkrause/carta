@@ -1,0 +1,14 @@
+| a | b | c |
+|:-:|
+| d | e | f |
+
+| g | h |
+|-|-|
+|-|
+
+| x |
+|
+
+A lone bar after text:
+
+|

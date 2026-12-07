@@ -1,0 +1,29 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+* a
+* b
++
+[latexmath]
+++++
+\[x\]
+++++
+c
+* d
++
+[latexmath]
+++++
+\[y\]
+++++
++
+e
+
+term::
+  def
+  +
+  [latexmath]
+  ++++
+  \[z\]
+  ++++
+  f

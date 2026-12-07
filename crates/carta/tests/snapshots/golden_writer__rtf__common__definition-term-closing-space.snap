@@ -1,0 +1,15 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa0 \li0 \fi0 term \par}
+{\pard \ql \f0 \sa0 \li360 \fi0 plain\par}
+{\pard \ql \f0 \sa0 \li0 \fi0 broken\line \par}
+{\pard \ql \f0 \sa180 \li360 \fi0 para\par}
+{\pard \ql \f0 \sa0 \li0 \fi0 empty {\i }\par}
+{\pard \ql \f0 \sa0 \li360 \fi0 leading\par}
+{\pard \ql \f0 \sa0 \li0 \fi0  \par}
+{\pard \ql \f0 \sa0 \li360 \fi0 spaced\par}
+{\pard \ql \f0 \sa0 \li0 \fi0 soft \par}
+{\pard \ql \f0 \sa0 \li360 \fi0 two words\par}
+{\pard \ql \f0 \sa0 \li360 \fi0 more\sa180\par}

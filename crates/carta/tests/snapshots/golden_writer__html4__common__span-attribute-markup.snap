@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<p><span k="v"><em>emph</em></span> <span class="c"
+wrapper="1"><strong>strong</strong></span> <span
+wrapper="1">x<sup>sup</sup></span> <span k="v"><sub>sub</sub></span>
+<mark k="v">mark</mark> <span k="v"><img src="pic.png"
+alt="pic" /></span></p>

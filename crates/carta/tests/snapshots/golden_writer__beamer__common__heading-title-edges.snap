@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+para
+\end{frame}
+
+\begin{frame}{a\\
+b}
+text
+\end{frame}
+
+\begin{frame}{ Alpha}
+more
+
+\begin{block}{ Beta}
+\end{block}
+\end{frame}

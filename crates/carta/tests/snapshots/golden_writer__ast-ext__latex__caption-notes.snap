@@ -1,0 +1,51 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+before
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={pic}]{pic.png}}
+\caption[A figure \emph{with} one two three four five six seven]{A
+figure\footnotemark{} \emph{with\footnotemark{}} one two three four five
+six seven\footnotemark{}}\label{noted}
+\end{figure}
+\addtocounter{footnote}{-2}
+\footnotetext{first}
+\addtocounter{footnote}{1}
+\footnotetext{second}
+\addtocounter{footnote}{1}
+\footnotetext{third
+
+  more}
+
+\begin{figure}
+\centering
+\centering
+\pandocbounded{\includegraphics[keepaspectratio]{in.png}}
+\caption[Inner]{Inner\footnotemark{}}\label{inner}
+\footnotetext{fifth}
+\caption[Brief]{Long caption\footnotemark{}}\label{short}
+\end{figure}
+\footnotetext{fourth}
+
+\begin{longtable}[]{@{}l@{}}
+\caption[Table caption]{Table caption\footnote{sixth}}\tabularnewline
+\toprule\noalign{}
+\endfirsthead
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+cell \\
+\end{longtable}
+
+\begin{longtable}[]{@{}l@{}}
+\caption[]{\footnote{seventh}}\tabularnewline
+\toprule\noalign{}
+\endfirsthead
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+cell \\
+\end{longtable}

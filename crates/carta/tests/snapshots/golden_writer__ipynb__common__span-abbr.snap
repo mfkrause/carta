@@ -1,0 +1,20 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Use <span class=\"abbr\" title=\"Cascading Style Sheets\">CSS</span>\n",
+    "<span class=\"other abbr more\">HTML</span>"
+   ],
+   "id": "4d3e4c5e-9c54-476a-876b-d0d49258c9b8"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

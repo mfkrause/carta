@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<p><a href="u">a</a> <a href="v" class="c">b</a> <img src="p.png" k="w"
+alt="i" /></p>

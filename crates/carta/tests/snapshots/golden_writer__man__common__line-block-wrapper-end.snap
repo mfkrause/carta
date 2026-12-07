@@ -1,0 +1,18 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+b 
+.PD 0
+.P
+.PD
+d 
+.PD 0
+.P
+.PD
+e 
+.PD 0
+.P
+.PD
+h

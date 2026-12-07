@@ -13,6 +13,12 @@ $if(abstract)$
 $endif$
 
 $endif$
+$if(rawtex)$
+.. role:: raw-latex(raw)
+   :format: latex
+..
+
+$endif$
 $if(toc)$
 .. contents::
    :depth: $toc-depth$

@@ -52,7 +52,7 @@ pub(super) fn parse_delimited(tokens: &[Token], pos: &mut usize, depth: usize) -
                 inner.push(Atom::new(Body::Middle(delim, open_side)));
             }
             Some(Token::GroupClose) | None => return None,
-            Some(Token::Space) => {
+            Some(Token::Space(_)) => {
                 *pos += 1;
             }
             Some(Token::Sub | Token::Sup) => {
@@ -106,9 +106,10 @@ fn parse_delimiter(tokens: &[Token], pos: &mut usize) -> Option<Option<Delim>> {
         Token::Char('<' | '>') => Some(Delim::Angle),
         Token::Command(c) => match c.as_str() {
             "{" | "lbrace" | "}" | "rbrace" => Some(Delim::Brace),
+            "lbrack" | "rbrack" => Some(Delim::Bracket),
             "Vert" => Some(Delim::DoubleBar),
             "|" | "lVert" | "rVert" => Some(Delim::BarVert),
-            "lvert" | "rvert" => Some(Delim::Bar),
+            "vert" | "lvert" | "rvert" => Some(Delim::Bar),
             "langle" | "rangle" => Some(Delim::Angle),
             "lfloor" | "rfloor" => Some(Delim::Floor),
             "lceil" | "rceil" => Some(Delim::Ceil),
@@ -142,6 +143,8 @@ fn parse_middle_delimiter(tokens: &[Token], pos: &mut usize) -> Option<Option<(D
         Token::Command(c) => match c.as_str() {
             "{" | "lbrace" => Some((Delim::Brace, true)),
             "}" | "rbrace" => Some((Delim::Brace, false)),
+            "lbrack" => Some((Delim::Bracket, true)),
+            "rbrack" => Some((Delim::Bracket, false)),
             "Vert" => Some((Delim::DoubleBar, true)),
             "|" | "lVert" | "rVert" => Some((Delim::BarVert, true)),
             "vert" | "lvert" => Some((Delim::Bar, true)),
@@ -264,7 +267,7 @@ fn optional_bracket_literal(tokens: &[Token], pos: &mut usize) -> Vec<Atom> {
             }
             Token::Char(c) => literal.push(Atom::new(Body::Char(*c))),
             Token::Number(digits) => literal.push(Atom::new(Body::Number(digits.clone()))),
-            Token::Space => literal.push(Atom::new(Body::Char(' '))),
+            Token::Space(_) => literal.push(Atom::new(Body::Char(' '))),
             _ => return Vec::new(),
         }
         probe += 1;
@@ -353,7 +356,7 @@ pub(super) fn parse_grid_rows_braced(
                 skip_optional_break_dim(tokens, pos);
                 rows.push(vec![std::mem::take(&mut atoms)]);
             }
-            Token::Space => {
+            Token::Space(_) => {
                 *pos += 1;
             }
             _ => parse_atom_into(tokens, pos, depth + 1, &mut atoms)?,
@@ -393,7 +396,7 @@ fn parse_matrix_cell(
                 let spliced = parse_environment(tokens, pos, depth)?;
                 atoms.extend(spliced);
             }
-            Token::Space => {
+            Token::Space(_) => {
                 *pos += 1;
             }
             Token::Sub | Token::Sup => {

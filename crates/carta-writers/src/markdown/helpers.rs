@@ -26,88 +26,6 @@ pub(super) fn single_paragraph(item: &[Block]) -> Option<&[Inline]> {
     }
 }
 
-/// The escaped form of a word that opens a paragraph and would otherwise start a list, or `None`
-/// when the word is no list marker. A bullet (`-`/`+`) is escaped whatever follows it. An ordered
-/// marker is escaped only when `break_follows` reports a space or the paragraph end after it: a
-/// number (decimal, a single letter, a roman numeral, `#`, or an `@` example label) closed by `.`
-/// or `)` or enclosed in parentheses, at most ten characters long. Only a later line of the same
-/// paragraph is safe from being read as a list, so only the first word is at risk.
-pub(super) fn escaped_leading_marker(text: &str, break_follows: bool) -> Option<String> {
-    if text == "-" || text == "+" {
-        return Some(format!("\\{text}"));
-    }
-    if !break_follows || text.chars().count() > 10 {
-        return None;
-    }
-    let (enclosed, body) = match text.strip_prefix('(') {
-        Some(rest) => (true, rest),
-        None => (false, text),
-    };
-    let delimiter = body.chars().last()?;
-    let number = body.strip_suffix(delimiter)?;
-    let closes = match delimiter {
-        ')' => true,
-        // A capital before a period reads as an initial ("B. Russell"), not as a marker.
-        '.' => !enclosed && !matches!(number.as_bytes(), [letter] if letter.is_ascii_uppercase()),
-        _ => false,
-    };
-    if !closes || !is_list_number(number) {
-        return None;
-    }
-    Some(if enclosed {
-        format!("\\({number}\\)")
-    } else {
-        format!("{number}\\{delimiter}")
-    })
-}
-
-/// Whether `number` is the numbering part of an ordered-list marker.
-fn is_list_number(number: &str) -> bool {
-    match number.as_bytes() {
-        [] => false,
-        [b'#'] => true,
-        [b'@', label @ ..] => label
-            .iter()
-            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-')),
-        [letter] if letter.is_ascii_alphabetic() => true,
-        digits => digits.iter().all(u8::is_ascii_digit) || is_roman_numeral(number),
-    }
-}
-
-/// Whether `text` is a roman numeral in a single letter case: its value groups in descending
-/// order, each subtractive pair and each five-valued letter at most once.
-fn is_roman_numeral(text: &str) -> bool {
-    const GROUPS: [(&str, bool); 13] = [
-        ("m", true),
-        ("cm", false),
-        ("d", false),
-        ("cd", false),
-        ("c", true),
-        ("xc", false),
-        ("l", false),
-        ("xl", false),
-        ("x", true),
-        ("ix", false),
-        ("v", false),
-        ("iv", false),
-        ("i", true),
-    ];
-    let lower = text.to_ascii_lowercase();
-    if text != lower && text != text.to_ascii_uppercase() {
-        return false;
-    }
-    let mut rest = lower.as_str();
-    for (group, repeats) in GROUPS {
-        while let Some(tail) = rest.strip_prefix(group) {
-            rest = tail;
-            if !repeats {
-                break;
-            }
-        }
-    }
-    !text.is_empty() && rest.is_empty()
-}
-
 /// The info string for a fenced code block when fenced-code attributes are available, or `None` to
 /// render it indented (no attributes). A lone class becomes a bare language tag; anything richer
 /// uses the attribute block form.
@@ -128,9 +46,9 @@ pub(super) fn extended_code_info(attr: &Attr) -> Option<String> {
 /// for indented output: only the first class survives, as a bare language tag.
 pub(super) fn github_code_info(attr: &Attr) -> Option<String> {
     match attr.classes.first() {
-        Some(class) if !class.is_empty() => Some(format!(" {class}")),
-        _ if attr_is_empty(attr) => None,
-        _ => Some(String::new()),
+        Some(class) => Some(format!(" {class}")),
+        None if attr_is_empty(attr) => None,
+        None => Some(String::new()),
     }
 }
 
@@ -176,7 +94,11 @@ pub(super) fn div_opener(attr: &Attr, braced: bool) -> String {
         && attr.attributes.is_empty()
         && let [class] = attr.classes.as_slice()
     {
-        return format!(" {class}");
+        return if class.is_empty() {
+            String::new()
+        } else {
+            format!(" {class}")
+        };
     }
     format!(" {}", attr_braces(attr))
 }
@@ -199,17 +121,31 @@ pub(super) fn caption_blocks_as_inlines(blocks: &[Block]) -> Option<Vec<Inline>>
     Some(inlines)
 }
 
-/// Whether a header's attributes are exactly the identifier a reader would derive from its text, so
-/// the explicit `{#id}` block is redundant and can be dropped.
+/// Whether a header's explicit `{#id}` block is redundant and can be dropped.
+/// It is when the attributes are exactly the identifier a reader would derive from the text with
+/// `slug` (`section` when the text yields none). Without a `slug` only an empty identifier is
+/// implicit.
 pub(super) fn header_attr_implicit(
     attr: &Attr,
     inlines: &[Inline],
-    auto_identifiers: bool,
+    slug: Option<fn(&str) -> String>,
 ) -> bool {
-    attr.classes.is_empty()
-        && attr.attributes.is_empty()
-        && (attr.id.is_empty()
-            || (auto_identifiers && attr.id == carta_ast::slug(&carta_ast::to_plain_text(inlines))))
+    if !attr.classes.is_empty() || !attr.attributes.is_empty() {
+        return false;
+    }
+    if attr.id.is_empty() {
+        return true;
+    }
+    let Some(slug) = slug else {
+        return false;
+    };
+    let derived = slug(&carta_ast::to_plain_text(inlines));
+    let expected = if derived.is_empty() {
+        "section"
+    } else {
+        &derived
+    };
+    attr.id == expected
 }
 
 /// Whether a list item's first block opens with a checkbox glyph, and if so whether it is checked.

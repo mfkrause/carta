@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Alignment: latexmath:[$\begin{pmatrix}
+1 & 2
+\end{pmatrix}$].
+
+Rows: latexmath:[$\begin{pmatrix}
+1 & 2 \\
+3 & 4
+\end{pmatrix}$].
+
+Vector: latexmath:[$\begin{pmatrix}
+a \\
+b
+\end{pmatrix}$].
+
+Cases: latexmath:[$\begin{cases}
+a \\
+b
+\end{cases}$].

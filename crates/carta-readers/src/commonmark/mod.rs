@@ -94,6 +94,8 @@ pub(crate) enum IrBlock {
     /// The directory inherited by relative links in this block.
     SourceDirectory(std::rc::Rc<std::path::PathBuf>, Box<IrBlock>),
     ThematicBreak,
+    /// A block preceded by an attribute line, which lends it the attributes.
+    Attributed(Attr, Box<IrBlock>),
     /// A fenced div: its attributes and the recursively-parsed block content.
     Div(Attr, Vec<IrBlock>),
     BlockQuote(Vec<IrBlock>),
@@ -138,7 +140,7 @@ pub(crate) struct IrCaption {
 impl IrBlock {
     fn content(&self) -> &Self {
         let mut block = self;
-        while let Self::SourceDirectory(_, child) = block {
+        while let Self::SourceDirectory(_, child) | Self::Attributed(_, child) = block {
             block = child;
         }
         block
@@ -146,7 +148,7 @@ impl IrBlock {
 
     fn content_mut(&mut self) -> &mut Self {
         let mut block = self;
-        while let Self::SourceDirectory(_, child) = block {
+        while let Self::SourceDirectory(_, child) | Self::Attributed(_, child) = block {
             block = child;
         }
         block
@@ -162,7 +164,7 @@ impl IrBlock {
 
     fn take_children(&mut self, pending: &mut Vec<Vec<Self>>) {
         match self {
-            Self::SourceDirectory(_, child) => {
+            Self::SourceDirectory(_, child) | Self::Attributed(_, child) => {
                 pending.push(vec![std::mem::replace(child.as_mut(), Self::ThematicBreak)]);
             }
             Self::Div(_, children) | Self::BlockQuote(children) => {

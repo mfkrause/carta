@@ -1,0 +1,34 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "| head | h |\n",
+    "|----|----|\n",
+    "| body | b |\n",
+    "| A row whose first cell holds enough words to wrap well past the fill column. | w |\n",
+    "| body | b |\n",
+    "| foot | f |\n",
+    "\n",
+    "|                                                                       |     |\n",
+    "|-----------------------------------------------------------------------|-----|\n",
+    "| Sixty-nine columns of text leave no room at all for one more cell so. | t   |\n",
+    "| body                                                                  | b   |\n",
+    "\n",
+    "|  |  |\n",
+    "|----|----|\n",
+    "| body | b |\n",
+    "| xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx | t |"
+   ],
+   "id": "30021dc5-0b89-4217-9e6a-55c9e09b72d2"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

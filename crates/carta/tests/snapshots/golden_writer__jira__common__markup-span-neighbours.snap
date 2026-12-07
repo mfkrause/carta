@@ -1,0 +1,24 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+_a_  b
+
+_a_\-b x\-_y_
+
+{{a}} {{b}}
+
+{_}a{_}cb _d_\-
+
+_a_[1] *s*
+
+\-_a_ _b_\-
+
+a’s “b” c—d… ef
+
+a *b*’s _c_ d’s xy
+
+a–{{x}}–b _y_—{_}z{_}
+
+
+\[1] n

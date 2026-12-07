@@ -1,0 +1,42 @@
+: term one
+  first definition
+: term two
+
+Blank lines inside the first block of a term-less item:
+
+: :::
+
+  :::
+  plain
+
+Rule.
+
+: ::::
+  - a
+
+    b
+
+  :::
+  | c |
+  d
+  :::
+  ::::
+  plain
+
+Rule.
+
+: > :::
+  > e
+  >
+  > :::
+  plain
+
+Rule.
+
+: term
+
+  :::
+  f
+
+  :::
+  para

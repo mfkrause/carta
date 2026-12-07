@@ -1,0 +1,39 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\emph{+} \textbf{= a} \textsuperscript{-a} \emph{1. a} \emph{ +}
+
+1. opens this line
+
+12.x
+
+\begin{itemize}
+\tightlist
+\item
+  -b
+\item
+  \hfill\break
+  c
+\item
+  d
+\item
+  +1
+\end{itemize}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  -b
+\end{enumerate}
+
+\subsection{+ plus}
+
+\begin{description}
+\tightlist
+\item[= term]
++ def
+\end{description}
+
+x\footnote{+} \href{https://example.org}{-}

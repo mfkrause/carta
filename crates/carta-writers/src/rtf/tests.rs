@@ -177,7 +177,7 @@ fn nested_default_numbering_alternates() {
 }
 
 #[test]
-fn default_letters_continue_past_z() {
+fn default_letters_cycle_past_z() {
     let list = Block::OrderedList(
         ListAttributes {
             start: 27,
@@ -190,7 +190,7 @@ fn default_letters_continue_past_z() {
         para(vec![s("outer")]),
         list,
     ]])]);
-    assert!(output.contains("aa.\\tx360\\tab later"), "{output}");
+    assert!(output.contains(" a.\\tx360\\tab later"), "{output}");
 }
 
 #[test]
@@ -257,7 +257,7 @@ fn escaping_controls_and_unicode() {
 #[test]
 fn link_becomes_hyperlink_field() {
     let target = Box::new(Target {
-        url: "http://e.com/a b".into(),
+        url: "http://e.com/a b|{c}\nd\n".into(),
         title: "t".into(),
     });
     assert_eq!(
@@ -267,9 +267,21 @@ fn link_becomes_hyperlink_field() {
             target
         )])]),
         "{\\pard \\ql \\f0 \\sa180 \\li0 \\fi0 \
-             {\\field{\\*\\fldinst{HYPERLINK \"http://e.com/a%20b\"}}\
+             {\\field{\\*\\fldinst{HYPERLINK \"http://e.com/a b|\\{c\\}\\line\nd\"}}\
              {\\fldrslt{\\ul\ntext\n}}}\n\\par}"
     );
+}
+
+#[test]
+fn inline_code_breaks_lines() {
+    let code = |text: &str| render(vec![para(vec![Inline::Code(Box::default(), text.into())])]);
+    let prefix = "{\\pard \\ql \\f0 \\sa180 \\li0 \\fi0 ";
+    assert_eq!(
+        code("a\nb\n"),
+        format!("{prefix}{{\\f1 a\\line\nb}}\\par}}")
+    );
+    assert_eq!(code("\n\n"), format!("{prefix}{{\\f1 \\line\n}}\\par}}"));
+    assert_eq!(code("\n"), format!("{prefix}{{\\f1 }}\\par}}"));
 }
 
 #[test]
@@ -566,6 +578,43 @@ fn multi_row_head_borders_only_first_row() {
         1
     );
     assert_eq!(out.matches("\n\\cellx4320\\cellx8640\n").count(), 2);
+}
+
+#[test]
+fn header_row_is_left_out_only_when_its_cells_hold_no_blocks() {
+    let cell = |content: Vec<Block>| Cell {
+        attr: Attr::default(),
+        align: Alignment::AlignDefault,
+        row_span: 1,
+        col_span: 1,
+        content,
+    };
+    let row = |content: Vec<Block>| Row {
+        attr: Attr::default(),
+        cells: vec![cell(content)],
+    };
+    let render_head = |rows: Vec<Row>| {
+        let table = Table {
+            col_specs: vec![ColSpec {
+                align: Alignment::AlignDefault,
+                width: ColWidth::ColWidthDefault,
+            }],
+            head: TableHead {
+                attr: Attr::default(),
+                rows,
+            },
+            ..Table::default()
+        };
+        render(vec![Block::Table(Box::new(table))])
+    };
+    let header = "\\clbrdrb\\brdrs\\cellx8640";
+    assert!(!render_head(vec![row(Vec::new())]).contains("\\row"));
+    assert!(render_head(vec![row(vec![para(Vec::new())])]).contains(header));
+    let later_blank = render_head(vec![row(vec![para(vec![s("h")])]), row(Vec::new())]);
+    assert_eq!(later_blank.matches("\\row}").count(), 2, "{later_blank}");
+    let first_blank = render_head(vec![row(Vec::new()), row(vec![para(vec![s("h")])])]);
+    assert!(!first_blank.contains(header), "{first_blank}");
+    assert_eq!(first_blank.matches("\\row}").count(), 1, "{first_blank}");
 }
 
 #[test]

@@ -1,0 +1,7 @@
+:::: outer
+outer text
+
+::: inner
+inner text
+:::
+::::

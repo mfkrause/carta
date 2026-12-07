@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x #emph[ ] z
+
+x#strong[ ]z
+
+x #strike[ a ] z

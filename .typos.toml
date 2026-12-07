@@ -4,8 +4,10 @@ extend-exclude = [
   ".oracle/",
   "target/",
   "*.lock",
+  "crates/carta-readers/data/emoji.json",
   "crates/carta-readers/data/entities.json",
   "crates/carta-writers/data/entities.json",
+  "crates/carta-writers/src/mediawiki/highlight-languages.txt",
   "crates/carta-highlight/data/syntax/",
   "crates/carta-highlight/data/syntax-copyleft/",
   "crates/carta-highlight/data/styles/",
@@ -37,6 +39,8 @@ ODF = "ODF"
 thm = "thm"
 # EPUB Open Packaging Format XML namespace prefix (opf:role, opf:file-as).
 opf = "opf"
+# LaTeX table column spec (centered, left, left).
+cll = "cll"
 # amsmath environment, spelled without the second "i".
 multline = "multline"
 # LaTeX enumerate counter names emitted by the LaTeX writer (\alph, \Alph).

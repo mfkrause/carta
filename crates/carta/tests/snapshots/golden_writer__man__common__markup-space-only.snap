@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+x \f[I] \f[R] z
+.PP
+x\f[B] \f[R]z
+.PP
+x [STRIKEOUT: a ] z

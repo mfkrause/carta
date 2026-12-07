@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#figure(
+  align(center)[#table(
+    columns: 3,
+    align: (left,auto,right,),
+    table.header([k], [x], [y],),
+    table.hline(),
+    [a], [b], [wide cell],
+    [c], [d], [e],
+    table.hline(),
+    table.footer([sum], [], [9],),
+  )]
+  , kind: table
+  )

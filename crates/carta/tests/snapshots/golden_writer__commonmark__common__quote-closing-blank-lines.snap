@@ -1,0 +1,49 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+- a
+
+  > x
+  >
+  > <table>
+  > &#10;</table>
+
+- y
+
+1.  b
+
+    > > x
+    > >
+    > > <table>
+    > > &#10;</table>
+
+2.  y
+
+a  
+c
+
+> x
+>
+> <table>
+> &#10;</table>
+
+b  
+y
+
+> > x
+> >
+> > <table>
+> > &#10;</table>
+
+z[1][2]
+
+[1]
+> x
+>
+> <table>
+> &#10;</table>
+
+w
+
+[2] y

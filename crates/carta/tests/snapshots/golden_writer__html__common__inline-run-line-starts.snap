@@ -1,0 +1,25 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<h1><br />
+Options</h1>
+<p>Intro.</p>
+<h2><a href="https://example.org">site</a> after</h2>
+<dl>
+<dt><br />
+broken</dt>
+<dd>
+first
+</dd>
+<dt><a href="https://example.org">home</a>.rc</dt>
+<dd>
+second
+</dd>
+<dt> padded</dt>
+<dd>
+third
+</dd>
+</dl>
+<p>raw<br />
+</p>

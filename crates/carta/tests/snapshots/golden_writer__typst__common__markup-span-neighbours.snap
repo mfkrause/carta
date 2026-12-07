@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#emph[a] b
+
+#emph[a]-b x-#emph[y]
+
+`a` `b`
+
+#emph[a]cb #emph[d]-
+
+#emph[a]#footnote[n] #strong[s]
+
+\-#emph[a] #emph[b]-
+
+#highlight[a]'s "#highlight[b]" #highlight[c]---#highlight[d]…
+#highlight[e]#highlight[f]
+
+#highlight[a #strong[b]]'s #highlight[#emph[c] d]'s x#highlight[]y
+
+a--`x`--b #emph[y]---$z$

@@ -1,0 +1,34 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<orderedlist>
+  <listitem>
+    <variablelist>
+      <varlistentry>
+        <term>
+          A
+        </term>
+        <listitem>
+          <para>
+            Alpha
+          </para>
+        </listitem>
+      </varlistentry>
+    </variablelist>
+  </listitem>
+  <listitem>
+    <variablelist>
+      <varlistentry>
+        <term>
+          B
+        </term>
+        <listitem>
+          <para>
+            Beta
+          </para>
+        </listitem>
+      </varlistentry>
+    </variablelist>
+  </listitem>
+</orderedlist>

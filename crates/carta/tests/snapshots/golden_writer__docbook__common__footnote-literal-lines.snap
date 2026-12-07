@@ -1,0 +1,74 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  Inline<footnote>
+    <para>
+      <literal>first
+      second</literal> <emphasis>m</emphasis><emphasis>n</emphasis>
+      <literal>gap
+
+      after</literal>
+    </para>
+  </footnote>
+</para>
+<para>
+  Quoted<footnote>
+    <para>
+      lead
+    </para>
+    <blockquote>
+      <programlisting>
+quoted code
+</programlisting>
+    </blockquote>
+  </footnote>
+</para>
+<para>
+  Divided<footnote>
+    <anchor xml:id="wrap" />
+    <para>
+      para
+    </para>
+    <programlisting>
+closing
+</programlisting>
+  </footnote>
+</para>
+<para>
+  Highlighted<footnote>
+    <blockquote>
+      <programlisting language="haskell">
+x = 1
+</programlisting>
+    </blockquote>
+  </footnote><footnote>
+    <programlisting language="haskell">
+y = 2
+</programlisting>
+  </footnote>
+</para>
+<para>
+  Listed<footnote>
+    <itemizedlist spacing="compact">
+      <listitem>
+        <para>
+          item
+        </para>
+        <programlisting>
+listed
+code
+</programlisting>
+      </listitem>
+      <listitem>
+        <para>
+          tail
+        </para>
+        <programlisting>
+last
+</programlisting>
+      </listitem>
+    </itemizedlist>
+  </footnote>
+</para>

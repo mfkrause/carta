@@ -43,6 +43,7 @@ fn filename_formats(path: &Path) -> Option<(&'static str, &'static str)> {
         "tex" | "latex" | "ltx" => ("latex", "latex"),
         "rst" => ("rst", "rst"),
         "adoc" | "asciidoc" => ("asciidoc", "asciidoc"),
+        "dj" => ("djot", "djot"),
         "org" => ("org", "org"),
         "json" => ("json", "json"),
         "native" => ("native", "native"),

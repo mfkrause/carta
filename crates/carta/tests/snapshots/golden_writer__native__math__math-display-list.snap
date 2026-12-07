@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ BulletList
+    [ [ Plain [ Math DisplayMath "x^2" ] ]
+    , [ Plain [ Str "b" ] ]
+    ]
+, Plain [ Str "lead" , Space , Math DisplayMath "z" ]
+, Plain [ Str "next" ]
+]

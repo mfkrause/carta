@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+`x\  <u>`__\ `a <v>`__\ `\ y <u>`__
+
+`x\  <u>`__\ `a <v>`__\ `\  <u>`__\ `b <w>`__\ `\ y <u>`__
+
+`x <u>`__\ `a <v>`__\ `\ y <u>`__ `b <w>`__ `z <u>`__
+
+`a:b <a:b>`__\ `\ x <u>`__
+
+`x\ ``c``\  <u>`__\ `a <v>`__\ `\ ``d``\ y <u>`__

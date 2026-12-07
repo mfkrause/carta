@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<ol type="1">
+<li><blockquote>
+<p>quoted</p>
+</blockquote>
+<p>after</p></li>
+<li><pre><code>code</code></pre>
+<p>more</p></li>
+<li><hr /></li>
+<li><div>
+<p>x</p>
+<p>y</p>
+</div>
+<p>z</p></li>
+<li><p>text</p>
+<blockquote>
+<p>nested</p>
+</blockquote></li>
+</ol>

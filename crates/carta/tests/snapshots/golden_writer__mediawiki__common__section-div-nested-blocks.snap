@@ -1,0 +1,36 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<ul>
+<li><div id="listed" class="section">
+= Listed =
+
+<p>item</p>
+</div></li>
+<li><div id="bare" class="section">
+= Bare =
+
+</div></li></ul>
+
+<blockquote><div id="quoted" class="section">
+= Quoted =
+
+inside
+
+</div>
+</blockquote>
+<dl>
+<dt>term</dt>
+<dd><div id="defined" class="section">
+= Defined =
+
+<p>meaning</p>
+</div></dd></dl>
+
+noted<ref><div id="noted" class="section">
+= Noted =
+
+</div></ref>
+
+<references />

@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+http://a|b http://a\(hab http://a{b} http://a\(rsb
+.PP
+[\c
+.MT a@b
+.ME \c

@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.SH x~a
+.PD 0
+.P
+.PD
+b~ ^c
+.PD 0
+.P
+.PD
+d^

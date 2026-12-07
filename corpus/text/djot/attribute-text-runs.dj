@@ -1,0 +1,20 @@
+A *{}a* and x_{}a_ and {={}a=} stay text.
+
+B *{%x%}a* and *{} a* too.
+
+C x a.{.a}b{.b} wraps only b.
+
+D x a.{.a}b{.a} drops both.
+
+E x a.{.a}.{.b} and x {.c}x.y{.d} restart.
+
+F x a{}b{.d} splits the chunk.
+
+G x __{.c}_ and x __a_{.d} fail.
+
+H x [a{.c}]b{.c} and x _.x{.c})_}x]{.c} stay apart.
+
+I x _a{.c}_}b{.c} joins.
+
+J x
+{.c}b{.c} keeps the wrapped line break apart.

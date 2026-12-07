@@ -1,0 +1,30 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+one\\
+\\
+two
+
+open \\
+inner
+
+close\\
+inner\\
+\\
+after
+
+text\\
+''%%code%%''\\
+after
+
+before\\
+ indented
+
+note((body
+
+<code>
+code
+</code>
+))\\
+next

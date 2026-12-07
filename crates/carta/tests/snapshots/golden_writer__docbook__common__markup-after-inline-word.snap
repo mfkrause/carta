@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  bc<emphasis>x</emphasis>
+</para>
+<para>
+  a<emphasis>y</emphasis><emphasis role="strong">z</emphasis>
+</para>
+<para>
+  ab<emphasis>x</emphasis> a1<emphasis role="strong">x</emphasis>
+  éb<emphasis>x</emphasis>
+</para>
+<para>
+  abx abx
+</para>
+<para>
+  a)<emphasis>x</emphasis>
+  <emphasis role="strong">a</emphasis>$<emphasis>x</emphasis>
+</para>

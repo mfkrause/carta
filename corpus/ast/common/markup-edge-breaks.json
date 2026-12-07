@@ -1,0 +1,310 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "x"
+        },
+        {
+          "t": "Emph",
+          "c": [
+            {
+              "t": "SoftBreak"
+            },
+            {
+              "t": "Str",
+              "c": "a"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "x"
+        },
+        {
+          "t": "Strong",
+          "c": [
+            {
+              "t": "SoftBreak"
+            },
+            {
+              "t": "Str",
+              "c": "a"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "x"
+        },
+        {
+          "t": "Emph",
+          "c": [
+            {
+              "t": "Str",
+              "c": "a"
+            },
+            {
+              "t": "SoftBreak"
+            }
+          ]
+        },
+        {
+          "t": "Str",
+          "c": "y"
+        }
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "x("
+        },
+        {
+          "t": "Emph",
+          "c": [
+            {
+              "t": "SoftBreak"
+            },
+            {
+              "t": "Str",
+              "c": "a"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "x"
+        },
+        {
+          "t": "Superscript",
+          "c": [
+            {
+              "t": "SoftBreak"
+            },
+            {
+              "t": "Str",
+              "c": "a"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "x"
+        },
+        {
+          "t": "Subscript",
+          "c": [
+            {
+              "t": "Str",
+              "c": "a"
+            },
+            {
+              "t": "SoftBreak"
+            }
+          ]
+        },
+        {
+          "t": "Str",
+          "c": "y"
+        }
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "x"
+        },
+        {
+          "t": "Strikeout",
+          "c": [
+            {
+              "t": "SoftBreak"
+            },
+            {
+              "t": "Str",
+              "c": "struck"
+            },
+            {
+              "t": "SoftBreak"
+            }
+          ]
+        },
+        {
+          "t": "Str",
+          "c": "y"
+        }
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "b"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Emph",
+          "c": [
+            {
+              "t": "Superscript",
+              "c": [
+                {
+                  "t": "LineBreak"
+                },
+                {
+                  "t": "Str",
+                  "c": "a"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Str",
+          "c": "c"
+        }
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "b"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Emph",
+          "c": [
+            {
+              "t": "Superscript",
+              "c": [
+                {
+                  "t": "Str",
+                  "c": "a"
+                },
+                {
+                  "t": "LineBreak"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Str",
+          "c": "c"
+        }
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "x"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Superscript",
+          "c": [
+            {
+              "t": "LineBreak"
+            },
+            {
+              "t": "Str",
+              "c": "a"
+            }
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Str",
+          "c": "y"
+        }
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "w"
+        },
+        {
+          "t": "Superscript",
+          "c": [
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "two"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "SoftBreak"
+            }
+          ]
+        },
+        {
+          "t": "Str",
+          "c": "v"
+        }
+      ]
+    }
+  ]
+}

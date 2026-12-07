@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<div>
+ &#10; 
+</div>
+
+between
+
+<p>
+ &#10;
+ 
+x</p>
+
+after
+
+<i>
+  &#10;

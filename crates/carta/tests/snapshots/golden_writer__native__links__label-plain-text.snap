@@ -1,0 +1,57 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Link
+        ( "" , [] , [] )
+        [ Quoted SingleQuote [ Str "u" ] ]
+        ( "\8216u\8217" , "" )
+    ]
+, Para
+    [ Link ( "" , [] , [] ) [ Emph [ Str "u" ] ] ( "u" , "" )
+    , Space
+    , Link
+        ( "" , [] , [] ) [ Code ( "" , [] , [] ) "u" ] ( "u" , "" )
+    , Space
+    , Link
+        ( "" , [] , [] )
+        [ Span ( "" , [] , [] ) [ Str "u" ] ]
+        ( "u" , "" )
+    ]
+, Para
+    [ Link ( "" , [] , [] ) [ Str "x\"y" ] ( "x\"y" , "" )
+    , Space
+    , Link ( "" , [] , [] ) [ Str "a&b" ] ( "a&b" , "" )
+    ]
+, Para
+    [ Link
+        ( "" , [] , [] )
+        [ Str "http://x/a b" ]
+        ( "http://x/a%20b" , "" )
+    , Space
+    , Link ( "" , [] , [] ) [ Emph [] ] ( "http://x" , "" )
+    ]
+, Para
+    [ Image
+        ( "" , [] , [] )
+        [ Quoted
+            DoubleQuote
+            [ Str "a" , Space , Quoted SingleQuote [ Str "b" ] ]
+        ]
+        ( "i.png" , "" )
+    ]
+, Figure
+    ( "" , [] , [] )
+    (Caption
+       Nothing [ Plain [ Quoted DoubleQuote [ Str "c" ] ] ])
+    [ Plain
+        [ Image
+            ( "" , [] , [] ) [ Str "\8220c\8221" ] ( "f.png" , "" )
+        ]
+    ]
+, Header
+    2
+    ( "\8220h\8221_x" , [] , [] )
+    [ Quoted DoubleQuote [ Str "h" ] , Space , Str "x" ]
+]

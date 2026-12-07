@@ -1,0 +1,33 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "# Heading <a href=\"https://example.com\" id=\"l|^`\">link</a> ![](pic.png)\n",
+    "\n",
+    "[back](#h|^`)\n",
+    "\n",
+    "|      |\n",
+    "|------|\n",
+    "| cell |\n",
+    "\n",
+    "caption {#t|^`}\n",
+    "\n",
+    "div\n",
+    "\n",
+    "```\n",
+    "code\n",
+    "```"
+   ],
+   "id": "cdae9cdd-c9fd-4a84-ad9d-52620ce0d850"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

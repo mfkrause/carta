@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level6">
+
+<p><a href="mailto:x@y" class="email">x@y</a> <a href="mailto:a##b@c"
+class="email">a##b@c</a> <a href="mailto:x@y">mailto:x@y</a> <a
+href="MAILTO:x@y">x@y</a> <a href="HTTP://h/">label</a></p>
+</section>

@@ -2,4 +2,4 @@
 source: crates/carta/tests/golden_reader.rs
 expression: json
 ---
-{"pandoc-api-version":[1,23,1,2],"meta":{},"blocks":[{"t":"Header","c":[2,["a_b_c.d",[],[]],[{"t":"Str","c":"A,"},{"t":"Space"},{"t":"Str","c":"B-C.D!"}]]}]}
+{"pandoc-api-version":[1,23,1,2],"meta":{},"blocks":[{"t":"Header","c":[2,["a_b_c.d",[],[]],[{"t":"Str","c":"A,"},{"t":"Space"},{"t":"Str","c":"B-C.D!"}]]},{"t":"Header","c":[2,["trailing_dropped_symbols",[],[]],[{"t":"Str","c":"Trailing"},{"t":"Space"},{"t":"Str","c":"dropped"},{"t":"Space"},{"t":"Str","c":"symbols"},{"t":"Space"},{"t":"Str","c":"👍"},{"t":"Space"},{"t":"Str","c":"!"}]]}]}

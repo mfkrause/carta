@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+bq. {{a
+b}}
+bq. x _a
+b_ y
+{quote}
+a
+b
+{quote}
+{quote}
+"a
+b"
+{quote}
+bq. one
+{quote}
+one
+two
+{quote}

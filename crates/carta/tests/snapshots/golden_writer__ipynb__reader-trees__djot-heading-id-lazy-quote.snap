@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "> # Lazy\n",
+    ">\n",
+    "> text continued lazily\n",
+    "\n",
+    "# Lazy"
+   ],
+   "id": "6bf7f237-1128-40ee-b697-69984ae4888c"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

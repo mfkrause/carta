@@ -1,0 +1,95 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[source,h]
+----
+x = 1 # c
+----
+
+[source,H]
+----
+x = 1 # c
+----
+
+[source,m]
+----
+x = 1 # c
+----
+
+[source,cl]
+----
+x = 1 # c
+----
+
+[source,s]
+----
+x = 1 # c
+----
+
+[source,asm]
+----
+x = 1 # c
+----
+
+[source,txt]
+----
+x = 1 # c
+----
+
+[source,Js]
+----
+x = 1 # c
+----
+
+[source,Py]
+----
+x = 1 # c
+----
+
+[source,YACC]
+----
+x = 1 # c
+----
+
+[source,y]
+----
+x = 1 # c
+----
+
+[source,CSharp]
+----
+x = 1 # c
+----
+
+[source,csharp]
+----
+x = 1 # c
+----
+
+[source,x.py]
+----
+x = 1 # c
+----
+
+[source,zshrc]
+----
+x = 1 # c
+----
+
+[source,ui.rc]
+----
+x = 1 # c
+----
+
+[source,control]
+----
+x = 1 # c
+----
+
+[source,htm]
+----
+x = 1 # c
+----
+
+`x = 1` `x = 1` `x = 1` `x = 1` `x = 1`

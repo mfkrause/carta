@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Inline math $a^2 + b^2 = c^2$ appears mid-sentence.
+
+Dollar-delimited math $E = m c^2$ also renders inline.
+
+Display math is set apart:
+
+$ integral_0^1 x^2 thin d x = 1 / 3 $

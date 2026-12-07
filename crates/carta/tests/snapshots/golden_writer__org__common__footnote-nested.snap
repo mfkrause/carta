@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x[fn:1] y[fn:2]
+
+z[fn:3]
+
+[fn:1] a[fn:4] a2[fn:5]
+
+[fn:2] c[fn:6]
+
+[fn:3] g
+
+[fn:4] b[fn:7]
+
+[fn:5] f
+
+[fn:6] d
+
+[fn:7] e

@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+\begin{longtable}[]{@{}l@{}}
+\caption{Captioned}\tabularnewline
+\toprule\noalign{}
+\endfirsthead
+\endhead
+cell \\
+\bottomrule\noalign{}
+\end{longtable}
+
+\begin{enumerate}
+\item
+  \section{Numbered}\label{numbered}
+\end{enumerate}
+\end{frame}

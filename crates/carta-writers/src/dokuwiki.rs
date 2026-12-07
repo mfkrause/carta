@@ -6,13 +6,13 @@ use std::fmt::Write as _;
 
 use carta_ast::{
     Alignment, Attr, Block, Caption, Cell, Document, Format, Inline, MathType, Row, Table, Target,
-    to_plain_text,
 };
 use carta_core::{Result, WrapMode, Writer, WriterOptions, budget};
 
+use crate::common::normalized_table;
 use crate::common::{
-    self, GridSlot, RawTrim, RowSpanGrid, attribute_value, label_matches_url, quote_marks,
-    simple_table_rows, split_length_unit,
+    self, GridSlot, RawTrim, RowSpanGrid, attribute_value, caption_inlines, label_escapes_to,
+    quote_marks, simple_table_rows, split_length_unit,
 };
 
 /// Columns each level of list nesting adds, and the base indent of a top-level list line.
@@ -201,12 +201,12 @@ fn line_block(lines: &[Vec<Inline>], context: Context) -> String {
 }
 
 /// A fenced code block: the verbatim payload between `<code>` tags, the first class naming the
-/// source language when present.
+/// source language when present, even when it is empty.
 fn code_block(attr: &Attr, text: &str) -> String {
     let text = text.strip_suffix('\n').unwrap_or(text);
     match attr.classes.first() {
-        Some(language) if !language.is_empty() => format!("<code {language}>\n{text}\n</code>"),
-        _ => format!("<code>\n{text}\n</code>"),
+        Some(language) => format!("<code {language}>\n{text}\n</code>"),
+        None => format!("<code>\n{text}\n</code>"),
     }
 }
 
@@ -422,18 +422,19 @@ fn bare_inline(inline: &Inline) -> String {
     }
 }
 
-/// A link. A `mailto:` link whose label is one text run renders that run in angle brackets. When
-/// a label is present and is the destination's visible form (its exact text or its percent-decoded
-/// text) and the destination carries no space, the URL stands alone. Otherwise the
-/// `[[destination|label]]` form is used, with one leading `/` trimmed from the destination.
+/// A link. A `mailto:` link whose label is one text run renders that run in angle brackets. A label
+/// that is one text run escaping to the destination (see [`label_escapes_to`]) leaves the URL
+/// standing alone. Otherwise the `[[destination|label]]` form is used, with one leading `/` trimmed
+/// from the destination.
 fn link(inlines: &[Inline], target: &Target, context: Context) -> String {
     if let [Inline::Str(address)] = inlines
         && target.url.starts_with("mailto:")
     {
         return format!("<{address}>");
     }
-    let plain = to_plain_text(inlines);
-    if !inlines.is_empty() && label_matches_url(&plain, &target.url) && !target.url.contains(' ') {
+    if let [Inline::Str(text)] = inlines
+        && label_escapes_to(text, &target.url)
+    {
         return target.url.to_string();
     }
     let destination = target.url.strip_prefix('/').unwrap_or(&target.url);
@@ -534,6 +535,7 @@ fn escape(text: &str) -> String {
 /// source breaks fold into the forced-break marker `\\ ` instead. Every line ends in a newline, so a
 /// table without caption and rows renders nothing.
 fn render_table(table: &Table, context: Context) -> String {
+    let table = &*normalized_table(table);
     if budget::exhausted() {
         return String::new();
     }
@@ -556,9 +558,9 @@ fn render_table(table: &Table, context: Context) -> String {
 
     let widths = column_widths(&rows, columns);
     let mut lines = Vec::new();
-    let caption = caption_lines(&table.caption.long, context).join(FORCED_BREAK);
+    let caption = caption_inlines(&table.caption.long);
     if !caption.is_empty() {
-        lines.push(caption);
+        lines.push(inlines_to_markup(&caption, context));
     }
     lines.extend(rows.iter().map(|row| render_row(row, &widths, &aligns)));
     if lines.is_empty() {
@@ -568,52 +570,6 @@ fn render_table(table: &Table, context: Context) -> String {
     out.push('\n');
     budget::charge(out.len());
     out
-}
-
-/// Flatten caption blocks into inline-markup lines: block structure is discarded (list markers,
-/// quote prefixes, and code fences fall away) and each leaf block contributes one line, joined by the
-/// caller with the forced-break marker.
-fn caption_lines(blocks: &[Block], context: Context) -> Vec<String> {
-    let mut lines = Vec::new();
-    for block in blocks {
-        match block {
-            Block::Plain(inlines) | Block::Para(inlines) | Block::Header(_, _, inlines) => {
-                lines.push(inlines_to_markup(inlines, context));
-            }
-            Block::LineBlock(rows) => {
-                for row in rows {
-                    lines.push(inlines_to_markup(row, context));
-                }
-            }
-            Block::CodeBlock(_, text) => lines.push(format!("''%%{text}%%''")),
-            Block::RawBlock(format, text) => {
-                let rendered = raw_passthrough(format, text);
-                if !rendered.is_empty() {
-                    lines.push(rendered);
-                }
-            }
-            Block::BlockQuote(inner) | Block::Div(_, inner) | Block::Figure(_, _, inner) => {
-                lines.extend(caption_lines(inner, context));
-            }
-            Block::BulletList(items) | Block::OrderedList(_, items) => {
-                for item in items {
-                    lines.extend(caption_lines(item, context));
-                }
-            }
-            Block::DefinitionList(items) => {
-                for (term, definitions) in items {
-                    lines.push(inlines_to_markup(term, context));
-                    for definition in definitions {
-                        lines.extend(caption_lines(definition, context));
-                    }
-                }
-            }
-            Block::Table(table) => lines.extend(caption_lines(&table.caption.long, context)),
-            Block::HorizontalRule => {}
-        }
-    }
-    lines.retain(|line| !line.is_empty());
-    lines
 }
 
 /// One column slot of a laid-out row: a cell's single-line text with the width it claims for its
@@ -816,6 +772,28 @@ mod tests {
                 "http://e.com/a%20b"
             )]),
             "http://e.com/a%20b"
+        );
+    }
+
+    #[test]
+    fn only_a_lone_text_run_escaping_to_the_url_renders_bare() {
+        assert_eq!(
+            render(vec![link(vec![s("aé")], "a%C3%A9")]),
+            "[[a%C3%A9|aé]]"
+        );
+        assert_eq!(
+            render(vec![link(vec![Inline::Emph(vec![s("u")])], "u")]),
+            "[[u|//u//]]"
+        );
+        assert_eq!(
+            render(vec![link(
+                vec![Inline::Quoted(
+                    carta_ast::QuoteType::DoubleQuote,
+                    Vec::new()
+                )],
+                ""
+            )]),
+            "[[|“”]]"
         );
     }
 

@@ -1,0 +1,34 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+  * <WRAP>
+a
+> x
+
+</WRAP>
+  * y
+
+  - <WRAP>
+b
+>> x
+
+</WRAP>
+  - y
+
+  * **a** <WRAP>
+c
+> x
+
+</WRAP>
+  * **b** y
+
+>> x
+
+
+z((> x
+
+
+w
+))((y
+))

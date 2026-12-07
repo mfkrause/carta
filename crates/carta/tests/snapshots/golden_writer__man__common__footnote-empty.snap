@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+Empty[1] and full[2].
+.SH NOTES
+.SS [1]
+.SS [2]
+.PP
+body

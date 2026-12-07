@@ -1,0 +1,15 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+_ \-_ b
+
+ 1. c
+
+_ 1)_ e
+
+x{_} \-{_} f
+
+_ \-g_ h
+
+aaaa bbbb 12. i

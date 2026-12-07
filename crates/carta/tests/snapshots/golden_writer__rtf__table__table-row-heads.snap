@@ -1,0 +1,56 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+\trowd \trgaph120
+\clbrdrb\brdrs\cellx2880\clbrdrb\brdrs\cellx5760\clbrdrb\brdrs\cellx8640
+\trkeep\intbl
+{
+{{\pard\intbl \ql \f0 \sa0 \li0 \fi0 k\par}
+\cell}
+{{\pard\intbl \ql \f0 \sa0 \li0 \fi0 x\par}
+\cell}
+{{\pard\intbl \qr \f0 \sa0 \li0 \fi0 y\par}
+\cell}
+}
+\intbl\row}
+{
+\trowd \trgaph120
+\cellx2880\cellx5760\cellx8640
+\trkeep\intbl
+{
+{{\pard\intbl \ql \f0 \sa0 \li0 \fi0 a\par}
+\cell}
+{{\pard\intbl \ql \f0 \sa0 \li0 \fi0 b\par}
+\cell}
+{{\pard\intbl \qr \f0 \sa0 \li0 \fi0 wide cell\par}
+\cell}
+}
+\intbl\row}
+{
+\trowd \trgaph120
+\cellx2880\cellx5760\cellx8640
+\trkeep\intbl
+{
+{{\pard\intbl \ql \f0 \sa0 \li0 \fi0 c\par}
+\cell}
+{{\pard\intbl \ql \f0 \sa0 \li0 \fi0 d\par}
+\cell}
+{{\pard\intbl \qr \f0 \sa0 \li0 \fi0 e\par}
+\cell}
+}
+\intbl\row}
+{
+\trowd \trgaph120
+\cellx2880\cellx5760\cellx8640
+\trkeep\intbl
+{
+{{\pard\intbl \ql \f0 \sa0 \li0 \fi0 sum\par}
+\cell}
+{\cell}
+{{\pard\intbl \qr \f0 \sa0 \li0 \fi0 9\par}
+\cell}
+}
+\intbl\row}
+{\pard \ql \f0 \sa180 \li0 \fi0 \par}

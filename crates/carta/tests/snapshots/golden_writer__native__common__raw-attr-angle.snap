@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Div ( ">c" , [ "section" ] , [] ) [ Para [ Str "y" ] ]
+, Div
+    ( "<d>" , [ "a<b" ] , [] )
+    [ Para [ Span ( "" , [ "k<" ] , [] ) [ Str "z" ] ] ]
+, CodeBlock ( "" , [ "c<d" ] , [] ) "code"
+]

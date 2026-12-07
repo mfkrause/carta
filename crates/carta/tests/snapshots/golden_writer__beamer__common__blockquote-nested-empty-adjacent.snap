@@ -1,0 +1,31 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+\begin{quote}
+a
+
+\begin{quote}
+\end{quote}
+\end{quote}
+
+\begin{quote}
+b
+\end{quote}
+
+between
+
+\begin{quote}
+\begin{quote}
+q
+
+\begin{quote}
+\end{quote}
+\end{quote}
+
+\begin{quote}
+r
+\end{quote}
+\end{quote}
+\end{frame}

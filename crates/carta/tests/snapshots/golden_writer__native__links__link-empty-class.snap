@@ -1,0 +1,16 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Link ( "" , [ "" ] , [] ) [ Str "a" ] ( "u" , "" )
+    , Space
+    , Link
+        ( "" , [ "" , "c" , "" ] , [] ) [ Str "b" ] ( "v" , "" )
+    , Space
+    , Image
+        ( "" , [ "" ] , [ ( "k" , "w" ) ] )
+        [ Str "i" ]
+        ( "p.png" , "" )
+    ]
+]

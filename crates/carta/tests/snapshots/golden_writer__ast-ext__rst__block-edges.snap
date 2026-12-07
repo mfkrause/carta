@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+| 
+| -
+
+| 
+| after
+
+   .. rubric:: first
+      second
+
+   .. rubric:: 
+      opening break
+      :name: named
+
+   .. rubric:: a rubric long enough to wrap past the fill column of
+      seventy-two characters
+
+.. raw:: latex
+
+   \macro{value}
+
+.. raw:: html
+
+   <b>bold</b>

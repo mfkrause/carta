@@ -1,0 +1,14 @@
+# Report
+
+The *summary* is in [the appendix][Appendix].
+
+- point one
+- point two[^n]
+
+# Appendix
+
+| k | v |
+|---|---|
+| a | 1 |
+
+[^n]: A short note.

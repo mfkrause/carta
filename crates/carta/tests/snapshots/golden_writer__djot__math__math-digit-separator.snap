@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+$`m`1 and $$`m`2 and _$`m`12_ and $`m`a and [$`m`3](u)

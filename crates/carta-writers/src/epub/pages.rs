@@ -3,7 +3,7 @@
 
 use super::Version;
 use super::metadata::{BookMeta, meta_inlines};
-use crate::html::{render_epub_chapter, render_epub_inlines};
+use crate::html::{Placement, render_epub_chapter, render_epub_inlines};
 use carta_ast::{Inline, MetaValue};
 use carta_core::WriterOptions;
 use carta_core::container::xml::{DECLARATION, Element, escape_attribute, escape_text};
@@ -132,21 +132,21 @@ pub(crate) fn title_page(
         fields.push(field(
             "h1",
             "title",
-            &render_epub_inlines(&meta.title_inlines, epub3),
+            &render_epub_inlines(&meta.title_inlines, epub3, Placement::Inline),
         ));
     }
     if let Some(subtitle) = &meta.subtitle_inlines {
         fields.push(field(
             "p",
             "subtitle",
-            &render_epub_inlines(subtitle, epub3),
+            &render_epub_inlines(subtitle, epub3, Placement::Inline),
         ));
     }
     for creator in &meta.creators {
         fields.push(field(
             "p",
             "author",
-            &render_epub_inlines(&creator.inlines, epub3),
+            &render_epub_inlines(&creator.inlines, epub3, Placement::Inline),
         ));
     }
     if let Some(publisher) = &meta.publisher {
@@ -156,7 +156,11 @@ pub(crate) fn title_page(
         fields.push(field("p", "date", &escaped(date)));
     }
     if let Some(rights) = &meta.rights_inlines {
-        fields.push(field("div", "rights", &render_epub_inlines(rights, epub3)));
+        fields.push(field(
+            "div",
+            "rights",
+            &render_epub_inlines(rights, epub3, Placement::Inline),
+        ));
     }
     let summary = meta
         .summary
@@ -202,7 +206,7 @@ pub(crate) fn title_page(
 fn meta_markup(value: &MetaValue, epub3: bool, options: &WriterOptions) -> String {
     match value {
         MetaValue::MetaBlocks(blocks) => render_epub_chapter(blocks, epub3, options),
-        other => render_epub_inlines(&meta_inlines(other), epub3),
+        other => render_epub_inlines(&meta_inlines(other), epub3, Placement::Inline),
     }
 }
 
@@ -295,10 +299,10 @@ pub(crate) fn ibooks_display_options() -> String {
         .render_document_pretty()
 }
 
-/// Render an inline sequence to a single line of plain text with no markup, collapsing spacing.
-/// Used where a value must appear as an XML attribute or bare text.
+/// Render an inline sequence to a single line of plain text with no markup, collapsing spacing and
+/// keeping quote spans' glyphs. Used where a value must appear as an XML attribute or bare text.
 pub(crate) fn inline_plain(inlines: &[Inline]) -> String {
-    carta_ast::to_plain_text(inlines)
+    crate::common::plain_text_with_quotes(inlines)
 }
 
 #[cfg(test)]

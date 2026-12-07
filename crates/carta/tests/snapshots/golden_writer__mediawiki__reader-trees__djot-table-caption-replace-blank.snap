@@ -1,0 +1,36 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{| class="wikitable"
+|+ second
+|-
+!
+|-
+| a
+|}
+
+Text after the replaced caption.
+
+<ul>
+<li>{| class="wikitable"
+|+ <p>second</p>
+|-
+!
+|-
+| <p>b</p>
+|}
+
+item text</li>
+<li>tight item</li></ul>
+
+<blockquote>{| class="wikitable"
+|+ second
+|-
+!
+|-
+| c
+|}
+
+quoted text
+</blockquote>

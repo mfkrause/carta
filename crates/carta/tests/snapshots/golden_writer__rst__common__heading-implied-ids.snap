@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.. _intro:
+
+Overview
+========
+
+Text.
+
+intro
+=====
+
+   .. rubric:: Quoted
+      :name: intro
+
+details
+-------

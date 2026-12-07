@@ -1,0 +1,94 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<informaltable>
+  <tgroup cols="3">
+    <colspec align="center" />
+    <colspec align="left" />
+    <colspec align="left" />
+    <thead>
+      <row>
+        <entry>
+          <para>
+            a
+          </para>
+        </entry>
+        <entry>
+          <para>
+            b
+          </para>
+        </entry>
+        <entry>
+          <para>
+            c
+          </para>
+        </entry>
+      </row>
+    </thead>
+    <tbody>
+      <row>
+        <entry>
+          <para>
+            d
+          </para>
+        </entry>
+        <entry>
+          <para>
+            e
+          </para>
+        </entry>
+        <entry>
+          <para>
+            f
+          </para>
+        </entry>
+      </row>
+    </tbody>
+  </tgroup>
+</informaltable>
+<informaltable>
+  <tgroup cols="2">
+    <colspec align="left" />
+    <colspec align="left" />
+    <thead>
+      <row>
+        <entry>
+          <para>
+            g
+          </para>
+        </entry>
+        <entry>
+          <para>
+            h
+          </para>
+        </entry>
+      </row>
+    </thead>
+    <tbody>
+    </tbody>
+  </tgroup>
+</informaltable>
+<informaltable>
+  <tgroup cols="1">
+    <colspec align="left" />
+    <tbody>
+      <row>
+        <entry>
+          <para>
+            x
+          </para>
+        </entry>
+      </row>
+    </tbody>
+  </tgroup>
+</informaltable>
+<para>
+  |
+</para>
+<para>
+  A lone bar after text:
+</para>
+<para>
+  |
+</para>

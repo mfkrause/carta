@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<table>
+<tbody>
+<tr>
+<td>a</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>b</td>
+<td>c</td>
+<td>d</td>
+</tr>
+<tr>
+<td colspan="2">e</td>
+<td></td>
+</tr>
+</tbody>
+</table>

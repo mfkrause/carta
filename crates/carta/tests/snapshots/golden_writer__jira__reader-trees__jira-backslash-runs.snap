@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Run of two: a
+b
+
+Run of three: a&bsol;&bsol;b
+
+Run of four: a&bsol;
+b
+
+Run of five: a&bsol;&bsol;&bsol;b

@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+link:u[xlink:v[a]y]
+
+link:u[xlink:v[a]link:w[b]y]
+
+link:u[x link:v[a]y link:w[b] z]
+
+link:u[a:bx]
+
+link:u[x`c`link:v[a]`d`y]

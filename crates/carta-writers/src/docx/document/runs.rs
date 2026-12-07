@@ -5,7 +5,7 @@ use super::figures::footnote_reference_run;
 use super::images::image_drawing_for;
 use super::{
     Ctx, DocxHl, clean_bookmark_name, close_bookmark, custom_style, has_class, open_bookmark,
-    paragraph_props, style_id,
+    paragraph_props, render_note, style_id,
 };
 use carta_ast::{Attr, Inline, MathType, QuoteType, Text};
 use carta_core::container::xml::Element;
@@ -504,10 +504,19 @@ pub(super) fn render_runs(inlines: &[Inline], props: &RunProps, ctx: &mut Ctx, o
                     }
                 } else {
                     let hint = text.chars().any(is_east_asian);
-                    out.push(text_run(
-                        &props.with_style("VerbatimChar").with_east_asian(hint),
-                        text,
-                    ));
+                    let code_props = props.with_style("VerbatimChar").with_east_asian(hint);
+                    let mut lines: Vec<&str> = text.split('\n').collect();
+                    if lines.last().is_some_and(|line| line.is_empty()) {
+                        lines.pop();
+                    }
+                    for (index, line) in lines.into_iter().enumerate() {
+                        if index > 0 {
+                            out.push(break_run(props));
+                        }
+                        if !line.is_empty() {
+                            out.push(text_run(&code_props, line));
+                        }
+                    }
                 }
             }
             Inline::Quoted(kind, children) => {
@@ -607,9 +616,7 @@ pub(super) fn render_runs(inlines: &[Inline], props: &RunProps, ctx: &mut Ctx, o
             }
             Inline::Note(blocks) => {
                 flush_text(&mut buffer, &mut buffer_hint, props, out);
-                let id = ctx.next_id;
-                ctx.next_id = ctx.next_id.saturating_add(1);
-                ctx.notes.push((id, blocks.clone(), props.scope()));
+                let id = render_note(blocks, props.scope(), ctx);
                 out.push(footnote_reference_run(id, props));
             }
         }

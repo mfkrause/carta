@@ -1,0 +1,5 @@
+Text {.ok #id} and {not valid} braces.
+
+{.a
+.b}
+multi-line attribute block.

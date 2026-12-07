@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x{=a=}y
+
+x {= y =} z
+
+x{= y =}z
+
+b{=+=}
+
+{=x=}b
+
+{=d=}=
+
+1{=😀=}
+
+x ({=a=})

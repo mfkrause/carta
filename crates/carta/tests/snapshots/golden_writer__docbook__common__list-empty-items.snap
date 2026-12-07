@@ -1,0 +1,42 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<itemizedlist spacing="compact">
+  <listitem>
+  </listitem>
+</itemizedlist>
+<para>
+  Between.
+</para>
+<orderedlist numeration="arabic" spacing="compact">
+  <listitem>
+    <para>
+      a
+    </para>
+  </listitem>
+  <listitem>
+  </listitem>
+  <listitem>
+    <para>
+      b
+    </para>
+  </listitem>
+</orderedlist>
+<para>
+  Between.
+</para>
+<itemizedlist spacing="compact">
+  <listitem>
+    <para>
+      a
+    </para>
+  </listitem>
+  <listitem>
+  </listitem>
+  <listitem>
+    <para>
+      b
+    </para>
+  </listitem>
+</itemizedlist>

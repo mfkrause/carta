@@ -1,0 +1,63 @@
+- ```
+  ```
+- b
+
+text
+
+- ::: d
+  :::
+- c
+
+text
+
+1. ``` =html
+   <br>
+   ```
+2. d
+
+text
+
+> - [ ] ```
+>   ```
+> - [x] e
+
+text
+
+: ```
+  ```
+: f
+
+  g
+
+text
+
+- ```
+  x
+  ```
+  - nested
+- tight
+
+text
+
+- ```
+  x
+- unclosed
+
+text
+
+- :::: d
+  ::: e
+  a blank line in a nested div
+
+  does not loosen the list
+  :::
+  even when its fence closes
+- tight
+
+text
+
+- > ::: d
+  > nor in a div in a quote
+  >
+  > :::
+- tight

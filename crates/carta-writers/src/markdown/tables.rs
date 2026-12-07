@@ -3,24 +3,36 @@
 use carta_core::budget;
 
 use carta_ast::{Alignment, Attr, Block, Caption, Cell, ColWidth, Row, Table};
-use carta_core::Extension;
+use carta_core::{Extension, WrapMode};
 
 use crate::common::{
-    MEASURE_WIDTH, Piece, TableForm, body_rows, boundary_space_count, caption_runs, cell_inlines,
-    dash_rule, display_width, extend_multiline_body, fill, fill_offset, filled_cells,
-    has_line_break, indent_block, indent_lines, is_simple_cell, lay_row, measure_pieces,
-    pad_align_continued, pieces_nonempty, table_form, trimmed_cell_inlines,
+    MEASURE_WIDTH, Piece, TableForm, body_rows, boundary_space_count, caption_inlines,
+    cell_inlines, chomp_breaks, continued_width, dash_rule, display_width, extend_multiline_body,
+    fill, fill_offset, filled_cells, has_line_break_outside_images, head_rows, indent_block,
+    indent_lines, is_simple_cell, lay_row, measure_pieces, pad_align_continued, pieces_nonempty,
+    push_caption_suffix, simple_cell_lines, table_form, trimmed_cell_inlines,
 };
 use crate::grid;
 use crate::markdown_common::attr_is_empty;
 
+use super::inlines::{oneline, oneline_collapsed};
 use super::{State, attr_braces};
 
-/// A simple-form table cell rendered to one line: the text with boundary spaces trimmed away, and
-/// the width the cell's column must reserve: the rendered width plus the trimmed spaces.
+/// A pipe-table cell: its text as written, the text a padded column lays out, with each run of
+/// inter-word spaces as one space, and the width its column must reserve. Either text may hold line
+/// breaks that embedded HTML wrapped.
+#[derive(Debug, Default)]
+struct PipeCell {
+    text: String,
+    laid: String,
+    width: usize,
+}
+
+/// A simple-form table cell: its rendered lines with edge spaces trimmed away, and the width the
+/// cell's column must reserve, which still counts those spaces.
 #[derive(Debug, Default)]
 struct SimpleCell {
-    text: String,
+    lines: Vec<String>,
     sizing_width: usize,
 }
 
@@ -32,10 +44,7 @@ impl State {
         if budget::exhausted() {
             return String::new();
         }
-        let native = self.config.has(Extension::SimpleTables)
-            || self.config.has(Extension::MultilineTables)
-            || self.config.has(Extension::GridTables);
-        if !native {
+        if !self.native_tables() {
             if self.config.has(Extension::PipeTables) {
                 return self.github_table(table, width);
             }
@@ -46,7 +55,10 @@ impl State {
             };
         }
         if table.col_specs.is_empty() {
-            return String::new();
+            // With no columns only the blank line after the table, or its caption, remains.
+            return self
+                .table_caption(table, TableForm::Simple, width)
+                .unwrap_or_else(|| "\n".to_owned());
         }
         // Bound fractional widths by the fill column even during unconstrained measurement.
         let width = width.min(self.width);
@@ -68,13 +80,23 @@ impl State {
         rendered
     }
 
+    /// Whether the dialect has a table syntax of its own beyond pipe tables.
+    pub(super) fn native_tables(&self) -> bool {
+        self.config.has(Extension::SimpleTables)
+            || self.config.has(Extension::MultilineTables)
+            || self.config.has(Extension::GridTables)
+    }
+
     /// Render a table as a raw HTML block, for a dialect whose extension set gives it no native
     /// table syntax. A raw HTML block in markdown is terminated by a blank line, so any blank line
     /// the table's HTML spans (an empty body, the gap between two row groups) is collapsed by
     /// [`encode_html_block_blank_lines`] so the whole table stays a single block.
     fn html_table(&self, table: &Table) -> String {
-        let html =
-            crate::html::render_fragment(&[Block::Table(Box::new(table.clone()))], self.wrap);
+        let html = crate::html::render_fragment(
+            &[Block::Table(Box::new(table.clone()))],
+            self.wrap,
+            self.width,
+        );
         encode_html_block_blank_lines(&html)
     }
 
@@ -87,7 +109,7 @@ impl State {
         }
         let columns = table.col_specs.len();
         if columns == 0 {
-            return "||\n||".to_owned();
+            return self.github_captioned("||\n||".to_owned(), table, width);
         }
         let aligns: Vec<Alignment> = table
             .col_specs
@@ -101,7 +123,7 @@ impl State {
             .collect();
         let header = head_rows.first();
         let header_cells = self.pipe_cells(header.map(|row| row.cells.as_slice()), columns);
-        let data: Vec<Vec<String>> = data_rows
+        let data: Vec<Vec<PipeCell>> = data_rows
             .iter()
             .map(|row| self.pipe_cells(Some(&row.cells), columns))
             .collect();
@@ -109,22 +131,26 @@ impl State {
         for cells in std::iter::once(&header_cells).chain(data.iter()) {
             for (index, cell) in cells.iter().enumerate() {
                 if let Some(slot) = col_widths.get_mut(index) {
-                    *slot = (*slot).max(display_width(cell));
+                    *slot = (*slot).max(cell.width);
                 }
             }
         }
         let narrow = col_widths.iter().sum::<usize>() > width;
         let (row_widths, sep_widths) = if narrow {
-            (vec![0usize; columns], vec![2usize; columns])
+            (None, vec![2usize; columns])
         } else {
-            (col_widths.clone(), col_widths)
+            (Some(col_widths.as_slice()), col_widths.clone())
         };
-        let mut lines = vec![pipe_row(&header_cells, &row_widths, &aligns)];
+        let mut lines = vec![pipe_row(&header_cells, row_widths, &aligns)];
         lines.push(pipe_separator(&sep_widths, &aligns));
         for cells in &data {
-            lines.push(pipe_row(cells, &row_widths, &aligns));
+            lines.push(pipe_row(cells, row_widths, &aligns));
         }
-        let table_text = lines.join("\n");
+        self.github_captioned(lines.join("\n"), table, width)
+    }
+
+    /// Follow a GitHub table's text with its caption block, if it has one.
+    fn github_captioned(&mut self, table_text: String, table: &Table, width: usize) -> String {
         match self.github_caption(&table.caption, &table.attr, width) {
             Some(caption) => format!("{table_text}\n\n{caption}"),
             None => table_text,
@@ -133,29 +159,22 @@ impl State {
 
     /// The GitHub-table caption: the caption blocks reflowed and concatenated with a hard break
     /// between blocks, carrying any table attributes as a trailing `{#id .class key="value"}`
-    /// suffix. `None` when the caption is empty.
+    /// suffix. `None` when the caption has no inlines or lays out as no text at all.
     fn github_caption(&mut self, caption: &Caption, attr: &Attr, width: usize) -> Option<String> {
-        let mut pieces: Vec<Piece> = Vec::new();
-        for inlines in caption_runs(&caption.long) {
-            if !pieces.is_empty() {
-                pieces.push(Piece::text(self.config.hard_break()));
-                pieces.push(Piece::Hard);
-            }
-            self.extend_pieces(inlines, &mut pieces);
-        }
-        if !pieces_nonempty(&pieces) {
+        let inlines = caption_inlines(&caption.long);
+        if inlines.is_empty() {
             return None;
         }
+        let mut pieces = self.pieces(&inlines);
         if let Some(suffix) = attribute_suffix(attr) {
-            pieces.push(Piece::Space);
-            pieces.push(Piece::text(suffix));
+            push_caption_suffix(&mut pieces, suffix);
         }
-        Some(fill(&pieces, width, self.wrap))
+        pieces_nonempty(&pieces).then(|| fill(&pieces, width, self.wrap))
     }
 
     /// Render the cells of one pipe-table row to single-line strings, padding the row out to the
     /// column count with empty cells.
-    fn pipe_cells(&mut self, cells: Option<&[Cell]>, columns: usize) -> Vec<String> {
+    fn pipe_cells(&mut self, cells: Option<&[Cell]>, columns: usize) -> Vec<PipeCell> {
         let mut out = Vec::with_capacity(columns);
         let cells = cells.unwrap_or(&[]);
         for index in 0..columns {
@@ -168,12 +187,39 @@ impl State {
         out
     }
 
-    /// Render a cell's content to a single line for a pipe table, escaping the cell delimiter.
-    /// Boundary spaces stay in the text: a pipe cell renders its content verbatim, and the column
-    /// is sized to the full text.
-    fn cell_oneline(&mut self, cell: &Cell) -> String {
+    /// Render a cell's content to a single line for a pipe table, escaping the cell delimiter: every
+    /// `|` when the reader splits cells first, else each one in text or a link target. A leading
+    /// space stays in the text; closing spaces drop from it but still count toward the column width,
+    /// which is that of the widest line as written.
+    fn cell_oneline(&mut self, cell: &Cell) -> PipeCell {
         let inlines = cell_inlines(cell);
-        self.paragraph_oneline(inlines).replace('|', "\\|")
+        let outer = std::mem::replace(&mut self.pipe_cell, true);
+        let mut pieces = self.paragraph_pieces(inlines);
+        self.pipe_cell = outer;
+        let spaces = |pieces: &[Piece]| {
+            pieces
+                .iter()
+                .filter(|piece| !matches!(piece, Piece::Text(_)))
+                .count()
+        };
+        let all_spaces = spaces(&pieces);
+        chomp_breaks(&mut pieces);
+        let closing_spaces = all_spaces - spaces(&pieces);
+        let escape = |text: String| {
+            if self.config.cells_split_first() {
+                text.replace('|', "\\|")
+            } else {
+                text
+            }
+        };
+        let text = escape(oneline(&pieces));
+        let laid = escape(oneline_collapsed(&pieces));
+        let mut widths: Vec<usize> = text.split('\n').map(display_width).collect();
+        if let Some(last) = widths.last_mut() {
+            *last += closing_spaces;
+        }
+        let width = widths.into_iter().max().unwrap_or(0);
+        PipeCell { text, laid, width }
     }
 
     /// A simple table: one line per cell, the column width sized to the widest cell plus two. A
@@ -182,9 +228,7 @@ impl State {
     fn simple_table(&mut self, table: &Table) -> String {
         let columns = table.col_specs.len();
         let aligns: Vec<&Alignment> = table.col_specs.iter().map(|spec| &spec.align).collect();
-        let header: Vec<Vec<SimpleCell>> = table
-            .head
-            .rows
+        let header: Vec<Vec<SimpleCell>> = head_rows(table)
             .iter()
             .map(|row| self.simple_row(row, columns))
             .collect();
@@ -192,11 +236,9 @@ impl State {
             .iter()
             .map(|row| self.simple_row(row, columns))
             .collect();
-        let has_header = header
-            .iter()
-            .any(|row| row.iter().any(|cell| !cell.text.is_empty()));
+        let has_header = !header.is_empty();
 
-        let mut field = vec![0usize; columns];
+        let mut field = vec![2usize; columns];
         for row in header.iter().chain(body.iter()) {
             for (index, cell) in row.iter().enumerate() {
                 if let Some(width) = field.get_mut(index) {
@@ -207,7 +249,7 @@ impl State {
         let rule = dash_rule(&field);
         let mut lines: Vec<String> = Vec::new();
         let lay = |row: &[SimpleCell]| {
-            let cells: Vec<Vec<String>> = row.iter().map(|cell| vec![cell.text.clone()]).collect();
+            let cells: Vec<Vec<String>> = row.iter().map(|cell| cell.lines.clone()).collect();
             lay_row(&cells, &field, &aligns)
         };
         if has_header {
@@ -228,16 +270,19 @@ impl State {
         indent_lines(&lines, 2)
     }
 
-    /// Render a row's cells to single lines, one per column, padding a short row with empty cells.
-    /// A cell's boundary spaces are trimmed from the rendered text but still counted toward its
-    /// sizing width, so the column reserves their room.
+    /// Render a row's cells, one per column, padding a short row with empty cells. A cell's edge
+    /// spaces are trimmed from the rendered text but still counted toward its sizing width, so the
+    /// column reserves their room.
     fn simple_row(&mut self, row: &Row, columns: usize) -> Vec<SimpleCell> {
         let mut out: Vec<SimpleCell> = (0..columns).map(|_| SimpleCell::default()).collect();
         for (index, cell) in row.cells.iter().enumerate() {
             if let Some(slot) = out.get_mut(index) {
-                let text = self.paragraph_oneline(trimmed_cell_inlines(cell));
-                let sizing_width = display_width(&text) + boundary_space_count(cell);
-                *slot = SimpleCell { text, sizing_width };
+                let pieces = self.paragraph_pieces(trimmed_cell_inlines(cell));
+                let (lines, width) = simple_cell_lines(&pieces, self.wrap == WrapMode::Preserve);
+                *slot = SimpleCell {
+                    lines,
+                    sizing_width: width + boundary_space_count(cell),
+                };
             }
         }
         out
@@ -249,9 +294,7 @@ impl State {
     fn multiline_table(&mut self, table: &Table, width: usize) -> String {
         let columns = table.col_specs.len();
         let aligns: Vec<&Alignment> = table.col_specs.iter().map(|spec| &spec.align).collect();
-        let header: Vec<Vec<Vec<Piece>>> = table
-            .head
-            .rows
+        let header: Vec<Vec<Vec<Piece>>> = head_rows(table)
             .iter()
             .map(|row| self.row_pieces(row, columns))
             .collect();
@@ -259,9 +302,7 @@ impl State {
             .iter()
             .map(|row| self.row_pieces(row, columns))
             .collect();
-        let has_header = header
-            .iter()
-            .any(|row| row.iter().any(|cell| pieces_nonempty(cell)));
+        let has_header = !header.is_empty();
 
         let mut natural = vec![0usize; columns];
         let mut minword = vec![0usize; columns];
@@ -481,20 +522,13 @@ impl State {
         } else {
             2
         };
-        let mut pieces: Vec<Piece> = Vec::new();
-        for inlines in caption_runs(&table.caption.long) {
-            if !pieces.is_empty() {
-                pieces.push(Piece::text(self.config.hard_break()));
-                pieces.push(Piece::Hard);
-            }
-            self.extend_pieces(inlines, &mut pieces);
-        }
-        if !pieces_nonempty(&pieces) {
+        let inlines = caption_inlines(&table.caption.long);
+        if inlines.is_empty() {
             return None;
         }
+        let mut pieces = self.pieces(&inlines);
         if let Some(suffix) = attribute_suffix(&table.attr) {
-            pieces.push(Piece::Space);
-            pieces.push(Piece::text(suffix));
+            push_caption_suffix(&mut pieces, suffix);
         }
         let body = fill_offset(&pieces, width.saturating_sub(base), 2, self.wrap);
         let first = format!("{}: ", " ".repeat(base));
@@ -536,7 +570,7 @@ fn pipe_representable(table: &Table) -> bool {
         cell.row_span <= 1
             && cell.col_span <= 1
             && is_simple_cell(cell)
-            && !has_line_break(cell_inlines(cell))
+            && !has_line_break_outside_images(cell_inlines(cell))
     })
 }
 
@@ -549,20 +583,45 @@ fn attribute_suffix(attr: &Attr) -> Option<String> {
     Some(attr_braces(attr))
 }
 
-/// One pipe-table row: each cell padded to its column width and wrapped in `| … |`. Alignment
-/// controls the padding side. A cell continues the line the row bar opened, so its padding is
-/// measured that way.
-fn pipe_row(cells: &[String], widths: &[usize], aligns: &[Alignment]) -> String {
+/// One pipe-table row, each cell wrapped in `| … |`. With `widths` each cell is laid out as a
+/// block padded to its column width, the padding side set by its alignment: a later line of the
+/// cell starts below the cell's first, at the column where the cell began, and the row goes on
+/// after the cell's last line. Without `widths` (a table too wide to pad) each cell's text is
+/// written as it is.
+fn pipe_row(cells: &[PipeCell], widths: Option<&[usize]>, aligns: &[Alignment]) -> String {
     let mut out = String::from("|");
+    let Some(widths) = widths else {
+        for cell in cells {
+            out.push(' ');
+            out.push_str(&cell.text);
+            out.push_str(" |");
+        }
+        return out;
+    };
+    let mut column = 1;
     for (index, width) in widths.iter().enumerate() {
-        let text = cells.get(index).map_or("", String::as_str);
+        let text = cells.get(index).map_or("", |cell| cell.laid.as_str());
         let align = aligns
             .get(index)
             .cloned()
             .unwrap_or(Alignment::AlignDefault);
-        out.push(' ');
-        out.push_str(&pad_align_continued(text, *width, &align));
-        out.push_str(" |");
+        let start = column;
+        let count = text.split('\n').count();
+        for (position, line) in text.split('\n').enumerate() {
+            let opening = if position == 0 { " " } else { "" };
+            let closing = if position + 1 == count { " " } else { "" };
+            let content = format!("{opening}{line}{closing}");
+            if position > 0 {
+                out.push('\n');
+                out.push_str(&" ".repeat(start));
+                column = start;
+            }
+            let laid = pad_align_continued(&content, width + 2, &align);
+            column += continued_width(&laid);
+            out.push_str(&laid);
+        }
+        out.push('|');
+        column += 1;
     }
     out
 }

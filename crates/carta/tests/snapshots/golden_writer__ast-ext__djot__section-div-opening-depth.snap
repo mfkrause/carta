@@ -1,0 +1,55 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#### Opening
+
+:::
+p
+
+### Later
+
+:::
+
+::::
+#### Kept
+
+:::
+### Inner
+
+:::
+
+::::
+
+#### Deeper
+
+:::
+##### Low
+
+### High
+
+:::
+
+{.c}
+#### x
+
+{.c}
+:::
+{#ends}
+#### y
+
+:::
+
+{.c}
+z
+
+{.k}
+#### u
+
+:::
+{#stays}
+##### v
+
+:::
+
+w

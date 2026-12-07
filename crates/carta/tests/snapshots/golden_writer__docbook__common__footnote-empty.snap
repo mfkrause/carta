@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  Empty<footnote>
+  </footnote> and full<footnote>
+    <para>
+      body
+    </para>
+  </footnote>.
+</para>

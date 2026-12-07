@@ -1,0 +1,46 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "Before."
+        }
+      ]
+    },
+    {
+      "t": "Header",
+      "c": [
+        7,
+        [
+          "deep",
+          [],
+          []
+        ],
+        [
+          {
+            "t": "Str",
+            "c": "Deep"
+          }
+        ]
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "After."
+        }
+      ]
+    }
+  ]
+}

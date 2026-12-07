@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+x ^ y ^ z
+.PP
+x ~ 1 ~ z
+.PP
+x ^ ^ z
+.PP
+x ^ a b c^ z

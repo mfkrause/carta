@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<span id="a½"></span>
+= Half =
+
+<span id="b·‿"></span>
+= Dot =
+
+x (a (b<br />
+(c '' (d''( ; [[#a½|half]] [[#b·‿|dot]]

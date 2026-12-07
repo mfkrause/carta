@@ -1,0 +1,53 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+a
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}l@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\end{longtable}
+}
+
+b
+
+\begin{quote}
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}l@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\end{longtable}
+}
+
+c
+\end{quote}
+
+\begin{itemize}
+\tightlist
+\item
+  d
+
+  \begin{longtable}[]{@{}l@{}}
+  \caption{cap}\tabularnewline
+  \toprule\noalign{}
+  \endfirsthead
+  \endhead
+  \bottomrule\noalign{}
+  \end{longtable}
+\end{itemize}
+
+e\footnote<\value{beamerpauses}->[frame]{{\def\LTcaptype{none} % do not increment counter
+  \begin{longtable}[]{@{}l@{}}
+  \toprule\noalign{}
+  \endhead
+  \bottomrule\noalign{}
+  \end{longtable}
+  }
+
+  n}
+\end{frame}

@@ -9,6 +9,7 @@ pub const DECLARATION: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
 enum Node {
     Element(Element),
     Text(String),
+    QuotedText(String),
     Raw(String),
 }
 
@@ -42,6 +43,14 @@ impl Element {
     #[must_use]
     pub fn text(mut self, text: &str) -> Self {
         self.children.push(Node::Text(text.to_owned()));
+        self
+    }
+
+    /// Appends text content with its quote marks escaped as well (see
+    /// [`escape_text_with_quote_marks`]).
+    #[must_use]
+    pub fn quoted_text(mut self, text: &str) -> Self {
+        self.children.push(Node::QuotedText(text.to_owned()));
         self
     }
 
@@ -140,6 +149,7 @@ impl Element {
             match child {
                 Node::Element(element) => element.render_into(out),
                 Node::Text(text) => escape_text(text, out),
+                Node::QuotedText(text) => escape_text_with_quote_marks(text, out),
                 Node::Raw(fragment) => out.push_str(fragment),
             }
         }
@@ -167,6 +177,7 @@ impl Element {
             for child in &self.children {
                 match child {
                     Node::Text(text) => escape_text(text, out),
+                    Node::QuotedText(text) => escape_text_with_quote_marks(text, out),
                     Node::Element(_) | Node::Raw(_) => {}
                 }
             }
@@ -187,6 +198,13 @@ impl Element {
                         out.push_str("  ");
                     }
                     escape_text(text, out);
+                    out.push('\n');
+                }
+                Node::QuotedText(text) => {
+                    for _ in 0..=depth {
+                        out.push_str("  ");
+                    }
+                    escape_text_with_quote_marks(text, out);
                     out.push('\n');
                 }
                 Node::Raw(fragment) => {
@@ -250,6 +268,17 @@ pub fn escape_text_with_quotes(text: &str, out: &mut String) {
             out.push_str("&quot;");
         }
         escape_text(part, out);
+    }
+}
+
+/// Escape text as [`escape_text`] does, and both quote marks as well: `"` as `&quot;` and `'` as
+/// `&#39;`.
+pub fn escape_text_with_quote_marks(text: &str, out: &mut String) {
+    for (index, part) in text.split('\'').enumerate() {
+        if index > 0 {
+            out.push_str("&#39;");
+        }
+        escape_text_with_quotes(part, out);
     }
 }
 

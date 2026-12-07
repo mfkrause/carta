@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x\hl{a}y
+
+x \hl{ y } z
+
+x\hl{ y }z
+
+b\hl{+}
+
+\hl{x}b
+
+\hl{d}=
+
+1\hl{😀}
+
+x (\hl{a})

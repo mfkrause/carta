@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+* “quoted” heading
+:PROPERTIES:
+:CUSTOM_ID: quoted
+:END:
+see [[#quoted][“quoted”]] abc

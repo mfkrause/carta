@@ -1,0 +1,45 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{enumerate}
+\def\labelenumi{\alph{enumi}.}
+\setcounter{enumi}{24}
+\tightlist
+\item
+  y
+\item
+  z
+\item
+  past
+\item
+  b
+\end{enumerate}
+
+\begin{enumerate}
+\def\labelenumi{\Alph{enumi})}
+\setcounter{enumi}{51}
+\tightlist
+\item
+  Z
+\item
+  A
+\end{enumerate}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{-1}
+\tightlist
+\item
+  zero
+\item
+  next
+\end{enumerate}
+
+\begin{enumerate}
+\def\labelenumi{\Alph{enumi}.}
+\setcounter{enumi}{-3}
+\tightlist
+\item
+  negative
+\end{enumerate}

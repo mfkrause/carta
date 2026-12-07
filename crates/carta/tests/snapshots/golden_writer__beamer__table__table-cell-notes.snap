@@ -1,0 +1,40 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+before\footnote<\value{beamerpauses}->[frame]{A}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+& \\
+\midrule\noalign{}
+\endhead
+x\footnotemark{} & y \\
+z\footnotemark{} & w \\
+\bottomrule\noalign{}
+\end{longtable}
+\addtocounter{footnote}{-1}
+\footnotetext{B}
+\addtocounter{footnote}{1}
+\footnotetext{C}
+}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}l@{}}
+\toprule\noalign{}
+h\footnotemark{} \\
+\midrule\noalign{}
+\endhead
+b\footnotemark{} \\
+\bottomrule\noalign{}
+\end{longtable}
+\addtocounter{footnote}{-1}
+\footnotetext{D}
+\addtocounter{footnote}{1}
+\footnotetext{E}
+}
+
+after\footnote<\value{beamerpauses}->[frame]{F}
+\end{frame}

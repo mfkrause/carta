@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+- 
+  *x*<sup>2</sup>
+- b
+
+lead
+*z*
+
+next

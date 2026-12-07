@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.SH Intro
+.SS Intro
+.SH Notes
+.SH Notes
+Text.
+.SH 1

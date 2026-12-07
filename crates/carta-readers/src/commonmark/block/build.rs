@@ -253,7 +253,7 @@ impl Parser {
     }
 
     fn in_directory(&self, index: usize, mut block: IrBlock) -> IrBlock {
-        if let IrBlock::TextTable(table) = &mut block {
+        if let IrBlock::TextTable(table) = block.content_mut() {
             let base = self.nodes.get(index).map_or(0, |node| node.source_line);
             for row in table.head.iter_mut().chain(table.body.iter_mut()) {
                 row.directory = self.directory_at(base.saturating_add(row.source_line));
@@ -300,7 +300,8 @@ impl Parser {
             | Kind::Item(_)
             | Kind::FootnoteDef(_)
             | Kind::DefinitionItem { .. }
-            | Kind::Definition { .. } => return None,
+            | Kind::Definition { .. }
+            | Kind::Attributes => return None,
             Kind::Paragraph => {
                 let trimmed = node.text.trim();
                 if trimmed.is_empty() {
@@ -392,7 +393,16 @@ impl Parser {
             }
             Kind::List(info) => self.build_list(index, info),
         };
-        Some(self.in_directory(index, block))
+        Some(self.finish_block(index, block))
+    }
+
+    /// Hand a built block its attribute line's attributes and its source directory.
+    fn finish_block(&self, index: usize, block: IrBlock) -> IrBlock {
+        let block = match self.nodes.get(index).and_then(|node| node.attr.as_deref()) {
+            Some(attr) => IrBlock::Attributed(attr.clone(), Box::new(block)),
+            None => block,
+        };
+        self.in_directory(index, block)
     }
 
     /// Finalizes raw HTML text, dropping its final newline in Markdown.

@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 Intro\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 First section.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel1 \b \fs32 Details\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Nested section.\par}

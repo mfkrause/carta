@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x((a((b((e
+))
+)) a2((f
+))
+)) y((c((d
+))
+))
+
+z((g
+))

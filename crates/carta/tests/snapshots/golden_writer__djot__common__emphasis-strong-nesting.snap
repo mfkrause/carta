@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+_*both*_ x_*inside*_y _*{_deep_}*_ _*{*twice*}*_ _*two words*_
+
+x*{_ lead_}* x_{*trail *}_y
+
+x{^ sup^}y x{~sub ~}y x{-{*struck *}-}y
+
+a-long-run-of-text-that-fills-most-of-the-line-before-the-sup ^upper
+words^ end

@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+= "quoted" heading
+#label("quoted")
+see #link(label("quoted"))["quoted"] abc

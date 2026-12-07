@@ -1,0 +1,16 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+x[1]
+.SH h[2]
+.IP \(bu 2
+b
+.SH NOTES
+.SS [1]
+.IP \(bu 2
+a
+.SS [2]
+.IP \(bu 2
+c

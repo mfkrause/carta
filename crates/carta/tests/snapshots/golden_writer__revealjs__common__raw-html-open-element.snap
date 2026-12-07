@@ -1,0 +1,18 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level6">
+
+<p>Before.</p>
+<div class=note>
+<p>Inside.</p>
+<p title='a &amp; b'>x &lt; y</p>
+</div>
+<section markdown="0" hidden>
+<p>Section.</p>
+<div><!-- comment -->
+<p>Comment.</p>
+<br/>
+After.
+</section>

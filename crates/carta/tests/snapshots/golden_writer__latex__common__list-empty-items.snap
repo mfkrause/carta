@@ -1,0 +1,31 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{itemize}
+\tightlist
+\item
+\end{itemize}
+
+Between.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  a
+\item
+\item
+  b
+\end{enumerate}
+
+Between.
+
+\begin{itemize}
+\tightlist
+\item
+  a
+\item
+\item
+  b
+\end{itemize}

@@ -1,0 +1,50 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<table>
+  <title>c<footnote>
+    <para>
+      n
+    </para>
+  </footnote></title>
+  <tgroup cols="1">
+    <colspec align="left" />
+    <tbody>
+      <row>
+        <entry>
+          a
+        </entry>
+      </row>
+    </tbody>
+  </tgroup>
+</table>
+<table>
+  <title>e<footnote>
+    <para>
+      o
+    </para>
+  </footnote></title>
+  <tgroup cols="1">
+    <colspec align="left" />
+    <tbody>
+      <row>
+        <entry>
+          <para>
+            b
+          </para>
+          <para>
+            f
+          </para>
+        </entry>
+      </row>
+    </tbody>
+  </tgroup>
+</table>
+<para>
+  x<footnote>
+    <para>
+      m
+    </para>
+  </footnote>
+</para>

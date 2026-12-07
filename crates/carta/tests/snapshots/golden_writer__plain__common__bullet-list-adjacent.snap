@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+- one
+- two
+
+- three
+
+- four
+  - nested
+
+break
+
+- five
+
+1.  six
+
+- seven

@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<outline text="" _note="- a&#10;&#10;(1) a&#10;&#10;\-a&#10;&#10;a\. b">
+</outline>

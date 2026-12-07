@@ -1,0 +1,16 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+para
+
+= a<br />
+b =
+
+text
+
+= Alpha =
+
+more
+
+== Beta ==

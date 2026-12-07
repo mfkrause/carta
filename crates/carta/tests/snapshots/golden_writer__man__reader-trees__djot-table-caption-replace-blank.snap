@@ -1,0 +1,46 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+second
+.TS
+tab(@);
+l.
+T{
+.sp
+a
+T}
+.TE
+.PP
+Text after the replaced caption.
+.IP \(bu 2
+.RS 2
+.PP
+second
+.TS
+tab(@);
+l.
+T{
+.sp
+b
+T}
+.TE
+item text
+.RE
+.IP \(bu 2
+tight item
+.RS
+.PP
+second
+.TS
+tab(@);
+l.
+T{
+.sp
+c
+T}
+.TE
+.PP
+quoted text
+.RE

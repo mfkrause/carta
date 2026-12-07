@@ -1,0 +1,16 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[[u|link]] <span class="k d k">span</span> [[File:pic.png|class=k k|image]] <code>plain</code> <code>f(x)</code> <span class="kbd a b a">kbd</span>
+
+<span id="h"></span>
+== Heading ==
+
+<div class="k k">
+div
+
+</div>
+
+<pre class="x x">plain block</pre>
+<syntaxhighlight lang="python">f(x)</syntaxhighlight>

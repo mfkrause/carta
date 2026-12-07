@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+\f[I]a\f[R]b\f[B]c\f[R]
+.PP
+\f[B]a\f[R]b\f[I]c\f[R]
+.PP
+^a^b\f[B]c\f[R]
+.PP
+\f[I]a\f[R]b[STRIKEOUT:c]

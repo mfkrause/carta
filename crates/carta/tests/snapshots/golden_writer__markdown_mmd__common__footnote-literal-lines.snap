@@ -1,0 +1,56 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Inline[^1]
+
+Quoted[^2]
+
+Divided[^3]
+
+Highlighted[^4][^5]
+
+Listed[^6]
+
+[^1]: `first
+    second` $m
+    n$ `\relax
+    \relax`{=latex} `gap
+
+    after`
+
+[^2]: lead
+
+    >     quoted code
+
+[^3]:
+    <div id="wrap" data-markdown="1">
+
+    para
+
+        closing
+
+    </div>
+
+[^4]:
+    > ``` haskell
+    > x = 1
+    > ```
+
+[^5]:
+    <div data-markdown="1">
+
+    ``` haskell
+    y = 2
+    ```
+
+    </div>
+
+[^6]:
+    - item
+          listed
+          code
+    - tail
+      ```
+      last
+      ```

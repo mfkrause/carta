@@ -1,0 +1,93 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<informaltable>
+  <tgroup cols="3">
+    <colspec align="left" />
+    <colspec align="left" />
+    <colspec align="left" />
+    <tbody>
+      <row>
+        <entry>
+          x
+        </entry>
+        <entry>
+          y
+        </entry>
+        <entry>
+          z
+        </entry>
+      </row>
+      <row>
+        <entry>
+          p
+        </entry>
+        <entry>
+          q
+        </entry>
+        <entry>
+        </entry>
+      </row>
+      <row>
+        <entry>
+          r
+        </entry>
+        <entry>
+        </entry>
+        <entry>
+          s
+        </entry>
+      </row>
+    </tbody>
+  </tgroup>
+</informaltable>
+<informaltable>
+  <tgroup cols="4">
+    <colspec align="left" />
+    <colspec align="left" />
+    <colspec align="left" />
+    <colspec align="left" />
+    <tbody>
+      <row>
+        <entry>
+          a
+        </entry>
+        <entry>
+          b
+        </entry>
+        <entry>
+          c
+        </entry>
+        <entry>
+          d
+        </entry>
+      </row>
+      <row>
+        <entry>
+          e
+        </entry>
+        <entry>
+        </entry>
+        <entry>
+          f
+        </entry>
+        <entry>
+        </entry>
+      </row>
+      <row>
+        <entry>
+        </entry>
+        <entry>
+          h
+        </entry>
+        <entry>
+          i
+        </entry>
+        <entry>
+          j
+        </entry>
+      </row>
+    </tbody>
+  </tgroup>
+</informaltable>

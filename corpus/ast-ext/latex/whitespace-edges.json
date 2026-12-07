@@ -1,0 +1,651 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "Header",
+      "c": [
+        2,
+        [
+          "lead",
+          [],
+          []
+        ],
+        [
+          {
+            "t": "Space"
+          },
+          {
+            "t": "Str",
+            "c": "Leading"
+          }
+        ]
+      ]
+    },
+    {
+      "t": "Header",
+      "c": [
+        2,
+        [
+          "trail",
+          [],
+          []
+        ],
+        [
+          {
+            "t": "Str",
+            "c": "Trailing"
+          },
+          {
+            "t": "Space"
+          },
+          {
+            "t": "Space"
+          }
+        ]
+      ]
+    },
+    {
+      "t": "Header",
+      "c": [
+        2,
+        [
+          "soft",
+          [],
+          []
+        ],
+        [
+          {
+            "t": "Str",
+            "c": "Soft"
+          },
+          {
+            "t": "SoftBreak"
+          }
+        ]
+      ]
+    },
+    {
+      "t": "Header",
+      "c": [
+        2,
+        [
+          "break",
+          [],
+          []
+        ],
+        [
+          {
+            "t": "Str",
+            "c": "Break"
+          },
+          {
+            "t": "LineBreak"
+          }
+        ]
+      ]
+    },
+    {
+      "t": "Header",
+      "c": [
+        2,
+        [
+          "span",
+          [],
+          []
+        ],
+        [
+          {
+            "t": "Span",
+            "c": [
+              [
+                "",
+                [],
+                []
+              ],
+              [
+                {
+                  "t": "Str",
+                  "c": "Spanned"
+                },
+                {
+                  "t": "Space"
+                }
+              ]
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "t": "DefinitionList",
+      "c": [
+        [
+          [
+            {
+              "t": "Code",
+              "c": [
+                [
+                  "",
+                  [],
+                  []
+                ],
+                "code"
+              ]
+            },
+            {
+              "t": "Space"
+            }
+          ],
+          [
+            [
+              {
+                "t": "Plain",
+                "c": [
+                  {
+                    "t": "Str",
+                    "c": "trailing"
+                  }
+                ]
+              }
+            ]
+          ]
+        ],
+        [
+          [
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "leading"
+            }
+          ],
+          [
+            [
+              {
+                "t": "Plain",
+                "c": [
+                  {
+                    "t": "Str",
+                    "c": "x"
+                  }
+                ]
+              }
+            ]
+          ]
+        ],
+        [
+          [
+            {
+              "t": "Str",
+              "c": "broken"
+            },
+            {
+              "t": "LineBreak"
+            }
+          ],
+          [
+            [
+              {
+                "t": "Plain",
+                "c": [
+                  {
+                    "t": "Str",
+                    "c": "x"
+                  }
+                ]
+              }
+            ]
+          ]
+        ],
+        [
+          [
+            {
+              "t": "Link",
+              "c": [
+                [
+                  "",
+                  [],
+                  []
+                ],
+                [
+                  {
+                    "t": "Str",
+                    "c": "internal"
+                  }
+                ],
+                [
+                  "#lead",
+                  ""
+                ]
+              ]
+            },
+            {
+              "t": "Space"
+            }
+          ],
+          [
+            [
+              {
+                "t": "Plain",
+                "c": [
+                  {
+                    "t": "Str",
+                    "c": "x"
+                  }
+                ]
+              }
+            ]
+          ]
+        ],
+        [
+          [
+            {
+              "t": "Str",
+              "c": "a"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "rather"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "long"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "definition"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "term"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "that"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "needs"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "to"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "wrap"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "somewhere"
+            }
+          ],
+          [
+            [
+              {
+                "t": "Plain",
+                "c": [
+                  {
+                    "t": "Str",
+                    "c": "x"
+                  }
+                ]
+              }
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "BulletList",
+      "c": [
+        [
+          {
+            "t": "Plain",
+            "c": [
+              {
+                "t": "Space"
+              }
+            ]
+          },
+          {
+            "t": "Plain",
+            "c": [
+              {
+                "t": "Str",
+                "c": "after"
+              },
+              {
+                "t": "Space"
+              },
+              {
+                "t": "Str",
+                "c": "a"
+              },
+              {
+                "t": "Space"
+              },
+              {
+                "t": "Str",
+                "c": "blank"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "Plain",
+            "c": [
+              {
+                "t": "Str",
+                "c": "z"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "t": "OrderedList",
+      "c": [
+        [
+          1,
+          {
+            "t": "DefaultStyle"
+          },
+          {
+            "t": "DefaultDelim"
+          }
+        ],
+        [
+          [
+            {
+              "t": "Div",
+              "c": [
+                [
+                  "",
+                  [],
+                  []
+                ],
+                [
+                  {
+                    "t": "Plain",
+                    "c": [
+                      {
+                        "t": "SoftBreak"
+                      }
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "t": "Para",
+              "c": [
+                {
+                  "t": "Str",
+                  "c": "after"
+                },
+                {
+                  "t": "Space"
+                },
+                {
+                  "t": "Str",
+                  "c": "a"
+                },
+                {
+                  "t": "Space"
+                },
+                {
+                  "t": "Str",
+                  "c": "blank"
+                },
+                {
+                  "t": "Space"
+                },
+                {
+                  "t": "Str",
+                  "c": "division"
+                }
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "BlockQuote",
+      "c": [
+        {
+          "t": "Para",
+          "c": [
+            {
+              "t": "Space"
+            }
+          ]
+        },
+        {
+          "t": "Para",
+          "c": [
+            {
+              "t": "Str",
+              "c": "quoted"
+            }
+          ]
+        },
+        {
+          "t": "Para",
+          "c": [
+            {
+              "t": "Space"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "t": "DefinitionList",
+      "c": [
+        [
+          [
+            {
+              "t": "Str",
+              "c": "term"
+            }
+          ],
+          [
+            [
+              {
+                "t": "Plain",
+                "c": [
+                  {
+                    "t": "Space"
+                  }
+                ]
+              },
+              {
+                "t": "Plain",
+                "c": [
+                  {
+                    "t": "Str",
+                    "c": "first"
+                  }
+                ]
+              }
+            ],
+            [
+              {
+                "t": "Plain",
+                "c": [
+                  {
+                    "t": "Str",
+                    "c": "second"
+                  }
+                ]
+              },
+              {
+                "t": "Plain",
+                "c": [
+                  {
+                    "t": "Space"
+                  }
+                ]
+              }
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "Div",
+      "c": [
+        [
+          "anchored",
+          [],
+          []
+        ],
+        [
+          {
+            "t": "Para",
+            "c": [
+              {
+                "t": "Space"
+              }
+            ]
+          },
+          {
+            "t": "Para",
+            "c": [
+              {
+                "t": "Str",
+                "c": "labelled"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "Note"
+        },
+        {
+          "t": "Note",
+          "c": [
+            {
+              "t": "Para",
+              "c": [
+                {
+                  "t": "Space"
+                }
+              ]
+            },
+            {
+              "t": "Para",
+              "c": [
+                {
+                  "t": "Str",
+                  "c": "after"
+                },
+                {
+                  "t": "Space"
+                },
+                {
+                  "t": "Str",
+                  "c": "a"
+                },
+                {
+                  "t": "Space"
+                },
+                {
+                  "t": "Str",
+                  "c": "blank"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Str",
+          "c": "and"
+        },
+        {
+          "t": "Note",
+          "c": [
+            {
+              "t": "Para",
+              "c": [
+                {
+                  "t": "Str",
+                  "c": "before"
+                },
+                {
+                  "t": "Space"
+                },
+                {
+                  "t": "Str",
+                  "c": "a"
+                },
+                {
+                  "t": "Space"
+                },
+                {
+                  "t": "Str",
+                  "c": "blank"
+                }
+              ]
+            },
+            {
+              "t": "Para",
+              "c": [
+                {
+                  "t": "Space"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

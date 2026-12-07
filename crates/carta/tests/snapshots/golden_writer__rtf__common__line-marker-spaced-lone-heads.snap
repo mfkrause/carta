@@ -1,0 +1,42 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 a{\i  - c}\par}
+{\pard \ql \f0 \sa0 \li0 \fi0 b{\i  + c}\par}
+{\pard \ql \f0 \sa0 \li360 \fi0 d\sa180\par}
+{
+\trowd \trgaph120
+\clbrdrb\brdrs\cellx1728\clbrdrb\brdrs\cellx3456\clbrdrb\brdrs\cellx5184\clbrdrb\brdrs\cellx6912\clbrdrb\brdrs\cellx8640
+\trkeep\intbl
+{
+{{\pard\intbl \ql \f0 \sa0 \li0 \fi0 h\par}
+\cell}
+{{\pard\intbl \ql \f0 \sa0 \li0 \fi0 i\par}
+\cell}
+{{\pard\intbl \ql \f0 \sa0 \li0 \fi0 j\par}
+\cell}
+{{\pard\intbl \ql \f0 \sa0 \li0 \fi0 k\par}
+\cell}
+{{\pard\intbl \ql \f0 \sa0 \li0 \fi0 l\par}
+\cell}
+}
+\intbl\row}
+{
+\trowd \trgaph120
+\cellx1728\cellx3456\cellx5184\cellx6912\cellx8640
+\trkeep\intbl
+{
+{{\pard\intbl \ql \f0 \sa180 \li0 \fi0 -\par}
+\cell}
+{{\pard\intbl \ql \f0 \sa180 \li0 \fi0 +\par}
+\cell}
+{{\pard\intbl \ql \f0 \sa180 \li0 \fi0 =\par}
+\cell}
+{{\pard\intbl \ql \f0 \sa180 \li0 \fi0 1.\par}
+\cell}
+{{\pard\intbl \ql \f0 \sa180 \li0 \fi0 /\par}
+\cell}
+}
+\intbl\row}
+{\pard \ql \f0 \sa180 \li0 \fi0 \par}

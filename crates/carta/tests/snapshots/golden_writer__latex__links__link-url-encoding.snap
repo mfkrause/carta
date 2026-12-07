@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\href{u\%7Cv\%20w}{pipe} \href{a\%5Bb\%5D\%5E\%7Bc\%7D\%60d}{brackets}
+\href{café.html}{accent} \href{a\%20b/c\#d}{kept}
+\hyperref[xux20yuxe9]{fragment}
+\pandocbounded{\includegraphics[keepaspectratio,alt={photo}]{a b\%7Cc.png}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={clip}]{v\%7Cw.mp4}}
+\pandocbounded{\includegraphics[keepaspectratio]{s.ogg}}
+\pandocbounded{\includegraphics[keepaspectratio]{f.webm}}

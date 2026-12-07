@@ -1,0 +1,56 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "``` x\n",
+    "\n",
+    "```\n",
+    "\n",
+    "a\n",
+    "\n",
+    "    leading\n",
+    "\n",
+    "# h\n",
+    "\n",
+    "    after heading\n",
+    "\n",
+    "    in div\n",
+    "\n",
+    "- item\n",
+    "\n",
+    "<!-- -->\n",
+    "\n",
+    "\n",
+    "    after list\n",
+    "\n",
+    "- tight\n",
+    "\n",
+    "\n",
+    "      in item\n",
+    "\n",
+    "<!-- -->\n",
+    "\n",
+    "    inner\n",
+    "\n",
+    "    blank\n",
+    "\n",
+    "``` x\n",
+    "trailing\n",
+    "\n",
+    "```\n",
+    "\n",
+    "end"
+   ],
+   "id": "34ca2d2a-e720-4b01-a49b-1b87531f8a48"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

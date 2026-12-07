@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[[http://a|b][http://a|b]] [[http://a^b][http://a^b]]
+[[http://a{b}][http://a{b}]] [[http://a\b]]
+
+[[file:u][[[[mailto:a@b][a@b]]]]

@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[[nobreak]]
+== no break
+
+See link:#nobreak[no break], image:#nobreak[no break] and
+link:#nobreak[*no break*].
+
+[[x-nobreak]]
+== x no break
+
+Also link:#x-nobreak[x no break], but not link:[no break].

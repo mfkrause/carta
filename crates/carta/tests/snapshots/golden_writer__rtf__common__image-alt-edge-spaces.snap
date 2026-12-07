@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 Blank: {\cf1 [image: blank.png]\cf0}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Trailing: {\cf1 [image: u.png]\cf0}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Leading: {\cf1 [image: v.png]\cf0}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Unnamed: {\cf1 [image: dir/name.png]\cf0}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Long: {\cf1 [image: long.png]\cf0}\par}

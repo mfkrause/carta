@@ -1,0 +1,59 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<span id="top"></span>
+= Top =
+
+t
+
+<blockquote><div>
+<div class="section" data-wrapper="1">
+==== h ====
+
+<div>
+p
+
+</div>
+
+</div>
+
+</div>
+</blockquote>
+<blockquote><div class="x">
+a
+
+<div class="section y" data-wrapper="1">
+=== g ===
+
+<div>
+<div>
+f
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+</blockquote>
+n<ref><div class="x">
+a
+
+<div class="section y" data-wrapper="1">
+=== g ===
+
+<div>
+<div>
+f
+
+</div>
+
+</div>
+
+</div>
+
+</div></ref>
+
+<references />

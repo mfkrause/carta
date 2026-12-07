@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_reader.rs
+expression: json
+---
+{"pandoc-api-version":[1,23,1,2],"meta":{},"blocks":[{"t":"Para","c":[{"t":"Span","c":[["",[],[["wrapper","1"],["k","a}b"]]],[{"t":"Str","c":"Word"}]]},{"t":"Space"},{"t":"Str","c":"and"},{"t":"Space"},{"t":"Span","c":[["",[],[["wrapper","1"],["k","a}b"]]],[{"t":"Str","c":"word"}]]},{"t":"Space"},{"t":"Str","c":"keep"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"brace."}]},{"t":"Para","c":[{"t":"Str","c":"Spans"},{"t":"Space"},{"t":"Span","c":[["",[],[["k","a}b"]]],[{"t":"Str","c":"x"}]]},{"t":"Space"},{"t":"Str","c":"and"},{"t":"Space"},{"t":"Span","c":[["",[],[["k","a}b"]]],[{"t":"Str","c":"y"}]]},{"t":"Space"},{"t":"Str","c":"too."}]}]}

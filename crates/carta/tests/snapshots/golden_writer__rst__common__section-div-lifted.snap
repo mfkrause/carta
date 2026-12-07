@@ -1,0 +1,45 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.. container:: section
+   :name: top
+
+   .. rubric:: Top
+
+   .. container:: section
+      :name: slide
+
+      .. rubric:: Slide
+
+      lead
+
+      .. container:: section
+         :name: mid
+
+         .. rubric:: Mid
+
+         body
+
+         .. container:: box
+
+            .. container:: section
+               :name: lifted
+
+               .. rubric:: Lifted
+
+         tail
+
+      ..
+
+         .. container:: section
+            :name: quoted
+
+            .. rubric:: Quoted
+
+            .. container:: section
+               :name: deep
+
+               .. rubric:: Deep
+
+               inside

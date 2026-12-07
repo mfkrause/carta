@@ -1,0 +1,36 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<itemizedlist>
+  <listitem>
+    <para>
+      a
+    </para>
+  </listitem>
+  <listitem>
+    <para>
+      b <emphasis>x</emphasis> c
+    </para>
+  </listitem>
+  <listitem>
+    <para>
+      d <emphasis>y</emphasis>
+    </para>
+    <para>
+      e
+    </para>
+  </listitem>
+</itemizedlist>
+<variablelist>
+  <varlistentry>
+    <term>
+      term
+    </term>
+    <listitem>
+      <para>
+        def <emphasis>z</emphasis> f
+      </para>
+    </listitem>
+  </varlistentry>
+</variablelist>

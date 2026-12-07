@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+intro
+.RS
+.SS Quoted
+inside
+.RE
+.IP \(bu 2
+.RS 2
+.SS Listed
+item
+.RE
+.PP
+after

@@ -1,0 +1,15 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[[a]]
+== a __- c__
+
+b __{plus} c__::
+  d
+
+[cols=",,,,",options="header",]
+|===
+|h |i |j |k |l
+|- |{plus} |= |1. |/
+|===

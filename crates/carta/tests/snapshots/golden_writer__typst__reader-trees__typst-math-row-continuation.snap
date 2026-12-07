@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+$ a = b\
+c = d\
+e = f $
+
+$ mat(delim: "(", 1, 2; 3, 4) $

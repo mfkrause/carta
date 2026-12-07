@@ -1,0 +1,15 @@
+{#intro .lead}
+An introduction paragraph.
+
+{.wide}
+| a |
+|---|
+| b |
+
+{#q}
+> quoted
+
+{.box}
+::: frame
+content
+:::

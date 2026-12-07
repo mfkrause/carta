@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\(rs[
+.PP
+a\(rs[b \(rs( \(rs] x\(rs[y](z)
+.RS
+\ \(rs[
+.RE

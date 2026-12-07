@@ -1,0 +1,29 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\section{Top}\label{top}
+
+t
+
+\begin{quote}
+\mbox{}%
+\paragraph{h}
+
+p
+\end{quote}
+
+\begin{quote}
+a
+
+\mbox{}%
+\subsubsection{g}
+
+f
+\end{quote}
+
+n\footnote{a
+
+  \subsubsection{g}
+
+  f}

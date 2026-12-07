@@ -1,0 +1,18 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ BulletList
+    [ [ Plain [ Str "one" ] ] , [ Plain [ Str "two" ] ] ]
+, BulletList [ [ Plain [ Str "three" ] ] ]
+, BulletList
+    [ [ Plain [ Str "four" ]
+      , BulletList [ [ Plain [ Str "nested" ] ] ]
+      ]
+    ]
+, Para [ Str "break" ]
+, BulletList [ [ Plain [ Str "five" ] ] ]
+, OrderedList
+    ( 1 , Decimal , Period ) [ [ Plain [ Str "six" ] ] ]
+, BulletList [ [ Plain [ Str "seven" ] ] ]
+]

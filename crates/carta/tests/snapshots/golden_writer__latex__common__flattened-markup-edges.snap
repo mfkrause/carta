@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\emph{\textsuperscript{ a }}
+
+\textbf{\textsubscript{ a }} and \emph{b \textsuperscript{ a } c}
+
+x \emph{\textsuperscript{ }} y \emph{b\textsuperscript{a x}c}
+
+\href{https://example.com}{\textsuperscript{ a }}
+\href{https://example.org}{b\textsuperscript{ a }c}
+
+x\textsc{ small }y
+
+x\textsuperscript{\textsuperscript{ n }}y \emph{b\textsc{s}c}
+\emph{b\st{ s }c}

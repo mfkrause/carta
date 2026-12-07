@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+******
+
+a ****** b
+
+a **b
+
+x *[ a ]{.deleted}* y
+
+x **a** y
+
+x ^\ s\ ^ y
+
+a~\ ~b
+
+b *\*
+c
+
+b [\
+]{.mark} c
+
+b[ ]{.mark}c
+
+b [ ]{role="x"} c

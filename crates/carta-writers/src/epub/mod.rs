@@ -111,7 +111,7 @@ fn write_epub(version: Version, document: &Document, options: &WriterOptions) ->
 
     let mut document = document.clone();
     let (media, cover, fonts) = gather_media(epub, &mut document, options);
-    let sectioned = build_sectioned(&mut document, options, version);
+    let sectioned = build_sectioned(&mut document, options, version)?;
     let mut chapters = build_chapter_files(&sectioned, split_level);
     let id_files = map_ids_to_files(&chapters);
     rewrite_internal_links(&mut chapters, &id_files);
@@ -313,7 +313,7 @@ fn build_sectioned(
     document: &mut Document,
     options: &WriterOptions,
     version: Version,
-) -> Vec<Block> {
+) -> Result<Vec<Block>> {
     if !version.is_epub3() {
         xhtml::prepare_inlines(document);
     }
@@ -324,13 +324,13 @@ fn build_sectioned(
         .unwrap_or_default();
     let mut body = std::mem::take(&mut document.blocks);
     if options.number_sections {
-        carta_core::sections::number_sections(&mut body);
+        carta_core::sections::number_sections(&mut body, &[])?;
     }
-    let mut sectioned = sections::make_sections(&body, &title_inlines);
+    let mut sectioned = sections::make_sections(body, &title_inlines);
     if !version.is_epub3() {
         xhtml::prepare_tables(&mut sectioned);
     }
-    sectioned
+    Ok(sectioned)
 }
 
 /// Split the sectioned block tree into chapter files, one block list per output XHTML page.

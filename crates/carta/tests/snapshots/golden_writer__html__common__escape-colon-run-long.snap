@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<p>::::</p>
+<p>a ::::</p>
+<p>::::: a::::::b</p>
+<blockquote>
+<p>::::::</p>
+</blockquote>

@@ -1,5 +1,8 @@
 //! Opening new blocks: the block-opener dispatch, lists, definitions, and line placement.
 
+use carta_ast::Attr;
+
+use super::super::attr;
 use super::{
     Cursor, DivInfo, Extension, ItemInfo, Kind, ListMarkerParse, ListNumberDelim, ListNumberStyle,
     Node, ParagraphFold, Parser, continues_ordered, demote_lone_roman, div_open_fence, grid,
@@ -30,6 +33,9 @@ impl Parser {
 
         if indent < self.indent_width {
             cursor.skip_indent();
+            if let Some(block) = self.open_attribute_line(container, cursor) {
+                return Some(block);
+            }
             if indent == 0
                 && !gates.blockquote
                 && self.extensions.contains(Extension::LiterateHaskell)
@@ -278,6 +284,33 @@ impl Parser {
             }
         }
         None
+    }
+
+    /// Open an attribute line: one or more adjacent attribute blocks alone on a line. Such a line
+    /// never interrupts a paragraph, and one directly after another adds to its attributes.
+    fn open_attribute_line(&mut self, container: usize, cursor: &mut Cursor) -> Option<usize> {
+        if !self.extensions.contains(Extension::Attributes)
+            || cursor.peek() != Some(b'{')
+            || self
+                .last_open_child(container)
+                .is_some_and(|child| matches!(self.kind(child), Some(Kind::Paragraph)))
+        {
+            return None;
+        }
+        let attr = attribute_line(cursor.remaining())?;
+        cursor.advance_chars(cursor.remaining().chars().count());
+        let parent = self.place(container, &Kind::Attributes);
+        let index = self.append_child(parent, Node::new(Kind::Attributes));
+        self.close(index);
+        let continues = self
+            .last_attribute_line
+            .is_some_and(|line| line + 1 == self.source_line);
+        match &mut self.pending_attr {
+            Some(pending) if continues => attr::merge(pending, attr),
+            slot => *slot = Some(attr),
+        }
+        self.last_attribute_line = Some(self.source_line);
+        Some(index)
     }
 
     pub(super) fn last_open_leaf_kind(&self, container: usize) -> Option<&Kind> {
@@ -584,4 +617,24 @@ impl Parser {
             node.indent = indent;
         }
     }
+}
+
+/// The merged attributes of a line made only of adjacent non-empty attribute blocks, optionally
+/// followed by spaces or tabs; `None` for any other line.
+fn attribute_line(line: &str) -> Option<Attr> {
+    let line = line.trim_end_matches([' ', '\t', '\n', '\r']);
+    let mut merged: Option<Attr> = None;
+    let mut index = 0;
+    while index < line.len() {
+        let (attr, next) = attr::parse_attributes_bytes(line, index, false)?;
+        if !attr::is_non_empty(&attr) {
+            return None;
+        }
+        match &mut merged {
+            Some(merged) => attr::merge(merged, attr),
+            None => merged = Some(attr),
+        }
+        index = next;
+    }
+    merged
 }

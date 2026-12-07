@@ -1,0 +1,34 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+\begin{itemize}
+\tightlist
+\item
+  + a
+\item
+  -
+\end{itemize}
+
+\begin{enumerate}
+\tightlist
+\item
+  1. a
+\end{enumerate}
+
+x\footnote<\value{beamerpauses}->[frame]{+ a}
+
+\href{u}{+ a}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}l@{}}
+\toprule\noalign{}
+x \\
+\midrule\noalign{}
+\endhead
++ a \\
+\bottomrule\noalign{}
+\end{longtable}
+}
+\end{frame}

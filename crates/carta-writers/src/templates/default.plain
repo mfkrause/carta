@@ -1,20 +1,5 @@
-$if(title)$
-$title$
-$if(author)$
-$for(author)$$author$$sep$; $endfor$
-$endif$
-$if(date)$
-$date$
-$endif$
-
-$elseif(author)$
-$for(author)$$author$$sep$; $endfor$
-$if(date)$
-$date$
-$endif$
-
-$elseif(date)$
-$date$
+$if(titleblock)$
+$titleblock$
 
 $endif$
 $if(toc)$

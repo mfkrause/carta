@@ -1,0 +1,136 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.. container:: one
+
+   .. table:: second, which replaces the first
+
+      +---+
+      |   |
+      +===+
+      | a |
+      +---+
+
+.. container:: two
+
+   .. table:: replaces both lines
+
+      +---+
+      |   |
+      +===+
+      | b |
+      +---+
+
+.. container:: three
+
+   .. table:: second {indented} continues it - and an indented marker even after a blank line
+
+      +---+
+      |   |
+      +===+
+      | j |
+      +---+
+
+- 
+
+  .. table:: second
+
+     +---+
+     |   |
+     +===+
+     | k |
+     +---+
+
+  ..
+
+     a block at the caption’s column ends it
+
+- tight item
+
+- 
+
+  .. table:: second
+
+     +---+
+     |   |
+     +===+
+     | l |
+     +---+
+
+  .. container:: section
+     :name: a-heading-too
+
+     .. rubric:: a heading too
+
+- tight item
+
+.. table:: kept ^ indented past the mark, stays text
+
+   +---+
+   |   |
+   +===+
+   | c |
+   +---+
+
+Text.
+
+- 
+
+  .. table:: replaces it from the left
+
+     +---+
+     |   |
+     +===+
+     | d |
+     +---+
+
+- 
+
+  .. table:: kept ^ indented past the mark
+
+     +---+
+     |   |
+     +===+
+     | e |
+     +---+
+
+..
+
+   .. table:: replaces the quote
+
+      +---+
+      |   |
+      +===+
+      | f |
+      +---+
+
+.. table:: item ^ a new paragraph in the caption
+
+   +---+
+   |   |
+   +===+
+   | g |
+   +---+
+
+.. code:: 
+
+   code
+
+..
+
+   .. table:: first ^ lazy text of the quote
+
+      +---+
+      |   |
+      +===+
+      | h |
+      +---+
+
+.. table:: last
+
+   +---+
+   |   |
+   +===+
+   | i |
+   +---+

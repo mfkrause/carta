@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\href{‘u’}{`u'}
+
+\href{u}{\emph{u}} \href{u}{\texttt{u}} \href{u}{{u}}
+
+\url{x\%22y} \url{a&b}
+
+\url{http://x/a\%20b} \href{http://x}{\emph{}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={``a `b'\,''}]{i.png}}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={``c''}]{f.png}}
+\caption{``c''}
+\end{figure}
+
+\subsection{``h'' x}\label{ux201chux201d_x}

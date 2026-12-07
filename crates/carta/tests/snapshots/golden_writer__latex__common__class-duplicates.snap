@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\href{u}{link} {span}
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{pic.png}}
+\texttt{plain} \texttt{f(x)} {kbd}
+
+\subsection{Heading}\label{h}
+
+div
+
+\begin{verbatim}
+plain block
+\end{verbatim}
+
+\begin{verbatim}
+f(x)
+\end{verbatim}

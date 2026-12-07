@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 a\u160 ?_b\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 a_\u160 ?\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 a _\u160 ?b\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 y\u160 ?_ z\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 A *\u8195 ?star\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 b*\u160 ?*\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 c\tab +d +\u12288 ?e f\u160 ?[g\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 h
+{\i i}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Wow!{\super\chftn}{\*\footnote\chftn\~\plain\pard {\pard \ql \f0 \sa180 \li0 \fi0 x\par}
+} a_{\super\chftn}{\*\footnote\chftn\~\plain\pard {\pard \ql \f0 \sa180 \li0 \fi0 y\par}
+}b _{\super\chftn}{\*\footnote\chftn\~\plain\pard {\pard \ql \f0 \sa180 \li0 \fi0 z\par}
+}{\i c}\par}

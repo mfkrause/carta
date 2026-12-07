@@ -1,0 +1,46 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<anchor xml:id="intro" />
+<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <title>Intro</title>
+  <para>
+    first
+  </para>
+  <blockquote>
+    <section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="quoted">
+      <title>Quoted</title>
+      <para>
+        inside
+      </para>
+    </section>
+  </blockquote>
+  <para>
+    boxed
+  </para>
+  <section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="boxed">
+    <title>Boxed</title>
+    <para>
+      held
+    </para>
+  </section>
+</section>
+<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="left">
+  <title>Left</title>
+  <para>
+    west
+  </para>
+</section>
+<para>
+  east
+</para>
+<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="grouped">
+  <title>Grouped</title>
+  <para>
+    member
+  </para>
+</section>
+<para>
+  loose
+</para>

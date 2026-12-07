@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#bare# [.c .mark]#classed# #keyed# #`code`# [line-through]#`struck`#

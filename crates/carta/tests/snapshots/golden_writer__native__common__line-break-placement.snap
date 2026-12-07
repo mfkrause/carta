@@ -1,0 +1,33 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para [ Str "one" , LineBreak , LineBreak , Str "two" ]
+, Para
+    [ Str "open"
+    , Space
+    , Span ( "" , [] , [] ) [ LineBreak , Str "inner" ]
+    ]
+, Para
+    [ Str "close"
+    , LineBreak
+    , Span ( "" , [] , [] ) [ Str "inner" , LineBreak ]
+    , LineBreak
+    , Str "after"
+    ]
+, Para
+    [ Str "text"
+    , LineBreak
+    , Code ( "" , [] , [] ) "code"
+    , LineBreak
+    , Str "after"
+    ]
+, Para [ Str "before" , LineBreak , Str "\160indented" ]
+, Para
+    [ Str "note"
+    , Note
+        [ Para [ Str "body" ] , CodeBlock ( "" , [] , [] ) "code" ]
+    , LineBreak
+    , Str "next"
+    ]
+]

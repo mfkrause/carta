@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{#overview .summary .introduction .background .motivation .scope
+ .outline .goals}
+:::
+text
+
+:::
+
+{#long
+ .class-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx}
+:::
+body
+
+:::

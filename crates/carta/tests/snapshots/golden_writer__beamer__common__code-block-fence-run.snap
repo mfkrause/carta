@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}[fragile]
+\begin{verbatim}
+a
+```
+b
+\end{verbatim}
+
+\begin{verbatim}
+a
+  ````
+b
+\end{verbatim}
+
+\begin{verbatim}
+	```
+``
+\end{verbatim}
+\end{frame}

@@ -1,0 +1,76 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "OrderedList",
+      "c": [
+        [
+          4000,
+          {
+            "t": "LowerRoman"
+          },
+          {
+            "t": "Period"
+          }
+        ],
+        [
+          [
+            {
+              "t": "Plain",
+              "c": [
+                {
+                  "t": "Str",
+                  "c": "a"
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "t": "Plain",
+              "c": [
+                {
+                  "t": "Str",
+                  "c": "b"
+                }
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "OrderedList",
+      "c": [
+        [
+          5000,
+          {
+            "t": "UpperRoman"
+          },
+          {
+            "t": "OneParen"
+          }
+        ],
+        [
+          [
+            {
+              "t": "Plain",
+              "c": [
+                {
+                  "t": "Str",
+                  "c": "c"
+                }
+              ]
+            }
+          ]
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<x@y> <a href=\"mailto:a##b@c\" class=\"email\">a##b@c</a>\n",
+    "[mailto:x@y](mailto:x@y) [x@y](MAILTO:x@y) [label](HTTP://h/)"
+   ],
+   "id": "0cd6d095-cf04-4610-b895-fa85760cde30"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

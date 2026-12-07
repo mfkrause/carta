@@ -1,4 +1,4 @@
-use super::escape::escape_text;
+use super::escape::{TextStyle, escape_text};
 use super::*;
 use carta_ast::Document;
 use carta_ast::{MathType, QuoteType, Target};
@@ -6,21 +6,30 @@ use carta_core::Extensions;
 
 #[test]
 fn escape_text_position_rules_survive_a_verbatim_prefix() {
-    // `.`/`;` escape only first-with-more-text; `first` must go false after a copied run.
-    assert_eq!(escape_text(".x", true, false, false), "\\.x");
-    assert_eq!(escape_text("ab.x", true, false, false), "ab.x");
-    assert_eq!(escape_text(".", true, false, false), ".");
-    assert_eq!(escape_text("(ab)", false, false, false), "\\(ab)");
-    assert_eq!(escape_text("x(ab)", false, false, false), "x(ab)");
+    // `first` must go false after a copied run.
+    let plain = TextStyle::default();
+    assert_eq!(escape_text(".x", true, plain), "\\.x");
+    assert_eq!(escape_text("ab.x", true, plain), "ab.x");
+    assert_eq!(escape_text(".", true, plain), ".");
+    assert_eq!(escape_text(";", true, plain), "\\;");
+    assert_eq!(escape_text("(", true, plain), "\\(");
+    assert_eq!(escape_text("(ab)", false, plain), "(ab)");
+    assert_eq!(escape_text("x(ab)", true, plain), "x(ab)");
 }
 
 #[test]
 fn escape_text_run_rules_see_the_previous_character() {
     // `-` and `/` escape only when doubled; the first of a pair follows a verbatim-copied run.
-    assert_eq!(escape_text("a--b", true, false, false), "a-\\-b");
-    assert_eq!(escape_text("http://a", true, false, false), "http:/\\/a");
-    assert_eq!(escape_text("a\u{a0}b", true, false, false), "a~b");
-    assert_eq!(escape_text("plain text", true, false, false), "plain text");
+    assert_eq!(escape_text("a--b", true, TextStyle::default()), "a-\\-b");
+    assert_eq!(
+        escape_text("http://a", true, TextStyle::default()),
+        "http:/\\/a"
+    );
+    assert_eq!(escape_text("a\u{a0}b", true, TextStyle::default()), "a~b");
+    assert_eq!(
+        escape_text("plain text", true, TextStyle::default()),
+        "plain text"
+    );
 }
 
 fn smart_options() -> WriterOptions {
@@ -141,6 +150,40 @@ fn internal_links_use_label_targets() {
             expected
         );
     }
+}
+
+#[test]
+fn only_a_lone_text_run_equal_to_the_url_drops_the_label() {
+    let link = |label: Vec<Inline>, url: &str| {
+        let target = Box::new(Target {
+            url: url.into(),
+            title: "".into(),
+        });
+        render(vec![para(vec![Inline::Link(
+            Box::default(),
+            label,
+            target,
+        )])])
+    };
+    let empty_quote = Inline::Quoted(QuoteType::DoubleQuote, Vec::new());
+    assert_eq!(link(vec![str_inline("u")], "u"), "#link(\"u\")");
+    assert_eq!(link(vec![empty_quote.clone()], ""), "#link(\"\")[\"\"]");
+    assert_eq!(
+        link(vec![Inline::Emph(vec![str_inline("u")])], "u"),
+        "#link(\"u\")[#emph[u]]"
+    );
+    let image = Inline::Image(
+        Box::default(),
+        vec![empty_quote],
+        Box::new(Target {
+            url: "i".into(),
+            title: "".into(),
+        }),
+    );
+    assert_eq!(
+        render(vec![para(vec![image])]),
+        "#box(image(\"i\", alt: \"“”\"))"
+    );
 }
 
 #[test]
@@ -269,6 +312,147 @@ fn inline_code_with_backtick_falls_back() {
     assert_eq!(
         render(vec![para(vec![Inline::Code(Box::default(), "a`b".into())])]),
         "#raw(\"a`b\")"
+    );
+}
+
+#[test]
+fn inline_code_names_its_first_class_as_language() {
+    let code = Inline::Code(
+        Box::new(Attr {
+            classes: vec!["py".into(), "x".into()],
+            ..Attr::default()
+        }),
+        "a\"b".into(),
+    );
+    assert_eq!(
+        render(vec![para(vec![code.clone()])]),
+        "#raw(lang:\"py\", \"a\\\"b\")"
+    );
+    #[cfg(feature = "highlight")]
+    {
+        let document = Document {
+            blocks: vec![para(vec![code])],
+            ..Document::default()
+        };
+        let mut options = WriterOptions::default();
+        options.highlight.disable_native = true;
+        let output = TypstWriter.write(&document, &options).unwrap();
+        assert_eq!(output, "`a\"b`");
+    }
+}
+
+#[test]
+fn list_and_block_heads_escape_only_markers_typst_reads() {
+    let plus_a = || vec![str_inline("+"), Inline::Space, str_inline("a")];
+    let bullet = |inlines| render(vec![Block::BulletList(vec![vec![Block::Plain(inlines)]])]);
+    assert_eq!(bullet(plus_a()), "- \\+ a");
+    assert_eq!(bullet(vec![str_inline("1.")]), "- \\1.");
+    assert_eq!(bullet(vec![str_inline("-b")]), "- -b");
+    let note = |blocks| render(vec![para(vec![str_inline("x"), Inline::Note(blocks)])]);
+    assert_eq!(note(vec![para(plus_a())]), "x#footnote[\\+ a]");
+    assert_eq!(note(vec![para(vec![str_inline("+")])]), "x#footnote[+]");
+    assert_eq!(
+        note(vec![
+            Block::Plain(vec![str_inline("+")]),
+            Block::Plain(vec![str_inline("b")]),
+        ]),
+        "x#footnote[\\+\nb]"
+    );
+    let link = Inline::Link(
+        Box::default(),
+        plus_a(),
+        Box::new(Target {
+            url: "u".into(),
+            title: "".into(),
+        }),
+    );
+    assert_eq!(render(vec![para(vec![link])]), "#link(\"u\")[\\+ a]");
+    let highlight = Inline::Span(
+        Box::new(Attr {
+            classes: vec!["mark".into()],
+            ..Attr::default()
+        }),
+        plus_a(),
+    );
+    assert_eq!(render(vec![para(vec![highlight])]), "#highlight[\\+ a]");
+    let figure = |body| {
+        render(vec![Block::Figure(
+            Box::default(),
+            Box::default(),
+            vec![body],
+        )])
+    };
+    assert!(figure(Block::Plain(vec![str_inline("+")])).starts_with("#figure([+],"));
+    assert!(figure(para(vec![str_inline("+")])).starts_with("#figure([\\+\n"));
+}
+
+#[test]
+fn preserved_soft_breaks_in_a_row_keep_one_paragraph() {
+    let document = Document {
+        blocks: vec![para(vec![
+            str_inline("a"),
+            Inline::Span(Box::default(), vec![Inline::SoftBreak]),
+            Inline::SoftBreak,
+            str_inline("b"),
+        ])],
+        ..Document::default()
+    };
+    let mut options = smart_options();
+    options.wrap = WrapMode::Preserve;
+    assert_eq!(TypstWriter.write(&document, &options).unwrap(), "a\nb");
+}
+
+#[test]
+fn preserved_soft_breaks_end_no_heading_or_term() {
+    let soft = || vec![str_inline("a"), Inline::SoftBreak, str_inline("b")];
+    let content = || {
+        let mut content = soft();
+        content.push(Inline::Emph(soft()));
+        content
+    };
+    let mut options = smart_options();
+    options.wrap = WrapMode::Preserve;
+    let write = |blocks| {
+        let document = Document {
+            blocks,
+            ..Document::default()
+        };
+        TypstWriter.write(&document, &options).unwrap()
+    };
+    assert_eq!(
+        write(vec![Block::Header(1, Box::default(), content())]),
+        "= a b#emph[a\nb]"
+    );
+    let definitions = vec![vec![Block::Plain(vec![str_inline("d")])]];
+    assert_eq!(
+        write(vec![Block::DefinitionList(vec![(content(), definitions)])]),
+        "/ a b#emph[a\nb]: #block[\nd\n]"
+    );
+    let unnumbered = Attr {
+        classes: vec!["unnumbered".into()],
+        ..Attr::default()
+    };
+    let mut spaced = vec![str_inline("a"), Inline::Space, Inline::SoftBreak];
+    spaced.extend(content());
+    assert_eq!(
+        write(vec![Block::Header(1, Box::new(unnumbered), spaced)]),
+        "#heading(level: 1, numbering: none)[a\na\nb#emph[a\nb]]"
+    );
+}
+
+#[test]
+fn term_colons_escape_in_text_only() {
+    let term = vec![
+        str_inline("\u{201C}a:b"),
+        Inline::Space,
+        Inline::Code(Box::default(), "c:d".into()),
+        Inline::Space,
+        Inline::RawInline(carta_ast::Format("typst".into()), "e:f".into()),
+    ];
+    let definitions = vec![vec![Block::Plain(vec![str_inline("g:h")])]];
+    assert_eq!(
+        render(vec![Block::DefinitionList(vec![(term, definitions)])]),
+        "/ \"a\\:b `c:d` e:f: #block[\ng:h\n]"
     );
 }
 
@@ -422,17 +606,18 @@ fn omitted_columns_matches_the_default_fill_width() {
 }
 
 #[test]
-fn span_label_at_start_anchors_with_zwsp() {
-    assert_eq!(
-        render(vec![para(vec![Inline::Span(
+fn span_label_anchors_with_zwsp_only_as_the_first_inline() {
+    let span = || {
+        Inline::Span(
             Box::new(Attr {
                 id: "sid".into(),
                 ..Attr::default()
             }),
             vec![str_inline("a")],
-        )])]),
-        "\u{200b}a<sid>"
-    );
+        )
+    };
+    assert_eq!(render(vec![para(vec![span()])]), "\u{200b}a<sid>");
+    assert_eq!(render(vec![para(vec![Inline::Space, span()])]), "a<sid>");
 }
 
 #[test]
@@ -456,16 +641,24 @@ fn span_label_mid_text_has_no_zwsp() {
 }
 
 #[test]
-fn mark_span_highlights() {
-    assert_eq!(
-        render(vec![para(vec![Inline::Span(
+fn only_mark_spans_call_a_function() {
+    let span = |class: &str| {
+        Inline::Span(
             Box::new(Attr {
-                classes: vec!["mark".into()],
+                classes: vec![class.into()],
                 ..Attr::default()
             }),
             vec![str_inline("x")],
-        )])]),
-        "#highlight[x]"
+        )
+    };
+    assert_eq!(render(vec![para(vec![span("mark")])]), "#highlight[x]");
+    assert_eq!(
+        render(vec![para(vec![
+            span("underline"),
+            Inline::Space,
+            span("smallcaps")
+        ])]),
+        "x x"
     );
 }
 
@@ -682,4 +875,58 @@ fn citations_outside_the_bare_form_call_cite() {
             expected
         );
     }
+}
+
+#[test]
+fn spaces_opening_a_container_end_its_first_line() {
+    let blank_then = |next: Block| vec![Block::Plain(vec![Inline::Space]), next];
+    let item = Block::BulletList(vec![blank_then(Block::Plain(vec![str_inline("k")]))]);
+    assert_eq!(render(vec![item]), "- \n  k");
+    let note = Inline::Note(blank_then(Block::Plain(vec![str_inline("k")])));
+    assert_eq!(
+        render(vec![para(vec![str_inline("a"), note])]),
+        "a#footnote[\nk]"
+    );
+    let empty = Inline::Note(vec![
+        Block::Plain(vec![str_inline("")]),
+        Block::Plain(vec![str_inline("k")]),
+    ]);
+    assert_eq!(
+        render(vec![para(vec![str_inline("a"), empty])]),
+        "a#footnote[k]"
+    );
+}
+
+#[test]
+fn figure_content_keeps_the_space_before_its_closing_bracket() {
+    let spaced = |text: &str| Block::Plain(vec![str_inline(text), Inline::Space]);
+    let figure = Block::Figure(
+        Box::default(),
+        Box::default(),
+        vec![spaced("f"), spaced("g")],
+    );
+    assert!(render(vec![figure]).starts_with("#figure([f\n  g ],"));
+    let line_end = Block::Figure(
+        Box::default(),
+        Box::default(),
+        vec![
+            Block::Plain(vec![str_inline("f"), Inline::Space]),
+            para(vec![str_inline("g")]),
+        ],
+    );
+    assert!(render(vec![line_end]).starts_with("#figure([f\n  g\n\n  ],"));
+}
+
+#[test]
+fn a_preserved_soft_break_closing_a_block_is_its_line_end() {
+    let document = Document {
+        blocks: vec![
+            Block::Plain(vec![str_inline("f"), Inline::SoftBreak]),
+            Block::Plain(vec![str_inline("g")]),
+        ],
+        ..Document::default()
+    };
+    let mut options = smart_options();
+    options.wrap = WrapMode::Preserve;
+    assert_eq!(TypstWriter.write(&document, &options).unwrap(), "f\ng");
 }

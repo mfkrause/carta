@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+| head |
+|------|
+|      |
+| x    |
+
+| a  | b      | c    |
+|----+--------+------|
+| x  | wide   | y    |
+| x  | z      | q    |
+| x  | z      | lit  |

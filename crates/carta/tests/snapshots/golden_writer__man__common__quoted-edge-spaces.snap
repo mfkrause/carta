@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+\(lqq \(rq x ` s' y
+.PP
+a\(lq both \(rqb \(lq\f[I]e \f[R]\(rq \f[B]s\f[R]\(lq after\(rq
+.PP
+c\(lq soft \(rqd `
+.PD 0
+.P
+.PD
+hard'e

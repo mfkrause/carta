@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<p><a href="u%7Cv%20w">pipe</a> <a href="a%5Bb%5D%5E%7Bc%7D%60d"
+title="t">brackets</a> <a href="caf%C3%A9.html">accent</a> <a
+href="a%20b\c#d">kept</a> <a href="#x%20y%C3%A9">fragment</a> <img
+src="a%20b%7Cc.png" alt="photo" /></p>
+<p><img src="v%7Cw.mp4" title="title" alt="clip" /> <img src="s.ogg" />
+<img src="f.webm" /></p>

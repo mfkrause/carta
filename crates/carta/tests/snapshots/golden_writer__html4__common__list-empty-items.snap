@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<ul>
+<li></li>
+</ul>
+<p>Between.</p>
+<ol style="list-style-type: decimal">
+<li>a</li>
+<li></li>
+<li>b</li>
+</ol>
+<p>Between.</p>
+<ul>
+<li>a</li>
+<li></li>
+<li>b</li>
+</ul>

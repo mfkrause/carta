@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a
+
+[cols="",]
+|===
+|===
+
+b
+
+____
+[cols="",]
+|===
+|===
+
+c
+____
+
+* d
++
+.cap
+[cols="",]
+|===
+|===
+
+e[multiblock footnote omitted]

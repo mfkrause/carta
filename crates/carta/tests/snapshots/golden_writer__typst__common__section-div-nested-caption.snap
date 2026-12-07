@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#figure(
+  align(center)[#table(
+    columns: 1,
+    align: (auto,),
+    [cell],
+  )]
+  , caption: [= Captioned
+  <captioned>]
+  , kind: table
+  )
+
++ = Numbered
+  <numbered>

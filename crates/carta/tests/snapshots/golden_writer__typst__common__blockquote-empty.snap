@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#quote(block: true)[
+]
+
+between
+
+#quote(block: true)[
+quoted
+
+#quote(block: true)[
+]
+]
+
+- item
+  #quote(block: true)[
+  ]
+
++ #quote(block: true)[
+  ]

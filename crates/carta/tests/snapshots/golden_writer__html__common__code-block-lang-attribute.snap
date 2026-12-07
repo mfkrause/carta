@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<pre lang="a b"><code>x</code></pre>
+<pre lang="`"><code>x</code></pre>
+<pre lang="=html"><code>x</code></pre>
+<pre lang="a	b"><code>x</code></pre>
+<pre lang="a
+b"><code>x</code></pre>
+<pre
+lang="pythonpythonpythonpythonpythonpythonpythonpythonpythonpythonpythonpythonpythonpython"><code>x</code></pre>

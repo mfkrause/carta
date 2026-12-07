@@ -1,0 +1,25 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a[fn:1]b[fn:2].
+
+/emph[fn:3]/, [[http://e.com][link[fn:4]]].
+
+- i[fn:5]
+
+[fn:6]
+
+[fn:1] 
+
+[fn:2] 
+
+       --------------
+
+[fn:3] e
+
+[fn:4] l
+
+[fn:5] j
+
+[fn:6] q

@@ -1,0 +1,46 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para [ Space , Str ":" , Space ]
+, BlockQuote [ Para [ Space , Str "a" , Space ] ]
+, BlockQuote
+    [ Plain [ Space , Str "b" ] , Para [ Space , Str "c" ] ]
+, DefinitionList
+    [ ( [ Str "t" ]
+      , [ [ Plain [ Space , Str "d" , Space ] ] ]
+      )
+    ]
+, BulletList
+    [ [ Para [ Str "e" , Space ]
+      , Para [ Space , Str "f" , Space ]
+      ]
+    ]
+, Para [ Str "g" , LineBreak , Space , Str "h" ]
+, DefinitionList
+    [ ( [ Space , Str "term" , Space ]
+      , [ [ Para [ Space , Str "o" ] , Para [ Str "p" ] ] ]
+      )
+    ]
+, Table
+    ( "" , [] , [] )
+    (Caption Nothing [ Plain [ Space , Str "cap" ] ])
+    [ ( AlignDefault , ColWidthDefault ) ]
+    (TableHead ( "" , [] , [] ) [])
+    [ TableBody
+        ( "" , [] , [] )
+        (RowHeadColumns 0)
+        []
+        [ Row
+            ( "" , [] , [] )
+            [ Cell
+                ( "" , [] , [] )
+                AlignDefault
+                (RowSpan 1)
+                (ColSpan 1)
+                [ Plain [ Str "x" ] ]
+            ]
+        ]
+    ]
+    (TableFoot ( "" , [] , [] ) [])
+]

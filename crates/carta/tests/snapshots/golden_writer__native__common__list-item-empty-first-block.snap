@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ BulletList
+    [ [ Plain []
+      , OrderedList
+          ( 1 , Decimal , Period ) [ [ Plain [ Str "b" ] ] ]
+      ]
+    ]
+, Para [ Str "separator" ]
+, BulletList
+    [ [ Para [] , BulletList [ [ Plain [ Str "a" ] ] ] ]
+    , [ Plain [ Str "x" ] ]
+    ]
+, Para [ Str "separator" ]
+, OrderedList
+    ( 1 , DefaultStyle , DefaultDelim )
+    [ [ Plain [] , BulletList [ [ Plain [ Str "c" ] ] ] ]
+    , [ Plain [ Str "d" ] ]
+    ]
+]

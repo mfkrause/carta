@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+.RS
+$$\(rsbegin{array}{r}
+a = b \(rs\(rs
+c = d \(rs\(rs
+e = f
+\(rsend{array}$$
+.RE
+.PP
+.RS
+$$\(rsbegin{pmatrix}
+1 & 2 \(rs\(rs
+3 & 4
+\(rsend{pmatrix}$$
+.RE

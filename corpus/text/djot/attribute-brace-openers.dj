@@ -1,0 +1,11 @@
+{-k=v}deleted-} with nothing before it.
+
+{_k=v}emphasis_} with nothing before it.
+
+{.c}{-k=v}x-} after a dropped attribute.
+
+A [{_k=v}link_}](u), a "{-k=v}quote" and p __a_{-k=v}x-} open too.
+
+A word{-k=v} and b {_k=v}c take the attribute.
+
+# {-k=v}heading

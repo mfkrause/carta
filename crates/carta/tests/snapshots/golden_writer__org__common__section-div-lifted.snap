@@ -1,0 +1,29 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<<top>>
+** Top
+
+<<slide>>
+*** Slide
+lead
+
+<<mid>>
+**** Mid
+body
+
+<<lifted>>
+**** Lifted
+
+tail
+
+#+begin_quote
+
+<<quoted>>
+***** Quoted
+
+<<deep>>
+****** Deep
+inside
+#+end_quote

@@ -1,0 +1,25 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#figure(
+  align(center)[#table(
+    columns: 3,
+    align: (auto,auto,auto,),
+    [x], [y], table.cell(rowspan: 2)[z],
+    [p], table.cell(rowspan: 2, colspan: 2)[q],
+    [r], [s],
+  )]
+  , kind: table
+  )
+
+#figure(
+  align(center)[#table(
+    columns: 4,
+    align: (auto,auto,auto,auto,),
+    [a], table.cell(rowspan: 2)[b], [c], table.cell(rowspan: 2)[d],
+    table.cell(rowspan: 2, colspan: 4)[e], [f],
+    [h], [i], [j], [k],
+  )]
+  , kind: table
+  )

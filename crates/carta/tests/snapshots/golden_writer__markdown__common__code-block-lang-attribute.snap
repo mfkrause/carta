@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+``` {lang="a b"}
+x
+```
+
+``` {lang="`"}
+x
+```
+
+``` {lang="=html"}
+x
+```
+
+``` {lang="a	b"}
+x
+```
+
+``` {lang="a
+b"}
+x
+```
+
+``` {lang="pythonpythonpythonpythonpythonpythonpythonpythonpythonpythonpythonpythonpythonpython"}
+x
+```

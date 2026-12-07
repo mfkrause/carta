@@ -1,0 +1,38 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  x<footnote>
+    <para>
+      a<footnote>
+        <para>
+          b<footnote>
+            <para>
+              e
+            </para>
+          </footnote>
+        </para>
+      </footnote> a2<footnote>
+        <para>
+          f
+        </para>
+      </footnote>
+    </para>
+  </footnote> y<footnote>
+    <para>
+      c<footnote>
+        <para>
+          d
+        </para>
+      </footnote>
+    </para>
+  </footnote>
+</para>
+<para>
+  z<footnote>
+    <para>
+      g
+    </para>
+  </footnote>
+</para>

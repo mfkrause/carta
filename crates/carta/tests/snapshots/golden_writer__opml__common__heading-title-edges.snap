@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<outline text="a&lt;br /&gt;&#10;b" _note="text">
+</outline>
+<outline text="Alpha" _note="more">
+  <outline text="Beta">
+  </outline>
+</outline>

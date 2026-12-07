@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{_}m{_}1 and 
+_m_
+2 and _{_}m{_}12_ and {_}m{_}a and [{_}m{_}3|u]

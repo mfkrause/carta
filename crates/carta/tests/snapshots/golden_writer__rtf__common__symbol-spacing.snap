@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 <\u160 ?a b>\u160 ?c \u8230 ?\u160 ?d e\u8239 ?f\par}

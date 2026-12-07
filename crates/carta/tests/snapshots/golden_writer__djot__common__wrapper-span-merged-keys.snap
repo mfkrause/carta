@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[a]{wrapper="1"} [b]{wrapper="1" .c}c{.c} [d]{wrapper="1" k="v"}

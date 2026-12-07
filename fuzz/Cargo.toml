@@ -229,6 +229,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "write_djot"
+path = "fuzz_targets/write_djot.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "write_json"
 path = "fuzz_targets/write_json.rs"
 test = false
@@ -349,6 +356,13 @@ debug = 1
 [[bin]]
 name = "read_asciidoc"
 path = "fuzz_targets/read_asciidoc.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "read_djot"
+path = "fuzz_targets/read_djot.rs"
 test = false
 doc = false
 bench = false

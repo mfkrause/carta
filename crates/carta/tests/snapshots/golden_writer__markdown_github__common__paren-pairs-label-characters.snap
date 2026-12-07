@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+# Half
+
+# Dot
+
+x (a (b  
+(c *(d*( ; [half](#a½) [dot](#b·‿)

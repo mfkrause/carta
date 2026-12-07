@@ -1,7 +1,7 @@
 //! The catalog of available syntax definitions and color themes.
 
 use std::cell::{Cell, OnceCell, RefCell};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -35,7 +35,7 @@ const STYLES: &[(&str, &str)] = &[
 
 /// A catalog of syntax definitions, resolving names to parsed grammars on demand.
 ///
-/// Both lookup entry points memoize their results (including misses) keyed by the query string
+/// Every lookup entry point memoizes its results (including misses) keyed by the query string
 /// as given, so a document naming the same language on many code blocks pays the scan over the
 /// bundled catalog once.
 #[derive(Default)]
@@ -45,8 +45,27 @@ pub struct Registry {
     /// Whether every directory definition's header has been read; set once a lookup needs metadata
     /// that a file stem cannot answer.
     headers_read: Cell<bool>,
-    resolved: RefCell<BTreeMap<String, Option<Rc<Grammar>>>>,
-    references: RefCell<BTreeMap<String, Option<Rc<Grammar>>>>,
+    resolved: Lookups,
+    references: Lookups,
+    display_names: Lookups,
+    extensions: Lookups,
+}
+
+/// Memoized lookup results, keyed by the query as given.
+type Lookups = RefCell<BTreeMap<String, Option<Rc<Grammar>>>>;
+
+/// Answer `key` from `cache`, running `lookup` and remembering its result on a miss.
+fn memoized(
+    cache: &Lookups,
+    key: &str,
+    lookup: impl FnOnce() -> Option<Rc<Grammar>>,
+) -> Option<Rc<Grammar>> {
+    if let Some(hit) = cache.borrow().get(key) {
+        return hit.clone();
+    }
+    let result = lookup();
+    cache.borrow_mut().insert(key.to_string(), result.clone());
+    result
 }
 
 /// A definition added at runtime, with the short name it resolves under.
@@ -60,8 +79,12 @@ struct UserDefinition {
 struct Metadata {
     name: String,
     extensions: Vec<String>,
-    priority: i64,
-    hidden: bool,
+}
+
+/// A definition that claims an extension.
+enum Claimant<'a> {
+    User(&'a UserDefinition),
+    Bundled(usize),
 }
 
 /// Where a runtime definition comes from, and how much of it has been read.
@@ -102,24 +125,6 @@ impl UserDefinition {
         }
     }
 
-    fn priority(&self) -> i64 {
-        match &self.source {
-            DefinitionSource::Parsed(grammar) => grammar.priority,
-            DefinitionSource::File { metadata, .. } => {
-                metadata.get().map_or(0, |meta| meta.priority)
-            }
-        }
-    }
-
-    fn hidden(&self) -> bool {
-        match &self.source {
-            DefinitionSource::Parsed(grammar) => grammar.hidden,
-            DefinitionSource::File { metadata, .. } => {
-                metadata.get().is_some_and(|meta| meta.hidden)
-            }
-        }
-    }
-
     /// The parsed grammar, reading and parsing the definition on first use. `None` when the file
     /// cannot be read or does not parse, so a broken definition does not resolve.
     fn grammar(&self) -> Option<Rc<Grammar>> {
@@ -137,8 +142,6 @@ impl UserDefinition {
                     let _ = metadata.set(Metadata {
                         name: parsed.name.clone(),
                         extensions: parsed.extensions.clone(),
-                        priority: parsed.priority,
-                        hidden: parsed.hidden,
                     });
                     Some(Rc::new(parsed))
                 })
@@ -182,8 +185,18 @@ fn read_metadata(path: &Path) -> Option<Metadata> {
 
 /// Parse the attributes of a definition's `<language>` element into resolution metadata.
 fn language_metadata(xml: &str) -> Option<Metadata> {
-    let start = xml.find("<language")?;
-    let after = xml.get(start + "<language".len()..)?;
+    let mut rest = xml;
+    let after = loop {
+        let start = rest.find("<language")?;
+        // A comment can mention the element before it appears.
+        match rest.find("<!--") {
+            Some(comment) if comment < start => {
+                let end = rest.get(comment..)?.find("-->")?;
+                rest = rest.get(comment + end + "-->".len()..)?;
+            }
+            _ => break rest.get(start + "<language".len()..)?,
+        }
+    };
     let body = after.get(..after.find('>')?)?;
     let mut meta = Metadata::default();
     for (key, value) in attributes(body) {
@@ -197,8 +210,6 @@ fn language_metadata(xml: &str) -> Option<Metadata> {
                     .map(str::to_string)
                     .collect();
             }
-            "priority" => meta.priority = value.parse().unwrap_or(0),
-            "hidden" => meta.hidden = matches!(value.as_str(), "1" | "true" | "True" | "TRUE"),
             _ => {}
         }
     }
@@ -287,8 +298,7 @@ impl Registry {
             short,
             source: DefinitionSource::Parsed(Rc::new(grammar)),
         });
-        self.resolved.borrow_mut().clear();
-        self.references.borrow_mut().clear();
+        self.forget_lookups();
         Ok(name)
     }
 
@@ -323,8 +333,7 @@ impl Registry {
             });
         }
         self.headers_read.set(false);
-        self.resolved.borrow_mut().clear();
-        self.references.borrow_mut().clear();
+        self.forget_lookups();
         Ok(added)
     }
 
@@ -373,42 +382,55 @@ impl Registry {
         BUNDLED.get(index).map(|definition| definition.short)
     }
 
-    /// Resolve a code-block language string to a grammar, following the documented lookup order and
-    /// the format's fixed aliases.
+    /// Resolve a code-block language string to a grammar. The fixed aliases answer first, as
+    /// written; then a display name or short name, in any case; then a file extension, as
+    /// [`Registry::resolve_extension`] matches it.
     pub fn resolve(&self, lang: &str) -> Option<Rc<Grammar>> {
-        if let Some(hit) = self.resolved.borrow().get(lang) {
-            return hit.clone();
-        }
-        let lower = lang.to_lowercase();
-        let result = match lower.as_str() {
+        memoized(&self.resolved, lang, || match lang {
             "csharp" => self.resolve("cs"),
             "fortran" => self.resolve("for"),
-            _ => self
-                .by_full_name(&lower)
-                .or_else(|| self.by_short_name(&lower))
-                .or_else(|| self.by_extension(&lower))
-                .or_else(|| self.by_extension(&format!(".{lower}"))),
-        };
-        self.resolved
-            .borrow_mut()
-            .insert(lang.to_string(), result.clone());
-        result
+            _ => {
+                let lower = lang.to_lowercase();
+                self.by_full_name(&lower)
+                    .or_else(|| self.by_short_name(&lower))
+                    .or_else(|| self.resolve_extension(lang))
+            }
+        })
+    }
+
+    /// Resolve a definition by its display name alone, in any case.
+    pub fn resolve_display_name(&self, name: &str) -> Option<Rc<Grammar>> {
+        memoized(&self.display_names, name, || {
+            self.by_full_name(&name.to_lowercase())
+        })
+    }
+
+    /// Resolve the definition that claims files with the extension `extension`, matched case
+    /// sensitively. When several claim it, the first by display name wins, hidden helpers
+    /// included.
+    pub fn resolve_extension(&self, extension: &str) -> Option<Rc<Grammar>> {
+        memoized(&self.extensions, extension, || self.by_extension(extension))
     }
 
     /// Resolve a cross-definition reference, which addresses a definition by its full name (or, as a
     /// fallback, its short name).
     pub fn resolve_reference(&self, name: &str) -> Option<Rc<Grammar>> {
-        if let Some(hit) = self.references.borrow().get(name) {
-            return hit.clone();
+        memoized(&self.references, name, || {
+            let lower = name.to_lowercase();
+            self.by_full_name(&lower)
+                .or_else(|| self.by_short_name(&lower))
+        })
+    }
+
+    fn forget_lookups(&self) {
+        for cache in [
+            &self.resolved,
+            &self.references,
+            &self.display_names,
+            &self.extensions,
+        ] {
+            cache.borrow_mut().clear();
         }
-        let lower = name.to_lowercase();
-        let result = self
-            .by_full_name(&lower)
-            .or_else(|| self.by_short_name(&lower));
-        self.references
-            .borrow_mut()
-            .insert(name.to_string(), result.clone());
-        result
     }
 
     fn by_full_name(&self, lower: &str) -> Option<Rc<Grammar>> {
@@ -451,33 +473,32 @@ impl Registry {
         Some(self.load(idx))
     }
 
-    fn by_extension(&self, lower: &str) -> Option<Rc<Grammar>> {
-        // User definitions win; extension lookup excludes hidden helpers and uses priority.
+    fn by_extension(&self, extension: &str) -> Option<Rc<Grammar>> {
         self.read_headers();
-        let mut claimants: Vec<&UserDefinition> = self
+        let file_name = format!("x.{extension}");
+        let claims = |glob: &str| match_glob(glob, &file_name);
+        let user_names: BTreeSet<&str> = self.user.iter().map(UserDefinition::name).collect();
+        let user = self
             .user
             .iter()
-            .filter(|entry| {
-                !entry.hidden()
-                    && entry
-                        .extensions()
-                        .iter()
-                        .any(|glob| match_glob(glob, lower))
-            })
-            .collect();
-        // A later registration wins a priority tie, so equal priorities are ordered latest-first.
-        claimants.reverse();
-        claimants.sort_by_key(|entry| -entry.priority());
-        if let Some(grammar) = claimants.into_iter().find_map(UserDefinition::grammar) {
-            return Some(grammar);
-        }
-        let idx = BUNDLED
+            .filter(|entry| entry.extensions().iter().any(|glob| claims(glob)))
+            .map(|entry| (entry.name(), Claimant::User(entry)));
+        // A user definition replaces the bundled one of its name.
+        let bundled = BUNDLED
             .iter()
             .enumerate()
-            .filter(|(_, b)| !b.hidden && b.extensions.iter().any(|glob| match_glob(glob, lower)))
-            .max_by_key(|(_, b)| b.priority)
-            .map(|(i, _)| i)?;
-        Some(self.load(idx))
+            .filter(|(_, b)| {
+                !user_names.contains(b.name) && b.extensions.iter().any(|glob| claims(glob))
+            })
+            .map(|(index, b)| (b.name, Claimant::Bundled(index)));
+        let mut claimants: Vec<(&str, Claimant)> = user.chain(bundled).collect();
+        claimants.sort_by_key(|(name, _)| *name);
+        claimants
+            .into_iter()
+            .find_map(|(_, claimant)| match claimant {
+                Claimant::User(entry) => entry.grammar(),
+                Claimant::Bundled(index) => Some(self.load(index)),
+            })
     }
 
     fn load(&self, idx: usize) -> Rc<Grammar> {
@@ -605,11 +626,11 @@ mod tests {
             Some("Python")
         );
         assert_eq!(
-            reg.resolve("makefile.inc")
-                .map(|g| g.name.clone())
-                .as_deref(),
+            reg.resolve("GNU.mk").map(|g| g.name.clone()).as_deref(),
             Some("Makefile")
         );
+        // A literal file-name glob does not claim a class.
+        assert!(reg.resolve("GNUmakefile").is_none());
     }
 
     #[test]
@@ -621,18 +642,54 @@ mod tests {
             reg.resolve("cs").map(|g| g.name.clone())
         );
         assert!(reg.resolve("csharp").is_some());
+        assert!(reg.resolve("CSharp").is_none());
+    }
+
+    #[test]
+    fn extensions_match_case_sensitively_and_the_first_display_name_wins() {
+        let mut reg = Registry::new();
+        for stem in ["c", "cpp", "isocpp", "objectivec", "opencl"] {
+            add_from_pack(&mut reg, stem);
+        }
+        let name = |class: &str| reg.resolve(class).map(|g| g.name.clone());
+        assert_eq!(name("h").as_deref(), Some("C"));
+        assert_eq!(name("H").as_deref(), Some("C++"));
+        assert_eq!(name("cl").as_deref(), Some("Common Lisp"));
+        assert!(name("CL").is_none());
+        // A hidden helper still claims its extensions.
+        assert_eq!(name("txt").as_deref(), Some("Default"));
+    }
+
+    #[test]
+    fn a_user_definition_takes_its_place_in_display_name_order() {
+        let mut reg = Registry::new();
+        add_from_pack(&mut reg, "c");
+        let toy = |name: &str| {
+            format!(r#"<language name="{name}" extensions="*.h"><highlighting/></language>"#)
+        };
+        reg.add_definition(&toy("bbb")).expect("parse");
+        assert_eq!(
+            reg.resolve("h").map(|g| g.name.clone()).as_deref(),
+            Some("C")
+        );
+        reg.add_definition(&toy("B-z")).expect("parse");
+        assert_eq!(
+            reg.resolve("h").map(|g| g.name.clone()).as_deref(),
+            Some("B-z")
+        );
     }
 
     #[test]
     fn canonical_names_follow_display_names_and_extension_aliases() {
         let mut registry = Registry::new();
-        for language in ["rust", "Rust", "RS", "file.rs"] {
+        for language in ["rust", "RUST", "rs", "file.rs"] {
             assert_eq!(registry.canonical_name(language), Some("rust"));
         }
+        assert_eq!(registry.canonical_name("RS"), None);
         add_from_pack(&mut registry, "cpp");
         add_from_pack(&mut registry, "python");
         assert_eq!(registry.canonical_name("C++"), Some("cpp"));
-        assert_eq!(registry.canonical_name("PY"), Some("python"));
+        assert_eq!(registry.canonical_name("py"), Some("python"));
         assert_eq!(registry.canonical_name("unknown-language"), None);
     }
 
@@ -680,16 +737,16 @@ mod tests {
             Some("C++")
         );
         assert_eq!(
-            reg.resolve("makefile.inc")
-                .map(|g| g.name.clone())
-                .as_deref(),
-            Some("Makefile")
+            reg.resolve("inc").map(|g| g.name.clone()).as_deref(),
+            Some("Intel x86 (FASM)")
         );
         assert_eq!(
             reg.resolve("csharp").map(|g| g.name.clone()),
             reg.resolve("cs").map(|g| g.name.clone())
         );
         assert!(reg.resolve("not-a-language").is_none());
+        // doxygenlua.xml mentions `<language>` in a comment before its element.
+        assert!(reg.resolve("").is_none());
     }
 
     #[test]

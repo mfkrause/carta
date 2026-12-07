@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x[a]{.mark}y
+
+x [ y ]{.mark} z
+
+x[ y ]{.mark}z
+
+b[+]{.mark}
+
+[x]{.mark}b
+
+[d]{.mark}=
+
+1[😀]{.mark}
+
+x ([a]{.mark})

@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+\f[I]a\f[R]  b
+.PP
+\f[I]a\f[R]\-b x\-\f[I]y\f[R]
+.PP
+\f[CR]a\f[R] \f[CR]b\f[R]
+.PP
+\f[I]a\f[R]cb \f[I]d\f[R]\-
+.PP
+\f[I]a\f[R][1] \f[B]s\f[R]
+.PP
+\-\f[I]a\f[R] \f[I]b\f[R]\-
+.PP
+a\(cqs \(lqb\(rq c\(emd\&...
+ef
+.PP
+a \f[B]b\f[R]\(cqs \f[I]c\f[R] d\(cqs xy
+.PP
+a\(en\f[CR]x\f[R]\(enb \f[I]y\f[R]\(em\f[I]z\f[R]
+.SH NOTES
+.SS [1]
+.PP
+n

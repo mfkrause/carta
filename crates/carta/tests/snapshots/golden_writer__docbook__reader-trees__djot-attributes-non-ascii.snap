@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  Word and <anchor xml:id="ж" />word.
+</para>
+<para>
+  Paragraph with a non-ASCII class.
+</para>
+<para>
+  A <link xlink:href="u">link</link>{ü=v} and word{k=ü} keep their text.
+</para>
+<para>
+  {ü=v}
+</para>
+<para>
+  Paragraph after an attribute with a non-ASCII key.
+</para>
+<para>
+  A quoted word value is valid.
+</para>
+<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="größe">
+  <title>Größe</title>
+  <para>
+  </para>
+</section>

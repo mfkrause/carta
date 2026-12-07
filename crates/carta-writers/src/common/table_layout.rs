@@ -2,8 +2,9 @@
 //! row assembly, and piece measurement. The whole module is gated to those writers at its `mod`
 //! declaration, so within its feature family every item is referenced.
 
-use super::{Piece, body_rows, continued_width, display_width, fill_lines};
+use super::{Piece, body_rows, continued_width, display_width, fill, fill_lines, head_rows};
 use carta_ast::{Alignment, Block, Cell, ColWidth, Inline, Row, Table};
+use carta_core::WrapMode;
 
 /// Width used to render a grid cell when measuring its natural extent, before column widths are
 /// fixed: large enough that no reflow occurs.
@@ -18,19 +19,24 @@ pub(crate) enum TableForm {
     Grid,
 }
 
-/// Place a quoted table's opening border or blank line directly after the quote prefix.
+/// Lay out a table that opens a container's content (`opening`) against the container's prefix.
+/// Its opening border goes directly after the prefix, or a table with a header row starts on the
+/// line below it, even a simple table whose header lines are all empty.
 #[cfg(any(feature = "plain", feature = "markdown", feature = "gfm"))]
-pub(crate) fn offset_quoted_table(blocks: &[Block], body: String) -> String {
-    if !matches!(blocks.first(), Some(Block::Table(_))) {
+pub(crate) fn offset_quoted_table(opening: Option<&Block>, body: String) -> String {
+    let Some(Block::Table(table)) = opening else {
         return body;
-    }
+    };
     let Some(unindented) = body.strip_prefix("  ") else {
         return body;
     };
-    if unindented
-        .lines()
-        .next()
-        .is_some_and(|line| !line.is_empty() && line.chars().all(|ch| matches!(ch, '-' | ' ')))
+    let headed_simple =
+        matches!(table_form(table), TableForm::Simple) && !head_rows(table).is_empty();
+    if !headed_simple
+        && unindented
+            .lines()
+            .next()
+            .is_some_and(|line| !line.is_empty() && line.chars().all(|ch| matches!(ch, '-' | ' ')))
     {
         unindented.to_owned()
     } else {
@@ -127,7 +133,7 @@ pub(crate) fn boundary_space_count(cell: &Cell) -> usize {
 
 /// Whether a simple cell contains a forced line break, which forces the multiline form.
 pub(crate) fn cell_has_break(cell: &Cell) -> bool {
-    is_simple_cell(cell) && super::has_line_break(cell_inlines(cell))
+    is_simple_cell(cell) && super::has_line_break_outside_images(cell_inlines(cell))
 }
 
 /// A row of column underlines: a run of dashes per column width, joined by single spaces.
@@ -166,15 +172,18 @@ fn pad_slack(text: &str, pad: usize, align: &Alignment) -> String {
     }
 }
 
-/// Lay a row of already-rendered cells across the column fields, stacking multi-line cells and
-/// trimming the trailing edge of each output line.
+/// Lay a row of already-rendered cells across the column fields, stacking multi-line cells. The
+/// last column takes no padding after its text, and none at all where its line is empty. A row
+/// whose every line comes out empty (a lone empty cell) yields no lines at all, so it leaves no
+/// blank line in the table.
 pub(crate) fn lay_row(
     cells: &[Vec<String>],
     field: &[usize],
     aligns: &[&Alignment],
 ) -> Vec<String> {
     let height = cells.iter().map(Vec::len).max().unwrap_or(1).max(1);
-    (0..height)
+    let last = cells.len().saturating_sub(1);
+    let lines: Vec<String> = (0..height)
         .map(|line| {
             let mut parts: Vec<String> = Vec::with_capacity(cells.len());
             for (index, cell) in cells.iter().enumerate() {
@@ -184,14 +193,28 @@ pub(crate) fn lay_row(
                     .get(index)
                     .copied()
                     .unwrap_or(&Alignment::AlignDefault);
-                parts.push(pad_align(text, width, align));
-            }
-            if let Some(last) = parts.last_mut() {
-                *last = last.trim_end().to_owned();
+                if index < last {
+                    parts.push(pad_align(text, width, align));
+                } else if !text.is_empty() {
+                    let pad = width.saturating_sub(display_width(text));
+                    let lead = match align {
+                        Alignment::AlignRight => pad,
+                        Alignment::AlignCenter => pad / 2,
+                        Alignment::AlignLeft | Alignment::AlignDefault => 0,
+                    };
+                    parts.push(format!("{}{text}", " ".repeat(lead)));
+                } else {
+                    parts.push(String::new());
+                }
             }
             parts.join(" ")
         })
-        .collect()
+        .collect();
+    if lines.iter().all(String::is_empty) {
+        Vec::new()
+    } else {
+        lines
+    }
 }
 
 /// Reflow a row's inline pieces to fill each column, returning the wrapped lines per cell.
@@ -206,8 +229,9 @@ pub(crate) fn filled_cells(row: &[Vec<Piece>], field: &[usize]) -> Vec<Vec<Strin
         .collect()
 }
 
-/// Append the body rows of a multiline table, separating rows with a blank line. A lone row still
-/// gets a trailing blank to keep it visually distinct from the closing rule.
+/// Append the body rows of a multiline table, separating rows with a blank line. A lone row, or
+/// no row at all, still gets a trailing blank to keep the rules apart. A row that lays out to no
+/// lines leaves only its separator, and adjacent separators merge into one blank line.
 pub(crate) fn extend_multiline_body(
     lines: &mut Vec<String>,
     body: &[Vec<Vec<Piece>>],
@@ -215,10 +239,13 @@ pub(crate) fn extend_multiline_body(
     aligns: &[&Alignment],
 ) {
     let count = body.len();
+    if count == 0 {
+        lines.push(String::new());
+    }
     for (index, row) in body.iter().enumerate() {
         lines.extend(lay_row(&filled_cells(row, field), field, aligns));
         let last = index + 1 == count;
-        if !last || count == 1 {
+        if (!last || count == 1) && lines.last().is_none_or(|line| !line.is_empty()) {
             lines.push(String::new());
         }
     }
@@ -269,9 +296,56 @@ pub(crate) fn measure_pieces(pieces: &[Piece]) -> (usize, usize) {
     (natural.max(line), minword.max(word))
 }
 
+/// Lay out a simple-form cell: its non-blank lines (one, or one per soft break when
+/// `preserve_softs`) with edge spaces dropped and inner space runs collapsed, and the width its
+/// column reserves, which still counts every space.
+pub(crate) fn simple_cell_lines(pieces: &[Piece], preserve_softs: bool) -> (Vec<String>, usize) {
+    let mut lines = Vec::new();
+    let mut width = 0;
+    for line in pieces.split(|piece| preserve_softs && matches!(piece, Piece::Soft)) {
+        width = width.max(measure_pieces(line).0);
+        let text = fill(line, usize::MAX, WrapMode::None);
+        if !text.is_empty() {
+            lines.push(text);
+        }
+    }
+    (lines, width)
+}
+
 /// Whether any piece carries non-empty text.
 pub(crate) fn pieces_nonempty(pieces: &[Piece]) -> bool {
     pieces
         .iter()
         .any(|piece| matches!(piece, Piece::Text(text) if !text.is_empty()))
+}
+
+/// Append a table's attribute suffix to its caption pieces, set off by a space unless the caption
+/// lays out as nothing at all (only empty texts), which leaves no word for the space to follow.
+pub(crate) fn push_caption_suffix(pieces: &mut Vec<Piece>, suffix: String) {
+    if pieces
+        .iter()
+        .any(|piece| !matches!(piece, Piece::Text(text) if text.is_empty()))
+    {
+        pieces.push(Piece::Space);
+    }
+    pieces.push(Piece::text(suffix));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn caption_suffix_space_needs_content_that_lays_out() {
+        let suffixed = |mut pieces: Vec<Piece>| {
+            push_caption_suffix(&mut pieces, "{#a}".to_owned());
+            pieces
+                .iter()
+                .filter(|piece| matches!(piece, Piece::Space))
+                .count()
+        };
+        assert_eq!(suffixed(vec![Piece::text(""), Piece::text("")]), 0);
+        assert_eq!(suffixed(vec![Piece::Space]), 2);
+        assert_eq!(suffixed(vec![Piece::text("x")]), 1);
+    }
 }

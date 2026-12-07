@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}{Slides}
+\protect\phantomsection\label{slides}
+intro
+
+\protect\phantomsection\label{outer}
+\begin{block}{Outer}
+\end{block}
+
+\begin{block}{Sibling}
+x
+\end{block}
+
+\begin{block}{Deeper}
+\protect\phantomsection\label{deeper}
+\begin{block}{Child}
+y
+\end{block}
+\end{block}
+\end{frame}

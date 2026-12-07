@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  d <literal>a
+  b</literal> after
+</para>
+<para>
+  <literal>one
+
+  two
+  </literal>
+</para>

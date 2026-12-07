@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level6">
+
+<p>Inline <span class="math inline">$a"b'c&lt;&amp;&gt;$</span> and
+<span class="math inline">$x^"$</span></p>
+<p><span class="math display">$$\frac{"}{'}$$</span></p>
+</section>

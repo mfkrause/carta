@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 {\i  -} b\par}
+{\pard \ql \f0 \sa180 \li0 \fi0  1. c\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\i  1)} e\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 x{\i  -} f\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\i  -g} h\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 aaaa bbbb 12. i\par}

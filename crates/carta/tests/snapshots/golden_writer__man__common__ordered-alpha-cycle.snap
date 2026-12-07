@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.IP "y." 3
+y
+.IP "z." 3
+z
+.IP "a." 3
+past
+.IP "b." 3
+b
+.IP "Z)" 3
+Z
+.IP "A)" 3
+A
+.IP "(a)" 4
+zero
+.IP "(b)" 4
+next
+.IP "A." 3
+negative

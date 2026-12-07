@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+\begin{longtable}[]{@{}l@{}}
+\caption[c]{c\footnote<\value{beamerpauses}->[frame]{n}}\tabularnewline
+\toprule\noalign{}
+\endfirsthead
+\endhead
+a \\
+\bottomrule\noalign{}
+\end{longtable}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\caption[e]{e\footnote<\value{beamerpauses}->[frame]{o}}\tabularnewline
+\toprule\noalign{}
+\endfirsthead
+\endhead
+b
+
+f \\
+\bottomrule\noalign{}
+\end{longtable}
+
+x\footnote<\value{beamerpauses}->[frame]{m}
+\end{frame}

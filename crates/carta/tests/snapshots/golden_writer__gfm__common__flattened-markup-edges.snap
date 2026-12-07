@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+*<sup> a </sup>*
+
+**<sub> a </sub>** and *b <sup> a </sup> c*
+
+x *<sup> </sup>* y *b<sup>a x</sup>c*
+
+[<sup> a </sup>](https://example.com) [b<sup> a
+</sup>c](https://example.org)
+
+x<span class="smallcaps"> small </span>y
+
+x<sup><sup> n </sup></sup>y *b<span class="smallcaps">s</span>c* *b
+~~s~~ c*

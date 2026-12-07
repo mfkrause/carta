@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[[file:u|v w][pipe]] [[file:a[b]^{c}`d][brackets]]
+[[file:café.html][accent]] [[file:a%20b\c#d][kept]] [[#x yé][fragment]]
+[[file:a b|c.png]]
+
+[[file:v|w.mp4]] [[file:s.ogg]] [[file:f.webm]]

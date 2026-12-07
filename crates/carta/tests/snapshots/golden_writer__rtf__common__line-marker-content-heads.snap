@@ -1,0 +1,32 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab + a\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab -\sa180\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 1.\tx360\tab 1. a\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 x{\super\chftn}{\*\footnote\chftn\~\plain\pard {\pard \ql \f0 \sa180 \li0 \fi0 + a\par}
+}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\field{\*\fldinst{HYPERLINK "u"}}{\fldrslt{\ul
++ a
+}}}
+\par}
+{
+\trowd \trgaph120
+\clbrdrb\brdrs\cellx8640
+\trkeep\intbl
+{
+{{\pard\intbl \ql \f0 \sa180 \li0 \fi0 x\par}
+\cell}
+}
+\intbl\row}
+{
+\trowd \trgaph120
+\cellx8640
+\trkeep\intbl
+{
+{{\pard\intbl \ql \f0 \sa180 \li0 \fi0 + a\par}
+\cell}
+}
+\intbl\row}
+{\pard \ql \f0 \sa180 \li0 \fi0 \par}

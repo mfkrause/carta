@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<outline text="Mark">
+</outline>
+<outline text="Mark" _note="[Mark](#Mark-1) and [Mark](#Mark-1) reach the second heading.">
+</outline>
+<outline text="">
+</outline>
+<outline text="">
+</outline>
+<outline text="!" _note="[](#sec-1) and [](#sec-1) reach an empty heading, [!](#sec-2) the last&#10;one.">
+</outline>

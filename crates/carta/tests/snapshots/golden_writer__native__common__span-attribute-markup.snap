@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Span
+        ( "" , [] , [ ( "k" , "v" ) ] ) [ Emph [ Str "emph" ] ]
+    , Space
+    , Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] )
+        [ Strong [ Str "strong" ] ]
+    , Space
+    , Span
+        ( "" , [] , [ ( "wrapper" , "1" ) ] )
+        [ Str "x" , Superscript [ Str "sup" ] ]
+    , Space
+    , Span
+        ( "" , [] , [ ( "k" , "v" ) ] ) [ Subscript [ Str "sub" ] ]
+    , Space
+    , Span
+        ( "" , [ "mark" ] , [ ( "k" , "v" ) ] ) [ Str "mark" ]
+    , Space
+    , Span
+        ( "" , [] , [ ( "k" , "v" ) ] )
+        [ Image ( "" , [] , [] ) [ Str "pic" ] ( "pic.png" , "" ) ]
+    ]
+]

@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+inline:          \fBMAN\fR      end
+.B Man block
+.PP
+after

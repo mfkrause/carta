@@ -1,0 +1,76 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<itemizedlist spacing="compact">
+  <listitem>
+    <para>
+    </para>
+    <para>
+      k
+    </para>
+  </listitem>
+  <listitem>
+    <para>
+    </para>
+    <blockquote>
+      <para>
+        q
+      </para>
+    </blockquote>
+  </listitem>
+  <listitem>
+    <para>
+    </para>
+    <programlisting>
+c
+</programlisting>
+  </listitem>
+</itemizedlist>
+<orderedlist numeration="arabic" spacing="compact">
+  <listitem>
+    <para>
+    </para>
+    <para>
+      m
+    </para>
+  </listitem>
+  <listitem>
+    <para>
+      n
+    </para>
+  </listitem>
+</orderedlist>
+<para>
+  a<footnote>
+    b
+  </footnote> c<footnote>
+    <blockquote>
+      <para>
+        d
+      </para>
+    </blockquote>
+  </footnote>
+</para>
+<blockquote>
+  <para>
+    e
+  </para>
+</blockquote>
+<variablelist spacing="compact">
+  <varlistentry>
+    <term>
+      t
+    </term>
+    <listitem>
+      <para>
+      </para>
+      <para>
+        u
+      </para>
+    </listitem>
+  </varlistentry>
+</variablelist>
+f
+g
+h

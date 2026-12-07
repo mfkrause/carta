@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+p  [
+
+“: “x:y” a:b
+  d
+
+a b code x"y

@@ -1,0 +1,76 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}[fragile]
+\begin{longtable}[]{@{}l@{}}
+\caption{Lead text\\
+onetwo\\
+Heading \protect\texttt{x\textbar{}y}\\
+\protect\texttt{block}\strut \\
+term: defbare:\\
+\strut \\
+h1h2\\
+c1\\
+c1bc2\\
+d1d2\\
+figure\\
+l1\\
+l2\\
+\relax\\
+quoted\\
+o1\\
+o2\\
+tail}\tabularnewline
+\toprule\noalign{}
+\endfirsthead
+\endhead
+a \\
+\bottomrule\noalign{}
+\end{longtable}
+
+\begin{longtable}[]{@{}l@{}}
+\caption{ }\tabularnewline
+\toprule\noalign{}
+\endfirsthead
+\endhead
+a \\
+\bottomrule\noalign{}
+\end{longtable}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}l@{}}
+\toprule\noalign{}
+\endhead
+a \\
+\bottomrule\noalign{}
+\end{longtable}
+}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}l@{}}
+\toprule\noalign{}
+\endhead
+a \\
+\bottomrule\noalign{}
+\end{longtable}
+}
+
+\begin{longtable}[]{@{}l@{}}
+\caption{Labelled}\tabularnewline
+\toprule\noalign{}
+\endfirsthead
+\endhead
+a \\
+\bottomrule\noalign{}
+\end{longtable}
+
+\begin{longtable}[]{@{}l@{}}
+\caption{only: }\tabularnewline
+\toprule\noalign{}
+\endfirsthead
+\endhead
+a \\
+\bottomrule\noalign{}
+\end{longtable}
+\end{frame}

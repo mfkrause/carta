@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+| a |
+#+caption: c[fn:1]
+
+| b |
+|   |
+| f |
+#+caption: e[fn:2]
+
+x[fn:3]
+
+[fn:1] n
+
+[fn:2] o
+
+[fn:3] m

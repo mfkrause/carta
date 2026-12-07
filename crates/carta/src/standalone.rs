@@ -9,7 +9,8 @@ use carta_ast::{
 use carta_core::sections::build_toc;
 use carta_core::template::{Template, Value};
 use carta_core::{
-    Extension, MathMethod, MetaVarStyle, Result, Slot, TocStyle, Writer, WriterOptions,
+    BodyEnding, BodyOpening, Extension, FLUSH_LINE, MathMethod, MetaVarStyle, Result, Slot,
+    TocStyle, Writer, WriterOptions, meta_string_inlines,
 };
 
 /// The deepest heading level a table of contents includes when no explicit depth is given.
@@ -51,7 +52,7 @@ pub(crate) fn merge_metadata(document: &mut Document, options: &WriterOptions) {
 pub(crate) fn render(
     writer: &dyn Writer,
     document: &Document,
-    body: String,
+    (body, opening): (String, BodyOpening),
     options: &WriterOptions,
     to_base: &str,
     toc_source: TocSource,
@@ -67,7 +68,15 @@ pub(crate) fn render(
         },
     };
     let template = Template::parse(source)?;
-    let context = build_context(document, writer, body, options, toc_source, &template)?;
+    let context = build_context(
+        document,
+        writer,
+        body,
+        options,
+        toc_source,
+        &template,
+        to_base == "latex",
+    )?;
 
     let dir = options.template_dir.clone();
     let datadir = options.template_datadir.clone();
@@ -76,13 +85,7 @@ pub(crate) fn render(
         .clone()
         .unwrap_or_else(|| to_base.to_owned());
     let resolve = move |name: &str| resolve_partial(dir.as_deref(), datadir.as_deref(), &ext, name);
-    let mut output = template.render(&context, &resolve)?;
-    let kept = output.trim_end_matches('\n').len();
-    if kept < output.len() {
-        output.truncate(kept);
-        output.push('\n');
-    }
-    Ok(output)
+    Ok(template.render_document(&context, &resolve, opening)?)
 }
 
 /// Assemble the template context: every metadata entry rendered through the target writer, the
@@ -94,6 +97,7 @@ fn build_context(
     options: &WriterOptions,
     toc_source: TocSource,
     template: &Template,
+    latex: bool,
 ) -> Result<Value> {
     let line_oriented = writer.body_ends_with_newline();
     // Block metadata ends in two newlines, JSON in one; glyph-ending formats add neither.
@@ -136,8 +140,8 @@ fn build_context(
         "meta-json".to_owned(),
         Value::Str(serde_json::Value::Object(meta_json).to_string()),
     );
-    // Line-oriented writers carry a trailing blank line into the body; an empty body stays empty.
-    if line_oriented && !body.is_empty() {
+    // A line-oriented body ends in a blank line, even when its blocks render nothing.
+    if line_oriented && (!body.is_empty() || !document.blocks.is_empty()) {
         body.push_str("\n\n");
     }
     insert_identity_vars(&mut context, document, writer, options, template)?;
@@ -150,9 +154,15 @@ fn build_context(
         toc_source,
         template,
     )?;
+    if latex {
+        insert_book_class_vars(&mut context, document, options);
+    }
     context.insert("body".to_owned(), Value::Str(body));
     if let Some(block) = writer.title_block(document, options)? {
         context.insert("titleblock".to_owned(), Value::Str(block));
+    }
+    for flag in writer.template_flags(document) {
+        context.insert(flag.to_owned(), Value::Bool(true));
     }
     overlay_variables(&mut context, &options.variables);
     context.extend(options.variable_values.clone());
@@ -160,6 +170,8 @@ fn build_context(
         for (variable, command) in [
             ("multirow", "\\multirow{"),
             ("strikeout", "\\st{"),
+            ("strikeout", "\\ul{"),
+            ("strikeout", "\\hl{"),
             ("svg", "\\includesvg["),
         ] {
             if context.values().any(|value| contains_text(value, command)) {
@@ -169,6 +181,30 @@ fn build_context(
     }
     enable_colorlinks(&mut context);
     Ok(Value::Map(context))
+}
+
+/// Give a LaTeX document whose top headings open chapters or parts a book class when it names none,
+/// and flag a book class with `book-class`. Under either, the contents depth counts from chapters.
+fn insert_book_class_vars(
+    context: &mut BTreeMap<String, Value>,
+    document: &Document,
+    options: &WriterOptions,
+) {
+    let chapters = !options.top_level_division.outer_divisions().is_empty();
+    let class = crate::document_class(document, options);
+    if class.is_none() && chapters {
+        context.insert("documentclass".to_owned(), Value::Str("book".to_owned()));
+    }
+    let book = class.as_deref().map_or(chapters, crate::is_book_class);
+    if book {
+        context.insert("book-class".to_owned(), Value::Bool(true));
+    }
+    if (book || chapters)
+        && let Some(Value::Str(depth)) = context.get_mut("toc-depth")
+        && let Ok(levels) = depth.parse::<usize>()
+    {
+        *depth = levels.saturating_sub(1).to_string();
+    }
 }
 
 fn contains_text(value: &Value, text: &str) -> bool {
@@ -249,7 +285,7 @@ fn meta_to_value(
     Ok(match value {
         MetaValue::MetaBool(b) => Value::Bool(*b),
         MetaValue::MetaString(text) => {
-            Value::Str(writer.render_meta_inlines(&[Inline::Str(text.clone())], options)?)
+            Value::Str(writer.render_meta_inlines(&meta_string_inlines(text), options)?)
         }
         MetaValue::MetaInlines(inlines) => {
             Value::Str(writer.render_meta_inlines(inlines, options)?)
@@ -296,7 +332,7 @@ fn meta_to_value_pair(
     Ok(match value {
         MetaValue::MetaBool(b) => (Value::Bool(*b), serde_json::Value::Bool(*b)),
         MetaValue::MetaString(text) => {
-            let rendered = writer.render_meta_inlines(&[Inline::Str(text.clone())], options)?;
+            let rendered = writer.render_meta_inlines(&meta_string_inlines(text), options)?;
             (
                 Value::Str(rendered.clone()),
                 serde_json::Value::String(rendered),
@@ -310,11 +346,20 @@ fn meta_to_value_pair(
             )
         }
         MetaValue::MetaBlocks(blocks) => {
-            let rendered = writer.render_meta_blocks(blocks, options)?;
+            let (rendered, ending) = writer.render_meta_blocks_ending(blocks, options)?;
             let mut json_form = rendered.clone();
             let mut context_form = rendered;
-            if !context_form.is_empty() {
+            if ending == BodyEnding::Line && !context_trailing.is_empty() {
+                // An empty last line keeps the value's own line end from merging with the
+                // template's line ends after it.
+                context_form.push('\n');
+                context_form.push(FLUSH_LINE);
+            } else if !context_form.is_empty()
+                || !blocks.is_empty() && writer.keeps_blank_meta_blocks()
+            {
                 context_form.push_str(context_trailing);
+            }
+            if !json_form.is_empty() {
                 json_form.push_str(json_trailing);
             }
             (
@@ -473,7 +518,8 @@ fn insert_output_vars(
                         depth,
                         options.number_sections,
                         writer.toc_link_anchors(),
-                    ),
+                        &[],
+                    )?,
                     TocSource::Prebuilt(block) => block,
                 };
                 if let Some(block) = toc {

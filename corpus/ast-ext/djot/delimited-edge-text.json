@@ -1,0 +1,331 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "Quotes"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Quoted",
+          "c": [
+            {
+              "t": "DoubleQuote"
+            },
+            [
+              {
+                "t": "SoftBreak"
+              },
+              {
+                "t": "Str",
+                "c": "open"
+              }
+            ]
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Str",
+          "c": "on"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Quoted",
+          "c": [
+            {
+              "t": "SingleQuote"
+            },
+            [
+              {
+                "t": "SoftBreak"
+              },
+              {
+                "t": "Str",
+                "c": "a"
+              },
+              {
+                "t": "Space"
+              },
+              {
+                "t": "Str",
+                "c": "break."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "Closing"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Quoted",
+          "c": [
+            {
+              "t": "DoubleQuote"
+            },
+            [
+              {
+                "t": "Str",
+                "c": "break"
+              },
+              {
+                "t": "SoftBreak"
+              }
+            ]
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Str",
+          "c": "and"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Quoted",
+          "c": [
+            {
+              "t": "DoubleQuote"
+            },
+            [
+              {
+                "t": "Str",
+                "c": ""
+              },
+              {
+                "t": "SoftBreak"
+              },
+              {
+                "t": "Str",
+                "c": "empty."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "Edges"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Emph",
+          "c": [
+            {
+              "t": "Str",
+              "c": ""
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "lead"
+            }
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Strong",
+          "c": [
+            {
+              "t": "Str",
+              "c": "trail"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": ""
+            }
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Superscript",
+          "c": [
+            {
+              "t": "Str",
+              "c": ""
+            },
+            {
+              "t": "Str",
+              "c": " up"
+            }
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Quoted",
+          "c": [
+            {
+              "t": "SingleQuote"
+            },
+            [
+              {
+                "t": "Str",
+                "c": ""
+              },
+              {
+                "t": "Space"
+              },
+              {
+                "t": "Str",
+                "c": "%"
+              }
+            ]
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Emph",
+          "c": [
+            {
+              "t": "Str",
+              "c": ""
+            },
+            {
+              "t": "Cite",
+              "c": [
+                [],
+                [
+                  {
+                    "t": "Str",
+                    "c": " cited"
+                  }
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Emph",
+          "c": [
+            {
+              "t": "Str",
+              "c": ""
+            },
+            {
+              "t": "Str",
+              "c": "\tab"
+            }
+          ]
+        },
+        {
+          "t": "Str",
+          "c": "."
+        }
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "Unchanged"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Emph",
+          "c": [
+            {
+              "t": "Str",
+              "c": ""
+            }
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Emph",
+          "c": [
+            {
+              "t": "Str",
+              "c": ""
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "LineBreak"
+            },
+            {
+              "t": "Str",
+              "c": "x"
+            }
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Emph",
+          "c": [
+            {
+              "t": "Str",
+              "c": "a"
+            },
+            {
+              "t": "SoftBreak"
+            },
+            {
+              "t": "Str",
+              "c": ""
+            }
+          ]
+        },
+        {
+          "t": "Str",
+          "c": "."
+        }
+      ]
+    }
+  ]
+}

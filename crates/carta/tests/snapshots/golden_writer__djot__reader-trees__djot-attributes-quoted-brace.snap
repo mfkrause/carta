@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Word{k="a\}b"} and word{k="a\}b"} keep the brace.
+
+Spans [x]{k="a\}b"} and [y]{k="a\}b"} too.

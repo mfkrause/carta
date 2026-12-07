@@ -1,0 +1,16 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Inline math latexmath:[$a^2 + b^2 = c^2$] appears mid-sentence.
+
+Dollar-delimited math latexmath:[$E = mc^2$] also renders inline.
+
+Display math is set apart:
+
+[latexmath]
+++++
+\[
+\int_0^1 x^2 \, dx = \frac{1}{3}
+\]
+++++

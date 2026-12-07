@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\emph{ \textbf{ } }
+
+a \emph{ \textbf{ } } b
+
+a\emph{{ }}b
+
+x \emph{{ a }} y
+
+x \textbf{{ a }} y
+
+x \textsuperscript{{ s }} y
+
+a\textsubscript{{ }}b
+
+b \emph{{\hfill\break
+}} c
+
+b \hl{\hfill\break
+} c
+
+b\hl{ }c
+
+b { } c

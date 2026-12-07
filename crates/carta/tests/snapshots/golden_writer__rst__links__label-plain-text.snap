@@ -1,0 +1,25 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+`‘u’ <‘u’>`__
+
+`u <u>`__ ```u`` <u>`__ `u <u>`__
+
+`x"y <x"y>`__ `a&b <a&b>`__
+
+http://x/a%20b ` <http://x>`__
+
+|“a ‘b’”|
+
+.. figure:: f.png
+   :alt: “c”
+
+   “c”
+
+.. _“h”_x:
+
+“h” x
+-----
+
+.. |“a ‘b’”| image:: i.png

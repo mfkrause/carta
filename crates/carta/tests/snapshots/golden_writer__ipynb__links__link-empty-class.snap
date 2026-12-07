@@ -1,0 +1,20 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<a href=\"u\">a</a> <a href=\"v\" class=\"c\">b</a>\n",
+    "<img src=\"p.png\" data-k=\"w\" alt=\"i\" />"
+   ],
+   "id": "5ae842e3-7d19-4522-a847-651c85000bc4"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

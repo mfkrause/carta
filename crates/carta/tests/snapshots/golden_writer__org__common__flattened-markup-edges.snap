@@ -1,0 +1,15 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+/^{ a }/
+
+*_{ a }* and /b ^{ a } c/
+
+x /^{ }/ y /b^{a x}c/
+
+[[https://example.com][^{ a }]] [[https://example.org][b^{ a }c]]
+
+x small y
+
+x^{^{ n }}y /bsc/ /b+ s +c/

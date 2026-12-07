@@ -1,0 +1,26 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 Mark\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 Mark\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\field{\*\fldinst{HYPERLINK "#Mark-1"}}{\fldrslt{\ul
+Mark
+}}}
+ and {\field{\*\fldinst{HYPERLINK "#Mark-1"}}{\fldrslt{\ul
+Mark
+}}}
+ reach the second heading.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 \par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 \par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 !\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\field{\*\fldinst{HYPERLINK "#sec-1"}}{\fldrslt{\ul
+
+}}}
+ and {\field{\*\fldinst{HYPERLINK "#sec-1"}}{\fldrslt{\ul
+
+}}}
+ reach an empty heading, {\field{\*\fldinst{HYPERLINK "#sec-2"}}{\fldrslt{\ul
+!
+}}}
+ the last one.\par}

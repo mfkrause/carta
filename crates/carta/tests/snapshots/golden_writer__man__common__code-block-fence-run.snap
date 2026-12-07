@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.IP
+.EX
+a
+\(ga\(ga\(ga
+b
+.EE
+.IP
+.EX
+a
+  \(ga\(ga\(ga\(ga
+b
+.EE
+.IP
+.EX
+	\(ga\(ga\(ga
+\(ga\(ga
+.EE

@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+: Term
+
+  {.table}
+  - - first
+
+      second line
+
+  - + next

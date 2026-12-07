@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.SH no\ break
+See no\ break, [IMAGE: no\ break] and \f[B]no\ break\f[R].
+.SH x no\ break
+Also x no\ break, but not no\ break.

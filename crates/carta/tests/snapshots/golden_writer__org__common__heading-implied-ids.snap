@@ -1,0 +1,26 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+* Overview
+:PROPERTIES:
+:CUSTOM_ID: intro
+:END:
+Text.
+
+* intro
+:PROPERTIES:
+:CUSTOM_ID: intro
+:END:
+
+#+begin_quote
+** Quoted
+:PROPERTIES:
+:CUSTOM_ID: intro
+:END:
+#+end_quote
+
+** details
+:PROPERTIES:
+:id: details
+:END:

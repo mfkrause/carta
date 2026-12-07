@@ -1,0 +1,85 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Emph [ Str "a" ]
+    , Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ SoftBreak ]
+    , Space
+    , Str "b"
+    ]
+, Para
+    [ Emph [ Str "a" ]
+    , Span ( "" , [] , [] ) [ Str "-b" ]
+    , Space
+    , Span ( "" , [] , [] ) [ Str "x-" ]
+    , Emph [ Str "y" ]
+    ]
+, Para
+    [ Code ( "" , [] , [] ) "a"
+    , Span ( "" , [] , [] ) [ Space ]
+    , Code ( "" , [] , [] ) "b"
+    ]
+, Para
+    [ Span ( "" , [] , [] ) [ Emph [ Str "a" ] , Str "c" ]
+    , Str "b"
+    , Space
+    , Span ( "" , [] , [] ) [ Emph [ Str "d" ] ]
+    , Str "-"
+    ]
+, Para
+    [ Emph [ Str "a" ]
+    , Note [ Para [ Str "n" ] ]
+    , Space
+    , Strong [ Str "s" ]
+    , RawInline (Format "rst") "-x"
+    ]
+, Para
+    [ Str "-"
+    , Emph [ RawInline (Format "html") "<i>" , Str "a" ]
+    , Space
+    , Emph [ Str "b" , RawInline (Format "html") "</i>" ]
+    , Str "-"
+    ]
+, Para
+    [ Span ( "" , [ "mark" ] , [] ) [ Str "a" ]
+    , Str "\8217s"
+    , Space
+    , Str "\8220"
+    , Span ( "" , [ "mark" ] , [] ) [ Str "b" ]
+    , Str "\8221"
+    , Space
+    , Span ( "" , [ "mark" ] , [] ) [ Str "c" ]
+    , Str "\8212"
+    , Span ( "" , [ "mark" ] , [] ) [ Str "d" ]
+    , Str "\8230"
+    , Space
+    , Span ( "" , [ "mark" ] , [] ) [ Str "e" ]
+    , Span ( "" , [ "mark" ] , [] ) [ Str "f" ]
+    ]
+, Para
+    [ Span
+        ( "" , [ "mark" ] , [] )
+        [ Str "a" , Space , Strong [ Str "b" ] ]
+    , Str "\8217s"
+    , Space
+    , Span
+        ( "" , [ "mark" ] , [] )
+        [ Emph [ Str "c" ] , Space , Str "d" ]
+    , Str "\8217s"
+    , Space
+    , Str "x"
+    , Span ( "" , [ "mark" ] , [] ) []
+    , Str "y"
+    ]
+, Para
+    [ Str "a\8211"
+    , Code ( "" , [] , [] ) "x"
+    , Str "\8211b"
+    , Space
+    , Emph [ Str "y" ]
+    , Str "\8212"
+    , Math InlineMath "z"
+    ]
+]

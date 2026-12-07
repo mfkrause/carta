@@ -1,0 +1,33 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Inline math latexmath:[$x^{2} + y^{2} = z^{2}$] inside a sentence.
+
+[latexmath]
+++++
+\[\sum_{i = 1}^{n}i = \frac{n(n + 1)}{2}\]
+++++
+
+Fractions and roots: latexmath:[$\frac{a}{b}$], latexmath:[$\sqrt{x}$],
+latexmath:[$\sqrt[3]{x}$].
+
+Matrices:
+
+[latexmath]
+++++
+\[\begin{pmatrix}
+1 & 2 \\
+3 & 4
+\end{pmatrix}\]
+++++
+
+Cases:
+
+[latexmath]
+++++
+\[\begin{cases}
+x\text{ if }y \\
+z\text{ otherwise}
+\end{cases}\]
+++++

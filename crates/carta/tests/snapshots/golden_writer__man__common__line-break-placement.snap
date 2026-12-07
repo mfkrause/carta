@@ -1,0 +1,62 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+one
+.PD 0
+.P
+.PD
+.PD 0
+.P
+.PD
+two
+.PP
+open
+.PD 0
+.P
+.PD
+inner
+.PP
+close
+.PD 0
+.P
+.PD
+inner
+.PD 0
+.P
+.PD
+.PD 0
+.P
+.PD
+after
+.PP
+text
+.PD 0
+.P
+.PD
+\f[CR]code\f[R]
+.PD 0
+.P
+.PD
+after
+.PP
+before
+.PD 0
+.P
+.PD
+\ indented
+.PP
+note[1]
+.PD 0
+.P
+.PD
+next
+.SH NOTES
+.SS [1]
+.PP
+body
+.IP
+.EX
+code
+.EE

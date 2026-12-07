@@ -1,0 +1,15 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+; term
+: plain
+; broken<br />
+: para
+; empty ''''
+: leading
+;
+: spaced
+; soft
+: two words
+: more

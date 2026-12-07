@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_reader.rs
+expression: json
+---
+{"pandoc-api-version":[1,23,1,2],"meta":{},"blocks":[{"t":"Para","c":[{"t":"Image","c":[["",[],[]],[{"t":"Str","c":"A"},{"t":"Space"},{"t":"Str","c":"lighthouse"}],["lighthouse.png",""]]},{"t":"Space"},{"t":"Str","c":"and"},{"t":"Space"},{"t":"Image","c":[["",[],[]],[{"t":"Str","c":"tower"}],["tower.jpg",""]]},{"t":"Str","c":"."}]}]}

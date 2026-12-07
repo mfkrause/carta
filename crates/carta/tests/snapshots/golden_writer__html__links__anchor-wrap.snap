@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<p>See <a
+href="http://a b c d e f g h i j k l m n o p q r s t u v w x y z"
+id="ref" class="external">http://a b c d e f g h i j k l m n o p q r s t
+u v w x y z</a> and <a href="https://example.com/x"
+id="two">wide  gap  text  that  runs  past  the  fill  column  of  the  page</a>
+<a href="https://example.com/y" id="raw">with <b class="k">bold</b>
+markup</a> <img src="https://example.com/image-with-a-long-name.png"
+width="40" alt="alt" /></p>

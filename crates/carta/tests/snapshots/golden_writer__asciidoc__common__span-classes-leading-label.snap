@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[#lead]#w# after
+
+[.smallcaps]#b#

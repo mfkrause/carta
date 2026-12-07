@@ -11,7 +11,7 @@ use std::rc::Rc;
 use super::node::{Expr, Node, Template};
 use super::pipe;
 use super::{TemplateError, Value};
-use crate::FLUSH_LINE;
+use crate::{BodyEnding, BodyOpening, FLUSH_LINE};
 
 /// Guards against unbounded partial recursion (a partial that includes itself).
 const MAX_DEPTH: usize = 64;
@@ -68,37 +68,92 @@ impl<'a> Partials<'a> {
 #[derive(Default)]
 struct Sink {
     buf: String,
-    absorb_newline: bool,
+    absorb: Absorb,
+    /// The blank lines the `body` value opens with.
+    opening: BodyOpening,
+    /// Whether a blank line is owed before the next text; line ends meanwhile vanish into it.
+    pending: bool,
+}
+
+/// Which template newlines after a value ending in a newline vanish.
+#[derive(Default, Clone, Copy, PartialEq, Eq)]
+enum Absorb {
+    #[default]
+    None,
+    /// Only the first: the value was indented under a space-only prefix.
+    One,
+    /// Every one up to the next text.
+    All,
 }
 
 impl Sink {
     /// Append literal template text verbatim, save that a preceding value's trailing newline first
-    /// swallows any leading newlines of this text.
+    /// swallows leading newlines of this text.
     fn push_literal(&mut self, text: &str) {
+        if text.is_empty() {
+            return;
+        }
         let text = self.take_absorbed(text);
+        let text = self.take_pending(text);
+        if text.is_empty() {
+            return;
+        }
         self.buf.push_str(text);
-        self.absorb_newline = false;
+        self.absorb = Absorb::None;
     }
 
     /// Append an interpolated value, indenting its continuation lines to a space-only current-line
-    /// prefix. A preceding value's trailing newline swallows any leading newlines of this value; a
-    /// value that ends in a newline arms the same rule for whatever follows.
+    /// prefix. A preceding value's trailing newline swallows leading newlines of this value; a
+    /// value that ends in a newline arms the same rule for whatever follows. A value of newlines
+    /// alone (an empty block) adds the line ends the output lacks for one blank line, and none at
+    /// its start.
     fn push_value(&mut self, text: &str) {
+        if text.is_empty() {
+            return;
+        }
         let text = self.take_absorbed(text);
-        let ends_with_newline = text.ends_with('\n');
-        let pad = " ".repeat(self.current_indent());
+        let text = self.take_pending(text);
+        if text.is_empty() {
+            return;
+        }
+        if text.bytes().all(|byte| byte == b'\n') {
+            let present = self
+                .buf
+                .len()
+                .saturating_sub(self.buf.trim_end_matches('\n').len());
+            // Several blank lines (a list of blank values, say) show as one.
+            if !self.buf.is_empty() {
+                self.buf
+                    .push_str(&"\n".repeat(text.len().min(2).saturating_sub(present)));
+            }
+            self.absorb = Absorb::All;
+            return;
+        }
+        let indent = self.current_indent();
+        let pad = " ".repeat(indent);
+        // A value opening with a line end before a marked line ends only a line that holds text.
+        let mut drop_line_end = text
+            .strip_prefix('\n')
+            .is_some_and(|rest| rest.starts_with(FLUSH_LINE))
+            && (self.buf.is_empty() || self.buf.ends_with('\n'));
         let mut lines = text.split('\n');
         if let Some(first) = lines.next() {
             self.push_value_line(first, "");
         }
         for line in lines {
-            self.buf.push('\n');
+            if !std::mem::take(&mut drop_line_end) {
+                self.buf.push('\n');
+            }
             // Prefix only content lines; indenting a blank one would leave trailing spaces.
             if !line.is_empty() {
                 self.push_value_line(line, &pad);
             }
         }
-        self.absorb_newline = ends_with_newline;
+        self.absorb = match (text.ends_with('\n'), indent) {
+            (false, _) => Absorb::None,
+            (true, 0) => Absorb::All,
+            (true, _) => Absorb::One,
+        };
     }
 
     /// Append one line of an interpolated value under `pad`, or at column zero when the line marks
@@ -115,13 +170,111 @@ impl Sink {
         }
     }
 
-    /// Drop every leading newline from `text` when a preceding value armed the rule.
-    fn take_absorbed<'a>(&self, text: &'a str) -> &'a str {
-        if self.absorb_newline {
-            text.trim_start_matches('\n')
-        } else {
-            text
+    /// Drop the leading newlines of `text` that a preceding value armed absorption for; a single
+    /// absorbed newline disarms the rule once text arrives.
+    fn take_absorbed<'a>(&mut self, text: &'a str) -> &'a str {
+        match self.absorb {
+            Absorb::None => text,
+            Absorb::One => {
+                self.absorb = Absorb::None;
+                text.strip_prefix('\n').unwrap_or(text)
+            }
+            Absorb::All => text.trim_start_matches('\n'),
         }
+    }
+
+    /// Append the `body` value after the blank lines it opens with, ending it as the opening says.
+    fn push_body(&mut self, text: &str) {
+        let opening = std::mem::take(&mut self.opening);
+        if let Some(marks) = &opening.marked_line
+            && self.shows_text()
+        {
+            self.end_line(1);
+            if !self.buf.ends_with("\n\n") {
+                self.buf.push_str(marks);
+                self.buf.push('\n');
+            }
+        }
+        if opening.gap {
+            if self.buf.ends_with('\n') {
+                self.buf.pop();
+            }
+            self.pending = true;
+        }
+        // Past the second, an empty line finds its blank line already shown.
+        for _ in 0..opening.empty_lines.min(2) {
+            self.settle();
+            self.pending = true;
+        }
+        if opening.hard_lines > 0 {
+            self.settle();
+            self.buf.push_str(&"\n".repeat(opening.hard_lines));
+            self.absorb = Absorb::None;
+            // The text's own copies of these line ends vanish into the blank line after them.
+            self.pending = true;
+        }
+        let content = text.trim_end_matches('\n');
+        match opening.ending {
+            BodyEnding::Blank => self.push_value(text),
+            BodyEnding::Line => {
+                // Only the blank line closing every body goes; the body's own empty lines stay.
+                self.push_value(text.strip_suffix("\n\n").unwrap_or(content));
+                self.buf.push('\n');
+                self.absorb = Absorb::None;
+            }
+            BodyEnding::Soft => {
+                if !content.is_empty() {
+                    self.push_value(&format!("{content}\n\n"));
+                }
+                self.pending = true;
+            }
+            BodyEnding::Break => {
+                self.push_value(content);
+                // An empty body leaves a value's line ends before it absorbing the template's.
+                if !self.buf.is_empty() && !self.buf.ends_with('\n') {
+                    self.buf.push('\n');
+                    self.absorb = Absorb::None;
+                }
+            }
+        }
+        self.opening = opening;
+    }
+
+    /// Drop the leading newlines of `text` while a blank line is pending, showing it once text
+    /// remains.
+    fn take_pending<'a>(&mut self, text: &'a str) -> &'a str {
+        if !self.pending {
+            return text;
+        }
+        let text = text.trim_start_matches('\n');
+        if !text.is_empty() {
+            self.settle();
+        }
+        text
+    }
+
+    /// Show the pending blank line, which separates only when text came before it.
+    fn settle(&mut self) {
+        if std::mem::take(&mut self.pending) && self.shows_text() {
+            self.end_line(2);
+        }
+    }
+
+    /// End the output with `count` line ends at least, dropping the spaces the last line ends with.
+    fn end_line(&mut self, count: usize) {
+        self.buf.truncate(self.buf.trim_end_matches(' ').len());
+        let present = self
+            .buf
+            .len()
+            .saturating_sub(self.buf.trim_end_matches('\n').len());
+        for _ in present..count {
+            self.buf.push('\n');
+        }
+    }
+
+    /// Whether the output holds anything besides line ends.
+    fn shows_text(&self) -> bool {
+        self.buf.bytes().any(|byte| byte != b'\n')
     }
 
     /// The indentation to apply to a value's continuation lines: the current line's width when it is
@@ -157,6 +310,35 @@ impl Template {
         render_nodes(&self.nodes, context, &mut scopes, &partials, 0, &mut sink)?;
         Ok(sink.buf)
     }
+
+    /// Render the template as a standalone document whose `body` value opens with `opening` (see
+    /// [`BodyOpening`]). A final empty line is dropped, so a template whose last line interpolates
+    /// nothing ends early; a blank line still pending at the end only ends the last line.
+    ///
+    /// # Errors
+    /// As [`Template::render`].
+    pub fn render_document(
+        &self,
+        context: &Value,
+        resolve_partial: &dyn Fn(&str) -> Option<String>,
+        opening: BodyOpening,
+    ) -> Result<String, TemplateError> {
+        let partials = Partials::new(resolve_partial);
+        let mut sink = Sink {
+            opening,
+            ..Sink::default()
+        };
+        let mut scopes = Vec::new();
+        render_nodes(&self.nodes, context, &mut scopes, &partials, 0, &mut sink)?;
+        if sink.pending {
+            if sink.shows_text() {
+                sink.end_line(1);
+            }
+        } else if sink.buf == "\n" || sink.buf.ends_with("\n\n") {
+            sink.buf.pop();
+        }
+        Ok(sink.buf)
+    }
 }
 
 fn render_nodes<'a>(
@@ -185,7 +367,11 @@ fn render_node<'a>(
         Node::Literal(text) => out.push_literal(text),
         Node::Var(expr) => {
             if let Some(value) = eval(expr, ctx, scopes) {
-                out.push_value(&pipe::stringify(&value));
+                if expr.pipes.is_empty() && expr.path == ["body"] {
+                    out.push_body(&pipe::stringify(&value));
+                } else {
+                    out.push_value(&pipe::stringify(&value));
+                }
             } else if !expr.pipes.is_empty() {
                 // An absent path is an empty value whose pipes still apply: `$x/length$` gives `0`.
                 let mut value = Value::Str(String::new());

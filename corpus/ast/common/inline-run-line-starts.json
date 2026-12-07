@@ -1,0 +1,193 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "Header",
+      "c": [
+        1,
+        [
+          "",
+          [],
+          []
+        ],
+        [
+          {
+            "t": "LineBreak"
+          },
+          {
+            "t": "Str",
+            "c": "Options"
+          }
+        ]
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "Intro."
+        }
+      ]
+    },
+    {
+      "t": "Header",
+      "c": [
+        2,
+        [
+          "",
+          [],
+          []
+        ],
+        [
+          {
+            "t": "Link",
+            "c": [
+              [
+                "",
+                [],
+                []
+              ],
+              [
+                {
+                  "t": "Str",
+                  "c": "site"
+                }
+              ],
+              [
+                "https://example.org",
+                ""
+              ]
+            ]
+          },
+          {
+            "t": "Space"
+          },
+          {
+            "t": "Str",
+            "c": "after"
+          }
+        ]
+      ]
+    },
+    {
+      "t": "DefinitionList",
+      "c": [
+        [
+          [
+            {
+              "t": "LineBreak"
+            },
+            {
+              "t": "Str",
+              "c": "broken"
+            }
+          ],
+          [
+            [
+              {
+                "t": "Plain",
+                "c": [
+                  {
+                    "t": "Str",
+                    "c": "first"
+                  }
+                ]
+              }
+            ]
+          ]
+        ],
+        [
+          [
+            {
+              "t": "Link",
+              "c": [
+                [
+                  "",
+                  [],
+                  []
+                ],
+                [
+                  {
+                    "t": "Str",
+                    "c": "home"
+                  }
+                ],
+                [
+                  "https://example.org",
+                  ""
+                ]
+              ]
+            },
+            {
+              "t": "Str",
+              "c": ".rc"
+            }
+          ],
+          [
+            [
+              {
+                "t": "Plain",
+                "c": [
+                  {
+                    "t": "Str",
+                    "c": "second"
+                  }
+                ]
+              }
+            ]
+          ]
+        ],
+        [
+          [
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "padded"
+            }
+          ],
+          [
+            [
+              {
+                "t": "Plain",
+                "c": [
+                  {
+                    "t": "Str",
+                    "c": "third"
+                  }
+                ]
+              }
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "raw"
+        },
+        {
+          "t": "LineBreak"
+        },
+        {
+          "t": "RawInline",
+          "c": [
+            "man",
+            ".B bold"
+          ]
+        }
+      ]
+    }
+  ]
+}

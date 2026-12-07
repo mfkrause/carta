@@ -1,0 +1,15 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{anchor:intro}
+
+h1. {anchor:}Intro
+First section.
+
+{panel:k=v}
+{anchor:details}
+
+h2. {anchor:}Details
+Nested section.
+{panel}

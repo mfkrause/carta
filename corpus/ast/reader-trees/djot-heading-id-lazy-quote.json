@@ -1,0 +1,101 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "BlockQuote",
+      "c": [
+        {
+          "t": "Div",
+          "c": [
+            [
+              "Lazy",
+              [
+                "section"
+              ],
+              []
+            ],
+            [
+              {
+                "t": "Header",
+                "c": [
+                  1,
+                  [
+                    "",
+                    [],
+                    []
+                  ],
+                  [
+                    {
+                      "t": "Str",
+                      "c": "Lazy"
+                    }
+                  ]
+                ]
+              },
+              {
+                "t": "Para",
+                "c": [
+                  {
+                    "t": "Str",
+                    "c": "text"
+                  },
+                  {
+                    "t": "SoftBreak"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "continued"
+                  },
+                  {
+                    "t": "Space"
+                  },
+                  {
+                    "t": "Str",
+                    "c": "lazily"
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "t": "Div",
+      "c": [
+        [
+          "Lazy-1",
+          [
+            "section"
+          ],
+          []
+        ],
+        [
+          {
+            "t": "Header",
+            "c": [
+              1,
+              [
+                "",
+                [],
+                []
+              ],
+              [
+                {
+                  "t": "Str",
+                  "c": "Lazy"
+                }
+              ]
+            ]
+          }
+        ]
+      ]
+    }
+  ]
+}

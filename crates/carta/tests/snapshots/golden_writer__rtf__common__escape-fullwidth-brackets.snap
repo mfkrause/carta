@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 x \u65288 ?*a*\u65289 ? y\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \u12300 ?*b*\u12301 ? a*\u65289 ? \u65288 ?*c\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \u65288 ?_w \u12300 ?_v \u65289 ?_u\par}

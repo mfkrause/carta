@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ RawBlock (Format "html") "<div>\n \n \n</div>\n"
+, Para [ Str "between" ]
+, RawBlock (Format "html") "<p>\n\160\n\n\8232\nx</p>"
+, Para [ Str "after" ]
+, RawBlock (Format "html") "<i>\n  \n"
+]

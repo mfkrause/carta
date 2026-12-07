@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+before
+
+<div id="rule" data-wrapper="1">
+
+<hr>
+
+</div>
+
+<div id="page" class="break" data-wrapper="1" data-k="v">
+
+</div>
+
+after

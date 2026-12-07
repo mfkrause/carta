@@ -1,0 +1,24 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para [ Emph [ Space , Str "-" ] , Space , Str "b" ]
+, Para
+    [ Span ( "" , [] , [] ) [ Space , Str "1." ]
+    , Space
+    , Str "c"
+    ]
+, Para [ Emph [ Space , Str "1)" ] , SoftBreak , Str "e" ]
+, Para
+    [ Str "x" , Emph [ Space , Str "-" ] , Space , Str "f" ]
+, Para [ Emph [ Space , Str "-g" ] , Space , Str "h" ]
+, Para
+    [ Str "aaaa"
+    , Space
+    , Str "bbbb"
+    , SoftBreak
+    , Str "12."
+    , Space
+    , Str "i"
+    ]
+]

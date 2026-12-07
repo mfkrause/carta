@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<syntaxhighlight lang="c">int x;</syntaxhighlight>
+<pre class="y">%%</pre>
+<syntaxhighlight lang="cpp">int y;</syntaxhighlight>
+<ul>
+<li><p>a</p>
+<syntaxhighlight lang="c">int z;
+z = 1;</syntaxhighlight></li>
+<li><p>b</p>
+<pre class="abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwx">plain</pre></li></ul>

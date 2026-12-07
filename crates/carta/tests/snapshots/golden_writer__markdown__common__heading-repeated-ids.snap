@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+:::: {#intro-1 .section}
+# Intro
+
+::: {#intro .section}
+## Intro
+:::
+::::
+
+# Notes
+
+::: {#notes-1 .section}
+# Notes
+
+Text.
+:::
+
+::: {#section .section}
+# 1
+:::

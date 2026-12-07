@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<p><mark>marked</mark> <span class="inserted">added</span> <span
+class="deleted">removed</span> <span class="emoji"
+data-emoji="smile">😄</span> <mark id="m" class="x"><em>both</em></mark>
+non breaking</p>

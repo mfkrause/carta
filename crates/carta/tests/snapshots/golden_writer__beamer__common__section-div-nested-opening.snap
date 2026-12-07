@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+\end{frame}
+
+\protect\phantomsection\label{outer}
+\begin{frame}{Inner}
+\protect\phantomsection\label{inner}
+body
+\end{frame}
+
+\begin{frame}{Next}
+\protect\phantomsection\label{next}
+more
+\end{frame}

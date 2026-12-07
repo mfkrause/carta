@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<h1 id="quoted">“quoted” heading</h1>
+<p>see <a href="#quoted">“quoted”</a> abc</p>

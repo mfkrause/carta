@@ -1,0 +1,3 @@
+Word{k="a}b"} and word{k="a\}b"} keep the brace.
+
+Spans [x]{k="a}b"} and [y]{k="a\}b"} too.

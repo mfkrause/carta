@@ -1,0 +1,26 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Str "x"
+    , Space
+    , Str "\65288*a*\65289"
+    , Space
+    , Str "y"
+    ]
+, Para
+    [ Str "\12300*b*\12301"
+    , Space
+    , Str "a*\65289"
+    , Space
+    , Str "\65288*c"
+    ]
+, Para
+    [ Str "\65288_w"
+    , Space
+    , Str "\12300_v"
+    , Space
+    , Str "\65289_u"
+    ]
+]

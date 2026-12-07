@@ -1,0 +1,45 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 {\field{\*\fldinst{HYPERLINK "u"}}{\fldrslt{\ul
+x{\field{\*\fldinst{HYPERLINK "v"}}{\fldrslt{\ul
+a
+}}}
+y
+}}}
+\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\field{\*\fldinst{HYPERLINK "u"}}{\fldrslt{\ul
+x{\field{\*\fldinst{HYPERLINK "v"}}{\fldrslt{\ul
+a
+}}}
+{\field{\*\fldinst{HYPERLINK "w"}}{\fldrslt{\ul
+b
+}}}
+y
+}}}
+\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\field{\*\fldinst{HYPERLINK "u"}}{\fldrslt{\ul
+x {\field{\*\fldinst{HYPERLINK "v"}}{\fldrslt{\ul
+a
+}}}
+y {\field{\*\fldinst{HYPERLINK "w"}}{\fldrslt{\ul
+b
+}}}
+ z
+}}}
+\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\field{\*\fldinst{HYPERLINK "u"}}{\fldrslt{\ul
+{\field{\*\fldinst{HYPERLINK "a:b"}}{\fldrslt{\ul
+a:b
+}}}
+x
+}}}
+\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\field{\*\fldinst{HYPERLINK "u"}}{\fldrslt{\ul
+x{\f1 c}{\field{\*\fldinst{HYPERLINK "v"}}{\fldrslt{\ul
+a
+}}}
+{\f1 d}y
+}}}
+\par}

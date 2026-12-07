@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Div
+    ( "intro-1" , [ "section" ] , [] )
+    [ Header 1 ( "" , [] , [] ) [ Str "Intro" ]
+    , Div
+        ( "intro" , [ "section" ] , [] )
+        [ Header 2 ( "" , [] , [] ) [ Str "Intro" ] ]
+    ]
+, Header 1 ( "" , [] , [] ) [ Str "Notes" ]
+, Div
+    ( "notes-1" , [ "section" ] , [] )
+    [ Header 1 ( "" , [] , [] ) [ Str "Notes" ]
+    , Para [ Str "Text." ]
+    ]
+, Div
+    ( "section" , [ "section" ] , [] )
+    [ Header 1 ( "" , [] , [] ) [ Str "1" ] ]
+]

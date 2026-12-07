@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.. container:: section
+   :name: "
+
+   .. rubric:: "
+
+   .. container:: x"y
+      :name: a&b
+
+      g

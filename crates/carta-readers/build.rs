@@ -1,6 +1,6 @@
-//! Generates a sorted named-character-reference lookup table from the vendored WHATWG
-//! `entities.json` (see the data directory's README). Only the semicolon-terminated names are
-//! recognized, keyed here without the leading `&` or trailing `;`.
+//! Generates sorted lookup tables from the vendored data files (see the data directory's README):
+//! named character references from `entities.json` (only the semicolon-terminated names, keyed
+//! without the leading `&` or trailing `;`) and emoji shortcodes from `emoji.json`.
 
 #![allow(clippy::expect_used)]
 
@@ -54,4 +54,47 @@ fn main() {
     let out_dir = env::var("OUT_DIR").expect("OUT_DIR");
     fs::write(Path::new(&out_dir).join("entities_table.rs"), generated)
         .expect("write entities_table.rs");
+    fs::write(Path::new(&out_dir).join("emoji_table.rs"), emoji_tables())
+        .expect("write emoji_table.rs");
+}
+
+/// The name-to-emoji table sorted by name, the emoji-to-name table sorted by emoji (an emoji with
+/// several names maps to its last one), and the longest emoji in bytes.
+fn emoji_tables() -> String {
+    println!("cargo:rerun-if-changed=data/emoji.json");
+    let source = fs::read_to_string("data/emoji.json").expect("read data/emoji.json");
+    let entries: Vec<(String, Vec<String>)> =
+        serde_json::from_str(&source).expect("parse emoji.json");
+
+    let mut names = BTreeMap::new();
+    let mut aliases = BTreeMap::new();
+    for (emoji, entry_names) in &entries {
+        for name in entry_names {
+            names.insert(name.as_str(), emoji.as_str());
+        }
+        if let Some(last) = entry_names.last() {
+            aliases.insert(emoji.as_str(), last.as_str());
+        }
+    }
+    let longest = aliases.keys().map(|emoji| emoji.len()).max().unwrap_or(0);
+
+    let mut generated = String::from(
+        "#[cfg(any(feature = \"commonmark\", feature = \"djot\"))]\n\
+         static EMOJI: &[(&str, &str)] = &[\n",
+    );
+    for (name, emoji) in &names {
+        let _ = writeln!(generated, "    ({name:?}, {emoji:?}),");
+    }
+    generated.push_str("];\n");
+    let gate = "#[cfg(any(feature = \"commonmark\", feature = \"html\", feature = \"latex\", \
+                feature = \"mediawiki\"))]\n";
+    generated.push_str(gate);
+    generated.push_str("static EMOJI_NAMES: &[(&str, &str)] = &[\n");
+    for (emoji, name) in &aliases {
+        let _ = writeln!(generated, "    ({emoji:?}, {name:?}),");
+    }
+    generated.push_str("];\n");
+    generated.push_str(gate);
+    let _ = writeln!(generated, "const LONGEST_EMOJI: usize = {longest};");
+    generated
 }

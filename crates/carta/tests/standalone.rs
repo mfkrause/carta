@@ -420,6 +420,28 @@ fn rst_builds_a_title_block_from_a_block_scalar_title() {
     );
 }
 
+#[cfg(feature = "write-rst")]
+#[test]
+fn rst_defines_the_raw_latex_role_only_when_a_document_writes_it() {
+    let mut options = WriterOptions::default();
+    options.standalone = true;
+    let render = |input: &str| {
+        convert_text(
+            "markdown",
+            "rst",
+            input,
+            &ReaderOptions::default(),
+            &options,
+        )
+        .unwrap()
+    };
+    assert_eq!(
+        render("a `\\m`{=latex}"),
+        ".. role:: raw-latex(raw)\n   :format: latex\n..\n\na :raw-latex:`\\m`\n"
+    );
+    assert_eq!(render("a `<b>`{=html}"), "a\n");
+}
+
 #[cfg(feature = "write-typst")]
 #[test]
 fn typst_default_template_keeps_structured_author_fields() {
@@ -484,6 +506,8 @@ fn tex_default_templates_supply_body_commands() {
                 include_str!("../../../corpus/standalone/strikeout.md"),
                 "soul",
             ),
+            ("markdown", "[marked]{.mark}\n", "soul"),
+            ("html", "<p><u>under</u></p>", "soul"),
             (
                 "markdown",
                 include_str!("../../../corpus/standalone/svg.md"),
@@ -670,4 +694,163 @@ fn a_filled_value_wraps_for_the_place_its_template_seats_it() {
         ),
         "body should fill the width its indent leaves: {output}"
     );
+}
+
+#[cfg(feature = "write-djot")]
+#[test]
+fn an_empty_body_line_leaves_no_trailing_blank() {
+    use carta::ast::{Block, Document, Inline};
+
+    let render = |blocks: Vec<Block>, title: bool| {
+        let mut options = WriterOptions::default();
+        options.standalone = true;
+        if title {
+            options.metadata.insert(
+                "title".into(),
+                MetaValue::MetaInlines(vec![Inline::Str("T".into())]),
+            );
+        }
+        let document = Document {
+            blocks,
+            ..Document::default()
+        };
+        match carta::render_document("djot", document, carta::MediaBag::default(), &options) {
+            Ok(carta::Output::Text(text)) => text,
+            other => panic!("expected text output, got {other:?}"),
+        }
+    };
+    assert_eq!(render(vec![], false), "");
+    assert_eq!(render(vec![], true), "# T\n\n");
+    // Blocks rendering nothing still end the body with a blank line, which merges.
+    assert_eq!(render(vec![Block::Para(vec![])], false), "");
+    assert_eq!(render(vec![Block::Para(vec![])], true), "# T\n");
+    let para = Block::Para(vec![Inline::Str("p".into())]);
+    assert_eq!(render(vec![para], true), "# T\n\np\n");
+}
+
+#[cfg(feature = "write-djot")]
+#[test]
+fn djot_body_endings_and_blank_metadata_meet_the_template() {
+    use carta::ast::{Attr, Block, Document, Format, Inline};
+
+    let render = |blocks: Vec<Block>, metadata: Vec<(&str, MetaValue)>| {
+        let mut options = WriterOptions::default();
+        options.standalone = true;
+        for (key, value) in metadata {
+            options.metadata.insert(key.into(), value);
+        }
+        let document = Document {
+            blocks,
+            ..Document::default()
+        };
+        match carta::render_document("djot", document, carta::MediaBag::default(), &options) {
+            Ok(carta::Output::Text(text)) => text,
+            other => panic!("expected text output, got {other:?}"),
+        }
+    };
+    let text = |value: &str| MetaValue::MetaString(value.into());
+    let para = |value: &str| Block::Para(vec![Inline::Str(value.into())]);
+    let empty_quote = || Block::BlockQuote(vec![Block::Plain(Vec::new())]);
+    let noted = Block::Para(vec![Inline::Str("a".into()), Inline::Note(vec![para("n")])]);
+    // Notes end the body with a line end of its own, which every template line end follows.
+    assert_eq!(
+        render(vec![noted], vec![("include-after", text(""))]),
+        "a[^1]\n\n[^1]: n\n\n\n"
+    );
+    assert_eq!(
+        render(
+            vec![para("a"), empty_quote()],
+            vec![("include-after", text("T"))]
+        ),
+        "a\n\nT\n"
+    );
+    let raw = |value: &str| Block::RawBlock(Format("djot".into()), value.into());
+    assert_eq!(
+        render(vec![raw("\n")], vec![("title", text("T"))]),
+        "# T\n\n"
+    );
+    assert_eq!(
+        render(vec![raw("\n\n")], vec![("title", text("T"))]),
+        "# T\n\n\n"
+    );
+    let wrapper = Attr {
+        attributes: vec![("wrapper".into(), "1".into())],
+        ..Attr::default()
+    };
+    let hollow = || Block::Div(Box::new(wrapper.clone()), Vec::new());
+    assert_eq!(
+        render(vec![hollow()], vec![("title", text("T"))]),
+        "# T\n\n"
+    );
+    assert_eq!(
+        render(vec![hollow()], vec![("include-after", text("Z"))]),
+        "\nZ\n"
+    );
+    // Block metadata rendering nothing stands for a blank line that merges with its neighbours.
+    let blank = || MetaValue::MetaBlocks(vec![raw("")]);
+    assert_eq!(
+        render(vec![para("body")], vec![("header-includes", blank())]),
+        "body\n"
+    );
+    let listed = MetaValue::MetaList(vec![
+        blank(),
+        MetaValue::MetaInlines(vec![Inline::Str("b".into())]),
+    ]);
+    assert_eq!(
+        render(vec![para("body")], vec![("include-before", listed)]),
+        "b\n\nbody\n"
+    );
+}
+
+#[cfg(feature = "write-djot")]
+#[test]
+fn a_block_value_ending_in_notes_keeps_its_line_end_apart_from_the_template() {
+    use carta::ast::{Block, Document, Inline};
+
+    let render = |template: Option<&str>| {
+        let mut options = WriterOptions::default();
+        options.standalone = true;
+        options.template = template.map(Into::into);
+        let note = Inline::Note(vec![Block::Para(vec![Inline::Str("n".into())])]);
+        let value = MetaValue::MetaBlocks(vec![Block::Para(vec![Inline::Str("h".into()), note])]);
+        options.metadata.insert("include-before".into(), value);
+        let document = Document {
+            blocks: vec![Block::Para(vec![Inline::Str("body".into())])],
+            ..Document::default()
+        };
+        match carta::render_document("djot", document, carta::MediaBag::default(), &options) {
+            Ok(carta::Output::Text(text)) => text,
+            other => panic!("expected text output, got {other:?}"),
+        }
+    };
+    assert_eq!(render(None), "h[^1]\n\n[^1]: n\n\n\nbody\n");
+    assert_eq!(render(Some("[$include-before$]")), "[h[^1]\n\n[^1]: n\n]");
+}
+
+#[cfg(feature = "write-djot")]
+#[test]
+fn djot_block_metadata_meets_the_text_its_slot_follows() {
+    use carta::ast::{Block, Document, Inline};
+
+    let render = |key: &str, blocks: Vec<Block>| {
+        let mut options = WriterOptions::default();
+        options.standalone = true;
+        options
+            .metadata
+            .insert(key.into(), MetaValue::MetaBlocks(blocks));
+        let document = Document {
+            blocks: vec![Block::Para(vec![Inline::Str("b".into())])],
+            ..Document::default()
+        };
+        match carta::render_document("djot", document, carta::MediaBag::default(), &options) {
+            Ok(carta::Output::Text(text)) => text,
+            other => panic!("expected text output, got {other:?}"),
+        }
+    };
+    // No blocks end the line only when text comes before them.
+    assert_eq!(render("title", vec![]), "# \n\n\nb\n");
+    assert_eq!(render("date", vec![]), "\n\nb\n");
+    let quote = Block::BlockQuote(vec![Block::Para(vec![Inline::Str("q".into())])]);
+    assert_eq!(render("title", vec![quote.clone()]), "# q\n\nb\n");
+    assert_eq!(render("date", vec![quote]), "> q\n\nb\n");
 }

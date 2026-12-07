@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+- \+ a
+- \-
+
+1.  1\. a
+
+x[1]
+
+[+ a](u)
+
+<table>
+<thead>
+<tr>
+<th><p>x</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>+ a</p></td>
+</tr>
+</tbody>
+</table>
+
+[1] \+ a

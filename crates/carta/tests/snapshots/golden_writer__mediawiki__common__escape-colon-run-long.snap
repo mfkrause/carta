@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<nowiki></nowiki>::::
+
+a ::::
+
+<nowiki></nowiki>::::: a::::::b
+
+<blockquote><nowiki></nowiki>::::::
+</blockquote>

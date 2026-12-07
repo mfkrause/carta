@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_wrap.rs
+expression: output
+---
+#figure(
+  align(center)[#table(
+    columns: 2,
+    align: (auto,auto,),
+    table.header([h k], [j],),
+    table.hline(),
+    [a x], [z],
+  )]
+  , kind: table
+  )

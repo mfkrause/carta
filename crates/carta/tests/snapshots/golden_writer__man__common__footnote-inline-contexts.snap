@@ -1,0 +1,33 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+a[1]b[2].
+.PP
+\f[I]emph[3]\f[R], \c
+.UR http://e.com
+link[4]
+.UE \c
+\&.
+.IP \(bu 2
+i[5]
+.PP
+[6]
+.SH NOTES
+.SS [1]
+.SS [2]
+.PP
+   *   *   *   *   *
+.SS [3]
+.PP
+e
+.SS [4]
+.PP
+l
+.SS [5]
+.PP
+j
+.SS [6]
+.PP
+q

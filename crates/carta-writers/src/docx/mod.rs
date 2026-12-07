@@ -12,7 +12,7 @@ mod styles;
 use carta_ast::Document;
 use carta_core::container::xml::Element;
 use carta_core::container::zip::{self, ZipArchive, ZipEntry};
-use carta_core::{BytesWriter, Extension, Result, WriterOptions};
+use carta_core::{BytesWriter, Result, WriterOptions};
 
 /// The word-processing markup namespaces declared on the document, footnotes and comments roots,
 /// each as `(prefix attribute, namespace URI)`. The URIs are the format's published wire vocabulary.
@@ -76,10 +76,7 @@ fn write_docx(document: &Document, options: &WriterOptions) -> Result<Vec<u8>> {
     };
     let reference = reference.as_deref();
 
-    let features = document::Features {
-        keep_empty_paragraphs: options.extensions.contains(Extension::EmptyParagraphs),
-        native_numbering: options.extensions.contains(Extension::NativeNumbering),
-    };
+    let features = document::Features::new(options);
     #[cfg(feature = "highlight")]
     let highlighter: document::DocxHl = options.highlight.highlighter.clone();
     #[cfg(not(feature = "highlight"))]

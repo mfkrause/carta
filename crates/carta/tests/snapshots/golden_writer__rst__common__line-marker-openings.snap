@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+*+* **= a** :sup:`-a` *1. a* *+*
+
+1. opens this line
+
+12.x
+
+- -b
+- 
+  c
+-  d
+- +1
+
+1. -b
+
++ plus
+------
+
+= term
+   + def
+
+x [1]_ `- <https://example.org>`__
+
+.. [1]
+   +

@@ -1,0 +1,30 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+* {blank}
++
+[cols="",options="header",]
+|===
+|
+|===
+* {blank}
++
+[cols=",",options="header",]
+|===
+| |
+|x |y
+|===
+
+____
+[cols="",options="header",]
+|===
+|
+|x
+|===
+____
+
+[width="20%",cols="100%",options="header",]
+|===
+|h
+|===

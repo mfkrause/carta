@@ -1,0 +1,9 @@
+A “'curly' start, ”'b', ‘'c' and x ’'d' y keep apostrophes.
+
+Straight "'e' and ''f' still open.
+
+{"}braced" and {'}single' open, and "a {"}b" c" nests.
+
+Unmatched {"} and {'} stay marks.
+
+After a letter x{'}a' y opens, and a{"} never closes.

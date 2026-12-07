@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level6">
+
+<p>intro</p>
+<blockquote>
+<h2 id="quoted">Quoted</h2>
+<p>inside</p>
+</blockquote>
+<ul>
+<li><h3 id="listed">Listed</h3>
+item</li>
+</ul>
+<p>after</p>
+</section>

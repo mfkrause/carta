@@ -1,0 +1,57 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<orderedlist numeration="loweralpha" spacing="compact" startingnumber="25">
+  <listitem>
+    <para>
+      y
+    </para>
+  </listitem>
+  <listitem>
+    <para>
+      z
+    </para>
+  </listitem>
+  <listitem>
+    <para>
+      past
+    </para>
+  </listitem>
+  <listitem>
+    <para>
+      b
+    </para>
+  </listitem>
+</orderedlist>
+<orderedlist numeration="upperalpha" spacing="compact" startingnumber="52">
+  <listitem>
+    <para>
+      Z
+    </para>
+  </listitem>
+  <listitem>
+    <para>
+      A
+    </para>
+  </listitem>
+</orderedlist>
+<orderedlist numeration="loweralpha" spacing="compact" startingnumber="0">
+  <listitem>
+    <para>
+      zero
+    </para>
+  </listitem>
+  <listitem>
+    <para>
+      next
+    </para>
+  </listitem>
+</orderedlist>
+<orderedlist numeration="upperalpha" spacing="compact" startingnumber="-2">
+  <listitem>
+    <para>
+      negative
+    </para>
+  </listitem>
+</orderedlist>

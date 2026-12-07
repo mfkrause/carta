@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ BulletList
+    [ [ Plain [ Str "a" ] ]
+    , [ Plain
+          [ Str "b" , Space , Math DisplayMath "x" , Space , Str "c" ]
+      ]
+    , [ Para [ Str "d" , Space , Math DisplayMath "y" ]
+      , Para [ Str "e" ]
+      ]
+    ]
+, DefinitionList
+    [ ( [ Str "term" ]
+      , [ [ Para
+              [ Str "def"
+              , Space
+              , Math DisplayMath "z"
+              , Space
+              , Str "f"
+              ]
+          ]
+        ]
+      )
+    ]
+]

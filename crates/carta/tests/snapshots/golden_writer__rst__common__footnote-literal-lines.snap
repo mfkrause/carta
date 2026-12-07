@@ -1,0 +1,66 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Inline [1]_
+
+Quoted [2]_
+
+Divided [3]_
+
+Highlighted [4]_ [5]_
+
+Listed [6]_
+
+.. [1]
+   ``first
+   second`` :math:`m
+   n` :raw-latex:`\relax
+   \relax` ``gap
+
+   after``
+
+.. [2]
+   lead
+
+      ::
+
+         quoted code
+
+.. [3]
+
+   .. container::
+      :name: wrap
+
+      para
+
+      ::
+
+         closing
+
+.. [4]
+
+      .. code:: haskell
+
+         x = 1
+
+.. [5]
+
+   .. container::
+
+      .. code:: haskell
+
+         y = 2
+
+.. [6]
+
+   - item
+     ::
+
+        listed
+        code
+
+   - tail
+     ::
+
+        last

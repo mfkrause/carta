@@ -1,0 +1,51 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+\begin{itemize}
+\tightlist
+\item
+  one
+\item
+  two
+\end{itemize}
+
+\begin{itemize}
+\tightlist
+\item
+  three
+\end{itemize}
+
+\begin{itemize}
+\tightlist
+\item
+  four
+
+  \begin{itemize}
+  \tightlist
+  \item
+    nested
+  \end{itemize}
+\end{itemize}
+
+break
+
+\begin{itemize}
+\tightlist
+\item
+  five
+\end{itemize}
+
+\begin{enumerate}
+\tightlist
+\item
+  six
+\end{enumerate}
+
+\begin{itemize}
+\tightlist
+\item
+  seven
+\end{itemize}
+\end{frame}

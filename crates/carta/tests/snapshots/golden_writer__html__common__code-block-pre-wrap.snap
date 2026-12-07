@@ -1,0 +1,15 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<pre class="c"><code>int x;</code></pre>
+<pre class="y"><code>%%</code></pre>
+<pre class="cpp"><code>int y;</code></pre>
+<ul>
+<li><p>a</p>
+<pre class="c"><code>int z;
+z = 1;</code></pre></li>
+<li><p>b</p>
+<pre
+class="abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwx"><code>plain</code></pre></li>
+</ul>

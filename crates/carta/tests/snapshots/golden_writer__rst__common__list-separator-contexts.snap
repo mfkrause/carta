@@ -1,0 +1,34 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+t
+   p
+
+   - a
+
+   - b
+
+   ::
+
+      c
+
+   1. d
+
+   1. e
+
+- f
+
+.. raw:: openxml
+
+   <w:p/>
+
+- g
+
+.. raw:: openxml
+
+   <w:p/>
+
+::
+
+   h

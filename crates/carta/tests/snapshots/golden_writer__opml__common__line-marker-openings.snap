@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<outline text="+ plus" _note="= term&#10;: \+ def&#10;&#10;x[^1] [-](https://example.org)&#10;&#10;[^1]: \+">
+</outline>

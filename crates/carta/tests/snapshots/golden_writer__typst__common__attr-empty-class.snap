@@ -1,0 +1,31 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#block[
+x
+
+]
+#block[
+y
+
+]
+#figure(
+  align(center)[#table(
+    columns: 1,
+    align: (auto,),
+    [x],
+  )]
+  , caption: [w]
+  , kind: table
+  )
+
+#figure(
+  align(center)[#table(
+    columns: 1,
+    align: (auto,),
+    [z],
+  )]
+  , caption: [v]
+  , kind: table
+  )

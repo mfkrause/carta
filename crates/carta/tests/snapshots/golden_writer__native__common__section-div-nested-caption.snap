@@ -1,0 +1,38 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Table
+    ( "" , [] , [] )
+    (Caption
+       Nothing
+       [ Div
+           ( "captioned" , [ "section" ] , [] )
+           [ Header 1 ( "" , [] , [] ) [ Str "Captioned" ] ]
+       ])
+    [ ( AlignDefault , ColWidthDefault ) ]
+    (TableHead ( "" , [] , [] ) [])
+    [ TableBody
+        ( "" , [] , [] )
+        (RowHeadColumns 0)
+        []
+        [ Row
+            ( "" , [] , [] )
+            [ Cell
+                ( "" , [] , [] )
+                AlignDefault
+                (RowSpan 1)
+                (ColSpan 1)
+                [ Plain [ Str "cell" ] ]
+            ]
+        ]
+    ]
+    (TableFoot ( "" , [] , [] ) [])
+, OrderedList
+    ( 1 , Decimal , Period )
+    [ [ Div
+          ( "numbered" , [ "section" ] , [] )
+          [ Header 1 ( "" , [] , [] ) [ Str "Numbered" ] ]
+      ]
+    ]
+]

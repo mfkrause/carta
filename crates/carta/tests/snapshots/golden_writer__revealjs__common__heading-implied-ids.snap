@@ -1,0 +1,15 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section id="intro" class="slide level1">
+<h1>Overview</h1>
+<p>Text.</p>
+</section>
+<section id="intro" class="slide level1">
+<h1>intro</h1>
+<blockquote>
+<h2 id="intro">Quoted</h2>
+</blockquote>
+<h2 id="details">details</h2>
+</section>

@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[link](u){.k .k} <span class="k d k">span</span> ![image](pic.png){.k
+.k} `plain` `f(x)` <span class="kbd a b a">kbd</span>
+
+## Heading {#h .k .K .k}
+
+<div class="k k" data-markdown="1">
+
+div
+
+</div>
+
+~~~ x
+plain block
+~~~
+
+~~~ python
+f(x)
+~~~

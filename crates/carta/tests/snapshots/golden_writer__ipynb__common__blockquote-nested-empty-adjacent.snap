@@ -1,0 +1,31 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "> a\n",
+    ">\n",
+    "> > \n",
+    "\n",
+    "> b\n",
+    "\n",
+    "between\n",
+    "\n",
+    "> > q\n",
+    "> >\n",
+    "> > > \n",
+    ">\n",
+    "> > r"
+   ],
+   "id": "10559b77-7b0d-4f37-a26d-c7523d7be194"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

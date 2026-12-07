@@ -1,0 +1,224 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Table
+    ( "" , [] , [] )
+    (Caption
+       Nothing
+       [ Para [ Str "Lead" , Space , Str "text" , SoftBreak ]
+       , BulletList
+           [ [ Plain [ Str "one" ] ] , [ Plain [ Str "two" ] ] ]
+       , Header
+           2
+           ( "" , [] , [] )
+           [ Str "Heading" , Space , Code ( "" , [] , [] ) "x|y" ]
+       , CodeBlock ( "" , [] , [] ) "block"
+       , DefinitionList
+           [ ( [ Str "term" ] , [ [ Plain [ Str "def" ] ] ] )
+           , ( [ Str "bare" ] , [ [] ] )
+           ]
+       , HorizontalRule
+       , Table
+           ( "" , [] , [] )
+           (Caption Nothing [ Plain [ Str "ignored" ] ])
+           [ ( AlignDefault , ColWidthDefault )
+           , ( AlignDefault , ColWidthDefault )
+           ]
+           (TableHead
+              ( "" , [] , [] )
+              [ Row
+                  ( "" , [] , [] )
+                  [ Cell
+                      ( "" , [] , [] )
+                      AlignDefault
+                      (RowSpan 1)
+                      (ColSpan 1)
+                      [ Plain [ Str "h1" ] ]
+                  , Cell
+                      ( "" , [] , [] )
+                      AlignDefault
+                      (RowSpan 1)
+                      (ColSpan 1)
+                      [ Plain [ Str "h2" ] ]
+                  ]
+              ])
+           [ TableBody
+               ( "" , [] , [] )
+               (RowHeadColumns 0)
+               []
+               [ Row
+                   ( "" , [] , [] )
+                   [ Cell
+                       ( "" , [] , [] )
+                       AlignDefault
+                       (RowSpan 1)
+                       (ColSpan 1)
+                       [ Plain [ Str "c1" ] , Plain [ Str "c1b" ] ]
+                   , Cell
+                       ( "" , [] , [] )
+                       AlignDefault
+                       (RowSpan 1)
+                       (ColSpan 1)
+                       [ Plain [ Str "c2" ] ]
+                   ]
+               , Row
+                   ( "" , [] , [] )
+                   [ Cell
+                       ( "" , [] , [] )
+                       AlignDefault
+                       (RowSpan 1)
+                       (ColSpan 1)
+                       [ Plain [ Str "d1" ] ]
+                   , Cell
+                       ( "" , [] , [] )
+                       AlignDefault
+                       (RowSpan 1)
+                       (ColSpan 1)
+                       [ Plain [ Str "d2" ] ]
+                   ]
+               ]
+           ]
+           (TableFoot ( "" , [] , [] ) [])
+       , Figure
+           ( "" , [] , [] )
+           (Caption Nothing [ Plain [ Str "hidden" ] ])
+           [ Plain [ Str "figure" ] ]
+       , LineBlock [ [ Str "l1" ] , [ Str "l2" ] ]
+       , RawBlock (Format "latex") "\\relax"
+       , BlockQuote [ Para [ Str "quoted" ] ]
+       , OrderedList
+           ( 1 , Decimal , Period )
+           [ [ Para [ Str "o1" ] , Para [ Str "o2" ] ] ]
+       , Plain [ Space , Str "tail" ]
+       ])
+    [ ( AlignDefault , ColWidthDefault ) ]
+    (TableHead ( "" , [] , [] ) [])
+    [ TableBody
+        ( "" , [] , [] )
+        (RowHeadColumns 0)
+        []
+        [ Row
+            ( "" , [] , [] )
+            [ Cell
+                ( "" , [] , [] )
+                AlignDefault
+                (RowSpan 1)
+                (ColSpan 1)
+                [ Plain [ Str "a" ] ]
+            ]
+        ]
+    ]
+    (TableFoot ( "" , [] , [] ) [])
+, Table
+    ( "" , [] , [] )
+    (Caption Nothing [ Plain [ Space ] ])
+    [ ( AlignDefault , ColWidthDefault ) ]
+    (TableHead ( "" , [] , [] ) [])
+    [ TableBody
+        ( "" , [] , [] )
+        (RowHeadColumns 0)
+        []
+        [ Row
+            ( "" , [] , [] )
+            [ Cell
+                ( "" , [] , [] )
+                AlignDefault
+                (RowSpan 1)
+                (ColSpan 1)
+                [ Plain [ Str "a" ] ]
+            ]
+        ]
+    ]
+    (TableFoot ( "" , [] , [] ) [])
+, Table
+    ( "" , [] , [] )
+    (Caption Nothing [ Header 1 ( "" , [] , [] ) [] ])
+    [ ( AlignDefault , ColWidthDefault ) ]
+    (TableHead ( "" , [] , [] ) [])
+    [ TableBody
+        ( "" , [] , [] )
+        (RowHeadColumns 0)
+        []
+        [ Row
+            ( "" , [] , [] )
+            [ Cell
+                ( "" , [] , [] )
+                AlignDefault
+                (RowSpan 1)
+                (ColSpan 1)
+                [ Plain [ Str "a" ] ]
+            ]
+        ]
+    ]
+    (TableFoot ( "" , [] , [] ) [])
+, Table
+    ( "" , [] , [] )
+    (Caption Nothing [ HorizontalRule ])
+    [ ( AlignDefault , ColWidthDefault ) ]
+    (TableHead ( "" , [] , [] ) [])
+    [ TableBody
+        ( "" , [] , [] )
+        (RowHeadColumns 0)
+        []
+        [ Row
+            ( "" , [] , [] )
+            [ Cell
+                ( "" , [] , [] )
+                AlignDefault
+                (RowSpan 1)
+                (ColSpan 1)
+                [ Plain [ Str "a" ] ]
+            ]
+        ]
+    ]
+    (TableFoot ( "" , [] , [] ) [])
+, Table
+    ( "" , [] , [] )
+    (Caption
+       Nothing
+       [ Div
+           ( "labelled" , [] , [] )
+           [ Header 1 ( "" , [] , [] ) [ Str "Labelled" ] ]
+       ])
+    [ ( AlignDefault , ColWidthDefault ) ]
+    (TableHead ( "" , [] , [] ) [])
+    [ TableBody
+        ( "" , [] , [] )
+        (RowHeadColumns 0)
+        []
+        [ Row
+            ( "" , [] , [] )
+            [ Cell
+                ( "" , [] , [] )
+                AlignDefault
+                (RowSpan 1)
+                (ColSpan 1)
+                [ Plain [ Str "a" ] ]
+            ]
+        ]
+    ]
+    (TableFoot ( "" , [] , [] ) [])
+, Table
+    ( "" , [] , [] )
+    (Caption
+       Nothing [ DefinitionList [ ( [ Str "only" ] , [ [] ] ) ] ])
+    [ ( AlignDefault , ColWidthDefault ) ]
+    (TableHead ( "" , [] , [] ) [])
+    [ TableBody
+        ( "" , [] , [] )
+        (RowHeadColumns 0)
+        []
+        [ Row
+            ( "" , [] , [] )
+            [ Cell
+                ( "" , [] , [] )
+                AlignDefault
+                (RowSpan 1)
+                (ColSpan 1)
+                [ Plain [ Str "a" ] ]
+            ]
+        ]
+    ]
+    (TableFoot ( "" , [] , [] ) [])
+]

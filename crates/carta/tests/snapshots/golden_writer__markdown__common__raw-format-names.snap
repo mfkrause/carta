@@ -1,0 +1,35 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+inline: `<b>HTML</b>`{=HTML} `<b>Html5</b>`{=Html5}
+`<b>revealjs</b>`{=revealjs} `<b>S5</b>`{=S5} `<b>slidy</b>`{=slidy}
+`<b>dzslides</b>`{=dzslides} `<b>epub</b>`{=epub} `<b>EPUB3</b>`{=EPUB3}
+`<b>Epub2</b>`{=Epub2} `\fBMAN\fR`{=MAN} `'''MediaWiki'''`{=MediaWiki}
+`*Jira*`{=Jira} **Markdown** `**GFM**`{=GFM} `IPYNB`{=IPYNB} end
+
+```{=Slideous}
+<div>Slideous block</div>
+```
+```{=EPUB}
+<div>EPUB block</div>
+```
+```{=Man}
+.B Man block
+```
+```{=MediaWiki}
+''MediaWiki block''
+```
+```{=Jira}
+_Jira block_
+```
+```{=RST}
+.. RST block
+```
+```{=COMMONMARK}
+_COMMONMARK block_
+```
+<div>HTML block</div>
+<div>html5 block</div>
+
+after

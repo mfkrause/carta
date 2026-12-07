@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#link("mailto:x@y")[x\@y] #link("mailto:a##b@c")[a\#\#b\@c]
+#link("mailto:x@y") #link("MAILTO:x@y")[x\@y] #link("HTTP://h/")[label]

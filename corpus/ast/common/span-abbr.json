@@ -1,0 +1,69 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "Use"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Span",
+          "c": [
+            [
+              "",
+              [
+                "abbr"
+              ],
+              [
+                [
+                  "title",
+                  "Cascading Style Sheets"
+                ]
+              ]
+            ],
+            [
+              {
+                "t": "Str",
+                "c": "CSS"
+              }
+            ]
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Span",
+          "c": [
+            [
+              "",
+              [
+                "other",
+                "abbr",
+                "more"
+              ],
+              []
+            ],
+            [
+              {
+                "t": "Str",
+                "c": "HTML"
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Header 1 ( "a\189" , [] , [] ) [ Str "Half" ]
+, Header 1 ( "b\183\8255" , [] , [] ) [ Str "Dot" ]
+, Para
+    [ Str "x"
+    , Space
+    , Space
+    , Str "(a"
+    , Space
+    , Str "(b"
+    , LineBreak
+    , Str "(c"
+    , Space
+    , Emph [ Space , Str "(d" ]
+    , Str "("
+    , Space
+    , Str ";"
+    , Space
+    , Link ( "" , [] , [] ) [ Str "half" ] ( "#a\189" , "" )
+    , Space
+    , Link ( "" , [] , [] ) [ Str "dot" ] ( "#b\183\8255" , "" )
+    ]
+]

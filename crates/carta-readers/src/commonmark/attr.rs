@@ -1,6 +1,7 @@
 //! Parse attribute blocks such as `{#id .class key="value"}`.
 //!
-//! Bare words invalidate the block. Later identifiers replace earlier ones; other attributes accumulate.
+//! Bare words invalidate the block. Classes and key/value pairs accumulate; which of several
+//! identifiers survives, and which characters a token may hold, depend on the dialect.
 
 use carta_ast::Attr;
 
@@ -29,14 +30,114 @@ pub(crate) fn parse_attributes_first_id(s: &str) -> Option<(Attr, usize)> {
 
 /// Parse an attribute block at byte offset `start` in `text`, which must begin with `{`. Returns the
 /// parsed [`Attr`] and the byte offset just past the closing brace, or `None` when the block is not
-/// well-formed (a bare-word token, or no closing brace). A repeated `#id` keeps the last.
-/// `unescape_values` removes backslashes before ASCII punctuation in attribute values.
+/// well-formed. Under the `markdown` dialect a bare word invalidates the block, a repeated `#id`
+/// keeps the last, and backslashes before ASCII punctuation in values are removed; otherwise the
+/// stricter `CommonMark` grammar of [`parse_commonmark_attributes`] applies.
 pub(crate) fn parse_attributes_bytes(
     text: &str,
     start: usize,
-    unescape_values: bool,
+    markdown: bool,
 ) -> Option<(Attr, usize)> {
-    parse_attributes_bytes_with(text, start, IdPolicy::Last, unescape_values)
+    if markdown {
+        parse_attributes_bytes_with(text, start, IdPolicy::Last, true)
+    } else {
+        parse_commonmark_attributes(text, start)
+    }
+}
+
+/// Parse a `CommonMark`-dialect attribute block at `start`. An `#id` or `.class` holds letters,
+/// marks, numbers, `-` and `_` (an identifier also `:` and `.`); a key is an ASCII name of letters,
+/// digits, `_`, `:`, `-` and `.` that starts with a letter, `_` or `:`; a value is double-quoted
+/// (kept literally, up to the next quote) or a bare run free of whitespace, quotes, `<`, `=`, `>`,
+/// `` ` `` and `}`. Tokens are separated by whitespace, and the first identifier wins.
+fn parse_commonmark_attributes(text: &str, start: usize) -> Option<(Attr, usize)> {
+    if char_at(text, start) != Some('{') {
+        return None;
+    }
+    let mut index = start + 1;
+    let mut attr = Attr::default();
+    loop {
+        skip_ws(text, &mut index);
+        let sigil = char_at(text, index)?;
+        match sigil {
+            '}' => return Some((attr, index + 1)),
+            '#' | '.' => {
+                let begin = index + 1;
+                index = scan_while(text, begin, |ch| {
+                    is_alphanumeric_or_mark(ch)
+                        || matches!(ch, '-' | '_')
+                        || (sigil == '#' && matches!(ch, ':' | '.'))
+                });
+                let name = text.get(begin..index).filter(|name| !name.is_empty())?;
+                if sigil == '.' {
+                    attr.classes.push(name.into());
+                } else if attr.id.is_empty() {
+                    attr.id = name.into();
+                }
+            }
+            _ if sigil.is_ascii_alphabetic() || matches!(sigil, '_' | ':') => {
+                let begin = index;
+                index = scan_while(text, begin, |ch| {
+                    ch.is_ascii_alphanumeric() || matches!(ch, '_' | ':' | '-' | '.')
+                });
+                let key = text.get(begin..index)?;
+                if char_at(text, index) != Some('=') {
+                    return None;
+                }
+                let value_start = index + 1;
+                let value = if char_at(text, value_start) == Some('"') {
+                    let open = value_start + 1;
+                    let close = open + text.get(open..)?.find('"')?;
+                    index = close + 1;
+                    text.get(open..close)?
+                } else {
+                    index = scan_while(text, value_start, |ch| {
+                        !matches!(
+                            ch,
+                            ' ' | '\t' | '\n' | '"' | '\'' | '<' | '=' | '>' | '`' | '}'
+                        )
+                    });
+                    text.get(value_start..index)
+                        .filter(|value| !value.is_empty())?
+                };
+                attr.attributes.push((key.into(), value.into()));
+            }
+            _ => return None,
+        }
+        if !matches!(char_at(text, index), Some(' ' | '\t' | '\n' | '}')) {
+            return None;
+        }
+    }
+}
+
+/// The byte offset of the first character at or after `index` that fails `keep`.
+fn scan_while(text: &str, mut index: usize, keep: impl Fn(char) -> bool) -> usize {
+    while let Some(ch) = char_at(text, index).filter(|&ch| keep(ch)) {
+        index += ch.len_utf8();
+    }
+    index
+}
+
+/// Whether a character is a letter, mark, or number by general category.
+pub(super) fn is_alphanumeric_or_mark(ch: char) -> bool {
+    use unicode_general_category::GeneralCategory::{
+        DecimalNumber, EnclosingMark, LetterNumber, LowercaseLetter, ModifierLetter,
+        NonspacingMark, OtherLetter, OtherNumber, SpacingMark, TitlecaseLetter, UppercaseLetter,
+    };
+    matches!(
+        unicode_general_category::get_general_category(ch),
+        UppercaseLetter
+            | LowercaseLetter
+            | TitlecaseLetter
+            | ModifierLetter
+            | OtherLetter
+            | NonspacingMark
+            | SpacingMark
+            | EnclosingMark
+            | DecimalNumber
+            | LetterNumber
+            | OtherNumber
+    )
 }
 
 fn parse_attributes_bytes_with(
@@ -94,6 +195,13 @@ fn parse_attributes_bytes_with(
 /// to nothing (`{}`) is not consumed by inline attribute targets.
 pub(crate) fn is_non_empty(attr: &Attr) -> bool {
     !attr.id.is_empty() || !attr.classes.is_empty() || !attr.attributes.is_empty()
+}
+
+/// `attr` for a span or div that exists only to carry it: a `wrapper` flag leads its key/value
+/// pairs.
+pub(crate) fn wrapper(mut attr: Attr) -> Attr {
+    attr.attributes.insert(0, ("wrapper".into(), "1".into()));
+    attr
 }
 
 /// Merge `extra` into `into`: the first non-empty identifier is kept, while classes and key/value
@@ -297,5 +405,27 @@ mod tests {
     fn consumed_length_stops_at_closing_brace() {
         let (_, consumed) = attr("{.a} trailing");
         assert_eq!(consumed, 4);
+    }
+
+    #[test]
+    fn commonmark_grammar_restricts_token_characters() {
+        let parse = |s: &str| super::parse_attributes_bytes(s, 0, false).map(|(attr, _)| attr);
+        for invalid in [
+            "{.a.b}",
+            "{#x{y}",
+            "{1k=v}",
+            "{k=}",
+            "{k='a b'}",
+            r#"{k="a"b}"#,
+        ] {
+            assert!(parse(invalid).is_none(), "{invalid}");
+        }
+        let attr = parse(r#"{#a.b:c #second .é k="x}y" z=1}"#).expect("well-formed block");
+        assert_eq!(attr.id, "a.b:c");
+        assert_eq!(attr.classes, ["é"]);
+        assert_eq!(
+            attr.attributes,
+            [("k".into(), "x}y".into()), ("z".into(), "1".into())]
+        );
     }
 }

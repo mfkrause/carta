@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<outline text="Top">
+  <outline text="Slide" _note="lead&#10;&#10;:::::: {#mid .section}&#10;::: section&#10;### Mid&#10;&#10;body&#10;:::&#10;&#10;:::: box&#10;::: {#lifted .section}&#10;### Lifted&#10;:::&#10;::::&#10;&#10;tail&#10;::::::&#10;&#10;&gt; :::: {#quoted .section}&#10;&gt; ##### Quoted&#10;&gt;&#10;&gt; ::: {#deep .section}&#10;&gt; ###### Deep&#10;&gt;&#10;&gt; inside&#10;&gt; :::&#10;&gt; ::::">
+  </outline>
+</outline>

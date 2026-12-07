@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x ''a<br />
+'' y
+
+x '''''a<br />
+''''' y
+
+x ''a<br />
+<br />
+'' y
+
+x<s>a<br />
+</s>y
+
+x <sup>a<br />
+</sup> y
+
+x ''<br />
+a'' y

@@ -1,0 +1,29 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<blockquote>
+
+a
+</blockquote>
+<div>
+
+b
+
+</div>
+
+x<ref>n</ref>
+
+<ul>
+<li><p></p>
+<p>c</p></li></ul>
+
+; t
+: 
+: d
+
+<blockquote>e
+
+f
+</blockquote>
+<references />

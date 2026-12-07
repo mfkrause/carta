@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+axb{.c}
+
+a b{.c}
+
+axyzb{.c}
+
+axb{k="v"}
+
+axb{.c}
+
+a{.c}xb{.c} a{.c}x yb{.c} a{.c}xb{.d}
+
+axb{.c .e}
+
+axb{.c} a{.c}xb{.c} a{.c}xb{.c}
+
+a{.c}b{.c} ab{.c .d}

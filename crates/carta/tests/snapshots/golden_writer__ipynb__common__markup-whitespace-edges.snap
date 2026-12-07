@@ -1,0 +1,41 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "******\n",
+    "\n",
+    "a ****** b\n",
+    "\n",
+    "a **b\n",
+    "\n",
+    "x *<span class=\"deleted\"> a </span>* y\n",
+    "\n",
+    "x **a** y\n",
+    "\n",
+    "x <sup>\\ s\\ </sup> y\n",
+    "\n",
+    "a<sub>\\ </sub>b\n",
+    "\n",
+    "b *  *\n",
+    "c\n",
+    "\n",
+    "b <span class=\"mark\">  \n",
+    "</span> c\n",
+    "\n",
+    "b<span class=\"mark\"> </span>c\n",
+    "\n",
+    "b <span role=\"x\"> </span> c"
+   ],
+   "id": "d5fef2ca-f508-4d8f-b37b-ebb7fccd4434"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

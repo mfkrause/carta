@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+::: {#Mark .section}
+# Mark
+:::
+
+::: {#Mark-1 .section}
+# Mark
+
+[Mark](#Mark-1) and [Mark](#Mark-1) reach the second heading.
+:::
+
+::: {#sec .section}
+# 
+:::
+
+::: {#sec-1 .section}
+# 
+:::
+
+::: {#sec-2 .section}
+# !
+
+[](#sec-1) and [](#sec-1) reach an empty heading, [!](#sec-2) the last
+one.
+:::

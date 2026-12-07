@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+* <math display="block">x^2</math>
+* b
+
+lead <math display="block">z</math>
+next

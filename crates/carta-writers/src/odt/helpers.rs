@@ -87,14 +87,37 @@ pub(super) fn collect_caption_runs<'a>(blocks: &'a [Block], runs: &mut Vec<Cow<'
                     let mut inlines = Vec::new();
                     for (term, definitions) in items {
                         inlines.extend(term.iter().cloned());
-                        inlines.push(Inline::Str(": ".into()));
+                        inlines.push(Inline::Str(":".into()));
+                        inlines.push(Inline::Space);
                         for definition in definitions {
                             inlines.extend(caption_inlines(definition));
                         }
                     }
                     runs.push(Cow::Owned(inlines));
                 }
-                _ => {}
+                Block::Figure(_, _, content) => collect_caption_runs(content, runs),
+                Block::Table(table) => {
+                    let rows = table
+                        .head
+                        .rows
+                        .iter()
+                        .chain(
+                            table
+                                .bodies
+                                .iter()
+                                .flat_map(|body| body.head.iter().chain(&body.body)),
+                        )
+                        .chain(&table.foot.rows);
+                    for row in rows {
+                        runs.push(Cow::Owned(
+                            row.cells
+                                .iter()
+                                .flat_map(|cell| caption_inlines(&cell.content))
+                                .collect(),
+                        ));
+                    }
+                }
+                Block::HorizontalRule => runs.push(Cow::Owned(Vec::new())),
             }
         }
     });

@@ -1,0 +1,124 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "x"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Span",
+          "c": [
+            [
+              "",
+              [
+                "comment-start"
+              ],
+              [
+                [
+                  "id",
+                  "1"
+                ],
+                [
+                  "author",
+                  "Alice"
+                ],
+                [
+                  "date",
+                  "2020-01-01T00:00:00Z"
+                ]
+              ]
+            ],
+            [
+              {
+                "t": "Str",
+                "c": "c"
+              },
+              {
+                "t": "Note",
+                "c": [
+                  {
+                    "t": "Para",
+                    "c": [
+                      {
+                        "t": "Str",
+                        "c": "n"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "t": "Str",
+          "c": "t"
+        },
+        {
+          "t": "Span",
+          "c": [
+            [
+              "",
+              [
+                "comment-end"
+              ],
+              [
+                [
+                  "id",
+                  "1"
+                ]
+              ]
+            ],
+            []
+          ]
+        }
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "y"
+        },
+        {
+          "t": "Note",
+          "c": [
+            {
+              "t": "Para",
+              "c": [
+                {
+                  "t": "Image",
+                  "c": [
+                    [
+                      "",
+                      [],
+                      []
+                    ],
+                    [],
+                    [
+                      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAIAAAA7ljmRAAAAEElEQVR4nGP4z8AARww4OQD1MQv1NXv7ggAAAABJRU5ErkJggg==",
+                      ""
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

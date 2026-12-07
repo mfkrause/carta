@@ -1,0 +1,33 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level6">
+
+<dl>
+<dt>term </dt>
+<dd>
+plain
+</dd>
+<dt>broken<br />
+</dt>
+<dd>
+<p>para</p>
+</dd>
+<dt>empty <em></em></dt>
+<dd>
+leading
+</dd>
+<dt> </dt>
+<dd>
+spaced
+</dd>
+<dt>soft </dt>
+<dd>
+two words
+</dd>
+<dd>
+more
+</dd>
+</dl>
+</section>

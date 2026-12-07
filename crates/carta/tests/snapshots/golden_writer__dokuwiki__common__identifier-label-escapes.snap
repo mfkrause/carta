@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+====== Heading link  ======
+
+[[#h|^`|back]]
+
+caption
+|cell|
+
+div
+
+
+<code>
+code
+</code>

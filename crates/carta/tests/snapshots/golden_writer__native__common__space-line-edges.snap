@@ -1,0 +1,39 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Plain [ Str "trailing" , Space ]
+, Plain [ Space , Str "both" , Space , Space ]
+, Plain
+    [ Str " lone "
+    , Space
+    , Str "two  spaces"
+    , Space
+    , Str "x"
+    ]
+, Div
+    ( "" , [] , [] )
+    [ Plain [ Str "div" , Space ]
+    , Plain [ Space , Str "next" ]
+    ]
+, BlockQuote [ Plain [ Str "quote" , SoftBreak ] ]
+, DefinitionList
+    [ ( [ Str "term" ] , [ [ Plain [ Str "def" , Space ] ] ] ) ]
+, BulletList
+    [ [ Plain [ Str "item" , Space ] , Plain [ Str "more" ] ] ]
+, Para
+    [ Str "run"
+    , Space
+    , Space
+    , Str "of"
+    , Space
+    , SoftBreak
+    , Str "spaces"
+    ]
+, Para
+    [ Str
+        "a long word run whose lone spaces are break points so that it fills to the column like spaces"
+    , Space
+    , Str "and  double  spaces  stay  literal"
+    ]
+]

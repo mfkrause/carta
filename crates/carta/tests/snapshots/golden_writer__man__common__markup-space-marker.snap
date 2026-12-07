@@ -1,0 +1,18 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+\f[I] \-\f[R] b
+.PP
+\ 1.
+c
+.PP
+\f[I] 1)\f[R] e
+.PP
+x\f[I] \-\f[R] f
+.PP
+\f[I] \-g\f[R] h
+.PP
+aaaa bbbb 12.
+i

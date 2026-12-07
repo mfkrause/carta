@@ -1,0 +1,16 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 a  b) d\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\i a } p) d\par}
+{\pard \ql \f0 \sa180 \li360 \fi-360 \bullet \tx360\tab a\par}
+{\pard \ql \f0 \sa180 \li360 \fi0  c. x\par}
+{\pard \ql \f0 \sa180 \li360 \fi-360 \bullet \tx360\tab a  iv) x  ab. y\par}
+{\pard \ql \f0 \sa180 \li360 \fi-360 \bullet \tx360\tab q\par}
+{\pard \ql \f0 \sa180 \li1080 \fi0 q  #. z\sa180\par}
+{\pard \ql \f0 \sa0 \li0 \fi0 t\par}
+{\pard \ql \f0 \sa0 \li360 \fi0 a  B. x\sa180\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab x{\sub  b) }\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab n{\super\chftn}{\*\footnote\chftn\~\plain\pard {\pard \ql \f0 \sa180 \li0 \fi0 a  b) d\par}
+}\sa180\par}

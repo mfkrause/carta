@@ -1,0 +1,249 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "inline:"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "RawInline",
+          "c": [
+            "HTML",
+            "<b>HTML</b>"
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "RawInline",
+          "c": [
+            "Html5",
+            "<b>Html5</b>"
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "RawInline",
+          "c": [
+            "revealjs",
+            "<b>revealjs</b>"
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "RawInline",
+          "c": [
+            "S5",
+            "<b>S5</b>"
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "RawInline",
+          "c": [
+            "slidy",
+            "<b>slidy</b>"
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "RawInline",
+          "c": [
+            "dzslides",
+            "<b>dzslides</b>"
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "RawInline",
+          "c": [
+            "epub",
+            "<b>epub</b>"
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "RawInline",
+          "c": [
+            "EPUB3",
+            "<b>EPUB3</b>"
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "RawInline",
+          "c": [
+            "Epub2",
+            "<b>Epub2</b>"
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "RawInline",
+          "c": [
+            "MAN",
+            "\\fBMAN\\fR"
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "RawInline",
+          "c": [
+            "MediaWiki",
+            "'''MediaWiki'''"
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "RawInline",
+          "c": [
+            "Jira",
+            "*Jira*"
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "RawInline",
+          "c": [
+            "Markdown",
+            "**Markdown**"
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "RawInline",
+          "c": [
+            "GFM",
+            "**GFM**"
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "RawInline",
+          "c": [
+            "IPYNB",
+            "IPYNB"
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Str",
+          "c": "end"
+        }
+      ]
+    },
+    {
+      "t": "RawBlock",
+      "c": [
+        "Slideous",
+        "<div>Slideous block</div>"
+      ]
+    },
+    {
+      "t": "RawBlock",
+      "c": [
+        "EPUB",
+        "<div>EPUB block</div>"
+      ]
+    },
+    {
+      "t": "RawBlock",
+      "c": [
+        "Man",
+        ".B Man block"
+      ]
+    },
+    {
+      "t": "RawBlock",
+      "c": [
+        "MediaWiki",
+        "''MediaWiki block''"
+      ]
+    },
+    {
+      "t": "RawBlock",
+      "c": [
+        "Jira",
+        "_Jira block_"
+      ]
+    },
+    {
+      "t": "RawBlock",
+      "c": [
+        "RST",
+        ".. RST block"
+      ]
+    },
+    {
+      "t": "RawBlock",
+      "c": [
+        "COMMONMARK",
+        "_COMMONMARK block_"
+      ]
+    },
+    {
+      "t": "RawBlock",
+      "c": [
+        "HTML",
+        "<div>HTML block</div>"
+      ]
+    },
+    {
+      "t": "RawBlock",
+      "c": [
+        "html5",
+        "<div>html5 block</div>"
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "after"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[*emph*]{k="v"} [**strong**]{.c wrapper="1"} [x^sup^]{wrapper="1"}
+[~sub~]{k="v"} [mark]{.mark k="v"} [![pic](pic.png)]{k="v"}

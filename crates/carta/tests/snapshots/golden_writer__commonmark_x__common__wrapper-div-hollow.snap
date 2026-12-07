@@ -1,0 +1,39 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+::: {wrapper="1"}
+:::
+
+after hollow
+
+::: {#kept wrapper="1"}
+:::
+
+after kept
+
+::: {wrapper="1"}
+```{=latex}
+\relax
+```
+:::
+
+after foreign
+
+::: {wrapper="1" k="v"}
+```{=latex}
+\relax
+```
+:::
+
+after attributed
+
+::: {wrapper="1"}
+`\relax`{=latex}
+:::
+
+after inline
+
+after empty text
+
+after raw

@@ -1,0 +1,76 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}[fragile]
+\begin{itemize}
+\item
+  a
+
+  \begin{quote}
+
+  quoted
+
+  \end{quote}
+
+  b
+\item
+  \protect\phantomsection\label{labeled}
+\protect\phantomsection\label{code}%
+\begin{verbatim}
+first
+  second
+\end{verbatim}
+
+  after
+\item
+  \begin{description}
+  \item[term]
+  \hfill
+  \begin{itemize}[<+->]
+  \tightlist
+  \item
+    inner
+  \end{itemize}
+  \end{description}
+\item
+  \begin{description}
+  \item[roman]
+  \protect\phantomsection\label{wrapped}
+  \hfill
+  \begin{enumerate}
+  [i.]
+  \setcounter{enumi}{2}
+  \tightlist
+  \item
+    third
+  \end{enumerate}
+  \end{description}
+\item
+  \begin{figure}
+  \centering
+\begin{verbatim}
+drawn
+  here
+\end{verbatim}
+  \caption{Shown}\label{pictured}
+  \end{figure}
+\item
+  \protect\phantomsection\label{blank}
+\item
+
+  z
+\end{itemize}
+
+\begin{enumerate}
+\item
+  \begin{quote}
+  \end{quote}
+\item
+  \begin{quote}
+  \end{quote}
+\item
+\item
+  \protect\phantomsection\label{empty}
+\end{enumerate}
+\end{frame}

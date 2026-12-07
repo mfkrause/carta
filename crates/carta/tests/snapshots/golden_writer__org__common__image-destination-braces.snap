@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[[file:a{b.png]] and [[file:c}d\e.png]] after

@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<blockquote>q
+
+<span id="quoted"></span>
+== Quoted ==
+
+i
+</blockquote>

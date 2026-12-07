@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<outline text="Slides" _note="intro&#10;&#10;::::: {#outer .section}&#10;::: section&#10;### Outer&#10;:::&#10;&#10;::: section&#10;### Sibling&#10;&#10;x&#10;:::&#10;:::::">
+  <outline text="Deeper">
+    <outline text="Child" _note="y">
+    </outline>
+  </outline>
+</outline>

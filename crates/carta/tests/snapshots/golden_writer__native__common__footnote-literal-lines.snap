@@ -1,0 +1,61 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Str "Inline"
+    , Note
+        [ Para
+            [ Code ( "" , [] , [] ) "first\nsecond"
+            , Space
+            , Math InlineMath "m\nn"
+            , Space
+            , RawInline (Format "latex") "\\relax\n\\relax"
+            , Space
+            , Code ( "" , [] , [] ) "gap\n\nafter"
+            ]
+        ]
+    ]
+, Para
+    [ Str "Quoted"
+    , Note
+        [ Para [ Str "lead" ]
+        , BlockQuote [ CodeBlock ( "" , [] , [] ) "quoted code" ]
+        ]
+    ]
+, Para
+    [ Str "Divided"
+    , Note
+        [ Div
+            ( "wrap" , [] , [] )
+            [ Para [ Str "para" ]
+            , CodeBlock ( "" , [] , [] ) "closing"
+            ]
+        ]
+    ]
+, Para
+    [ Str "Highlighted"
+    , Note
+        [ BlockQuote
+            [ CodeBlock ( "" , [ "haskell" ] , [] ) "x = 1" ]
+        ]
+    , Note
+        [ Div
+            ( "" , [] , [] )
+            [ CodeBlock ( "" , [ "haskell" ] , [] ) "y = 2" ]
+        ]
+    ]
+, Para
+    [ Str "Listed"
+    , Note
+        [ BulletList
+            [ [ Plain [ Str "item" ]
+              , CodeBlock ( "" , [] , [] ) "listed\ncode"
+              ]
+            , [ Plain [ Str "tail" ]
+              , CodeBlock ( "anchored" , [] , [] ) "last"
+              ]
+            ]
+        ]
+    ]
+]

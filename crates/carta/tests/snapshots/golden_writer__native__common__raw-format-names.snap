@@ -1,0 +1,50 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Str "inline:"
+    , Space
+    , RawInline (Format "HTML") "<b>HTML</b>"
+    , Space
+    , RawInline (Format "Html5") "<b>Html5</b>"
+    , Space
+    , RawInline (Format "revealjs") "<b>revealjs</b>"
+    , Space
+    , RawInline (Format "S5") "<b>S5</b>"
+    , Space
+    , RawInline (Format "slidy") "<b>slidy</b>"
+    , Space
+    , RawInline (Format "dzslides") "<b>dzslides</b>"
+    , Space
+    , RawInline (Format "epub") "<b>epub</b>"
+    , Space
+    , RawInline (Format "EPUB3") "<b>EPUB3</b>"
+    , Space
+    , RawInline (Format "Epub2") "<b>Epub2</b>"
+    , Space
+    , RawInline (Format "MAN") "\\fBMAN\\fR"
+    , Space
+    , RawInline (Format "MediaWiki") "'''MediaWiki'''"
+    , Space
+    , RawInline (Format "Jira") "*Jira*"
+    , Space
+    , RawInline (Format "Markdown") "**Markdown**"
+    , Space
+    , RawInline (Format "GFM") "**GFM**"
+    , Space
+    , RawInline (Format "IPYNB") "IPYNB"
+    , Space
+    , Str "end"
+    ]
+, RawBlock (Format "Slideous") "<div>Slideous block</div>"
+, RawBlock (Format "EPUB") "<div>EPUB block</div>"
+, RawBlock (Format "Man") ".B Man block"
+, RawBlock (Format "MediaWiki") "''MediaWiki block''"
+, RawBlock (Format "Jira") "_Jira block_"
+, RawBlock (Format "RST") ".. RST block"
+, RawBlock (Format "COMMONMARK") "_COMMONMARK block_"
+, RawBlock (Format "HTML") "<div>HTML block</div>"
+, RawBlock (Format "html5") "<div>html5 block</div>"
+, Para [ Str "after" ]
+]

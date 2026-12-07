@@ -1,0 +1,100 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "a"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "RawInline",
+          "c": [
+            "markdown",
+            "<x>"
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Str",
+          "c": "b"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "RawInline",
+          "c": [
+            "gfm",
+            "*y*"
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Str",
+          "c": "c"
+        }
+      ]
+    },
+    {
+      "t": "RawBlock",
+      "c": [
+        "markdown",
+        "<y>\n*z*\n"
+      ]
+    },
+    {
+      "t": "RawBlock",
+      "c": [
+        "commonmark",
+        "<w>\n"
+      ]
+    },
+    {
+      "t": "Plain",
+      "c": [
+        {
+          "t": "Str",
+          "c": "d"
+        }
+      ]
+    },
+    {
+      "t": "RawBlock",
+      "c": [
+        "markdown_strict",
+        "<v>\n"
+      ]
+    },
+    {
+      "t": "RawBlock",
+      "c": [
+        "foo",
+        "<u>\n"
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "e"
+        }
+      ]
+    }
+  ]
+}

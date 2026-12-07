@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<div id="intro" class="section" data-markdown="1">
+
+# Intro
+
+First section.
+
+<div id="details" class="section aside" data-markdown="1" data-k="v">
+
+## Details
+
+Nested section.
+
+</div>
+
+</div>

@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<p>Blank: <img src="blank.png" alt=" " /></p>
+<p>Trailing: <img src="u.png" alt="x " /></p>
+<p>Leading: <img src="v.png" title="Title" alt=" x" /></p>
+<p>Unnamed: <img src="dir/name.png" /></p>
+<p>Long: <img src="long.png"
+alt="an alternative text long enough to pass the line width" /></p>

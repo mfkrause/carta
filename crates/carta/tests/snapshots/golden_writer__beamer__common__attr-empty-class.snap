@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+x
+
+y
+
+\begin{longtable}[]{@{}l@{}}
+\caption{w}\tabularnewline
+\toprule\noalign{}
+\endfirsthead
+\endhead
+x \\
+\bottomrule\noalign{}
+\end{longtable}
+
+\begin{longtable}[]{@{}l@{}}
+\caption{v}\tabularnewline
+\toprule\noalign{}
+\endfirsthead
+\endhead
+z \\
+\bottomrule\noalign{}
+\end{longtable}
+\end{frame}

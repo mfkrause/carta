@@ -1,0 +1,130 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+\trowd \trgaph120
+\cellx8640
+\trkeep\intbl
+{
+{{\pard\intbl \ql \f0 \sa180 \li0 \fi0 a\par}
+\cell}
+}
+\intbl\row}
+{\pard \ql \f0 \sa180 \li0 \fi0 second, which replaces the first\par}
+{
+\trowd \trgaph120
+\cellx8640
+\trkeep\intbl
+{
+{{\pard\intbl \ql \f0 \sa180 \li0 \fi0 b\par}
+\cell}
+}
+\intbl\row}
+{\pard \ql \f0 \sa180 \li0 \fi0 replaces both lines\par}
+{
+\trowd \trgaph120
+\cellx8640
+\trkeep\intbl
+{
+{{\pard\intbl \ql \f0 \sa180 \li0 \fi0 j\par}
+\cell}
+}
+\intbl\row}
+{\pard \ql \f0 \sa180 \li0 \fi0 second \{indented\} continues it - and an indented marker\line even after a blank line\par}
+{
+\trowd \trgaph120
+\cellx8640
+\trkeep\intbl
+{
+{{\pard\intbl \ql \f0 \sa180 \li360 \fi-360 \bullet \tx360\tab k\par}
+\cell}
+}
+\intbl\row}
+{\pard \ql \f0 \sa180 \li360 \fi0 second\par}
+{\pard \ql \f0 \sa180 \li1080 \fi0 a block at the caption\u8217's column ends it\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab tight item\par}
+{
+\trowd \trgaph120
+\cellx8640
+\trkeep\intbl
+{
+{{\pard\intbl \ql \f0 \sa180 \li360 \fi-360 \bullet \tx360\tab l\par}
+\cell}
+}
+\intbl\row}
+{\pard \ql \f0 \sa180 \li360 \fi0 second\par}
+{\pard \ql \f0 \sa180 \li360 \fi0 \outlinelevel0 \b \fs36 a heading too\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab tight item\sa180\par}
+{
+\trowd \trgaph120
+\cellx8640
+\trkeep\intbl
+{
+{{\pard\intbl \ql \f0 \sa180 \li0 \fi0 c\par}
+\cell}
+}
+\intbl\row}
+{\pard \ql \f0 \sa180 \li0 \fi0 kept ^ indented past the mark, stays text\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Text.\par}
+{
+\trowd \trgaph120
+\cellx8640
+\trkeep\intbl
+{
+{{\pard\intbl \ql \f0 \sa180 \li360 \fi-360 \bullet \tx360\tab d\par}
+\cell}
+}
+\intbl\row}
+{\pard \ql \f0 \sa180 \li360 \fi0 replaces it from the left\par}
+{
+\trowd \trgaph120
+\cellx8640
+\trkeep\intbl
+{
+{{\pard\intbl \ql \f0 \sa180 \li360 \fi-360 \bullet \tx360\tab e\par}
+\cell}
+}
+\intbl\row}
+{\pard \ql \f0 \sa180 \li360 \fi0 kept ^ indented past the mark\sa180\par}
+{
+\trowd \trgaph120
+\cellx8640
+\trkeep\intbl
+{
+{{\pard\intbl \ql \f0 \sa180 \li720 \fi0 f\par}
+\cell}
+}
+\intbl\row}
+{\pard \ql \f0 \sa180 \li720 \fi0 replaces the quote\par}
+{
+\trowd \trgaph120
+\cellx8640
+\trkeep\intbl
+{
+{{\pard\intbl \ql \f0 \sa180 \li0 \fi0 g\par}
+\cell}
+}
+\intbl\row}
+{\pard \ql \f0 \sa180 \li0 \fi0 item\line ^ a new paragraph in the caption\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 code\par}
+{
+\trowd \trgaph120
+\cellx8640
+\trkeep\intbl
+{
+{{\pard\intbl \ql \f0 \sa180 \li720 \fi0 h\par}
+\cell}
+}
+\intbl\row}
+{\pard \ql \f0 \sa180 \li720 \fi0 first ^ lazy text of the quote\par}
+{
+\trowd \trgaph120
+\cellx8640
+\trkeep\intbl
+{
+{{\pard\intbl \ql \f0 \sa180 \li0 \fi0 i\par}
+\cell}
+}
+\intbl\row}
+{\pard \ql \f0 \sa180 \li0 \fi0 last\par}

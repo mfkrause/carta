@@ -1,0 +1,47 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+\begin{enumerate}
+[a.]
+\setcounter{enumi}{24}
+\tightlist
+\item
+  y
+\item
+  z
+\item
+  past
+\item
+  b
+\end{enumerate}
+
+\begin{enumerate}
+[A)]
+\setcounter{enumi}{51}
+\tightlist
+\item
+  Z
+\item
+  A
+\end{enumerate}
+
+\begin{enumerate}
+[(a)]
+\setcounter{enumi}{-1}
+\tightlist
+\item
+  zero
+\item
+  next
+\end{enumerate}
+
+\begin{enumerate}
+[A.]
+\setcounter{enumi}{-3}
+\tightlist
+\item
+  negative
+\end{enumerate}
+\end{frame}

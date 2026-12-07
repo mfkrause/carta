@@ -1,0 +1,75 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a
+
+#+begin_example
+x
+
+
+
+#+end_example
+
+b[fn:1]
+
+- c
+  #+begin_example
+  y
+
+
+  #+end_example
+
+- c
+
+#+begin_quote
+#+begin_example
+q
+
+
+
+#+end_example
+#+end_quote
+
+- t :: d
+
+  #+begin_example
+  d
+
+
+
+  #+end_example
+
+  e
+
+f
+
+#+begin_example
+v
+
+
+
+#+end_example
+
+#+begin_html
+  <p>
+
+  raw
+
+#+end_html
+
+g
+
+#+begin_example
+z
+
+
+
+#+end_example
+
+[fn:1] #+begin_example
+       n
+
+
+
+       #+end_example

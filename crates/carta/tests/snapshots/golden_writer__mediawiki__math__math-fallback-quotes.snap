@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Inline <math display="inline">a"b'c<&></math> and <math display="inline">x^"</math>
+
+<math display="block">\frac{"}{'}</math>

@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<outline text="Heading &lt;a href=&quot;https://example.com&quot; id=&quot;l|^`&quot;&gt;link&lt;/a&gt; &lt;img&#10;src=&quot;pic.png&quot; /&gt;" _note="[back](#h|^`)&#10;&#10;  ------&#10;  cell&#10;  ------&#10;&#10;  : caption {#t|^`}&#10;&#10;::: {#d|^`}&#10;div&#10;:::&#10;&#10;``` {#c|^`}&#10;code&#10;```">
+</outline>

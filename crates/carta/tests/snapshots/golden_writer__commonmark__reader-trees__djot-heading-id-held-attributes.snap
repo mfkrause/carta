@@ -1,0 +1,41 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+- 
+
+- <div id="i" class="section">
+
+  # h
+
+  </div>
+
+<div id="h" class="section">
+
+# h
+
+- 
+
+<!-- -->
+
+- \[X\]
+  <div id="j" class="section">
+
+  # g
+
+  </div>
+
+[g](#j)
+
+  
+
+  
+<div id="k" class="section">
+
+# d e
+
+</div>
+
+[d e](#k)
+
+</div>

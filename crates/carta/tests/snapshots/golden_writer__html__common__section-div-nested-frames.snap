@@ -1,0 +1,30 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section id="intro">
+<h1>Intro</h1>
+<p>first</p>
+<blockquote>
+<h1 id="quoted">Quoted</h1>
+<p>inside</p>
+</blockquote>
+<div class="box">
+<p>boxed</p>
+<h1 id="boxed">Boxed</h1>
+<p>held</p>
+</div>
+<div class="columns">
+<div class="column">
+<h1 id="left">Left</h1>
+<p>west</p>
+</div><div class="column">
+<p>east</p>
+</div>
+</div>
+</section>
+<div class="group">
+<h1 id="grouped">Grouped</h1>
+<p>member</p>
+</div>
+<p>loose</p>

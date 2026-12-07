@@ -1,0 +1,15 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  <link xlink:href="u" role="">a</link>
+  <link xlink:href="v" role=" c ">b</link> <inlinemediaobject>
+    <imageobject>
+      <imagedata fileref="p.png" role="" />
+    </imageobject>
+    <textobject>
+      <phrase>i</phrase>
+    </textobject>
+  </inlinemediaobject>
+</para>

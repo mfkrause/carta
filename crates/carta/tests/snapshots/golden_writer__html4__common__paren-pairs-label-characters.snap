@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<h1 id="a½">Half</h1>
+<h1 id="b·‿">Dot</h1>
+<p>x (a (b<br />
+(c <em> (d</em>( ; <a href="#a%C2%BD">half</a> <a
+href="#b%C2%B7%E2%80%BF">dot</a></p>

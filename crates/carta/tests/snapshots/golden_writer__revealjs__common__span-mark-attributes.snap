@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level6">
+
+<p><mark>bare</mark> <mark>classed</mark> <mark data-k="">keyed</mark>
+<mark><code>code</code></mark> <del><code>struck</code></del></p>
+</section>

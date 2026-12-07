@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+22. [@22] The quick brown fox jumps over the lazy dog and keeps running
+    far away
+23. next
+
+3) [@3]
+
+4) 
+
+5) 
+
+   #+begin_example
+   x
+   #+end_example
+
+- 
+
+  after blank
+
+- 
+
+- term ::
+  5. [@5] first
+  6. second

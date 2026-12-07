@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a#footnote[]b#footnote[
+
+#horizontalrule].
+
+#emph[emph#footnote[e]], #link("http://e.com")[link#footnote[l]].
+
+- i#footnote[j]
+
+#footnote[q]

@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+x\hl{s }y
+
+x\hl{ s}y and x\hl{ s }y
+\end{frame}

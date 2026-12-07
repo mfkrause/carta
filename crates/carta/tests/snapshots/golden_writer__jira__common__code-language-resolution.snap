@@ -1,0 +1,59 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{code:h}
+x = 1 # c
+{code}
+{code:H}
+x = 1 # c
+{code}
+{code:m}
+x = 1 # c
+{code}
+{code:cl}
+x = 1 # c
+{code}
+{code:s}
+x = 1 # c
+{code}
+{code:asm}
+x = 1 # c
+{code}
+{code:txt}
+x = 1 # c
+{code}
+{code:Js}
+x = 1 # c
+{code}
+{code:Py}
+x = 1 # c
+{code}
+{code:YACC}
+x = 1 # c
+{code}
+{code:y}
+x = 1 # c
+{code}
+{code:CSharp}
+x = 1 # c
+{code}
+{code:csharp}
+x = 1 # c
+{code}
+{code:x.py}
+x = 1 # c
+{code}
+{code:zshrc}
+x = 1 # c
+{code}
+{code:ui.rc}
+x = 1 # c
+{code}
+{code:control}
+x = 1 # c
+{code}
+{code:htm}
+x = 1 # c
+{code}
+{{x = 1}} {{x = 1}} {{x = 1}} {{x = 1}} {{x = 1}}

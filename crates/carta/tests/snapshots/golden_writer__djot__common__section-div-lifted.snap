@@ -1,0 +1,36 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{#top}
+## Top
+
+{#slide}
+### Slide
+
+lead
+
+{#mid .section}
+::::
+#### Mid
+
+body
+
+{.box}
+:::
+{#lifted}
+#### Lifted
+
+:::
+
+tail
+
+::::
+
+> {#quoted}
+> ##### Quoted
+>
+> {#deep}
+> ###### Deep
+>
+> inside

@@ -1,0 +1,58 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+--------------
+
+.. container:: section
+   :name: intro
+
+   .. rubric:: Intro
+
+   first
+
+.. container:: section
+   :name: outer
+
+   .. rubric:: Outer
+
+   .. container:: box
+
+      .. container:: section
+         :name: inner
+
+         .. rubric:: Inner
+
+         boxed
+
+.. note::
+   :name: group
+
+   .. rubric:: One
+
+   x
+
+   --------------
+
+   y
+
+   .. rubric:: Two
+      :name: two
+
+   z
+
+.. container:: section
+   :name: part
+
+   .. rubric:: Part
+
+   --------------
+
+   lead
+
+   .. container:: section
+      :name: sub
+
+      .. rubric:: Sub
+
+      body

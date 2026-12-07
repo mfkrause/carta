@@ -1,0 +1,33 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+> 
+>
+> a
+
+<div data-markdown="1">
+
+b
+
+</div>
+
+x[^1]
+
+- 
+
+  c
+
+t
+
+: 
+
+: d
+
+> e
+>
+> f
+
+[^1]: 
+
+    n

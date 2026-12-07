@@ -1,0 +1,33 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Header
+    1
+    ( "" , [] , [] )
+    [ Str "p"
+    , Span ( "" , [ "c" ] , [] ) [ SoftBreak ]
+    , SoftBreak
+    , Str "["
+    ]
+, DefinitionList
+    [ ( [ Str "\8220:"
+        , Space
+        , Quoted DoubleQuote [ Str "x:y" ]
+        , Space
+        , Code ( "" , [] , [] ) "a:b"
+        ]
+      , [ [ Plain [ Str "d" ] ] ]
+      )
+    ]
+, Para
+    [ Link
+        ( "" , [] , [] )
+        [ Space , Str "a" , Space , Space , Str "b" , Space ]
+        ( "https://example.org" , "" )
+    , Space
+    , Code ( "" , [ "lang" ] , [] ) "code"
+    , Space
+    , Code ( "" , [ "a" , "b" ] , [] ) "x\"y"
+    ]
+]

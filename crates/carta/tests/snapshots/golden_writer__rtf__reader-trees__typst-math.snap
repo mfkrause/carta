@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 Inline math {\i x}{\super 2}\u8197 ?+\u8197 ?{\i y}{\super 2}\u8196 ?=\u8196 ?{\i z}{\super 2} inside a sentence.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 $$\\sum_\{i = 1\}^\{n\}i = \\frac\{n(n + 1)\}\{2\}$$\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Fractions and roots: $\\frac\{a\}\{b\}$, $\\sqrt\{x\}$, $\\sqrt[3]\{x\}$.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Matrices:\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 $$\\begin\{pmatrix\}
+1 & 2 \\\\
+3 & 4
+\\end\{pmatrix\}$$\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Cases:\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 $$\\begin\{cases\}
+x\\text\{ if \}y \\\\
+z\\text\{ otherwise\}
+\\end\{cases\}$$\par}

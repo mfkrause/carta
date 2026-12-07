@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level6">
+
+<p>x<mark>s </mark>y</p>
+<p>x<mark> s</mark>y and x<mark> s </mark>y</p>
+</section>

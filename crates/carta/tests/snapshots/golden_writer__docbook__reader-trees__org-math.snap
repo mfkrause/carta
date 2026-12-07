@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  Inline math
+  <emphasis>a</emphasis><superscript>2</superscript> + <emphasis>b</emphasis><superscript>2</superscript> = <emphasis>c</emphasis><superscript>2</superscript>
+  appears mid-sentence.
+</para>
+<para>
+  Dollar-delimited math
+  <emphasis>E</emphasis> = <emphasis>m</emphasis><emphasis>c</emphasis><superscript>2</superscript>
+  also renders inline.
+</para>
+<para>
+  Display math is set apart:
+</para>
+<para>
+  $$
+  \int_0^1 x^2 \, dx = \frac{1}{3}
+  $$
+</para>

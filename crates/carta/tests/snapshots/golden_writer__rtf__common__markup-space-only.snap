@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 x {\i  } z\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 x{\b  }z\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 x {\strike  a } z\par}

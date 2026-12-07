@@ -1,0 +1,30 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+* {blank}
+** nested
++
+after
+
+separator
+
+* x
+* {blank}
+[arabic]
+. a
++
+b
+* y
+
+separator
+
+* x
+* {blank}
+** only
+
+separator
+
+* {blank}
+** a
+** b

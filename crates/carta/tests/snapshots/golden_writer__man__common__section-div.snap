@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.SH Intro
+First section.
+.SS Details
+Nested section.

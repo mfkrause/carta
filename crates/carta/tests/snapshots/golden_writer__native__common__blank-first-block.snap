@@ -1,0 +1,35 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ BulletList
+    [ [ Plain [ Space ] , Plain [ Str "k" ] ]
+    , [ Plain [ Space ] , BlockQuote [ Para [ Str "q" ] ] ]
+    , [ Plain [ Span ( "" , [] , [] ) [ Space ] ]
+      , CodeBlock ( "" , [] , [] ) "c"
+      ]
+    ]
+, OrderedList
+    ( 1 , Decimal , Period )
+    [ [ Plain [ SoftBreak ] , Para [ Str "m" ] ]
+    , [ Plain [ Str "n" ] ]
+    ]
+, Para
+    [ Str "a"
+    , Note [ Plain [ Space ] , Plain [ Str "b" ] ]
+    , Space
+    , Str "c"
+    , Note [ Plain [] , BlockQuote [ Para [ Str "d" ] ] ]
+    ]
+, BlockQuote [ Plain [ Space ] , Para [ Str "e" ] ]
+, DefinitionList
+    [ ( [ Str "t" ]
+      , [ [ Plain [ Space ] ] , [ Plain [ Str "u" ] ] ]
+      )
+    ]
+, Plain [ Str "f" ]
+, Div ( "" , [] , [] ) []
+, Plain [ Str "g" ]
+, RawBlock (Format "latex") "\\relax"
+, Plain [ Str "h" ]
+]

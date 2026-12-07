@@ -1,0 +1,39 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Str "x"
+    , Span ( "" , [ "mark" ] , [] ) [ Str "a" ]
+    , Str "y"
+    ]
+, Para
+    [ Str "x"
+    , Space
+    , Span ( "" , [ "mark" ] , [] ) [ Space , Str "y" , Space ]
+    , Space
+    , Str "z"
+    ]
+, Para
+    [ Str "x"
+    , Span ( "" , [ "mark" ] , [] ) [ Space , Str "y" , Space ]
+    , Str "z"
+    ]
+, Para
+    [ Str "b" , Span ( "" , [ "mark" ] , [] ) [ Str "+" ] ]
+, Para
+    [ Span ( "" , [ "mark" ] , [] ) [ Str "x" ] , Str "b" ]
+, Para
+    [ Span ( "" , [ "mark" ] , [] ) [ Str "d" ] , Str "=" ]
+, Para
+    [ Str "1"
+    , Span ( "" , [ "mark" ] , [] ) [ Str "\128512" ]
+    ]
+, Para
+    [ Str "x"
+    , Space
+    , Str "("
+    , Span ( "" , [ "mark" ] , [] ) [ Str "a" ]
+    , Str ")"
+    ]
+]

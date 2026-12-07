@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}[fragile]
+\emph{a}{ } b
+
+\emph{a}{-b} {x-}\emph{y}
+
+\texttt{a}{ }\texttt{b}
+
+{\emph{a}c}b {\emph{d}}-
+
+\emph{a}\footnote<\value{beamerpauses}->[frame]{n} \textbf{s}
+
+-\emph{a} \emph{b}-
+
+\hl{a}'s ``\hl{b}'' \hl{c}---\hl{d}\ldots{} \hl{e}\hl{f}
+
+\hl{a \textbf{b}}'s \hl{\emph{c} d}'s x\hl{}y
+
+a--\texttt{x}--b \emph{y}---\(z\)
+\end{frame}

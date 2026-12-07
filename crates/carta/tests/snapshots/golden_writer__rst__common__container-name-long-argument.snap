@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.. container:: summary introduction background motivation scope outline goals
+   :name: overview
+
+   text
+
+.. container:: class-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+   :name: long
+
+   body

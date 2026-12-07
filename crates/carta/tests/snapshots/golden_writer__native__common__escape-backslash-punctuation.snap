@@ -1,0 +1,26 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Str "\\*"
+    , Space
+    , Str "a\\#b"
+    , Space
+    , Str "a\\!b"
+    , Space
+    , Str "a\\.b"
+    , Space
+    , Str "\\\8217"
+    , Space
+    , Str "a\\\\b"
+    , Space
+    , Str "x\\`a`"
+    , Space
+    , Str "a\\_b"
+    , Space
+    , Str "\\a"
+    , Space
+    , Str "end\\"
+    ]
+]

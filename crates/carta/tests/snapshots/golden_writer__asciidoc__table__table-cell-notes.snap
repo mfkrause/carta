@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+beforefootnote:[A]
+
+[cols=",",]
+|===
+|xfootnote:[B] |y
+|zfootnote:[C] |w
+|===
+
+[cols="",options="header",]
+|===
+|hfootnote:[D]
+|bfootnote:[E]
+|===
+
+afterfootnote:[F]

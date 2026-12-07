@@ -372,7 +372,7 @@ fn text_symbol(name: &str) -> Option<char> {
 /// and the index just past it, or `None` if the following token is not a lone character.
 fn accent_base(tokens: &[Token], from: usize) -> Option<(char, usize)> {
     let mut i = from;
-    if matches!(tokens.get(i), Some(Token::Space)) {
+    if matches!(tokens.get(i), Some(Token::Space(_))) {
         i += 1;
     }
     match tokens.get(i)? {
@@ -398,7 +398,7 @@ fn accent_base(tokens: &[Token], from: usize) -> Option<(char, usize)> {
 /// composed accented form, so the accent is dropped and the control word's source is kept verbatim.
 fn accent_dotless_base(tokens: &[Token], from: usize) -> Option<(&'static str, usize)> {
     let mut i = from;
-    if matches!(tokens.get(i), Some(Token::Space)) {
+    if matches!(tokens.get(i), Some(Token::Space(_))) {
         i += 1;
     }
     match tokens.get(i)? {
@@ -428,7 +428,7 @@ pub(super) fn parse_verbatim_group(
     let mut pieces: Vec<TextPiece> = Vec::new();
     let mut run = String::new();
     while let Some(tok) = tokens.get(probe) {
-        let following_space = matches!(tokens.get(probe + 1), Some(Token::Space));
+        let following_space = matches!(tokens.get(probe + 1), Some(Token::Space(_)));
         match tok {
             Token::GroupClose => {
                 *pos = probe + 1;
@@ -470,9 +470,9 @@ pub(super) fn parse_verbatim_group(
             Token::Char(c) => run.push(*c),
             Token::Number(digits) => run.push_str(digits),
             // Math-mode inter-token space is not significant; a text wrapper keeps it literal.
-            Token::Space => {
+            Token::Space(source) => {
                 if !math {
-                    run.push(' ');
+                    push_text_space(&mut run, source);
                 }
             }
             Token::Sub => run.push('_'),
@@ -534,6 +534,25 @@ pub(super) fn parse_verbatim_group(
         probe += 1;
     }
     None
+}
+
+/// Append a source whitespace run as text: a space or tab opens a gap that also absorbs the spaces,
+/// tabs and line feeds after it and prints as one space. Any other whitespace character is kept.
+fn push_text_space(run: &mut String, source: &str) {
+    let mut gap = false;
+    for ch in source.chars() {
+        match ch {
+            ' ' | '\t' | '\n' if gap => {}
+            ' ' | '\t' => {
+                run.push(' ');
+                gap = true;
+            }
+            _ => {
+                run.push(ch);
+                gap = false;
+            }
+        }
+    }
 }
 
 /// The context a control word inside a verbatim group is resolved in.

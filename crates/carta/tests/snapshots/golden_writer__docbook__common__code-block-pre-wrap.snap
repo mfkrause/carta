@@ -1,0 +1,32 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<programlisting language="c">
+int x;
+</programlisting>
+<programlisting language="yacc/bison">
+%%
+</programlisting>
+<programlisting language="c++">
+int y;
+</programlisting>
+<itemizedlist>
+  <listitem>
+    <para>
+      a
+    </para>
+    <programlisting language="c">
+int z;
+z = 1;
+</programlisting>
+  </listitem>
+  <listitem>
+    <para>
+      b
+    </para>
+    <programlisting>
+plain
+</programlisting>
+  </listitem>
+</itemizedlist>

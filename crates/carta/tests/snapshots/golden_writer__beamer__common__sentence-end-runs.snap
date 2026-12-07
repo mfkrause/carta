@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}[fragile]
+One a.\emph{ b} c?\textbf{ d} e!\emph{ }f.
+
+\emph{Two.} a \textbf{b?} \texttt{c.} d
+
+\emph{Three \textbf{e.} f.} g
+
+Four {a.} b{ c.} \emph{{d.} e}
+
+(a.) b {[}c?{]} d!) e.)) f.){]} g." h
+
+A. B? Σ. ǅ. Ⅰ. Ⓐ. é. A.) C. z
+\end{frame}

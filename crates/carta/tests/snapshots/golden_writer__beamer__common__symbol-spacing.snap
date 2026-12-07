@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+\textless~a b\textgreater~c \ldots~d e\,f
+\end{frame}

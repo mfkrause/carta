@@ -1,0 +1,39 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  <link xlink:href="u|v w">pipe</link>
+  <link xlink:href="a[b]^{c}`d">brackets</link>
+  <link xlink:href="café.html">accent</link>
+  <link xlink:href="a%20b\c#d">kept</link>
+  <link linkend="x yé">fragment</link> <inlinemediaobject>
+    <imageobject>
+      <imagedata fileref="a b|c.png" />
+    </imageobject>
+    <textobject>
+      <phrase>photo</phrase>
+    </textobject>
+  </inlinemediaobject>
+</para>
+<para>
+  <inlinemediaobject>
+    <imageobject>
+      <objectinfo>
+        <title>title</title>
+      </objectinfo>
+      <imagedata fileref="v|w.mp4" />
+    </imageobject>
+    <textobject>
+      <phrase>clip</phrase>
+    </textobject>
+  </inlinemediaobject> <inlinemediaobject>
+    <imageobject>
+      <imagedata fileref="s.ogg" />
+    </imageobject>
+  </inlinemediaobject> <inlinemediaobject>
+    <imageobject>
+      <imagedata fileref="f.webm" />
+    </imageobject>
+  </inlinemediaobject>
+</para>

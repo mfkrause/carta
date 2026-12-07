@@ -1,0 +1,33 @@
+# Intro
+
+{#Intro}
+[site]: https://example.org
+
+{#Notes}
+{.extra}
+
+# Notes
+
+{#Stacked}
+{#chosen}
+A paragraph that links to [the site][site].
+
+# Stacked
+
+- First item.
+
+  {#Dropped}
+-
+
+# Dropped
+
+{#Shared}
+- bullet
++ # Shared
+
+{#Noted}
+[^note]: The note.
+
+# Noted
+
+Text with a note.[^note]

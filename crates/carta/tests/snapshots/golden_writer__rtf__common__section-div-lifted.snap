@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel1 \b \fs32 Top\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel2 \b \fs28 Slide\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 lead\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel3 \b \fs24 Mid\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 body\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel3 \b \fs24 Lifted\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 tail\par}
+{\pard \ql \f0 \sa180 \li720 \fi0 \outlinelevel4 \b \fs20 Quoted\par}
+{\pard \ql \f0 \sa180 \li720 \fi0 \outlinelevel5 \b \fs16 Deep\par}
+{\pard \ql \f0 \sa180 \li720 \fi0 inside\par}

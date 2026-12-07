@@ -1,0 +1,26 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "# no break\n",
+    "\n",
+    "See [no break](#nobreak), ![no break](#nobreak) and\n",
+    "[**no break**](#nobreak).\n",
+    "\n",
+    "# x no break\n",
+    "\n",
+    "Also [x no break](#x-nobreak), but not [no break]()."
+   ],
+   "id": "bb367fa0-8488-4f2b-bce4-6b7536f818c0"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

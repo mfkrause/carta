@@ -41,7 +41,7 @@ mod escaping_tests {
 
 #[cfg(test)]
 mod restore_tests {
-    use super::super::{BREAK, ESCAPE, FLUSH, SOFT, restore};
+    use super::super::{BREAK, ESCAPE, OPAQUE, OPAQUE_END, SOFT, restore};
 
     #[test]
     fn text_without_a_sentinel_passes_through() {
@@ -56,7 +56,9 @@ mod restore_tests {
         input.push(ESCAPE);
         input.push('2'); // SOFT_TAG
         input.push(ESCAPE);
-        input.push('3'); // FLUSH_TAG
+        input.push('3'); // OPAQUE_TAG
+        input.push(ESCAPE);
+        input.push('4'); // OPAQUE_END_TAG
         input.push(ESCAPE);
         input.push(ESCAPE);
         input.push('b');
@@ -64,7 +66,8 @@ mod restore_tests {
         let mut expected = String::from("a");
         expected.push(BREAK);
         expected.push(SOFT);
-        expected.push(FLUSH);
+        expected.push(OPAQUE);
+        expected.push(OPAQUE_END);
         expected.push(ESCAPE);
         expected.push('b');
 
@@ -74,28 +77,101 @@ mod restore_tests {
 
 #[cfg(test)]
 mod width_tests {
-    use super::super::{BREAK, reflow};
+    use super::super::{BREAK, Layout, Placement, SOFT, escape_words_into, reflow};
     use carta_core::WrapMode;
+
+    fn layout(input: &str, wrap: WrapMode, width: usize, placement: Placement) -> String {
+        reflow(
+            input,
+            Layout {
+                wrap,
+                width,
+                placement,
+            },
+        )
+    }
+
+    fn auto(input: &str, width: usize) -> String {
+        layout(input, WrapMode::Auto, width, Placement::Body)
+    }
+
+    #[test]
+    fn breakable_spaces_collapse_and_vanish_at_line_edges() {
+        let input = format!("{BREAK}a{BREAK}{SOFT}b{BREAK}\n{BREAK}c{BREAK}");
+        assert_eq!(auto(&input, 72), "a b\nc");
+        let inline = layout(&input, WrapMode::None, 72, Placement::Inline);
+        assert_eq!(inline, " a b\nc ");
+    }
+
+    #[test]
+    fn body_break_points_outside_auto_wrapping_are_all_kept() {
+        let input = format!("{BREAK}a{BREAK}{SOFT}b{BREAK}");
+        assert_eq!(layout(&input, WrapMode::None, 1, Placement::Body), " a  b ");
+        assert_eq!(
+            layout(&input, WrapMode::Preserve, 1, Placement::Body),
+            " a \nb "
+        );
+        let blocks = layout(&input, WrapMode::Preserve, 1, Placement::Blocks);
+        assert_eq!(blocks, "a\nb");
+    }
+
+    #[test]
+    fn only_a_lone_space_of_a_word_run_is_breakable() {
+        let mut out = String::new();
+        escape_words_into(&mut out, " a  b c ");
+        assert_eq!(out, format!("{BREAK}a  b{BREAK}c{BREAK}"));
+    }
 
     #[test]
     fn a_joined_cluster_fills_the_two_columns_of_one_glyph() {
         let family = "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}";
         let input = format!("{family}{BREAK}{family}{BREAK}{family}");
-        assert_eq!(
-            reflow(&input, WrapMode::Auto, 8),
-            format!("{family} {family} {family}")
-        );
-        assert_eq!(
-            reflow(&input, WrapMode::Auto, 7),
-            format!("{family} {family}\n{family}")
-        );
+        assert_eq!(auto(&input, 8), format!("{family} {family} {family}"));
+        assert_eq!(auto(&input, 7), format!("{family} {family}\n{family}"));
     }
 
     #[test]
     fn a_wide_character_fills_two_columns() {
         let input = format!("\u{4E00}\u{4E00}{BREAK}ab");
-        assert_eq!(reflow(&input, WrapMode::Auto, 7), "\u{4E00}\u{4E00} ab");
-        assert_eq!(reflow(&input, WrapMode::Auto, 6), "\u{4E00}\u{4E00}\nab");
+        assert_eq!(auto(&input, 7), "\u{4E00}\u{4E00} ab");
+        assert_eq!(auto(&input, 6), "\u{4E00}\u{4E00}\nab");
+    }
+
+    #[test]
+    fn an_opaque_region_weighs_nothing_but_the_text_after_it_counts() {
+        use super::super::{OPAQUE, OPAQUE_END};
+        let input = format!("<pre{BREAK}a>{OPAQUE}<code>long\nbody</code>{OPAQUE_END}</pre>");
+        // the break weighs `a></pre>` (8 columns) after `<pre` and the space
+        assert_eq!(auto(&input, 13), "<pre a><code>long\nbody</code></pre>");
+        assert_eq!(auto(&input, 12), "<pre\na><code>long\nbody</code></pre>");
+    }
+}
+
+#[cfg(test)]
+mod url_tests {
+    use super::super::{Flavor, escape_url_into};
+
+    fn escaped(url: &str, flavor: Flavor) -> String {
+        let mut out = String::new();
+        escape_url_into(&mut out, url, flavor);
+        out
+    }
+
+    #[test]
+    fn html4_percent_encodes_whitespace_non_ascii_and_unsafe_punctuation() {
+        assert_eq!(
+            escaped("a b\t\"<>[]^`{|}\u{e9}", Flavor::Html4),
+            "a%20b%09%22%3C%3E%5B%5D%5E%60%7B%7C%7D%C3%A9"
+        );
+        assert_eq!(
+            escaped("a%20b\\c#d?e=1&f", Flavor::Epub2),
+            "a%20b\\c#d?e=1&amp;f"
+        );
+    }
+
+    #[test]
+    fn html5_only_escapes_the_attribute() {
+        assert_eq!(escaped("u|v \u{e9}\"", Flavor::Html5), "u|v \u{e9}&quot;");
     }
 }
 
@@ -146,18 +222,132 @@ mod image_tests {
 }
 
 #[cfg(test)]
+mod hollow_block_tests {
+    use super::super::HtmlWriter;
+    use carta_ast::{
+        Attr, Block, Document, Inline, ListAttributes, ListNumberDelim, ListNumberStyle,
+    };
+    use carta_core::{Writer, WriterOptions};
+
+    fn render(blocks: Vec<Block>) -> String {
+        let document = Document {
+            blocks,
+            ..Document::default()
+        };
+        HtmlWriter
+            .write(&document, &WriterOptions::default())
+            .expect("render html")
+    }
+
+    fn wrapper(id: &str, block: Block) -> Block {
+        let attr = Attr {
+            id: id.into(),
+            attributes: vec![("wrapper".into(), "1".into())],
+            ..Attr::default()
+        };
+        Block::Div(Box::new(attr), vec![block])
+    }
+
+    fn para(text: &str) -> Block {
+        Block::Para(vec![Inline::Str(text.into())])
+    }
+
+    #[test]
+    fn a_wrapper_keeps_the_line_of_its_empty_block_only_when_it_has_attributes() {
+        let item = vec![wrapper("", Block::Para(Vec::new())), para("x")];
+        assert_eq!(
+            render(vec![Block::BulletList(vec![item])]),
+            "<ul>\n<li><p>x</p></li>\n</ul>"
+        );
+        let blocks = vec![para("a"), wrapper("w", Block::Para(Vec::new())), para("x")];
+        assert_eq!(render(blocks), "<p>a</p>\n\n<p>x</p>");
+    }
+
+    #[test]
+    fn a_plain_block_whose_inlines_print_nothing_keeps_its_line() {
+        let blocks = vec![
+            para("a"),
+            Block::Plain(vec![Inline::Str("".into())]),
+            para("x"),
+        ];
+        assert_eq!(render(blocks), "<p>a</p>\n\n<p>x</p>");
+        let blocks = vec![para("a"), Block::Plain(Vec::new()), para("x")];
+        assert_eq!(render(blocks), "<p>a</p>\n<p>x</p>");
+    }
+
+    #[test]
+    fn a_list_without_items_closes_on_the_next_line() {
+        assert_eq!(
+            render(vec![Block::BulletList(Vec::new())]),
+            "<ul class=\"task-list\">\n</ul>"
+        );
+        let numbering = ListAttributes {
+            start: 1,
+            style: ListNumberStyle::Decimal,
+            delim: ListNumberDelim::Period,
+        };
+        assert_eq!(
+            render(vec![Block::OrderedList(numbering, Vec::new())]),
+            "<ol type=\"1\">\n</ol>"
+        );
+    }
+}
+
+#[cfg(test)]
 mod raw_markup_tests {
     use super::super::Flavor;
     use super::super::helpers::raw_passthrough;
 
     #[test]
-    fn an_epub_page_escapes_raw_text_and_keeps_tags_and_references() {
+    fn an_epub_page_reserializes_raw_markup() {
         let raw = "a < b && <b class=\"x > y\">c</b> &amp; &#38; &x <!-- < --> <>";
         assert_eq!(
             raw_passthrough("html", raw, Flavor::Epub3),
-            "a &lt; b &amp;&amp; <b class=\"x > y\">c</b> &amp; &#38; &amp;x <!-- < --> &lt;&gt;"
+            "a &lt; b &amp;&amp; <b class=\"x &gt; y\">c</b> &amp; &amp; &amp;x <!-- < --> &lt;&gt;"
         );
         assert_eq!(raw_passthrough("html", raw, Flavor::Html5), raw);
+    }
+
+    #[test]
+    fn raw_format_names_match_in_any_case_by_dialect() {
+        let passes =
+            |format: &str, flavor: Flavor| !raw_passthrough(format, "x", flavor).is_empty();
+        assert!(passes("HTML", Flavor::Html4));
+        assert!(passes("Slidy", Flavor::Html5));
+        assert!(passes("Html5", Flavor::Epub3));
+        assert!(!passes("html5", Flavor::Html4));
+        assert!(!passes("html5", Flavor::Epub2));
+        assert!(passes("EPUB", Flavor::Epub2));
+        assert!(passes("epub2", Flavor::Epub2));
+        assert!(!passes("epub2", Flavor::Epub3));
+        assert!(!passes("epub", Flavor::Html5));
+    }
+}
+
+#[cfg(test)]
+mod metadata_tests {
+    use carta_ast::{Block, Inline};
+    use carta_core::{WrapMode, Writer, WriterOptions};
+
+    use crate::html::HtmlWriter;
+
+    #[test]
+    fn metadata_spaces_collapse_but_inline_edges_stay() {
+        let word = |text: &str| Inline::Str(text.into());
+        let inlines = [
+            word("t "),
+            Inline::Space,
+            word("u"),
+            Inline::Space,
+            Inline::Space,
+        ];
+        let mut options = WriterOptions::default();
+        options.wrap = WrapMode::None;
+        let title = HtmlWriter.render_meta_inlines(&inlines, &options);
+        assert_eq!(title.ok().as_deref(), Some("t u "));
+        let blocks = [Block::Plain(inlines.to_vec())];
+        let abstract_ = HtmlWriter.render_meta_blocks(&blocks, &options);
+        assert_eq!(abstract_.ok().as_deref(), Some("t u"));
     }
 }
 
@@ -278,6 +468,10 @@ fn legacy_table_footers_preserve_body_first_note_numbers() {
         ..Row::default()
     };
     let mut table = Table::default();
+    table.col_specs.push(carta_ast::ColSpec {
+        align: carta_ast::Alignment::AlignDefault,
+        width: carta_ast::ColWidth::ColWidthDefault,
+    });
     table.bodies.push(TableBody {
         body: vec![row("body")],
         ..TableBody::default()
@@ -294,4 +488,136 @@ fn legacy_table_footers_preserve_body_first_note_numbers() {
     assert!(prefix.contains("<tfoot"));
     assert!(prefix.contains("href=\"#fn2\""));
     assert!(body.contains("href=\"#fn1\""));
+}
+
+#[cfg(all(test, feature = "highlight"))]
+mod source_code_tests {
+    use std::sync::Arc;
+
+    use carta_ast::{Attr, Block, Document, Inline};
+    use carta_core::{WrapMode, Writer, WriterOptions};
+
+    use crate::html::HtmlWriter;
+
+    #[allow(clippy::arc_with_non_send_sync)]
+    fn render(blocks: Vec<Block>) -> String {
+        let mut options = WriterOptions::default();
+        options.wrap = WrapMode::None;
+        options.highlight.highlighter = Some(Arc::new(carta_highlight::Highlighter::new()));
+        let document = Document {
+            blocks,
+            ..Document::default()
+        };
+        HtmlWriter.write(&document, &options).unwrap()
+    }
+
+    fn attr(classes: &[&str], attributes: &[(&str, &str)]) -> Attr {
+        Attr {
+            id: "c".into(),
+            classes: classes.iter().map(|class| (*class).into()).collect(),
+            attributes: attributes
+                .iter()
+                .map(|(key, value)| ((*key).into(), (*value).into()))
+                .collect(),
+        }
+    }
+
+    #[test]
+    fn empty_classes_keep_their_separators() {
+        let output = render(vec![
+            Block::CodeBlock(Box::new(attr(&["rust", "", "x"], &[])), "a".into()),
+            Block::Para(vec![Inline::Code(
+                Box::new(attr(&["", "rust", "", "x"], &[])),
+                "a".into(),
+            )]),
+        ]);
+        assert!(output.contains("<pre class=\"sourceCode rust  x\">"));
+        assert!(output.contains("<code class=\"sourceCode rust  x\" id=\"c\">"));
+    }
+
+    #[test]
+    fn numbered_inline_code_without_a_language_is_highlighted_from_its_start() {
+        let output = render(vec![Block::Para(vec![Inline::Code(
+            Box::new(attr(&["numberLines", "sourceCode"], &[("startFrom", "3")])),
+            "a".into(),
+        )])]);
+        assert_eq!(
+            output,
+            "<p><code class=\"sourceCode numberLines\" style=\"counter-reset: source-line 2;\" \
+             id=\"c\" data-startFrom=\"3\">a</code></p>"
+        );
+    }
+
+    #[test]
+    fn unnumbered_block_still_starts_from_its_first_line() {
+        let output = render(vec![Block::CodeBlock(
+            Box::new(attr(&["rust"], &[("startFrom", "3")])),
+            "a".into(),
+        )]);
+        assert!(output.contains("style=\"counter-reset: source-line 2;\"><span id=\"c-3\">"));
+    }
+}
+
+#[cfg(test)]
+mod section_divs_tests {
+    use super::super::{Html4Writer, HtmlWriter};
+    use carta_ast::{Attr, Block, Document, Inline};
+    use carta_core::{Writer, WriterOptions};
+
+    fn heading(level: i64, id: &str) -> Block {
+        Block::Header(
+            level,
+            Box::new(Attr {
+                id: id.into(),
+                ..Attr::default()
+            }),
+            vec![Inline::Str(id.into())],
+        )
+    }
+
+    fn section_division(id: &str, blocks: Vec<Block>) -> Block {
+        Block::Div(
+            Box::new(Attr {
+                id: id.into(),
+                classes: vec!["section".into()],
+                attributes: Vec::new(),
+            }),
+            blocks,
+        )
+    }
+
+    fn render(writer: &dyn Writer, blocks: Vec<Block>) -> String {
+        let mut options = WriterOptions::default();
+        options.section_divs = true;
+        let document = Document {
+            blocks,
+            ..Document::default()
+        };
+        writer.write(&document, &options).unwrap()
+    }
+
+    #[test]
+    fn sections_nest_and_carry_their_level() {
+        let blocks = vec![heading(1, "a"), heading(3, "c"), heading(2, "b")];
+        assert_eq!(
+            render(&HtmlWriter, blocks.clone()),
+            "<section id=\"a\" class=\"level1\">\n<h1>a</h1>\n\
+             <section id=\"c\" class=\"level3\">\n<h3>c</h3>\n</section>\n\
+             <section id=\"b\" class=\"level2\">\n<h2>b</h2>\n</section>\n</section>"
+        );
+        assert!(
+            render(&Html4Writer, blocks)
+                .starts_with("<div id=\"a\" class=\"section level1\">\n<h1>a</h1>")
+        );
+    }
+
+    #[test]
+    fn a_section_division_inside_a_quote_keeps_its_heading() {
+        let quote = Block::BlockQuote(vec![section_division("s", vec![heading(2, "h")])]);
+        assert_eq!(
+            render(&HtmlWriter, vec![quote]),
+            "<blockquote>\n<section id=\"s\" class=\"level2\">\n<h2 id=\"h\">h</h2>\n\
+             </section>\n</blockquote>"
+        );
+    }
 }

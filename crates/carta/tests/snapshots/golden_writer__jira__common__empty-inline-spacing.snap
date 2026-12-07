@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a {{}} b
+
+{{}} starts
+
+ends {{}}
+
+line
+{{}} break
+
+raw  html

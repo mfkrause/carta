@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para [ Str "a" , Note [ Para [ Str "x" ] ] ]
+, Plain [ Str "b" , LineBreak ]
+, Para [ Str "c" , LineBreak ]
+, LineBlock [ [ Str "d" ] , [ Str "e" ] ]
+, CodeBlock ( "" , [] , [] ) "code"
+]

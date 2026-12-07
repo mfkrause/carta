@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.. _a:
+
+a *- c*
+=======
+
+b *+ c*
+   d
+
+= = = == =
+h i j k  l
+= = = == =
+- + = 1. /
+= = = == =

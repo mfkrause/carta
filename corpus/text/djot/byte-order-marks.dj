@@ -1,0 +1,47 @@
+[﻿Link](u), _﻿emphasis_, "﻿quoted", {=﻿marked=} and <﻿https://example.com>.
+
+`raw`{=﻿html} and word{k="﻿value"}.
+
+An unmatched _﻿opener keeps its mark.
+
+{.c}﻿A dropped attribute at the start ends a chunk.
+
+A final line with only a mark
+﻿
+
+A wrapped ﻿word{.c} drops its mark, and a lone ﻿{.c} one vanishes.
+
+``` ﻿python
+code
+```
+
+``` =﻿html
+<b>raw</b>
+```
+
+::: ﻿note
+A div with a class.
+:::
+
+# Two _line_﻿s
+﻿heading
+
+See [Two line﻿s ﻿heading][].
+
+# ﻿ leading
+
+An attribute after a dropped mark
+﻿{.c}{.d} has no target, nor after _emphasis_﻿{.e} or `code`﻿{.f}.
+
+> A lazy line
+ ﻿{.g} drops it too.
+
+A [reference link][bom], one [split over lines][split] and one [with two marks][twice].
+
+[bom]: ﻿/target
+
+[split]:
+  ﻿
+  /split
+
+[twice]: ﻿﻿/twice

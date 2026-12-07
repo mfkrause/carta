@@ -1,0 +1,31 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="slides">
+  <title>Slides</title>
+  <para>
+    intro
+  </para>
+  <anchor xml:id="outer" />
+  <section>
+    <title>Outer</title>
+    <para>
+    </para>
+  </section>
+  <section>
+    <title>Sibling</title>
+    <para>
+      x
+    </para>
+  </section>
+  <section xml:id="deeper">
+    <title>Deeper</title>
+    <section>
+      <title>Child</title>
+      <para>
+        y
+      </para>
+    </section>
+  </section>
+</section>

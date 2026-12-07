@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<pre class="h">x = 1 # c</pre>
+<pre class="H">x = 1 # c</pre>
+<pre class="m">x = 1 # c</pre>
+<syntaxhighlight lang="cl">x = 1 # c</syntaxhighlight>
+<syntaxhighlight lang="s">x = 1 # c</syntaxhighlight>
+<syntaxhighlight lang="asm">x = 1 # c</syntaxhighlight>
+<pre class="txt">x = 1 # c</pre>
+<pre class="Js">x = 1 # c</pre>
+<pre class="Py">x = 1 # c</pre>
+<pre class="YACC">x = 1 # c</pre>
+<pre class="y">x = 1 # c</pre>
+<pre class="CSharp">x = 1 # c</pre>
+<syntaxhighlight lang="csharp">x = 1 # c</syntaxhighlight>
+<pre class="x.py">x = 1 # c</pre>
+<pre class="zshrc">x = 1 # c</pre>
+<pre class="ui.rc">x = 1 # c</pre>
+<syntaxhighlight lang="control">x = 1 # c</syntaxhighlight>
+<pre class="htm">x = 1 # c</pre>
+<code>x = 1</code> <code>x = 1</code> <code>x = 1</code> <code>x = 1</code> <code>x = 1</code>

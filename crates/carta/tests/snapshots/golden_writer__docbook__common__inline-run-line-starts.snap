@@ -1,0 +1,50 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <title>
+  Options</title>
+  <para>
+    Intro.
+  </para>
+  <section>
+    <title><link xlink:href="https://example.org">site</link>
+    after</title>
+    <variablelist spacing="compact">
+      <varlistentry>
+        <term>
+
+          broken
+        </term>
+        <listitem>
+          <para>
+            first
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>
+          <link xlink:href="https://example.org">home</link>.rc
+        </term>
+        <listitem>
+          <para>
+            second
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>
+          padded
+        </term>
+        <listitem>
+          <para>
+            third
+          </para>
+        </listitem>
+      </varlistentry>
+    </variablelist>
+<literallayout>raw
+</literallayout>
+  </section>
+</section>

@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+:::
+x
+
+:::
+
+{.a}
+:::
+y
+
+:::
+
+| x |
+
+^ w
+
+{.b}
+| z |
+
+^ v

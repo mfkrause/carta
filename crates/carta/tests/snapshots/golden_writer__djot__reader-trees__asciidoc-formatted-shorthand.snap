@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[text]{#id .role options="opt k=v"} *bold*{.r}
+
+[text]{#x .mark} [text]{.style.role} [text]{.a}
+
+prefix *strong* _italic_ [span] [span]
+
+prefix *strong* {=mark=}

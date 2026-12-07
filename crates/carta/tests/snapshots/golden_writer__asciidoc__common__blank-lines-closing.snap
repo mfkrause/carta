@@ -1,0 +1,62 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a
+
+....
+x
+
+
+
+....
+
+b[multiblock footnote omitted]
+
+* c
++
+....
+y
+
+
+....
+* c
+
+____
+....
+q
+
+
+
+....
+____
+
+t::
+  d
+  +
+....
+d
+
+
+
+....
+  +
+  e
+
+f
+
+....
+v
+
+
+
+....
+
+g
+
+....
+z
+
+
+
+....

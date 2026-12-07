@@ -1,0 +1,25 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}[fragile]
+\begin{enumerate}
+[a.]
+\setcounter{enumi}{99}
+\item
+  a
+
+  b
+\end{enumerate}
+
+\begin{enumerate}
+[a)]
+\setcounter{enumi}{19871}
+\item
+  wide
+
+\begin{verbatim}
+x
+\end{verbatim}
+\end{enumerate}
+\end{frame}

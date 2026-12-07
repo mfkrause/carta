@@ -1,0 +1,24 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  <emphasis><emphasis role="strong">both</emphasis></emphasis>
+  x<emphasis><emphasis role="strong">inside</emphasis></emphasis>y
+  <emphasis><emphasis role="strong"><emphasis>deep</emphasis></emphasis></emphasis>
+  <emphasis><emphasis role="strong"><emphasis role="strong">twice</emphasis></emphasis></emphasis>
+  <emphasis><emphasis role="strong">two words</emphasis></emphasis>
+</para>
+<para>
+  x<emphasis role="strong"><emphasis> lead</emphasis></emphasis>
+  x<emphasis><emphasis role="strong">trail </emphasis></emphasis>y
+</para>
+<para>
+  x<superscript> sup</superscript>y x<subscript>sub </subscript>y
+  x<emphasis role="strikethrough"><emphasis role="strong">struck
+  </emphasis></emphasis>y
+</para>
+<para>
+  a-long-run-of-text-that-fills-most-of-the-line-before-the-sup
+  <superscript>upper words</superscript> end
+</para>

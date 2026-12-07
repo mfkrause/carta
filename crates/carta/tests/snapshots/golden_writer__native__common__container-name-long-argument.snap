@@ -1,0 +1,25 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Div
+    ( "overview"
+    , [ "summary"
+      , "introduction"
+      , "background"
+      , "motivation"
+      , "scope"
+      , "outline"
+      , "goals"
+      ]
+    , []
+    )
+    [ Para [ Str "text" ] ]
+, Div
+    ( "long"
+    , [ "class-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ]
+    , []
+    )
+    [ Para [ Str "body" ] ]
+]

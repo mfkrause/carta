@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+link:u[link] [.k .d .k]#span# image:pic.png[image] `plain` `f(x)`
+[.kbd .a .b .a]#kbd#
+
+[[h]]
+=== Heading
+
+div
+
+[source,x,x]
+----
+plain block
+----
+
+[source,python,x,python,sourceCode]
+----
+f(x)
+----

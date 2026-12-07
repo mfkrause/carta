@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+One a.\f[I] b\f[R] c?\f[B] d\f[R] e!\f[I] \f[R]f.
+.PP
+\f[I]Two.\f[R] a \f[B]b?\f[R] \f[CR]c.\f[R] d
+.PP
+\f[I]Three \f[BI]e.\f[I] f.\f[R] g
+.PP
+Four a.
+b c.
+\f[I]d.
+e\f[R]
+.PP
+(a.)
+b [c?]
+d!)
+e.)) f.)] g.\(dq h
+.PP
+A. B? Σ. ǅ. Ⅰ.
+Ⓐ.
+é.
+A.)
+C.
+z

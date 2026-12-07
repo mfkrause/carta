@@ -1,0 +1,7 @@
+_a *b_ c*
+
+*a _b* c_
+
+{_explicit_}
+
+__double__

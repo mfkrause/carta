@@ -1,0 +1,40 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.. container::
+
+after hollow
+
+.. container::
+   :name: kept
+
+after kept
+
+.. container::
+
+   .. raw:: latex
+
+      \relax
+
+after foreign
+
+.. container::
+
+   .. raw:: latex
+
+      \relax
+
+after attributed
+
+.. container::
+
+   :raw-latex:`\relax`
+
+after inline
+
+after empty text
+
+.. raw:: html
+
+after raw

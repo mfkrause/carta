@@ -1,0 +1,25 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+`link <u>`__ span |image| ``plain`` ``f(x)`` kbd
+
+.. _h:
+
+Heading
+-------
+
+.. container:: k k
+
+   div
+
+.. code:: x
+
+   plain block
+
+.. code:: python
+
+   f(x)
+
+.. |image| image:: pic.png
+   :class: k k

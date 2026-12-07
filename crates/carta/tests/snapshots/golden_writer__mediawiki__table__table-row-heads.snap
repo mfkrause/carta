@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{| class="wikitable"
+|-
+! style="text-align: left;"| k
+! x
+! style="text-align: right;"| y
+|-
+! style="text-align: left;"| a
+| b
+| style="text-align: right;"| wide cell
+|-
+! style="text-align: left;"| c
+| d
+| style="text-align: right;"| e
+|-
+! style="text-align: left;"| sum
+!
+! style="text-align: right;"| 9
+|}

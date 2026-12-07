@@ -1,0 +1,34 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<div class="" data-wrapper="1">
+
+</div>
+
+after hollow
+
+<div id="kept" data-wrapper="1">
+
+</div>
+
+after kept
+
+<div data-wrapper="1">
+</div>
+
+after foreign
+
+<div data-wrapper="1" data-k="v">
+</div>
+
+after attributed
+
+<div data-wrapper="1">
+</div>
+
+after inline
+
+after empty text
+
+after raw

@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a ++_++b
+
+a++_++ 
+
+a ++_++ b
+
+y ++_++ z
+
+A ++*++ star
+
+b++*++ ++*++
+
+c	{plus}d {plus}　e f ++[++g
+
+h
+_i_
+
+Wow!footnote:[x] a++_++footnote:[y]b ++_++footnote:[z]__c__

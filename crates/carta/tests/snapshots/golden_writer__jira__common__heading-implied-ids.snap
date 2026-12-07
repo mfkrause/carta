@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+h1. {anchor:intro}Overview
+Text.
+
+h1. {anchor:intro}intro
+{quote}
+h2. {anchor:intro}Quoted{quote}
+h2. {anchor:}details

@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a<ref></ref>b<ref>-----</ref>.
+
+''emph<ref>e</ref>'', [http://e.com link<ref>l</ref>].
+
+* i<ref>j</ref>
+
+<ref>q</ref>
+
+<references />

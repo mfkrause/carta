@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ OrderedList
+    ( 4000 , LowerRoman , Period )
+    [ [ Plain [ Str "a" ] ] , [ Plain [ Str "b" ] ] ]
+, OrderedList
+    ( 5000 , UpperRoman , OneParen ) [ [ Plain [ Str "c" ] ] ]
+]

@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_reader.rs
+expression: json
+---
+{"pandoc-api-version":[1,23,1,2],"meta":{},"blocks":[{"t":"OrderedList","c":[[1,{"t":"LowerRoman"},{"t":"Period"}],[[{"t":"Para","c":[{"t":"Str","c":"first"}]}],[{"t":"Para","c":[{"t":"Str","c":"second"}]}],[{"t":"Para","c":[{"t":"Str","c":"only"},{"t":"Space"},{"t":"Str","c":"one"}]}],[{"t":"Para","c":[{"t":"Str","c":"vee"}]}]]]},{"t":"OrderedList","c":[[23,{"t":"LowerAlpha"},{"t":"Period"}],[[{"t":"Plain","c":[{"t":"Str","c":"double"}]}]]]}]}

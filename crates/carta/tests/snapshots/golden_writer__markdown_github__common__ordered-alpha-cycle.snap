@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+1.  y
+2.  z
+3.  past
+4.  b
+
+<!-- -->
+
+1.  Z
+2.  A
+
+<!-- -->
+
+1.  zero
+2.  next
+
+<!-- -->
+
+1.  negative

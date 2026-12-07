@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}{Overview}
+\protect\phantomsection\label{intro}
+Text.
+\end{frame}
+
+\begin{frame}{intro}
+\protect\phantomsection\label{intro}
+\begin{quote}
+\mbox{}%
+\subsection{Quoted}\label{intro}
+\end{quote}
+
+\begin{block}{details}
+\end{block}
+\end{frame}

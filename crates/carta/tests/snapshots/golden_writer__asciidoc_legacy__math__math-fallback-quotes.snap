@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Inline latexmath:[$a"b'c<&>$] and latexmath:[$x^"$]
+
+[latexmath]
+++++
+\[\frac{"}{'}\]
+++++

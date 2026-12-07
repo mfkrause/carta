@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 Run of two: a\line b\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Run of three: a\\\\b\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Run of four: a\\\line b\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Run of five: a\\\\\\b\par}

@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a <x> b c
+
+<y>
+*z*
+
+d
+<v>
+
+e

@@ -1,0 +1,45 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.RS
+.PP
+\f[CR]a
+b\f[R]
+.RE
+.RS
+.PP
+x \f[I]a
+.PD 0
+.P
+.PD
+b\f[R] y
+.RE
+.RS
+.PP
+a
+.PD 0
+.P
+.PD
+b
+.RE
+.RS
+.PP
+\(lqa
+.PD 0
+.P
+.PD
+b\(rq
+.RE
+.RS
+.PP
+one
+.RE
+.RS
+.PP
+one
+.PD 0
+.P
+.PD
+two
+.RE

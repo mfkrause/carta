@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 Before.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel6 \b \fs12 Deep\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 After.\par}

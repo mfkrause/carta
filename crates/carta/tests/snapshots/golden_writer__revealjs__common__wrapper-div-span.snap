@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level6">
+
+<div class="note" data-wrapper="1">
+<p>First block.</p>
+<p>Second block.</p>
+</div>
+<p>a-<span class="c" data-wrapper="1">-b c</span> end</p>
+</section>

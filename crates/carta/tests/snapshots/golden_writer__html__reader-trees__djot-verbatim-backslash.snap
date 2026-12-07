@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<p>Use <code>C:\</code> and <code>D:\</code> drives.</p>
+<table>
+<tbody>
+<tr>
+<td><p><code>C:\</code></p></td>
+<td><p><code>D:\</code></p></td>
+</tr>
+</tbody>
+</table>
+<p><code>a\</code>b<code> c</code></p>
+<p>Path <code>C:\</code></p>
+<p>Open <code>a\</code>b and <code>\</code></p>
+<p>End <code>a\</code>b</p>

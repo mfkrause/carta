@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x \protect\phantomsection\label{aux26bux22}{a}

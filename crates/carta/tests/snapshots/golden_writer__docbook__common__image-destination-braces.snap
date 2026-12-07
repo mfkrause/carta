@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  <inlinemediaobject>
+    <imageobject>
+      <imagedata fileref="a{b.png" />
+    </imageobject>
+    <textobject>
+      <phrase>open</phrase>
+    </textobject>
+  </inlinemediaobject> and <inlinemediaobject>
+    <imageobject>
+      <imagedata fileref="c}d\e.png" />
+    </imageobject>
+    <textobject>
+      <phrase>close</phrase>
+    </textobject>
+  </inlinemediaobject> after
+</para>

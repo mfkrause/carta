@@ -1,0 +1,52 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Top
+===
+
+t
+
+   .. container::
+
+      .. container:: section
+
+         .. rubric:: h
+
+         .. container::
+
+            p
+
+..
+
+   .. container:: x
+
+      a
+
+      .. container:: section y
+
+         .. rubric:: g
+
+         .. container::
+
+            .. container::
+
+               f
+
+n [1]_
+
+.. [1]
+
+   .. container:: x
+
+      a
+
+      .. container:: section y
+
+         .. rubric:: g
+
+         .. container::
+
+            .. container::
+
+               f

@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "[pipe](u|v w) [brackets](a[b]^{c}`d \"t\") [accent](café.html)\n",
+    "[kept](a%20b\\c#d) [fragment](#x yé) ![photo](a b|c.png)\n",
+    "\n",
+    "![clip](v|w.mp4 \"title\") ![](s.ogg) ![](f.webm)"
+   ],
+   "id": "5d4e3d08-6bee-4d76-b961-53ba00b1b148"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

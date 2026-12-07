@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x #super[ y ] z
+
+x #sub[ 1 ] z
+
+x #super[ ] z
+
+x #super[ a b c] z

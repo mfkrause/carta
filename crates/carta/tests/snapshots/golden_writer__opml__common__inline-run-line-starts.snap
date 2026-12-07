@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<outline text="&lt;br /&gt;&#10;Options" _note="Intro.">
+  <outline text="&lt;a href=&quot;https://example.org&quot;&gt;site&lt;/a&gt; after" _note="\&#10;broken&#10;: first&#10;&#10;[home](https://example.org).rc&#10;: second&#10;&#10; padded&#10;: third&#10;&#10;raw\&#10;`.B bold`{=man}">
+  </outline>
+</outline>

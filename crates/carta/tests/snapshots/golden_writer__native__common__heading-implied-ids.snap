@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Header 1 ( "intro" , [] , [] ) [ Str "Overview" ]
+, Para [ Str "Text." ]
+, Header 1 ( "intro" , [] , [] ) [ Str "intro" ]
+, BlockQuote
+    [ Header 2 ( "intro" , [] , [] ) [ Str "Quoted" ] ]
+, Header
+    2 ( "" , [] , [ ( "id" , "details" ) ] ) [ Str "details" ]
+]

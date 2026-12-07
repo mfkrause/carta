@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li360 \fi-360 v.\tx360\tab a\par}
+{\pard \ql \f0 \sa180 \li360 \fi0 b\sa180\par}
+{\pard \ql \f0 \sa180 \li360 \fi-360 h)\tx360\tab wide\par}
+{\pard \ql \f0 \sa180 \li360 \fi0 \f1 x\sa180\par}

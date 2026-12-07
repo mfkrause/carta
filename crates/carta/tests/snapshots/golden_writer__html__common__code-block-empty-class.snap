@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<pre><code>plain text</code></pre>
+<pre class="python"><code>x = 1</code></pre>

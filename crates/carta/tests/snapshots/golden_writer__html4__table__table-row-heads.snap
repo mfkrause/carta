@@ -1,0 +1,33 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<table>
+<thead>
+<tr>
+<th align="left">k</th>
+<th>x</th>
+<th align="right">y</th>
+</tr>
+</thead>
+<tfoot>
+<tr>
+<td align="left">sum</td>
+<td></td>
+<td align="right">9</td>
+</tr>
+</tfoot>
+<tbody>
+<tr>
+<th align="left">a</th>
+<td>b</td>
+<td align="right">wide cell</td>
+</tr>
+<tr>
+<th align="left">c</th>
+<td>d</td>
+<td align="right">e</td>
+</tr>
+</tbody>
+
+</table>

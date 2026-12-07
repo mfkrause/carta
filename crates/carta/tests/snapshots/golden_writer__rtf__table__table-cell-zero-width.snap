@@ -1,0 +1,31 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+\trowd \trgaph120
+\cellx2880\cellx5760\cellx8640
+\trkeep\intbl
+{
+{{\pard\intbl \ql \f0 \sa0 \li0 \fi0 x\par}
+\cell}
+{{\pard\intbl \ql \f0 \sa0 \li0 \fi0 \u8203 ?\par}
+\cell}
+{{\pard\intbl \ql \f0 \sa0 \li0 \fi0 \u65039 ?\par}
+\cell}
+}
+\intbl\row}
+{
+\trowd \trgaph120
+\cellx2880\cellx5760\cellx8640
+\trkeep\intbl
+{
+{{\pard\intbl \ql \f0 \sa0 \li0 \fi0 y\par}
+\cell}
+{{\pard\intbl \ql \f0 \sa0 \li0 \fi0 z\par}
+\cell}
+{{\pard\intbl \ql \f0 \sa0 \li0 \fi0 w\par}
+\cell}
+}
+\intbl\row}
+{\pard \ql \f0 \sa180 \li0 \fi0 \par}

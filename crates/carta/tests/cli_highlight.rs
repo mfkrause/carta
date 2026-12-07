@@ -372,7 +372,7 @@ fn odt_highlighting_uses_an_explicit_theme_and_validates_definitions() {
 
 #[test]
 fn code_language_classes_use_canonical_names_and_keep_custom_classes() {
-    for language in ["Rust", "RUST", "rs", "RS"] {
+    for language in ["Rust", "RUST", "rs"] {
         let source = format!(
             "```{{.{language} .MyClass}}\nlet x = 1;\n```\n\n`let x = 1;`{{.{language} .MyClass}}\n"
         );

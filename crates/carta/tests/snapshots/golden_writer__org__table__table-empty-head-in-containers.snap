@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+- 
+  |  |
+  |--|
+
+- 
+  |   |   |
+  |---+---|
+  | x | y |
+
+#+begin_quote
+|   |
+|---|
+| x |
+#+end_quote
+
+| h |
+|---|

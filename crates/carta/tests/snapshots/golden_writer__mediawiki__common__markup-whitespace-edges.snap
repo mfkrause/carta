@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+'' ''' ''' ''
+
+a '' ''' ''' '' b
+
+a''<span> </span>''b
+
+x ''<span class="deleted"> a </span>'' y
+
+x '''<span> a </span>''' y
+
+x <sup><span> s </span></sup> y
+
+a<sub><span> </span></sub>b
+
+b ''<span><br />
+</span>'' c
+
+b <span class="mark"><br />
+</span> c
+
+b<span class="mark"> </span>c
+
+b <span role="x"> </span> c

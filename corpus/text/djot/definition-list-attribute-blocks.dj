@@ -1,0 +1,55 @@
+: term
+
+  {#dropped}
+
+  loose after an attribute block
+
+Between.
+
+: {#first}
+
+  {x}
+  tight: the attribute block is the term slot
+
+Between.
+
+: {#first}
+  term
+
+  loose: the term is no longer the first block
+
+Between.
+
+: ***
+  {.after}
+
+  loose after a thematic break
+
+Between.
+
+: {#first}
+
+  > quote
+  {x}
+  loose after a quote that is no term slot
+
+Between.
+
+: {#first}
+  | table term |
+  loose: the table is no longer the first block
+
+Between.
+
+: {.c}
+  > quote term
+
+  loose: the quote is no longer the first block
+
+Between.
+
+: | table |
+  {#after-table}
+
+: ***
+  loose: an attribute block, not the table, ended the item

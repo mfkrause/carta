@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<p>Before.</p>
+<p class="heading" id="deep">Deep</p>
+<p>After.</p>

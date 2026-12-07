@@ -1,9 +1,9 @@
 //! Table rendering for the reStructuredText writer: simple and grid layouts.
 
-use carta_ast::{Block, Caption, ColWidth, Inline, Row, Table};
+use carta_ast::{Block, Caption, ColWidth, Row, Table};
 use carta_core::budget;
 
-use crate::common::{body_rows, caption_runs, display_width, head_rows, indent_block};
+use crate::common::{body_rows, caption_inlines, display_width, head_rows, indent_block};
 use crate::grid;
 
 use super::{DeferredState, State};
@@ -13,20 +13,24 @@ impl State {
     ///
     /// Use simple tables only without spans or explicit widths and within the fill column.
     /// Charge nested padding against the output limit before and after rendering rows.
-    pub(super) fn table(&mut self, table: &Table, width: usize) -> String {
+    pub(super) fn table(&mut self, table: &Table) -> String {
         if budget::exhausted() {
             return String::new();
         }
         let columns = table.col_specs.len();
+        // A table nested in a cell being measured still lays out as it will print.
+        let measuring = std::mem::take(&mut self.measuring);
         let body = if columns == 0 {
             String::new()
         } else {
             self.table_body(table, columns)
         };
+        self.measuring = measuring;
         if budget::exhausted() {
             return String::new();
         }
-        let rendered = match self.table_caption(&table.caption, width) {
+        // An unindented caption line would cut the directive off from the table that follows it.
+        let rendered = match self.table_caption(&table.caption, body.is_empty()) {
             Some(caption) if body.is_empty() => caption,
             Some(caption) => format!("{caption}\n\n{}", indent_block(&body, "   ", "   ")),
             None => body,
@@ -72,26 +76,33 @@ impl State {
             .collect();
         let has_header = !head.is_empty();
         let rule = equals_rule(widths);
+        // Without a field wide enough to hold a rule, the rows stand alone.
+        let push_rule = |lines: &mut Vec<String>| {
+            if !rule.is_empty() {
+                lines.push(rule.clone());
+            }
+        };
 
-        let mut lines: Vec<String> = vec![rule.clone()];
+        let mut lines: Vec<String> = Vec::new();
+        push_rule(&mut lines);
         for row in &head {
             let after_rule = lines.last() == Some(&rule);
             self.simple_row(row, widths, columns, after_rule, &mut lines);
         }
         if has_header {
-            lines.push(rule.clone());
+            push_rule(&mut lines);
         }
         for row in &data {
             let after_rule = lines.last() == Some(&rule);
             self.simple_row(row, widths, columns, after_rule, &mut lines);
         }
-        lines.push(rule);
+        push_rule(&mut lines);
         lines.join("\n")
     }
 
-    /// Append one simple-table row: each cell's lines stacked across the column fields, the last
-    /// column left unpadded so trailing space is dropped, then a `-` underline when the row carries a
-    /// column span.
+    /// Append one simple-table row: each cell's lines stacked across the fields its cells reach, the
+    /// last of them left unpadded so trailing space is dropped, then a `-` underline when the row
+    /// carries a column span. A row without cells adds no line.
     fn simple_row(
         &mut self,
         row: &Row,
@@ -114,18 +125,19 @@ impl State {
             placements.push((col, span));
             col += span;
         }
-        // After a `=` rule, an empty first cell needs a backslash to prevent rule continuation.
-        let row_has_content = col_lines.iter().any(|lines| !lines.is_empty());
+        if col == 0 {
+            return;
+        }
+        // After a `=` rule, a blank first field would read as a continuation line.
         if after_rule
-            && row_has_content
             && let Some(first) = col_lines.first_mut()
             && first.is_empty()
         {
-            first.push("\\".to_owned());
+            first.push(EMPTY_CELL_ESCAPE.to_owned());
         }
         let height = col_lines.iter().map(Vec::len).max().unwrap_or(0).max(1);
         for line in 0..height {
-            lines.push(lay_simple_line(&col_lines, widths, columns, line));
+            lines.push(lay_simple_line(&col_lines, widths, col, line));
         }
         if placements.iter().any(|&(_, span)| span > 1) {
             lines.push(colspan_underline(&placements, widths));
@@ -142,15 +154,18 @@ impl State {
         let foot_layout = grid::place_columns(&foot, columns);
 
         let permits_simple = Self::permits_simple_table(table, columns);
-        if permits_simple
-            && head
-                .iter()
-                .chain(body.iter())
-                .chain(foot.iter())
-                .all(|row| row.cells.iter().all(|cell| cell.content.is_empty()))
-        {
+        let rows = || head.iter().chain(&body).chain(&foot);
+        let escaped_rows = escaped_rows(table, [&head, &body, &foot]);
+        if permits_simple && escaped_rows.iter().all(Option::is_none) {
             return String::new();
         }
+        // A simple table widens to hold a row with more cells than there are column specs. Past the
+        // fill column its separators alone overflow the line, so no wider layout is ever needed.
+        let widened = rows().map(|row| row_width(row)).fold(columns, usize::max);
+        let permits_simple = permits_simple && widened <= self.width.saturating_add(1);
+        let simple_columns = if permits_simple { widened } else { columns };
+        let simple_layouts =
+            [&head, &body, &foot].map(|rows| grid::place_columns(rows, simple_columns));
         // Deferred note numbers affect the measured cell widths.
         let key = (std::ptr::from_ref(table) as usize, self.snapshot());
         let [natural, minword, simple] = if let Some(measured) = self.table_measurements.get(&key) {
@@ -158,15 +173,24 @@ impl State {
         } else {
             let mut natural = vec![1usize; columns];
             let mut minword = vec![0usize; columns];
-            let mut simple = vec![0usize; columns];
+            let mut simple = vec![0usize; simple_columns];
             let snapshot = self.snapshot();
             budget::refunded(|| {
-                for (rows, layout) in [
+                for (((rows, layout), simple_layout), escaped_row) in [
                     (&head, &head_layout),
                     (&body, &body_layout),
                     (&foot, &foot_layout),
-                ] {
-                    self.measure_columns(rows, layout, &mut natural, &mut minword, &mut simple);
+                ]
+                .into_iter()
+                .zip(&simple_layouts)
+                .zip(escaped_rows)
+                {
+                    self.measure_columns(
+                        rows,
+                        [layout, simple_layout],
+                        escaped_row,
+                        [&mut natural, &mut minword, &mut simple],
+                    );
                 }
             });
             self.restore(snapshot);
@@ -186,7 +210,7 @@ impl State {
         let aligns_spans = colspans.is_empty() || !simple.contains(&0);
         if permits_simple
             && aligns_spans
-            && simple.iter().sum::<usize>() + columns.saturating_sub(1) <= self.width
+            && simple.iter().sum::<usize>() + simple.len().saturating_sub(1) <= self.width
         {
             return self.simple_table(table, &simple);
         }
@@ -214,29 +238,49 @@ impl State {
         })
     }
 
-    /// Accumulate simple and grid column widths from each cell's unconstrained rendering.
+    /// Accumulate simple and grid column widths from each cell's unconstrained rendering, placing
+    /// cells by the grid layout and the simple layout respectively. In the simple layout, a blank
+    /// first cell of `escaped_row` is measured as the escape it is written as.
     fn measure_columns(
         &mut self,
         rows: &[&Row],
-        layout: &[Vec<(usize, usize)>],
-        natural: &mut [usize],
-        minword: &mut [usize],
-        simple: &mut [usize],
+        [layout, simple_layout]: [&[Vec<(usize, usize)>]; 2],
+        escaped_row: Option<usize>,
+        [natural, minword, simple]: [&mut [usize]; 3],
     ) {
         for (row_index, row) in rows.iter().enumerate() {
             for (cell_index, cell) in row.cells.iter().enumerate() {
-                let Some(&(start, span)) = layout
-                    .get(row_index)
-                    .and_then(|placements| placements.get(cell_index))
-                else {
+                let placement = |layout: &[Vec<(usize, usize)>]| {
+                    layout
+                        .get(row_index)
+                        .and_then(|placements| placements.get(cell_index))
+                        .copied()
+                };
+                let grid_placement = placement(layout);
+                let simple_placement = placement(simple_layout);
+                if grid_placement.is_none() && simple_placement.is_none() {
+                    continue;
+                }
+                let measuring = std::mem::replace(&mut self.measuring, true);
+                let lines = self.cell_lines(&cell.content, SIMPLE_WIDTH);
+                self.measuring = measuring;
+                let (width, word) = measure_unbreakable(&lines);
+                // Measured lines keep spaces that the printed cell drops.
+                let escaped = escaped_row == Some(row_index)
+                    && cell_index == 0
+                    && lines.iter().all(|line| line.trim_matches(' ').is_empty())
+                    && self.cell_lines(&cell.content, SIMPLE_WIDTH).is_empty();
+                let simple_width = if escaped {
+                    display_width(EMPTY_CELL_ESCAPE)
+                } else {
+                    width
+                };
+                if let Some(value) = simple_placement.and_then(|(start, _)| simple.get_mut(start)) {
+                    *value = (*value).max(simple_width);
+                }
+                let Some((start, span)) = grid_placement else {
                     continue;
                 };
-                let lines = self.cell_lines(&cell.content, SIMPLE_WIDTH);
-                let (width, word) = measure_unbreakable(&lines);
-                if let Some(value) = simple.get_mut(start) {
-                    let trailing_space = usize::from(cell_ends_with_space(&cell.content));
-                    *value = (*value).max(width + trailing_space);
-                }
                 let share_natural = width.div_ceil(span.max(1));
                 let share_word = word.div_ceil(span.max(1));
                 for column in start..start + span {
@@ -285,9 +329,11 @@ impl State {
     /// Render a cell's block content to lines at the given width.
     fn cell_lines(&mut self, content: &[Block], width: usize) -> Vec<String> {
         let was_in_cell = self.in_cell;
+        let blank_tail = self.blank_tail;
         self.in_cell = true;
         let text = self.blocks_to_string(content, width, false);
         self.in_cell = was_in_cell;
+        self.blank_tail = blank_tail;
         if text.is_empty() {
             Vec::new()
         } else {
@@ -295,19 +341,18 @@ impl State {
         }
     }
 
-    /// The `.. table::` directive carrying the caption, or `None` when the caption is empty. Each
-    /// caption block contributes one line; the table's own attributes are not emitted.
-    fn table_caption(&mut self, caption: &Caption, _width: usize) -> Option<String> {
-        let parts: Vec<String> = caption_runs(&caption.long)
-            .iter()
-            .map(|inlines| self.flat(inlines))
-            .filter(|line| !line.is_empty())
-            .collect();
-        if parts.is_empty() {
-            None
-        } else {
-            Some(format!(".. table:: {}", parts.join("\n")))
+    /// The `.. table::` directive carrying the caption, or `None` when the caption is empty. A forced
+    /// break in the flattened caption starts a new line only when `keep_breaks` is set; the table's
+    /// own attributes are not emitted.
+    fn table_caption(&mut self, caption: &Caption, keep_breaks: bool) -> Option<String> {
+        let inlines = caption_inlines(&caption.long);
+        if inlines.is_empty() {
+            return None;
         }
+        Some(format!(
+            ".. table:: {}",
+            self.caption_text(&inlines, keep_breaks)
+        ))
     }
 
     fn snapshot(&self) -> DeferredState {
@@ -333,14 +378,34 @@ impl State {
 /// column's width is the natural extent of its widest cell.
 const SIMPLE_WIDTH: usize = 100_000;
 
-/// Whether a cell's sole paragraph closes with a space inline, which a simple table keeps as part of
-/// the column rather than trimming.
-fn cell_ends_with_space(content: &[Block]) -> bool {
-    matches!(
-        content,
-        [Block::Plain(inlines) | Block::Para(inlines)]
-            if matches!(inlines.last(), Some(Inline::Space))
-    )
+/// How a simple table writes a blank first cell in the row right after a `=` rule.
+const EMPTY_CELL_ESCAPE: &str = "\\ ";
+
+/// For the head, body, and foot rows, the index of the row that a simple table prints right after
+/// a `=` rule: the first head row with cells (unless the head is left out), and the first body or
+/// foot row with cells. A simple table without such a row prints nothing.
+fn escaped_rows(table: &Table, [head, body, foot]: [&[&Row]; 3]) -> [Option<usize>; 3] {
+    let first_with_cells = |rows: &[&Row]| rows.iter().position(|row| !row.cells.is_empty());
+    let head_row = if head_rows(table).is_empty() {
+        None
+    } else {
+        first_with_cells(head)
+    };
+    let body_row = first_with_cells(body);
+    let foot_row = if body_row.is_none() {
+        first_with_cells(foot)
+    } else {
+        None
+    };
+    [head_row, body_row, foot_row]
+}
+
+/// The number of columns a row's cells reach.
+fn row_width(row: &Row) -> usize {
+    row.cells
+        .iter()
+        .map(|cell| grid::span_count(cell.col_span))
+        .fold(0, usize::saturating_add)
 }
 
 /// A simple table's `=` rule: a run of `=` per column with content, joined by single spaces.
@@ -384,9 +449,10 @@ fn measure_unbreakable(lines: &[String]) -> (usize, usize) {
     (natural, minword)
 }
 
-/// Lay one line of a simple-table row across the column fields. Each column is padded to its width
-/// except the last, which is left bare; the columns are joined by single spaces. A spanning cell's
-/// content occupies its first column and the columns it covers contribute empty fields.
+/// Lay one line of a simple-table row across the column fields. Each column is padded to its width,
+/// at least one, except the last, which is left bare; the columns are joined by single spaces. A
+/// spanning cell's content occupies its first column and the columns it covers contribute empty
+/// fields.
 fn lay_simple_line(
     col_lines: &[Vec<String>],
     widths: &[usize],
@@ -403,7 +469,7 @@ fn lay_simple_line(
             parts.push(text.to_owned());
         } else {
             let width = widths.get(col).copied().unwrap_or(0);
-            parts.push(pad_right(text, width));
+            parts.push(pad_right(text, width.max(1)));
         }
     }
     parts.join(" ")

@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+after hollow
+
+<<kept>>
+
+after kept
+
+\relax
+
+after foreign
+
+\relax
+
+after attributed
+
+\relax
+
+after inline
+
+after empty text
+
+#+begin_html
+#+end_html
+
+after raw

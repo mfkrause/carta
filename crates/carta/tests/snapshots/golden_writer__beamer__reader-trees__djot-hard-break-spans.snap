@@ -1,0 +1,36 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+a {\hfill\break
+} b \hl{\hfill\break
+} c {\hfill\break
+} d {\hfill\break
+}
+
+e {\hfill\break
+}\{.c f {\hfill\break
+b}
+
+x{\hfill\break
+}y
+
+x {\hfill\break
+}y
+
+x {\hfill\break
+}y
+
+x{\hfill\break
+}y
+
+x {\hfill\break
+}y
+
+x {\hfill\break
+}y
+
+{x{\hfill\break
+}}
+\end{frame}

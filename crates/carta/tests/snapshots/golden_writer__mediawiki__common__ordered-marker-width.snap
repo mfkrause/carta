@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<ol start="100" style="list-style-type: lower-alpha;">
+<li><p>a</p>
+<p>b</p></li></ol>
+
+<ol start="19872" style="list-style-type: lower-alpha;">
+<li><p>wide</p>
+<pre>x</pre></li></ol>

@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+.
+
+) b
+
+x .
+
+x ) y
+
+\begin{itemize}
+\tightlist
+\item
+  .
+\item
+  a )
+\end{itemize}
+\end{frame}

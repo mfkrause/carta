@@ -1,0 +1,103 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "CodeBlock",
+      "c": [
+        [
+          "",
+          [
+            "c"
+          ],
+          []
+        ],
+        "int x;"
+      ]
+    },
+    {
+      "t": "CodeBlock",
+      "c": [
+        [
+          "",
+          [
+            "y"
+          ],
+          []
+        ],
+        "%%"
+      ]
+    },
+    {
+      "t": "CodeBlock",
+      "c": [
+        [
+          "",
+          [
+            "cpp"
+          ],
+          []
+        ],
+        "int y;"
+      ]
+    },
+    {
+      "t": "BulletList",
+      "c": [
+        [
+          {
+            "t": "Para",
+            "c": [
+              {
+                "t": "Str",
+                "c": "a"
+              }
+            ]
+          },
+          {
+            "t": "CodeBlock",
+            "c": [
+              [
+                "",
+                [
+                  "c"
+                ],
+                []
+              ],
+              "int z;\nz = 1;"
+            ]
+          }
+        ],
+        [
+          {
+            "t": "Para",
+            "c": [
+              {
+                "t": "Str",
+                "c": "b"
+              }
+            ]
+          },
+          {
+            "t": "CodeBlock",
+            "c": [
+              [
+                "",
+                [
+                  "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwx"
+                ],
+                []
+              ],
+              "plain"
+            ]
+          }
+        ]
+      ]
+    }
+  ]
+}

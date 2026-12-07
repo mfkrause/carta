@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  😀<emphasis role="strong">a</emphasis> ]€ ·<emphasis>punct</emphasis>
+  1&lt;❌ x$<emphasis role="strong">dollar</emphasis>
+  <emphasis>one</emphasis><emphasis>two</emphasis><emphasis>three</emphasis>
+</para>

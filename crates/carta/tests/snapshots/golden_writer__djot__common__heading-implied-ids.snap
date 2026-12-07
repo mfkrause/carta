@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+# Overview
+
+Text.
+
+# intro
+
+> ## Quoted
+
+{#details}
+## details

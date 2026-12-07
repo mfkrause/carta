@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<blockquote><code>a
+b</code>
+</blockquote>
+<blockquote>x ''a<br />
+b'' y
+</blockquote>
+<blockquote><span>a<br />
+b</span>
+</blockquote>
+<blockquote>“a<br />
+b”
+</blockquote>
+<blockquote>one
+</blockquote>
+<blockquote>one<br />
+two
+</blockquote>

@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Inline $a\"b'c<&>$ and $x^\"$\n",
+    "\n",
+    "$$\\frac{\"}{'}$$"
+   ],
+   "id": "b07faa21-740f-4729-9e08-1f83b95ba804"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

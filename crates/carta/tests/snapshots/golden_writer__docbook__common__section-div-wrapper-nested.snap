@@ -1,0 +1,42 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="top">
+  <title>Top</title>
+  <para>
+    t
+  </para>
+  <blockquote>
+    <section>
+      <title>h</title>
+      <para>
+        p
+      </para>
+    </section>
+  </blockquote>
+  <blockquote>
+    <para>
+      a
+    </para>
+    <section>
+      <title>g</title>
+      <para>
+        f
+      </para>
+    </section>
+  </blockquote>
+  <para>
+    n<footnote>
+      <para>
+        a
+      </para>
+      <section>
+        <title>g</title>
+        <para>
+          f
+        </para>
+      </section>
+    </footnote>
+  </para>
+</section>

@@ -3,7 +3,7 @@ use super::super::resolve::{
     TASK_CHECKED, TASK_UNCHECKED, split_header_attr, task_marker_replacement,
 };
 use super::{
-    emoji, flanking, fold_dash_run_thirds, fold_ellipsis_run, interesting_chars,
+    emoji, flanking, fold_dash_run_thirds, fold_ellipsis_run, interesting_chars, last_token_start,
     parse_meta_inlines, quote_flanking,
 };
 use carta_ast::{Attr, Inline, Target};
@@ -454,4 +454,17 @@ fn mark_wraps_inner_strong() {
             str_node("c"),
         ])]
     );
+}
+
+#[test]
+fn attribute_token_is_a_word_a_space_run_an_atom_or_one_character() {
+    assert_eq!(last_token_start("a b", None), 2);
+    assert_eq!(last_token_start("a  ", None), 1);
+    assert_eq!(last_token_start("1.5", None), 2);
+    // Combining marks continue a word; a circled letter (a symbol) does not.
+    assert_eq!(last_token_start("q\u{301}r", None), 0);
+    assert_eq!(last_token_start("a\u{24b6}", None), 1);
+    // A decoded entity is one token, and a word after it starts fresh.
+    assert_eq!(last_token_start("caf\u{e9}", Some((3, 5))), 3);
+    assert_eq!(last_token_start("\u{e9}x", Some((0, 2))), 2);
 }

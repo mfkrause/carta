@@ -1,0 +1,168 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "x"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Superscript",
+          "c": [
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "up"
+            },
+            {
+              "t": "Space"
+            }
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Str",
+          "c": "y"
+        },
+        {
+          "t": "Subscript",
+          "c": [
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "down"
+            }
+          ]
+        },
+        {
+          "t": "Str",
+          "c": "z"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Superscript",
+          "c": [
+            {
+              "t": "Space"
+            }
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Str",
+          "c": "w"
+        },
+        {
+          "t": "Superscript",
+          "c": [
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "two"
+            },
+            {
+              "t": "Space"
+            }
+          ]
+        },
+        {
+          "t": "Str",
+          "c": "v"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Subscript",
+          "c": [
+            {
+              "t": "Str",
+              "c": "b"
+            },
+            {
+              "t": "LineBreak"
+            },
+            {
+              "t": "Str",
+              "c": "c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "d"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Code",
+          "c": [
+            [
+              "",
+              [],
+              []
+            ],
+            "\ncode\n"
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Code",
+          "c": [
+            [
+              "",
+              [],
+              []
+            ],
+            "\t"
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Code",
+          "c": [
+            [
+              "",
+              [],
+              []
+            ],
+            " \r\n x y \n"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -6,16 +6,21 @@ use carta_ast::{
 };
 
 use crate::common::{
-    Dimension, attribute_value, display_width, format_length_dimension, format_percent_dimension,
-    indent_block, offset_as_i64, ordered_marker, pad_marker, parse_dimension,
+    Dimension, attribute_value, display_width, fill_offset, format_length_dimension,
+    format_percent_dimension, indent_block, ordered_marker, pad_marker, parse_dimension,
 };
 
 use super::State;
-use super::inline::flatten;
+use super::inline::{Token, flatten, to_pieces};
+
+/// The directive that opens a heading written below the top level.
+const RUBRIC: &str = ".. rubric:: ";
 
 impl State {
-    /// Render a paragraph. A paragraph holding a forced line break becomes a line block; one holding
-    /// display math is split around each formula into separate paragraphs and `.. math::` directives;
+    /// Render a paragraph. A paragraph holding a forced line break becomes a line block, one line per
+    /// break-separated run: a run of consecutive breaks parts two lines once, and breaks that close
+    /// the paragraph add no line, but an opening break keeps an empty first line. One holding display
+    /// math is split around each formula into separate paragraphs and `.. math::` directives;
     /// otherwise its inlines are filled to `width`. With `hang`, a space that opens the paragraph is
     /// kept (see [`Self::lay`]).
     pub(super) fn para(&mut self, inlines: &[Inline], width: usize, hang: bool) -> String {
@@ -26,11 +31,18 @@ impl State {
             let lines = split_at(inlines, |inline| matches!(inline, Inline::LineBreak));
             let rendered: Vec<String> = lines
                 .iter()
-                .filter(|line| !line.is_empty())
-                .map(|line| self.render_line(line, width))
+                .enumerate()
+                .filter(|(index, line)| *index == 0 || !line.is_empty())
+                .map(|(_, line)| self.render_line(line, width))
                 .collect();
             return rendered.join("\n");
         }
+        self.plain(inlines, width, hang)
+    }
+
+    /// Render a plain run of inlines, split around any display math like a paragraph (see
+    /// [`Self::para_with_math`]) and otherwise filled to `width`.
+    pub(super) fn plain(&mut self, inlines: &[Inline], width: usize, hang: bool) -> String {
         if contains_display_math(inlines) {
             let flattened = unwrap_transparent(inlines);
             return self.para_with_math(&flattened, width);
@@ -143,22 +155,43 @@ impl State {
         indent_block(&body, "| ", "  ")
     }
 
+    /// Render a heading. At the top level it is a single underlined title line, with forced breaks
+    /// inside it turned to spaces and those at its edges dropped; below it, a `.. rubric::` directive
+    /// whose text fills to `width` after the directive name, continuing on indented lines and keeping
+    /// forced line breaks.
     pub(super) fn header(
         &mut self,
         level: i64,
         attr: &Attr,
         inlines: &[Inline],
+        width: usize,
         top: bool,
     ) -> String {
-        let line = flatten(self.tokens(inlines)).trim().to_owned();
         if !top {
-            let mut rubric = format!(".. rubric:: {line}");
+            let pieces = to_pieces(self.tokens(inlines));
+            let text = fill_offset(
+                &pieces,
+                width.saturating_sub(3),
+                RUBRIC.len() - 3,
+                self.wrap,
+            );
+            let mut rubric = indent_block(&text, RUBRIC, "   ");
             if !attr.id.is_empty() {
                 rubric.push_str("\n   :name: ");
                 rubric.push_str(&attr.id);
             }
             return rubric;
         }
+        let tokens = self.tokens(inlines);
+        let unbroken = |token: &Token| !matches!(token, Token::Hard);
+        let start = tokens.iter().position(unbroken).unwrap_or(tokens.len());
+        let end = tokens
+            .iter()
+            .rposition(unbroken)
+            .map_or(start, |last| last + 1);
+        let kept = tokens.into_iter().take(end).skip(start).collect();
+        // An indented title line would read as a block quote; a trailing no-break space is text.
+        let line = flatten(kept).trim_start().trim_end_matches(' ').to_owned();
         if line.is_empty() {
             return String::new();
         }
@@ -177,24 +210,22 @@ impl State {
     }
 
     fn item_body(&mut self, item: &[Block], width: usize) -> String {
-        let (body, lead) = self.blocks_led(item, width, false, true);
-        if !body.is_empty() && lead.is_some_and(marker_stands_alone) {
-            format!("\n\n{body}")
+        self.blank_tail = false;
+        let laid = self.blocks_led(item, width, false, true);
+        let quote_lead = opens_with_quote(item) || matches!(laid.lead, Some(Block::BlockQuote(_)));
+        if !laid.text.is_empty() && !quote_lead && laid.apart {
+            format!("\n\n{}", laid.text)
         } else {
-            lead_quote_fence(lead, body)
+            lead_quote_fence(item, laid.lead, laid.text)
         }
     }
 
     pub(super) fn bullet_list(&mut self, items: &[Vec<Block>], width: usize) -> String {
-        let loose = items.iter().any(|item| !is_simple_item(item));
+        let loose = items.iter().any(|item| opens_loosely(item));
         let mut units = Vec::new();
         for item in items {
-            let simple = is_simple_item(item);
             let body = self.item_body(item, width.saturating_sub(2));
-            units.push((
-                simple && (!item.is_empty() || !loose),
-                indent_block(&body, "- ", "  "),
-            ));
+            units.push((!loose && ends_tight(item), indent_block(&body, "- ", "  ")));
         }
         join_loose_items(units)
     }
@@ -214,20 +245,22 @@ impl State {
                 if auto_enumerated {
                     "#.".to_string()
                 } else {
-                    let number = attrs.start.saturating_add(offset_as_i64(offset));
-                    ordered_marker(number, attrs.style, attrs.delim)
+                    ordered_marker(attrs.start, offset, attrs.style, attrs.delim)
                 }
             })
             .collect();
         let field = markers.iter().map(|m| m.chars().count()).max().unwrap_or(0) + 1;
         let rest = " ".repeat(field);
+        let loose = items.iter().any(|item| opens_loosely(item));
         let mut units = Vec::new();
         for (offset, item) in items.iter().enumerate() {
             let marker = markers.get(offset).cloned().unwrap_or_default();
             let first = pad_marker(&marker, field);
-            let simple = is_simple_item(item);
             let body = self.item_body(item, width.saturating_sub(field));
-            units.push((simple, indent_block(&body, &first, &rest)));
+            units.push((
+                !loose && ends_tight(item),
+                indent_block(&body, &first, &rest),
+            ));
         }
         join_loose_items(units)
     }
@@ -242,10 +275,10 @@ impl State {
             let term_line = self.term_line(term);
             let mut def_units = Vec::new();
             for definition in definitions {
+                self.blank_tail = false;
                 let simple = matches!(definition.as_slice(), [Block::Plain(_)]);
-                let (body, lead) =
-                    self.blocks_led(definition, width.saturating_sub(3), false, false);
-                let body = lead_quote_fence(lead, body);
+                let laid = self.blocks_led(definition, width.saturating_sub(3), false, false);
+                let body = lead_quote_fence(definition, laid.lead, laid.text);
                 let indented = if body.is_empty() {
                     String::new()
                 } else {
@@ -305,7 +338,7 @@ impl State {
             directive.push_str("\n   :name: ");
             directive.push_str(&attr.id);
         }
-        let alt_text = to_plain_text(alt);
+        let alt_text = crate::common::plain_text_with_quotes(alt);
         let alt_text = if alt_text.is_empty() {
             target.title.to_string()
         } else {
@@ -337,12 +370,13 @@ impl State {
         if is_bare_title(attr) {
             return String::new();
         }
-        let (body, lead) = self.blocks_led(blocks, width.saturating_sub(3), false, false);
-        let body = lead_quote_fence(lead, body);
+        let laid = self.blocks_led(blocks, width.saturating_sub(3), false, false);
+        let body = lead_quote_fence(blocks, laid.lead, laid.text);
+        let classes = attr.classes.join(" ");
         let mut directive = match attr.classes.first() {
             Some(class) if is_admonition(class) => format!(".. {class}::"),
-            _ if attr.classes.is_empty() => ".. container::".to_owned(),
-            _ => format!(".. container:: {}", attr.classes.join(" ")),
+            _ if classes.is_empty() => ".. container::".to_owned(),
+            _ => format!(".. container:: {classes}"),
         };
         if !attr.id.is_empty() {
             directive.push_str("\n   :name: ");
@@ -356,15 +390,34 @@ impl State {
     }
 }
 
-/// Whether a list item renders to a single line: either it has no content, or its one block is a
-/// [`Block::Plain`]. Any other shape spans multiple lines and makes its list loose.
-fn is_simple_item(item: &[Block]) -> bool {
-    item.is_empty() || matches!(item, [Block::Plain(_)])
+/// Whether a list item sets its whole list apart with blank lines between all items: it opens with a
+/// block other than plain text or a nested list, or with a nested list that more blocks follow or
+/// that is itself set apart.
+fn opens_loosely(item: &[Block]) -> bool {
+    match item {
+        [] | [Block::Plain(_), ..] => false,
+        [Block::BulletList(items) | Block::OrderedList(_, items)] => {
+            items.iter().any(|nested| opens_loosely(nested))
+        }
+        _ => true,
+    }
+}
+
+/// Whether the next item of a list that is not set apart may follow this one on the next line: the
+/// item is empty or closes with plain text.
+fn ends_tight(item: &[Block]) -> bool {
+    matches!(item.last(), None | Some(Block::Plain(_)))
+}
+
+/// Whether a container's content opens with a block quote, even one that renders nothing.
+fn opens_with_quote(blocks: &[Block]) -> bool {
+    matches!(blocks.first(), Some(Block::BlockQuote(_)))
 }
 
 /// Join already-rendered list items or definition groups. The gap before each unit depends on the
 /// one above it: a single-line unit is followed on the next line, a multi-line unit is followed
-/// across a blank line. Empty units are dropped and do not influence the gap around them.
+/// across a blank line, which merges with blank lines already closing it. Empty units are dropped
+/// and do not influence the gap around them.
 pub(super) fn join_loose_items(units: Vec<(bool, String)>) -> String {
     let mut out = String::new();
     let mut previous_simple: Option<bool> = None;
@@ -373,7 +426,10 @@ pub(super) fn join_loose_items(units: Vec<(bool, String)>) -> String {
             continue;
         }
         if let Some(above_is_simple) = previous_simple {
-            out.push_str(if above_is_simple { "\n" } else { "\n\n" });
+            out.push('\n');
+            if !above_is_simple && !out.ends_with("\n\n") {
+                out.push('\n');
+            }
         }
         out.push_str(&text);
         previous_simple = Some(simple);
@@ -381,34 +437,71 @@ pub(super) fn join_loose_items(units: Vec<(bool, String)>) -> String {
     out
 }
 
-/// The empty comment that fences a block quote off from the indented block above it.
-pub(super) const QUOTE_FENCE: &str = "\n\n..\n\n";
+/// Whether a block quote is fenced off from the block above it by an empty `..` comment.
+/// The fence keeps the quote's indentation from reading as a continuation of that block.
+/// `after_fence` reports whether such a comment already stands above `previous`, which spares the
+/// run a second one.
+pub(super) fn fences_quote(previous: &Block, current: &Block, after_fence: bool) -> bool {
+    matches!(current, Block::BlockQuote(_)) && needs_quote_fence(previous) && !after_fence
+}
 
-/// The text placed between two consecutive rendered blocks. A block quote that follows a block whose
-/// body is indented or directive-introduced is fenced off with an empty `..` comment, so the quote's
-/// indentation is not read as a continuation of the block above; `after_fence` reports whether that
-/// comment already stands above `previous`, which spares the run a second one. A [`Block::Plain`]
-/// sits one newline above a block that can follow it tightly; everything else is separated by a
-/// blank line.
-pub(super) fn block_separator(
+/// Append the break between two rendered blocks to `out` and return `text` ready to follow it. A
+/// block that ends open (plain text, passthrough) sits one newline above a block that can follow it
+/// tightly; otherwise the break is a blank line, which merges with line breaks already closing
+/// `out` or opening `text`. `gap` reports an empty block in between that still leaves a blank line.
+pub(super) fn join_break<'t>(
+    out: &mut String,
     previous: &Block,
     current: &Block,
-    after_fence: bool,
-) -> &'static str {
-    if matches!(current, Block::BlockQuote(_)) && needs_quote_fence(previous) && !after_fence {
-        return QUOTE_FENCE;
+    gap: bool,
+    text: &'t str,
+) -> &'t str {
+    out.push('\n');
+    if !gap && ends_open(previous) && tight_after_plain(current) {
+        return text;
     }
-    if matches!(previous, Block::Plain(_)) && tight_after_plain(current) {
-        return "\n";
+    if !out.ends_with("\n\n") {
+        out.push('\n');
     }
-    "\n\n"
+    text.trim_start_matches('\n')
+}
+
+/// Whether a block ends without a blank line of its own: plain text not closed by display math, and
+/// reStructuredText passthrough.
+fn ends_open(block: &Block) -> bool {
+    match block {
+        Block::Plain(inlines) => !display_math_edge(inlines, Edge::Close),
+        Block::RawBlock(format, _) => is_rst(format),
+        _ => false,
+    }
+}
+
+/// Whether a block that renders nothing still leaves a blank line in the layout: anything but plain
+/// text and reStructuredText passthrough.
+pub(super) fn leaves_gap(block: &Block) -> bool {
+    match block {
+        Block::Plain(_) => false,
+        Block::RawBlock(format, _) => !is_rst(format),
+        _ => true,
+    }
+}
+
+fn is_rst(format: &Format) -> bool {
+    format.0.eq_ignore_ascii_case("rst")
 }
 
 /// Prefix an empty `..` comment when an indented container's content opens with a block quote, whose
-/// own indentation would otherwise merge into the container's body. Returns `body` unchanged when it
-/// is empty or does not begin with a quote.
-fn lead_quote_fence(lead: Option<&Block>, body: String) -> String {
-    if !body.is_empty() && matches!(lead, Some(Block::BlockQuote(_))) {
+/// own indentation would otherwise merge into the container's body; `lead` is the first block that
+/// rendered. A quote that opens the content but renders nothing still leaves the comment, alone when
+/// nothing else renders. Returns `body` unchanged when the content does not begin with a quote.
+fn lead_quote_fence(blocks: &[Block], lead: Option<&Block>, body: String) -> String {
+    if body.is_empty() {
+        if opens_with_quote(blocks) {
+            "..".to_owned()
+        } else {
+            body
+        }
+    } else if opens_with_quote(blocks) || matches!(lead, Some(Block::BlockQuote(_))) {
         format!("..\n\n{body}")
     } else {
         body
@@ -416,48 +509,45 @@ fn lead_quote_fence(lead: Option<&Block>, body: String) -> String {
 }
 
 /// Whether a block quote placed directly below this block would be misread as a continuation of it,
-/// requiring an empty `..` comment between them. True for blocks whose rendering ends in indented or
-/// directive-introduced content: quotes, literal and directive blocks, lists, and figures.
+/// requiring an empty `..` comment between them. True for blocks whose rendering ends in indented,
+/// directive-introduced, or passthrough content: quotes, literal, directive and raw blocks, lists,
+/// and figures.
 fn needs_quote_fence(previous: &Block) -> bool {
-    match previous {
+    matches!(
+        previous,
         Block::BlockQuote(_)
-        | Block::CodeBlock(..)
-        | Block::BulletList(_)
-        | Block::OrderedList(..)
-        | Block::DefinitionList(_)
-        | Block::Div(..)
-        | Block::Table(_)
-        | Block::Figure(..) => true,
-        Block::RawBlock(format, _) => !format.0.eq_ignore_ascii_case("rst"),
-        _ => false,
-    }
+            | Block::CodeBlock(..)
+            | Block::BulletList(_)
+            | Block::OrderedList(..)
+            | Block::DefinitionList(_)
+            | Block::Div(..)
+            | Block::Table(_)
+            | Block::Figure(..)
+            | Block::RawBlock(..)
+    )
 }
 
-/// Whether a block may sit one newline below a preceding [`Block::Plain`] rather than across a blank
-/// line. Lists, rules, and directive-introduced blocks require the blank line; flowing text, literal
-/// blocks, quotes, headers, line blocks, and figures do not.
+/// Whether a block may sit one newline below a block that ends open rather than across a blank
+/// line. Lists, rules, and directive-introduced blocks (text that opens with display math among
+/// them) require the blank line; flowing text, literal blocks, quotes, headers, line blocks,
+/// figures, and passthrough do not.
 fn tight_after_plain(block: &Block) -> bool {
     match block {
-        Block::Para(inlines) => !inlines
-            .iter()
-            .any(|inline| matches!(inline, Inline::Math(MathType::DisplayMath, _))),
-        Block::Plain(_)
-        | Block::BlockQuote(_)
-        | Block::Header(..)
-        | Block::LineBlock(_)
-        | Block::Figure(..)
-        | Block::DefinitionList(_) => true,
+        Block::Para(inlines) | Block::Plain(inlines) => !display_math_edge(inlines, Edge::Open),
+        Block::BlockQuote(_) | Block::Header(..) | Block::LineBlock(_) | Block::Figure(..) => true,
         Block::CodeBlock(attr, _) => code_language(attr).is_none(),
+        Block::RawBlock(format, _) => is_rst(format),
         _ => false,
     }
 }
 
 /// Whether a list item whose first block is this one must place its marker on a line of its own,
 /// pushing the content down past a blank line. True for blocks that introduce their content through a
-/// directive or nested marker (rules, raw passthrough, nested lists, containers, and highlighted
-/// literal blocks), none of which can share the marker's line.
-fn marker_stands_alone(block: &Block) -> bool {
+/// directive or nested marker (rules, raw passthrough, nested lists, containers, highlighted literal
+/// blocks, and text that opens with display math), none of which can share the marker's line.
+pub(super) fn marker_stands_alone(block: &Block) -> bool {
     match block {
+        Block::Para(inlines) | Block::Plain(inlines) => display_math_edge(inlines, Edge::Open),
         Block::HorizontalRule
         | Block::BulletList(_)
         | Block::OrderedList(..)
@@ -465,7 +555,7 @@ fn marker_stands_alone(block: &Block) -> bool {
         | Block::Table(_)
         | Block::Div(..) => true,
         Block::CodeBlock(attr, _) => code_language(attr).is_some(),
-        Block::RawBlock(format, _) => !format.0.eq_ignore_ascii_case("rst"),
+        Block::RawBlock(format, _) => !is_rst(format),
         _ => false,
     }
 }
@@ -488,16 +578,16 @@ fn is_admonition(name: &str) -> bool {
 }
 
 /// Render a display-math formula as a `.. math::` directive. A single-line formula sits on the
-/// directive line; a formula spanning several lines moves to an indented body, each line indented by
-/// three spaces with blank lines left empty and trailing blanks dropped.
+/// directive line as is; a formula spanning several lines moves to an indented body, each non-empty
+/// line indented by three spaces, with empty lines left empty and trailing ones dropped.
 fn math_directive(tex: &str) -> String {
     if !tex.contains('\n') {
-        return format!(".. math:: {}", tex.trim());
+        return format!(".. math:: {tex}");
     }
     let mut lines: Vec<String> = tex
         .split('\n')
         .map(|line| {
-            if line.trim().is_empty() {
+            if line.is_empty() {
                 String::new()
             } else {
                 format!("   {line}")
@@ -508,6 +598,31 @@ fn math_directive(tex: &str) -> String {
         lines.pop();
     }
     format!(".. math::\n\n{}", lines.join("\n"))
+}
+
+/// One end of a run of inlines.
+#[derive(Clone, Copy)]
+enum Edge {
+    Open,
+    Close,
+}
+
+/// Whether the inlines open or close with a `.. math::` directive: display math is the first or last
+/// inline past spaces, looking through transparent wrappers. Such a directive needs a blank line on
+/// that side.
+fn display_math_edge(inlines: &[Inline], edge: Edge) -> bool {
+    if !contains_display_math(inlines) {
+        return false;
+    }
+    let flattened = unwrap_transparent(inlines);
+    let mut content = flattened
+        .iter()
+        .filter(|inline| !matches!(inline, Inline::Space | Inline::SoftBreak));
+    let end = match edge {
+        Edge::Open => content.next(),
+        Edge::Close => content.next_back(),
+    };
+    matches!(end, Some(Inline::Math(MathType::DisplayMath, _)))
 }
 
 /// Whether any inline is display math, looking through the transparent wrappers (spans and citations)
@@ -580,13 +695,14 @@ fn start_from(attr: &Attr) -> Option<&str> {
 }
 
 /// Render a raw block: content whose format is `rst` passes through verbatim; any other format is
-/// wrapped in a `.. raw::` directive naming that format.
+/// wrapped in a `.. raw::` directive naming that format in lowercase, with `tex` spelled `latex`.
 pub(super) fn raw_block(format: &Format, text: &str) -> String {
-    if format.0.eq_ignore_ascii_case("rst") {
-        text.strip_suffix('\n').unwrap_or(text).to_owned()
-    } else {
-        literal_directive(&format!(".. raw:: {}", format.0), text)
+    if is_rst(format) {
+        return text.strip_suffix('\n').unwrap_or(text).to_owned();
     }
+    let name = format.0.to_lowercase();
+    let name = if name == "tex" { "latex" } else { &name };
+    literal_directive(&format!(".. raw:: {name}"), text)
 }
 
 /// Render a directive whose body is verbatim text indented three columns under a blank line. Each

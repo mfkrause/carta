@@ -1,0 +1,268 @@
+{
+    "pandoc-api-version": [
+        1,
+        23,
+        1,
+        2
+    ],
+    "meta": {},
+    "blocks": [
+        {
+            "t": "OrderedList",
+            "c": [
+                [
+                    22,
+                    {
+                        "t": "Decimal"
+                    },
+                    {
+                        "t": "Period"
+                    }
+                ],
+                [
+                    [
+                        {
+                            "t": "Plain",
+                            "c": [
+                                {
+                                    "t": "Str",
+                                    "c": "The"
+                                },
+                                {
+                                    "t": "Space"
+                                },
+                                {
+                                    "t": "Str",
+                                    "c": "quick"
+                                },
+                                {
+                                    "t": "Space"
+                                },
+                                {
+                                    "t": "Str",
+                                    "c": "brown"
+                                },
+                                {
+                                    "t": "Space"
+                                },
+                                {
+                                    "t": "Str",
+                                    "c": "fox"
+                                },
+                                {
+                                    "t": "Space"
+                                },
+                                {
+                                    "t": "Str",
+                                    "c": "jumps"
+                                },
+                                {
+                                    "t": "Space"
+                                },
+                                {
+                                    "t": "Str",
+                                    "c": "over"
+                                },
+                                {
+                                    "t": "Space"
+                                },
+                                {
+                                    "t": "Str",
+                                    "c": "the"
+                                },
+                                {
+                                    "t": "Space"
+                                },
+                                {
+                                    "t": "Str",
+                                    "c": "lazy"
+                                },
+                                {
+                                    "t": "Space"
+                                },
+                                {
+                                    "t": "Str",
+                                    "c": "dog"
+                                },
+                                {
+                                    "t": "Space"
+                                },
+                                {
+                                    "t": "Str",
+                                    "c": "and"
+                                },
+                                {
+                                    "t": "Space"
+                                },
+                                {
+                                    "t": "Str",
+                                    "c": "keeps"
+                                },
+                                {
+                                    "t": "Space"
+                                },
+                                {
+                                    "t": "Str",
+                                    "c": "running"
+                                },
+                                {
+                                    "t": "Space"
+                                },
+                                {
+                                    "t": "Str",
+                                    "c": "far"
+                                },
+                                {
+                                    "t": "Space"
+                                },
+                                {
+                                    "t": "Str",
+                                    "c": "away"
+                                }
+                            ]
+                        }
+                    ],
+                    [
+                        {
+                            "t": "Plain",
+                            "c": [
+                                {
+                                    "t": "Str",
+                                    "c": "next"
+                                }
+                            ]
+                        }
+                    ]
+                ]
+            ]
+        },
+        {
+            "t": "OrderedList",
+            "c": [
+                [
+                    3,
+                    {
+                        "t": "LowerAlpha"
+                    },
+                    {
+                        "t": "OneParen"
+                    }
+                ],
+                [
+                    [
+                        {
+                            "t": "Plain",
+                            "c": []
+                        }
+                    ],
+                    [],
+                    [
+                        {
+                            "t": "Para",
+                            "c": []
+                        },
+                        {
+                            "t": "CodeBlock",
+                            "c": [
+                                [
+                                    "",
+                                    [],
+                                    []
+                                ],
+                                "x"
+                            ]
+                        }
+                    ]
+                ]
+            ]
+        },
+        {
+            "t": "BulletList",
+            "c": [
+                [
+                    {
+                        "t": "Para",
+                        "c": []
+                    },
+                    {
+                        "t": "Para",
+                        "c": [
+                            {
+                                "t": "Str",
+                                "c": "after"
+                            },
+                            {
+                                "t": "Space"
+                            },
+                            {
+                                "t": "Str",
+                                "c": "blank"
+                            }
+                        ]
+                    }
+                ],
+                [
+                    {
+                        "t": "Plain",
+                        "c": []
+                    }
+                ]
+            ]
+        },
+        {
+            "t": "DefinitionList",
+            "c": [
+                [
+                    [
+                        {
+                            "t": "Str",
+                            "c": "term"
+                        }
+                    ],
+                    [
+                        [
+                            {
+                                "t": "OrderedList",
+                                "c": [
+                                    [
+                                        5,
+                                        {
+                                            "t": "Decimal"
+                                        },
+                                        {
+                                            "t": "Period"
+                                        }
+                                    ],
+                                    [
+                                        [
+                                            {
+                                                "t": "Plain",
+                                                "c": [
+                                                    {
+                                                        "t": "Str",
+                                                        "c": "first"
+                                                    }
+                                                ]
+                                            }
+                                        ],
+                                        [
+                                            {
+                                                "t": "Plain",
+                                                "c": [
+                                                    {
+                                                        "t": "Str",
+                                                        "c": "second"
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                ]
+            ]
+        }
+    ]
+}

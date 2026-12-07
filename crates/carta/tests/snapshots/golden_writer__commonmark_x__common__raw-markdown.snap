@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a <x> b *y* c
+
+<y>
+*z*
+
+<w>
+
+d
+```{=markdown_strict}
+<v>
+```
+```{=foo}
+<u>
+```
+e

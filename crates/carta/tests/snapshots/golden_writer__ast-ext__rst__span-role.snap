@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+:kbd:`Ctrl C` :x:`a\ b\ c` *in emphasis* :outer:`nested` :x:`marked`

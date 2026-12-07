@@ -1,0 +1,18 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+h1. {anchor:slides}Slides
+intro
+
+{anchor:outer}
+
+h3. {anchor:}Outer
+h3. {anchor:}Sibling
+x
+
+{anchor:deeper}
+
+h3. {anchor:}Deeper
+h4. {anchor:}Child
+y

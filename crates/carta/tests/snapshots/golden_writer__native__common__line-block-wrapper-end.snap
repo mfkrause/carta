@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ LineBlock
+    [ [ Str "b"
+      , Space
+      , Span ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ Space ]
+      ]
+    , [ Str "d"
+      , Space
+      , Span ( "" , [ "" ] , [ ( "wrapper" , "1" ) ] ) [ Space ]
+      ]
+    , [ Str "e"
+      , Space
+      , Span ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ Space ]
+      , Span ( "" , [] , [ ( "wrapper" , "1" ) ] ) []
+      ]
+    , [ Str "h" ]
+    ]
+]

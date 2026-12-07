@@ -1,0 +1,39 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "a[1]b[2].\n",
+    "\n",
+    "*emph[3]*, [link[4]](http://e.com).\n",
+    "\n",
+    "- i[5]\n",
+    "\n",
+    "[6]\n",
+    "\n",
+    "[1]\n",
+    "\n",
+    "[2]\n",
+    "\n",
+    "------------------------------------------------------------------------\n",
+    "\n",
+    "[3] e\n",
+    "\n",
+    "[4] l\n",
+    "\n",
+    "[5] j\n",
+    "\n",
+    "[6] q"
+   ],
+   "id": "405fa7b8-f858-4a97-b021-d4914dc6bc9e"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

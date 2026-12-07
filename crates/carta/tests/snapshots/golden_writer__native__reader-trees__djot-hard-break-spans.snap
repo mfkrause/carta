@@ -1,0 +1,80 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Str "a"
+    , Space
+    , Span ( "" , [ "c" ] , [] ) [ LineBreak ]
+    , Space
+    , Str "b"
+    , Space
+    , Span ( "" , [ "mark" ] , [] ) [ LineBreak ]
+    , Space
+    , Str "c"
+    , Space
+    , Span ( "" , [ "inserted" ] , [] ) [ LineBreak ]
+    , Space
+    , Str "d"
+    , Space
+    , Span ( "" , [ "deleted" ] , [] ) [ LineBreak ]
+    ]
+, Para
+    [ Str "e"
+    , Space
+    , Span ( "" , [] , [] ) [ LineBreak ]
+    , Str "{.c"
+    , Space
+    , Str "f"
+    , Space
+    , Span ( "" , [ "d" ] , [] ) [ LineBreak , Str "b" ]
+    ]
+, Para
+    [ Str "x"
+    , Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ LineBreak ]
+    , Str "y"
+    ]
+, Para
+    [ Str "x"
+    , Space
+    , Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ LineBreak ]
+    , Str "y"
+    ]
+, Para
+    [ Str "x"
+    , Space
+    , Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ LineBreak ]
+    , Str "y"
+    ]
+, Para
+    [ Str "x"
+    , Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ LineBreak ]
+    , Str "y"
+    ]
+, Para
+    [ Str "x"
+    , Space
+    , Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ LineBreak ]
+    , Str "y"
+    ]
+, Para
+    [ Str "x"
+    , Space
+    , Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ LineBreak ]
+    , Str "y"
+    ]
+, Para
+    [ Span
+        ( "" , [ "d" ] , [] )
+        [ Str "x"
+        , Span
+            ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ LineBreak ]
+        ]
+    ]
+]

@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<div id="overview"
+class="summary introduction background motivation scope outline goals">
+<p>text</p>
+</div>
+<div id="long"
+class="class-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+<p>body</p>
+</div>

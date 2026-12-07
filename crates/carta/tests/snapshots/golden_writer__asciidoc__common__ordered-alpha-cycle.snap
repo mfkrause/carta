@@ -1,0 +1,20 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[loweralpha, start=25]
+. y
+. z
+. past
+. b
+
+[upperalpha, start=52]
+. Z
+. A
+
+[loweralpha, start=0]
+. zero
+. next
+
+[upperalpha, start=-2]
+. negative

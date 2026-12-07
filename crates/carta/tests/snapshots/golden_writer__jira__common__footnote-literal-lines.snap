@@ -1,0 +1,49 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Inline[1]
+
+Quoted[2]
+
+Divided[3]
+
+Highlighted[4][5]
+
+Listed[6]
+
+
+\[1] {{first
+second}} _m__n_  {{gap
+
+after}}
+
+
+\[2] lead
+
+{quote}
+{noformat}
+quoted code{noformat}{quote}
+
+\[3] {anchor:wrap}para
+
+{noformat}
+closing{noformat}
+
+\[4] {quote}
+{code:haskell}
+x = 1
+{code}{quote}
+
+\[5] {code:haskell}
+y = 2
+{code}
+
+\[6] * item
+{noformat}
+listed
+code{noformat}
+* tail
+{anchor:anchored}
+{noformat}
+last{noformat}

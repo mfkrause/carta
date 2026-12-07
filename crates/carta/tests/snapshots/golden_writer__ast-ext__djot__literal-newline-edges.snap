@@ -1,0 +1,68 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{.c}
+:::
+
+after fence
+
+:::
+
+:::
+
+
+two
+
+x
+
+absorbed
+
+:::
+
+x
+
+all absorbed
+
+trailing
+
+
+b
+
+> quoted
+>
+> q
+
+- x
+
+  item
+
+- end
+
+: t
+
+  d
+
+  e
+
+after empty
+
+line
+
+raw
+
+::::
+
+figure
+
+{.caption}
+:::
+:::
+
+::::
+
+soft
+
+_emph_
+
+last

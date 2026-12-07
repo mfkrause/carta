@@ -1,0 +1,32 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+\begin{itemize}
+\tightlist
+\item
+\end{itemize}
+
+Between.
+
+\begin{enumerate}
+\tightlist
+\item
+  a
+\item
+\item
+  b
+\end{enumerate}
+
+Between.
+
+\begin{itemize}
+\tightlist
+\item
+  a
+\item
+\item
+  b
+\end{itemize}
+\end{frame}

@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_reader.rs
+expression: json
+---
+{"pandoc-api-version":[1,23,1,2],"meta":{},"blocks":[{"t":"Div","c":[["",["note"],[]],[]]},{"t":"Div","c":[["",["inside after"],[["wrapper","1"]]],[{"t":"Para","c":[{"t":"Str","c":"Joined"},{"t":"Space"},{"t":"Str","c":"with"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"attributes"},{"t":"Space"},{"t":"Str","c":"before"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"fence."}]}]]},{"t":"Div","c":[["",["note"],[]],[]]},{"t":"Div","c":[["kept",["later"],[["wrapper","1"]]],[{"t":"Para","c":[{"t":"Str","c":"Revived"},{"t":"Space"},{"t":"Str","c":"across"},{"t":"Space"},{"t":"Str","c":"a"},{"t":"Space"},{"t":"Str","c":"blank"},{"t":"Space"},{"t":"Str","c":"line."}]}]]},{"t":"Div","c":[["",["note"],[]],[]]},{"t":"Para","c":[{"t":"Str","c":"Plain"},{"t":"Space"},{"t":"Str","c":"paragraph."}]}]}

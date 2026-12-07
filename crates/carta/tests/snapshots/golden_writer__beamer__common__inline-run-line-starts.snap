@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}{\hfill\break
+Options}
+Intro.
+
+\begin{block}{\href{https://example.org}{site} after}
+\begin{description}
+\tightlist
+\item[\hfill\break
+broken]
+first
+\item[\href{https://example.org}{home}.rc]
+second
+\item[ padded]
+third
+\end{description}
+
+raw\\
+\end{block}
+\end{frame}

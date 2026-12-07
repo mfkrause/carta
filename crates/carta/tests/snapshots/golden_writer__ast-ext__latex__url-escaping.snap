@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\pandocbounded{\includegraphics[keepaspectratio,alt={spaced}]{my figure.png}}
+\pandocbounded{\includegraphics[keepaspectratio,alt={accented}]{café \%5B1\%5D.png}}
+\pandocbounded{\includegraphics[keepaspectratio]{a b<c>.png}}
+
+\href{/a\%C2\%A0b}{nbsp} \href{/a\%E2\%80\%83b}{em}
+\href{/café}{accented} \href{/a\%20b\%09c}{spaced}
+
+\href{mailto:first_last@example.com}{\nolinkurl{first\_last@example.com}}
+\href{mailto:a~b&c@example.com}{\nolinkurl{a\textasciitilde b\&c@example.com}}
+\href{mailto:café@example.com}{\nolinkurl{café@example.com}}

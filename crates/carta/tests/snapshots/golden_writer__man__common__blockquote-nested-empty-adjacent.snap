@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.RS
+.PP
+a
+.RS
+.RE
+.RE
+.RS
+.PP
+b
+.RE
+.PP
+between
+.RS
+.RS
+.PP
+q
+.RS
+.RE
+.RE
+.RS
+.PP
+r
+.RE
+.RE

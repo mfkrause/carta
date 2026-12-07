@@ -1,0 +1,95 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+- a
+
+  #quote(block: true)[
+  x
+
+  #figure(
+    align(center)[#table(
+      columns: 0,
+      align: (),
+      table.header(,),
+      table.hline(),
+    )]
+    , kind: table
+    )
+  ]
+
+- y
+
++ b
+
+  #quote(block: true)[
+  #quote(block: true)[
+  x
+
+  #figure(
+    align(center)[#table(
+      columns: 0,
+      align: (),
+      table.header(,),
+      table.hline(),
+    )]
+    , kind: table
+    )
+  ]
+  ]
+
++ y
+
+/ a: #block[
+c
+
+#quote(block: true)[
+x
+
+#figure(
+  align(center)[#table(
+    columns: 0,
+    align: (),
+    table.header(,),
+    table.hline(),
+  )]
+  , kind: table
+  )
+]
+]
+
+/ b: #block[
+y
+]
+
+#quote(block: true)[
+#quote(block: true)[
+x
+
+#figure(
+  align(center)[#table(
+    columns: 0,
+    align: (),
+    table.header(,),
+    table.hline(),
+  )]
+  , kind: table
+  )
+]
+]
+
+z#footnote[#quote(block: true)[
+x
+
+#figure(
+  align(center)[#table(
+    columns: 0,
+    align: (),
+    table.header(,),
+    table.hline(),
+  )]
+  , kind: table
+  )
+]
+
+w]#footnote[y]

@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<literallayout>Run of two: a
+b</literallayout>
+<para>
+  Run of three: a\\b
+</para>
+<literallayout>Run of four: a\
+b</literallayout>
+<para>
+  Run of five: a\\\b
+</para>

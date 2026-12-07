@@ -1,0 +1,50 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a
+
+    x
+
+
+b[^1]
+
+- c
+      y
+
+- c
+
+>     q
+>
+>
+t  
+d
+
+    d
+
+
+e
+
+<div class="x">
+
+f
+
+    v
+
+
+</div>
+
+<p>
+&#10;raw
+&#10;
+
+<i>md</i>
+
+
+g
+
+    z
+
+
+[^1]:
+        n

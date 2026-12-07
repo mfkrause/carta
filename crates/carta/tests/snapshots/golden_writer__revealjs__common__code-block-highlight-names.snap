@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level6">
+
+<pre class="text"><code>plain</code></pre>
+<pre class="notalanguage python"><code>x = 1</code></pre>
+</section>

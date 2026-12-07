@@ -1,0 +1,15 @@
+Pipes inside atomic syntax stay in their cell:
+
+| <http://a|b> | a{.c|d} | a{k="x|y"} |
+| a {.c|d} | a{% x|y %} | `a`{=x|y} |
+| [a][b|c] | a[^b|c] | [a](b|c){.d|e} |
+
+Pipes inside groups, failed syntax and destinations without an opener split:
+
+| [a|b]{.c} | {=a|b=} | [a]{k=x|y} |
+| a](b|c) | `[a`](b|c) | [a]](b|c) |
+| _[a_](b|c) | <a|b> | a{.c|d e=} |
+
+[b|c]: /u
+
+[^b|c]: note

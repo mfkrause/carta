@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+*strong*{.role=red} and `two`{.why} {.why}`words`{.why}.
+
+[^1]
+
+[^1]: S. Smith.

@@ -1,0 +1,15 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a\footnote{}b\footnote{\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}}.
+
+\emph{emph\footnote{e}}, \href{http://e.com}{link\footnote{l}}.
+
+\begin{itemize}
+\tightlist
+\item
+  i\footnote{j}
+\end{itemize}
+
+\footnote{q}

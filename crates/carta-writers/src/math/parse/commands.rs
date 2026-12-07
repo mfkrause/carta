@@ -238,7 +238,7 @@ pub(super) fn parse_command(
 /// any intervening spaces. Such a `\not` strikes only the number's first digit.
 pub(super) fn not_over_number(tokens: &[Token], pos: usize) -> bool {
     let mut probe = pos + 1;
-    while matches!(tokens.get(probe), Some(Token::Space)) {
+    while matches!(tokens.get(probe), Some(Token::Space(_))) {
         probe += 1;
     }
     matches!(tokens.get(probe), Some(Token::Number(_)))

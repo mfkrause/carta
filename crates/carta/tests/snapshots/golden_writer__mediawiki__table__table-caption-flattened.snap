@@ -1,0 +1,87 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{| class="wikitable"
+|+ Lead text
+
+* one
+* two
+
+== Heading <code>x|y</code> ==
+
+<pre>block</pre>
+; term
+: def
+; bare
+: 
+
+-----
+
+{| class="wikitable"
+|+ ignored
+|-
+! h1
+! h2
+|-
+| c1
+c1b
+| c2
+|-
+| d1
+| d2
+|}
+
+<div class="figure">
+figure
+</div>
+
+l1<br />
+l2
+
+<blockquote>quoted
+</blockquote>
+<ol style="list-style-type: decimal;">
+<li><p>o1</p>
+<p>o2</p></li></ol>
+
+tail
+|-
+| a
+|}
+
+{| class="wikitable"
+|+ 
+|-
+| a
+|}
+
+{| class="wikitable"
+|+ = =
+|-
+| a
+|}
+
+{| class="wikitable"
+|+ 
+
+-----
+|-
+| a
+|}
+
+{| class="wikitable"
+|+ <div id="labelled">
+= Labelled =
+
+</div>
+|-
+| a
+|}
+
+{| class="wikitable"
+|+ ; only
+: 
+|-
+| a
+|}

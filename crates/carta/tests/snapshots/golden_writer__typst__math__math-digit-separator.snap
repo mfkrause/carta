@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+$m$1 and $ m $2 and #emph[$m$12] and $m$a and #link("u")[$m$3]

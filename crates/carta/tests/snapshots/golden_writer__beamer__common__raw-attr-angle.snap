@@ -1,0 +1,15 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}[fragile]
+\protect\phantomsection\label{ux3ec}
+y
+
+\protect\phantomsection\label{ux3cdux3e}
+{z}
+
+\begin{verbatim}
+code
+\end{verbatim}
+\end{frame}

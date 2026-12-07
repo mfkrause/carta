@@ -1,0 +1,102 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.second, which replaces the first
+[cols="",]
+|===
+|a
+|===
+
+.replaces both lines
+[cols="",]
+|===
+|b
+|===
+
+.second ++{++indented} continues it - and an indented marker +
+even after a blank line
+[cols="",]
+|===
+|j
+|===
+
+* {blank}
++
+.second
+[cols="",]
+|===
+|k
+|===
++
+____
+a block at the caption’s column ends it
+____
+* tight item
+* {blank}
++
+.second
+[cols="",]
+|===
+|l
+|===
++
+== a heading too
+* tight item
+
+.kept ^ indented past the mark, stays text
+[cols="",]
+|===
+|c
+|===
+
+Text.
+
+* {blank}
++
+.replaces it from the left
+[cols="",]
+|===
+|d
+|===
+* {blank}
++
+.kept ^ indented past the mark
+[cols="",]
+|===
+|e
+|===
+
+____
+.replaces the quote
+[cols="",]
+|===
+|f
+|===
+____
+
+.item +
+^ a new paragraph in the caption
+[cols="",]
+|===
+|g
+|===
+
+[source,]
+----
+code
+----
+
+____
+.first ^ lazy text of the quote
+[cols="",]
+|===
+|h
+|===
+____
+
+.last
+[cols="",]
+|===
+|i
+|===

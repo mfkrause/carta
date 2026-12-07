@@ -1,0 +1,34 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  x<emphasis> a</emphasis>
+</para>
+<para>
+  x<emphasis role="strong"> a</emphasis>
+</para>
+<para>
+  x<emphasis>a </emphasis>y
+</para>
+<para>
+  x(<emphasis> a</emphasis>
+</para>
+<para>
+  x<superscript> a</superscript>
+</para>
+<para>
+  x<subscript>a </subscript>y
+</para>
+<para>
+  x<emphasis role="strikethrough"> struck </emphasis>y
+</para>
+<literallayout>b <emphasis><superscript>
+a</superscript></emphasis> c</literallayout>
+<literallayout>b <emphasis><superscript>a
+</superscript></emphasis> c</literallayout>
+<literallayout>x <superscript>
+a</superscript> y</literallayout>
+<para>
+  w<superscript> two </superscript>v
+</para>

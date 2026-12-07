@@ -1,0 +1,18 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  a <literal></literal> b
+</para>
+<para>
+  <literal></literal> starts
+</para>
+<para>
+  ends <literal></literal>
+</para>
+<literallayout>line
+<literal></literal> break</literallayout>
+<para>
+  raw html
+</para>

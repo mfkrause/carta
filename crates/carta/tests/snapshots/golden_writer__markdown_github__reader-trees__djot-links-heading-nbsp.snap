@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+# no break
+
+See [no break](#nobreak), ![no break](#nobreak) and
+[**no break**](#nobreak).
+
+# x no break
+
+Also [x no break](#x-nobreak), but not [no break]().

@@ -1,0 +1,44 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  <link xlink:href="‘u’"><quote>u</quote></link>
+</para>
+<para>
+  <link xlink:href="u"><emphasis>u</emphasis></link>
+  <link xlink:href="u"><literal>u</literal></link>
+  <link xlink:href="u">u</link>
+</para>
+<para>
+  <link xlink:href="x&quot;y">x&quot;y</link>
+  <link xlink:href="a&amp;b">a&amp;b</link>
+</para>
+<para>
+  <link xlink:href="http://x/a%20b">http://x/a b</link>
+  <link xlink:href="http://x"><emphasis></emphasis></link>
+</para>
+<para>
+  <inlinemediaobject>
+    <imageobject>
+      <imagedata fileref="i.png" />
+    </imageobject>
+    <textobject>
+      <phrase>“a ‘b’”</phrase>
+    </textobject>
+  </inlinemediaobject>
+</para>
+<figure>
+  <title><quote>c</quote></title>
+  <mediaobject>
+    <imageobject>
+      <imagedata fileref="f.png" />
+    </imageobject>
+    <textobject><phrase>“c”</phrase></textobject>
+  </mediaobject>
+</figure>
+<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="id_“h”_x">
+  <title><quote>h</quote> x</title>
+  <para>
+  </para>
+</section>

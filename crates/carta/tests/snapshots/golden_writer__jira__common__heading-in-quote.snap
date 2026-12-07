@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{quote}
+q
+
+h2. {anchor:quoted}Quoted
+i
+{quote}

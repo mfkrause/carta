@@ -1,0 +1,26 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+a~\_b
+
+a\_~
+
+a \_~b
+
+y~\_ z
+
+A * star
+
+b*~*
+
+c	+d +　e f~{[}g
+
+h
+\emph{i}
+
+Wow!\footnote<\value{beamerpauses}->[frame]{x}
+a\_\footnote<\value{beamerpauses}->[frame]{y}b
+\_\footnote<\value{beamerpauses}->[frame]{z}\emph{c}
+\end{frame}

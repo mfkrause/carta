@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+h1. {anchor:top}Top
+t
+
+{quote}
+{panel:wrapper=1}
+h4. {anchor:}h
+p
+{panel}{quote}
+{quote}
+a
+
+{panel:wrapper=1}
+h3. {anchor:}g
+f
+{panel}{quote}
+n[1]
+
+
+\[1] a
+
+{panel:wrapper=1}
+h3. {anchor:}g
+f
+{panel}

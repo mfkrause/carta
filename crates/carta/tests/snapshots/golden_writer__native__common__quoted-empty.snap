@@ -1,0 +1,16 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Quoted DoubleQuote []
+    , Space
+    , Str "x"
+    , Space
+    , Quoted SingleQuote []
+    , Space
+    , Str "y"
+    , Quoted DoubleQuote []
+    , Str "z"
+    ]
+]

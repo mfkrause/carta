@@ -1,0 +1,31 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a\\
+​|b\\
+​*c\\
+​#d\\
+*e*\\
+=|f=
+
+​|lead
+
+The quick brown fox |mids over the lazy dog and keeps running far away
+​|x *y
+
+** head\\
+​|tail
+
+#+begin_verse
+  ​|verse
+  ​*line
+#+end_verse
+
+note[fn:1]
+
+[[https://example.com][label\\
+​|more]]
+
+[fn:1] |first\\
+       ​|second

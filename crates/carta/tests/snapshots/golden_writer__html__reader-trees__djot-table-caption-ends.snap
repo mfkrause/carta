@@ -1,0 +1,36 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<table>
+<caption><p>first</p></caption>
+<tbody>
+<tr>
+<td><p>x</p></td>
+</tr>
+</tbody>
+</table>
+<table>
+<caption><p>second</p></caption>
+<tbody>
+<tr>
+<td><p>y</p></td>
+</tr>
+</tbody>
+</table>
+<table>
+<caption><p>third</p></caption>
+<tbody>
+<tr>
+<td><p>a</p></td>
+<td><p>b</p></td>
+</tr>
+</tbody>
+</table>
+<table>
+<tbody>
+<tr>
+<td><p>z</p></td>
+</tr>
+</tbody>
+</table>

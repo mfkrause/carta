@@ -1,0 +1,16 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a{#i} b{#i}
+
+x {.c}ab{.d .c}q{.c}
+
+ab{#i} abc{#y .c}
+
+<http://x>{.c} <a@b>{.x .c #i k="v"} <u>{.uri}
+
+a
+b c
+{} d e
+{} f

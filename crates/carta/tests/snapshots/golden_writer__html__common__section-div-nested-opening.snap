@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section id="outer">
+<h1 id="inner">Inner</h1>
+<p>body</p>
+</section>
+<h1 id="next">Next</h1>
+<p>more</p>

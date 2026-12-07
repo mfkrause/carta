@@ -1,0 +1,50 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<ul>
+<li><p>a</p>
+<blockquote><p>x</p>
+{| class="wikitable"
+|-
+|}
+</blockquote></li>
+<li><p>y</p></li></ul>
+
+<ol style="list-style-type: decimal;">
+<li><p>b</p>
+<blockquote><blockquote><p>x</p>
+{| class="wikitable"
+|-
+|}
+</blockquote>
+</blockquote></li>
+<li><p>y</p></li></ol>
+
+<dl>
+<dt>a</dt>
+<dd><p>c</p>
+<blockquote><p>x</p>
+{| class="wikitable"
+|-
+|}
+</blockquote></dd>
+<dt>b</dt>
+<dd><p>y</p></dd></dl>
+
+<blockquote><blockquote>x
+
+{| class="wikitable"
+|-
+|}
+</blockquote>
+</blockquote>
+z<ref><blockquote>x
+
+{| class="wikitable"
+|-
+|}
+</blockquote>
+w</ref><ref>y</ref>
+
+<references />

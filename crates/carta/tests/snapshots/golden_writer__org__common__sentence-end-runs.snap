@@ -1,0 +1,15 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+One a./ b/ c?* d* e!/ /f.
+
+/Two./ a *b?* =c.= d
+
+/Three *e.* f./ g
+
+Four a. b c. /d. e/
+
+(a.) b [c?] d!) e.)) f.)] g." h
+
+A. B? Σ. ǅ. Ⅰ. Ⓐ. é. A.) C. z

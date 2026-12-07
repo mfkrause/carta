@@ -1,0 +1,59 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+-----
+
+<div id="intro" class="section">
+== Intro ==
+
+first
+
+</div>
+
+<div id="outer" class="section">
+== Outer ==
+
+<div class="box">
+<div id="inner" class="section">
+== Inner ==
+
+boxed
+
+</div>
+
+</div>
+
+</div>
+
+<div id="group" class="note">
+== One ==
+
+x
+
+-----
+
+y
+
+<span id="two"></span>
+== Two ==
+
+z
+
+</div>
+
+<div id="part" class="section">
+= Part =
+
+-----
+
+lead
+
+<div id="sub" class="section">
+== Sub ==
+
+body
+
+</div>
+
+</div>

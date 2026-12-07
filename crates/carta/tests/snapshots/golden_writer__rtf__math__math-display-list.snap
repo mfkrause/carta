@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\i x}{\super 2}\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab b\sa180\par}
+{\pard \ql \f0 \sa0 \li0 \fi0 lead {\i z}\par}
+{\pard \ql \f0 \sa0 \li0 \fi0 next\par}

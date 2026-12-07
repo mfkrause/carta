@@ -1,0 +1,127 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<div class="one">
+<table>
+<caption><p>second, which replaces the first</p></caption>
+<tbody>
+<tr>
+<td><p>a</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="two">
+<table>
+<caption><p>replaces both lines</p></caption>
+<tbody>
+<tr>
+<td><p>b</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="three">
+<table>
+<caption><p>second {indented} continues it - and an indented marker</p>
+<p>even after a blank line</p></caption>
+<tbody>
+<tr>
+<td><p>j</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><table>
+<caption><p>second</p></caption>
+<tbody>
+<tr>
+<td><p>k</p></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>a block at the caption’s column ends it</p>
+</blockquote></li>
+<li>tight item</li>
+<li><table>
+<caption><p>second</p></caption>
+<tbody>
+<tr>
+<td><p>l</p></td>
+</tr>
+</tbody>
+</table>
+<h1 id="a-heading-too">a heading too</h1></li>
+<li>tight item</li>
+</ul>
+<table>
+<caption><p>kept ^ indented past the mark, stays text</p></caption>
+<tbody>
+<tr>
+<td><p>c</p></td>
+</tr>
+</tbody>
+</table>
+<p>Text.</p>
+<ul>
+<li><table>
+<caption><p>replaces it from the left</p></caption>
+<tbody>
+<tr>
+<td><p>d</p></td>
+</tr>
+</tbody>
+</table></li>
+<li><table>
+<caption><p>kept ^ indented past the mark</p></caption>
+<tbody>
+<tr>
+<td><p>e</p></td>
+</tr>
+</tbody>
+</table></li>
+</ul>
+<blockquote>
+<table>
+<caption><p>replaces the quote</p></caption>
+<tbody>
+<tr>
+<td><p>f</p></td>
+</tr>
+</tbody>
+</table>
+</blockquote>
+<table>
+<caption><ul>
+<li>item</li>
+</ul>
+<p>^ a new paragraph in the caption</p></caption>
+<tbody>
+<tr>
+<td><p>g</p></td>
+</tr>
+</tbody>
+</table>
+<pre><code>code
+</code></pre>
+<blockquote>
+<table>
+<caption><p>first ^ lazy text of the quote</p></caption>
+<tbody>
+<tr>
+<td><p>h</p></td>
+</tr>
+</tbody>
+</table>
+</blockquote>
+<table>
+<caption><p>last</p></caption>
+<tbody>
+<tr>
+<td><p>i</p></td>
+</tr>
+</tbody>
+</table>

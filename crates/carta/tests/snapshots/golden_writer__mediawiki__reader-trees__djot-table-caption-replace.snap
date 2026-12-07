@@ -1,0 +1,126 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<div class="one">
+{| class="wikitable"
+|+ second, which replaces the first
+|-
+!
+|-
+| a
+|}
+
+</div>
+
+<div class="two">
+{| class="wikitable"
+|+ replaces both lines
+|-
+!
+|-
+| b
+|}
+
+</div>
+
+<div class="three">
+{| class="wikitable"
+|+ second {indented} continues it - and an indented marker
+
+even after a blank line
+|-
+!
+|-
+| j
+|}
+
+</div>
+
+<ul>
+<li>{| class="wikitable"
+|+ <p>second</p>
+|-
+!
+|-
+| <p>k</p>
+|}
+
+<blockquote><p>a block at the caption’s column ends it</p>
+</blockquote></li>
+<li>tight item</li>
+<li>{| class="wikitable"
+|+ <p>second</p>
+|-
+!
+|-
+| <p>l</p>
+|}
+
+<div id="a-heading-too" class="section">
+= a heading too =
+
+</div></li>
+<li>tight item</li></ul>
+
+{| class="wikitable"
+|+ kept ^ indented past the mark, stays text
+|-
+!
+|-
+| c
+|}
+
+Text.
+
+<ul>
+<li>{| class="wikitable"
+|+ <p>replaces it from the left</p>
+|-
+!
+|-
+| <p>d</p>
+|}</li>
+<li>{| class="wikitable"
+|+ <p>kept ^ indented past the mark</p>
+|-
+!
+|-
+| <p>e</p>
+|}</li></ul>
+
+<blockquote>{| class="wikitable"
+|+ replaces the quote
+|-
+!
+|-
+| f
+|}
+</blockquote>
+{| class="wikitable"
+|+ * item
+
+^ a new paragraph in the caption
+|-
+!
+|-
+| g
+|}
+
+<pre class="">code
+</pre>
+<blockquote>{| class="wikitable"
+|+ first ^ lazy text of the quote
+|-
+!
+|-
+| h
+|}
+</blockquote>
+{| class="wikitable"
+|+ last
+|-
+!
+|-
+| i
+|}

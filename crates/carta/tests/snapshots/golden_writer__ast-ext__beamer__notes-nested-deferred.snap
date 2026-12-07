@@ -1,0 +1,31 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+before\footnote<\value{beamerpauses}->[frame]{first}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio]{a.png}}
+\caption[c]{c\footnotemark{}}
+\end{figure}
+\footnotetext{n\footnotemark{}}\footnotetext{q}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+& \\
+\midrule\noalign{}
+\endhead
+a\footnotemark{} & b\addtocounter{footnote}{2}\footnotemark{} \\
+\bottomrule\noalign{}
+\end{longtable}
+\addtocounter{footnote}{-3}
+\footnotetext{n\footnotemark{} m\footnotemark{}}\addtocounter{footnote}{-1}\footnotetext{q}\addtocounter{footnote}{1}\footnotetext{r}
+\addtocounter{footnote}{1}
+\footnotetext{s\footnotemark{}}\footnotetext{t}
+}
+
+after\footnote<\value{beamerpauses}->[frame]{u\footnotemark{}}\footnotetext{v}
+\end{frame}

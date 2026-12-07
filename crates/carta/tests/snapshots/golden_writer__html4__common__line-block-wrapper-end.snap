@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<div class="line-block">b <span class="c" wrapper="1"> </span><br />
+d <span wrapper="1"> </span><br />
+e <span class="c" wrapper="1"> </span><span wrapper="1"></span><br />
+h</div>

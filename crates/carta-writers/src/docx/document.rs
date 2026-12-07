@@ -14,6 +14,7 @@ use super::wml_root;
 use carta_ast::{Attr, Block, Inline, MathType, MetaValue, Text};
 use carta_core::container::xml::Element;
 use carta_core::media::MediaBag;
+use carta_core::{Extension, WriterOptions};
 use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -77,6 +78,20 @@ pub(super) struct Features {
     pub(super) keep_empty_paragraphs: bool,
     /// Number figures and tables with the target's own field mechanism and a caption label.
     pub(super) native_numbering: bool,
+    /// How many outermost heading levels open chapters or parts, each but the first one starting
+    /// a new section.
+    pub(super) chapter_levels: usize,
+}
+
+impl Features {
+    /// The behaviors `options` select.
+    pub(super) fn new(options: &WriterOptions) -> Self {
+        Features {
+            keep_empty_paragraphs: options.extensions.contains(Extension::EmptyParagraphs),
+            native_numbering: options.extensions.contains(Extension::NativeNumbering),
+            chapter_levels: options.top_level_division.outer_divisions().len(),
+        }
+    }
 }
 
 /// The syntax highlighter a body render draws on, or a zero-size placeholder when the feature is
@@ -89,9 +104,10 @@ pub(super) type DocxHl = ();
 
 /// State threaded through the body walk: the first/body paragraph alternation, the stack of open
 /// heading bookmarks and the next free bookmark id, the list plan built up as lists appear, the
-/// shared free-id counter, the queued footnote bodies, the embedded images, the media bag notes
+/// shared free-id counter, the rendered footnote entries, the embedded images, the media bag notes
 /// and images resolve their bytes from, the selected optional behaviors, and the running
 /// figure/table counts the native-numbering labels draw from.
+#[allow(clippy::struct_excessive_bools)]
 struct Ctx {
     prev_paragraph: bool,
     bookmarks: Vec<Bookmark>,
@@ -106,7 +122,10 @@ struct Ctx {
     /// Whether the walk is inside a table's rows and no nested table or figure frame has closed since.
     in_table: bool,
     next_id: u32,
-    notes: Vec<(u32, Vec<Block>, RunProps)>,
+    /// The footnote entries in id order.
+    footnotes: Vec<Element>,
+    /// Whether no chapter or part heading has rendered yet.
+    first_chapter_pending: bool,
     run_properties: RunProps,
     comments: Vec<Comment>,
     next_insertion: u32,
@@ -224,7 +243,8 @@ pub(super) fn document_xml(
         in_list: false,
         in_table: false,
         next_id: FIRST_FREE_ID,
-        notes: Vec::new(),
+        footnotes: Vec::new(),
+        first_chapter_pending: true,
         run_properties: RunProps::default(),
         comments: Vec::new(),
         next_insertion: 1,
@@ -243,29 +263,19 @@ pub(super) fn document_xml(
     close_bookmarks(&mut body, &mut ctx, i64::MIN);
     body.push(section_properties());
 
-    // Rendered before footnotes so a footnote inside a comment joins the queue below.
-    let queued_comments = std::mem::take(&mut ctx.comments);
-    let mut comments = Vec::with_capacity(queued_comments.len());
-    for comment in &queued_comments {
-        comments.push(render_comment_entry(comment, &mut ctx));
-    }
-
-    // A note nested in a note appends mid-loop, so the growing queue is revisited until drained.
-    let mut footnotes = Vec::new();
-    let mut index = 0;
-    while let Some((id, note_blocks, properties)) = ctx.notes.get(index).cloned() {
-        let previous = std::mem::replace(&mut ctx.run_properties, properties);
-        let entry = render_footnote_entry(id, &note_blocks, &mut ctx);
-        ctx.run_properties = previous;
-        footnotes.push(entry);
-        index += 1;
+    // A note inside a comment can hold a comment of its own, which queues while the loop runs.
+    let mut comments = Vec::new();
+    while !ctx.comments.is_empty() {
+        for comment in std::mem::take(&mut ctx.comments) {
+            comments.push(render_comment_entry(&comment, &mut ctx));
+        }
     }
 
     let document_xml = wml_root("w:document").child(body).render_document();
     RenderedBody {
         document_xml,
         numbering: ctx.plan,
-        footnotes,
+        footnotes: ctx.footnotes,
         comments,
         images: ctx.images,
         hyperlinks: ctx.hyperlinks,
@@ -349,6 +359,37 @@ fn section_properties() -> Element {
     )
 }
 
+/// Starts a new section before a heading that opens a chapter or part, except the document's first.
+fn chapter_break(level: i64, out: &mut Element, ctx: &mut Ctx) {
+    let levels = ctx.features.chapter_levels;
+    let opens_chapter = usize::try_from(level).is_ok_and(|level| level <= levels);
+    if levels == 0 || !opens_chapter || std::mem::take(&mut ctx.first_chapter_pending) {
+        return;
+    }
+    out.push(Element::new("w:p").child(Element::new("w:pPr").child(section_properties())));
+}
+
+/// Renders a footnote's entry where its reference stands and returns the id the reference carries.
+/// The entry takes its id before its content does, so whatever the content numbers counts after it.
+/// The content shares the list and table state around the reference but binds to no list item.
+fn render_note(blocks: &[Block], properties: RunProps, ctx: &mut Ctx) -> u32 {
+    let id = ctx.next_id;
+    ctx.next_id = ctx.next_id.saturating_add(1);
+    let slot = ctx.footnotes.len();
+    ctx.footnotes.push(Element::new("w:footnote"));
+    let previous_properties = std::mem::replace(&mut ctx.run_properties, properties);
+    let item = ctx.item.take();
+    let prev_paragraph = ctx.prev_paragraph;
+    let entry = carta_core::with_stack(|| render_footnote_entry(id, blocks, ctx));
+    ctx.prev_paragraph = prev_paragraph;
+    ctx.item = item;
+    ctx.run_properties = previous_properties;
+    if let Some(placeholder) = ctx.footnotes.get_mut(slot) {
+        *placeholder = entry;
+    }
+    id
+}
+
 /// Renders a sequence of sibling blocks, keeping adjacent tables apart.
 fn render_blocks(blocks: &[Block], out: &mut Element, ctx: &mut Ctx, inherited: Inherited) {
     let mut previous = None;
@@ -400,6 +441,7 @@ fn render_block(block: &Block, out: &mut Element, ctx: &mut Ctx, inherited: Inhe
                 close_bookmarks(out, ctx, *level);
                 open_heading(*level, attr.id.as_str(), inlines, out, ctx);
             } else {
+                chapter_break(*level, out, ctx);
                 let numbering = ctx.take_number();
                 let style = Some(heading_style(*level));
                 let para = styled_paragraph(style, numbering, inherited.jc, inlines, ctx);
@@ -427,7 +469,12 @@ fn render_block(block: &Block, out: &mut Element, ctx: &mut Ctx, inherited: Inhe
             }
         }
         Block::BlockQuote(blocks) => {
-            render_blocks(blocks, out, ctx, inherited.styled("BlockText"));
+            let style = if matches!(inherited.style, Some("FootnoteText" | "FootnoteBlockText")) {
+                "FootnoteBlockText"
+            } else {
+                "BlockText"
+            };
+            render_blocks(blocks, out, ctx, inherited.styled(style));
             ctx.prev_paragraph = false;
         }
         Block::BulletList(items) => {
@@ -608,6 +655,7 @@ fn open_heading(level: i64, id: &str, inlines: &[Inline], body: &mut Element, ct
         );
         ctx.bookmarks.push(Bookmark { level, id: mark });
     }
+    chapter_break(level, body, ctx);
     let mut para = Element::new("w:p");
     para.push(paragraph_props(
         Some(style),
@@ -791,32 +839,83 @@ fn paragraph(style: &str, inlines: &[Inline], ctx: &mut Ctx) -> Element {
     styled_paragraph(Some(style), None, None, inlines, ctx)
 }
 
-/// The concatenated plain text of a sequence of blocks, used for a table's caption description.
+/// The concatenated plain text of a sequence of blocks, used for a table's caption description. The
+/// text of every inline is kept, nested lists, tables and figures included; code blocks, raw blocks
+/// and rules contribute nothing.
 fn blocks_plain_text(blocks: &[Block]) -> String {
     let mut text = String::new();
-    for block in blocks {
-        match block {
-            Block::Para(inlines) | Block::Plain(inlines) | Block::Header(_, _, inlines) => {
-                text.push_str(&carta_ast::to_plain_text(inlines));
-            }
-            Block::LineBlock(lines) => {
-                for line in lines {
-                    text.push_str(&carta_ast::to_plain_text(line));
-                }
-            }
-            Block::BlockQuote(blocks) | Block::Div(_, blocks) | Block::Figure(_, _, blocks) => {
-                text.push_str(&blocks_plain_text(blocks));
-            }
-            _ => {}
-        }
-    }
+    push_blocks_plain_text(blocks, &mut text);
     text
+}
+
+fn push_blocks_plain_text(blocks: &[Block], text: &mut String) {
+    carta_core::with_stack(|| {
+        for block in blocks {
+            match block {
+                Block::Para(inlines) | Block::Plain(inlines) | Block::Header(_, _, inlines) => {
+                    text.push_str(&crate::common::plain_text_with_quotes(inlines));
+                }
+                Block::LineBlock(lines) => {
+                    for line in lines {
+                        text.push_str(&crate::common::plain_text_with_quotes(line));
+                    }
+                }
+                Block::BlockQuote(blocks) | Block::Div(_, blocks) => {
+                    push_blocks_plain_text(blocks, text);
+                }
+                Block::BulletList(items) | Block::OrderedList(_, items) => {
+                    for item in items {
+                        push_blocks_plain_text(item, text);
+                    }
+                }
+                Block::DefinitionList(items) => {
+                    for (term, definitions) in items {
+                        text.push_str(&crate::common::plain_text_with_quotes(term));
+                        for definition in definitions {
+                            push_blocks_plain_text(definition, text);
+                        }
+                    }
+                }
+                Block::Figure(_, caption, blocks) => {
+                    push_caption_plain_text(caption, text);
+                    push_blocks_plain_text(blocks, text);
+                }
+                Block::Table(table) => {
+                    push_caption_plain_text(&table.caption, text);
+                    let rows = table
+                        .head
+                        .rows
+                        .iter()
+                        .chain(
+                            table
+                                .bodies
+                                .iter()
+                                .flat_map(|body| body.head.iter().chain(&body.body)),
+                        )
+                        .chain(&table.foot.rows);
+                    for row in rows {
+                        for cell in &row.cells {
+                            push_blocks_plain_text(&cell.content, text);
+                        }
+                    }
+                }
+                Block::CodeBlock(..) | Block::RawBlock(..) | Block::HorizontalRule => {}
+            }
+        }
+    });
+}
+
+fn push_caption_plain_text(caption: &carta_ast::Caption, text: &mut String) {
+    if let Some(short) = &caption.short {
+        text.push_str(&crate::common::plain_text_with_quotes(short));
+    }
+    push_blocks_plain_text(&caption.long, text);
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use carta_ast::{Alignment, Cell, ColSpec, ColWidth, Row, Table, TableBody};
+    use carta_ast::{Alignment, Cell, ColSpec, ColWidth, Row, Table, TableBody, Target};
 
     fn body(blocks: &[Block]) -> String {
         let media = Arc::new(MediaBag::new());
@@ -926,10 +1025,98 @@ mod tests {
     }
 
     #[test]
+    fn notes_render_where_they_are_referenced() {
+        let comment = |class: &str, content| {
+            let attr = Attr {
+                classes: vec![class.into()],
+                attributes: vec![("id".into(), "3".into())],
+                ..Attr::default()
+            };
+            Inline::Span(Box::new(attr), content)
+        };
+        let inner = Inline::Note(vec![Block::Para(vec![
+            comment("comment-start", text("remark")),
+            comment("comment-end", Vec::new()),
+        ])]);
+        let outer = Inline::Note(vec![
+            Block::Para(vec![Inline::Str("outer".into()), inner]),
+            plain("tight"),
+        ]);
+        let target = Target {
+            url: "http://a".into(),
+            title: Text::default(),
+        };
+        let link = Inline::Link(Box::default(), text("link"), Box::new(target));
+        let list = Block::BulletList(vec![vec![Block::Plain(vec![outer, link])]]);
+        let media = Arc::new(MediaBag::new());
+        let features = Features::default();
+        let rendered = document_xml(
+            &[list],
+            &BTreeMap::new(),
+            media,
+            features,
+            DocxHl::default(),
+        );
+        assert!(
+            rendered
+                .document_xml
+                .contains("<w:footnoteReference w:id=\"9\" />")
+        );
+        assert_eq!(rendered.hyperlinks.get("http://a"), Some(&11));
+        let footnotes: Vec<String> = rendered.footnotes.iter().map(Element::render).collect();
+        let [outer, inner] = footnotes.as_slice() else {
+            panic!("two footnote entries, got {footnotes:?}");
+        };
+        assert!(outer.starts_with("<w:footnote w:id=\"9\">"));
+        assert!(outer.contains("<w:footnoteReference w:id=\"10\" />"));
+        assert!(outer.contains("<w:pStyle w:val=\"Compact\" />"));
+        assert!(!outer.contains("w:numId"));
+        assert!(inner.starts_with("<w:footnote w:id=\"10\">"));
+        assert_eq!(rendered.comments.len(), 1);
+    }
+
+    #[test]
     fn nested_toggles_repeat_and_breaks_carry_no_formatting() {
         let inner = Inline::Emph(vec![Inline::Str("text".into()), Inline::LineBreak]);
         let xml = body(&[Block::Para(vec![Inline::Emph(vec![inner])])]);
         assert!(xml.contains("<w:rPr><w:i /><w:i /><w:iCs /><w:iCs /></w:rPr>"));
         assert!(xml.contains("<w:r><w:br /></w:r>"));
+    }
+
+    fn heading(level: i64) -> Block {
+        Block::Header(level, Box::default(), vec![Inline::Str("h".into())])
+    }
+
+    fn breaks(blocks: &[Block], chapter_levels: usize) -> (usize, usize) {
+        let features = Features {
+            chapter_levels,
+            ..Features::default()
+        };
+        let rendered = document_xml(
+            blocks,
+            &BTreeMap::new(),
+            Arc::new(MediaBag::default()),
+            features,
+            DocxHl::default(),
+        );
+        let count = |xml: &str| xml.matches("<w:sectPr>").count();
+        let notes: String = rendered.footnotes.iter().map(Element::render).collect();
+        // The body's closing section properties are not a break.
+        (count(&rendered.document_xml) - 1, count(&notes))
+    }
+
+    #[test]
+    fn chapters_after_the_first_start_new_sections() {
+        let blocks = [heading(2), heading(1), heading(2), heading(1)];
+        assert_eq!(breaks(&blocks, 0), (0, 0));
+        assert_eq!(breaks(&blocks, 1), (1, 0));
+        assert_eq!(breaks(&blocks, 2), (3, 0));
+    }
+
+    #[test]
+    fn a_chapter_heading_in_an_earlier_note_comes_first() {
+        let note = Block::Para(vec![Inline::Note(vec![heading(1), heading(1)])]);
+        assert_eq!(breaks(&[note.clone(), heading(1)], 1), (1, 1));
+        assert_eq!(breaks(&[heading(1), note], 1), (0, 2));
     }
 }

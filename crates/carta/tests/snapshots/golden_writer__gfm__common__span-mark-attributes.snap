@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<span class="mark">bare</span> <span class="c mark">classed</span>
+<span class="mark" data-k="">keyed</span>
+<span class="mark">`code`</span> ~~`struck`~~

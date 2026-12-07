@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{itemize}
+\item
+  \section{Listed}\label{listed}
+
+  item
+\item
+  \section{Bare}\label{bare}
+\end{itemize}
+
+\begin{quote}
+\mbox{}%
+\section{Quoted}\label{quoted}
+
+inside
+\end{quote}
+
+\begin{description}
+\item[term]
+\section{Defined}\label{defined}
+
+meaning
+\end{description}
+
+noted\footnote{\section{Noted}\label{noted}}

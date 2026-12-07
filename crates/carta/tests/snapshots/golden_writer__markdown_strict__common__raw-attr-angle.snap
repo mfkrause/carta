@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+y
+
+<span class="k<">z</span>
+
+    code

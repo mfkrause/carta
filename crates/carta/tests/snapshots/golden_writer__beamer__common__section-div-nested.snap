@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+intro
+
+\begin{quote}
+\mbox{}%
+\subsection{Quoted}\label{quoted}
+
+inside
+\end{quote}
+
+\begin{itemize}
+\item
+  \subsubsection{Listed}\label{listed}
+
+  item
+\end{itemize}
+
+after
+\end{frame}

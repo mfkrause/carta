@@ -1,0 +1,9 @@
+[plain]: https://example.org/ab
+
+[spread]:
+  https://example.org/c
+  d
+
+See [one][plain] and [two][spread].
+
+Inline [keeps](uv) it.

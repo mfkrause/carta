@@ -1,0 +1,22 @@
+``` =html
+<aside>raw</aside>
+```
+
+```=latex
+\newpage
+```
+
+{#r .c k=v}
+```=latex
+\clearpage
+```
+
+{#h}
+```=html
+<hr>
+```
+
+{%c%}
+```=html
+<br>
+```

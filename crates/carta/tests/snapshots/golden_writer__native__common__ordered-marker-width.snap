@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ OrderedList
+    ( 100 , LowerAlpha , Period )
+    [ [ Para [ Str "a" ] , Para [ Str "b" ] ] ]
+, OrderedList
+    ( 19872 , LowerAlpha , OneParen )
+    [ [ Para [ Str "wide" ] , CodeBlock ( "" , [] , [] ) "x" ] ]
+]

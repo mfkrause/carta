@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x* y*z **y ** <sup>　</sup> ‘ ’ “a ” x<sub> n</sub>y
+<span class="mark"> a</span> *	a* **a **

@@ -1,0 +1,33 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{.c}
+```
+int x;
+```
+
+{.y}
+```
+%%
+```
+
+{.cpp}
+```
+int y;
+```
+
+- a
+
+  {.c}
+  ```
+  int z;
+  z = 1;
+  ```
+
+- b
+
+  {.abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwx}
+  ```
+  plain
+  ```

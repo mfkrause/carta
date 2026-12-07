@@ -1,0 +1,141 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ DefinitionList
+    [ ( [ Str "alpha"
+        , Space
+        , Str "beta"
+        , Space
+        , Str "gamma"
+        , Space
+        , Str "delta"
+        , Space
+        , Str "epsilon"
+        , Space
+        , Str "zeta"
+        , Space
+        , Str "eta"
+        , Space
+        , Str "theta"
+        , Space
+        , Str "iota"
+        , Space
+        , Str "kappa"
+        , Space
+        , Str "lambda"
+        , Space
+        , Str "mu"
+        , Space
+        , Str "nu"
+        , Space
+        , Str "xi"
+        , Space
+        , Str "omicron"
+        , Space
+        , Str "pi"
+        , Space
+        , Str "rho"
+        , Space
+        , Emph [ Str "sigma" , Space , Str "tau" ]
+        , Space
+        , Str "upsilon"
+        ]
+      , [ [ Para
+              [ Str "d1"
+              , Space
+              , Str "d2"
+              , Space
+              , Str "d3"
+              , Space
+              , Str "d4"
+              , Space
+              , Str "d5"
+              , Space
+              , Str "d6"
+              , Space
+              , Str "d7"
+              , Space
+              , Str "d8"
+              , Space
+              , Str "d9"
+              , Space
+              , Str "d10"
+              , Space
+              , Str "d11"
+              , Space
+              , Str "d12"
+              , Space
+              , Str "d13"
+              , Space
+              , Str "d14"
+              , Space
+              , Str "d15"
+              , Space
+              , Str "d16"
+              , Space
+              , Str "d17"
+              , Space
+              , Str "d18"
+              , Space
+              , Str "d19"
+              , Space
+              , Str "d20"
+              , Space
+              , Str "d21"
+              , Space
+              , Str "d22"
+              , Space
+              , Str "d23"
+              , Space
+              , Str "d24"
+              , Space
+              , Str "d25"
+              , Space
+              , Str "d26"
+              , Space
+              , Str "d27"
+              , Space
+              , Str "d28"
+              ]
+          ]
+        ]
+      )
+    , ( [ Str "alpha"
+        , Space
+        , Str "beta"
+        , Space
+        , Str "gamma"
+        , Space
+        , Str "delta"
+        , Space
+        , Str "epsilon"
+        , Space
+        , Str "zeta"
+        , Space
+        , Str "eta"
+        , Space
+        , Str "theta"
+        , Space
+        , Str "iota"
+        , Space
+        , Str "kappa"
+        , Space
+        , Str "lambda"
+        , Space
+        , Str "mu"
+        , Space
+        , Str "nu"
+        , Space
+        , Str "xi"
+        , Space
+        , Str "omicron"
+        , Space
+        , Str "pi"
+        , Space
+        , Str "rho"
+        ]
+      , [ [] ]
+      )
+    ]
+]

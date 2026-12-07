@@ -1,0 +1,24 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\section{\texorpdfstring{\hfill\break
+Options}{ Options}}
+
+Intro.
+
+\subsection{\texorpdfstring{\href{https://example.org}{site}
+after}{site after}}
+
+\begin{description}
+\tightlist
+\item[\hfill\break
+broken]
+first
+\item[\href{https://example.org}{home}.rc]
+second
+\item[ padded]
+third
+\end{description}
+
+raw\\

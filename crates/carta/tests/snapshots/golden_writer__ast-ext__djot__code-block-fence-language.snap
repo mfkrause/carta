@@ -1,0 +1,38 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+```
+```x
+```
+
+````
+````x
+```lua x
+``` \
+````
+
+```
+  ````x
+``x
+```
+
+{lang="py"}
+``` py
+x
+```
+
+{.hs lang="py" lang="rb"}
+``` py
+y
+```
+
+{lang="" lang="rb" Lang="c"}
+```
+z
+```
+
+{k="v" lang="\{x\}"}
+``` {x}
+```w
+```

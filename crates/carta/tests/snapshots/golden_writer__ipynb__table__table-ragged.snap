@@ -1,0 +1,36 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<table>\n",
+    "<tbody>\n",
+    "<tr>\n",
+    "<td>a</td>\n",
+    "<td></td>\n",
+    "<td></td>\n",
+    "</tr>\n",
+    "<tr>\n",
+    "<td>b</td>\n",
+    "<td>c</td>\n",
+    "<td>d</td>\n",
+    "</tr>\n",
+    "<tr>\n",
+    "<td colspan=\"2\">e</td>\n",
+    "<td></td>\n",
+    "</tr>\n",
+    "</tbody>\n",
+    "</table>"
+   ],
+   "id": "1ee588ad-2759-4a6a-a3eb-f9e6ae1cae4c"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

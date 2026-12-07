@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[a b@c](mailto:a b@c){.email} [a%zz@c](mailto:a%zz@c){.email}
+[a b@c](mailto:a b@c){.email} <a%20b@c> <x@y> <http://h/é>
+[http://h/é](http://h/%C3%A9) [http://h:p/](http://h:p/)
+[http://h/a##b](http://h/a##b) [http://\[::1\]/](http://[::1]/)
+[label](http://h/a^b) [label](HTTP://h/)

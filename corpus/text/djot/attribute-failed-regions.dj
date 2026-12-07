@@ -1,0 +1,24 @@
+A [ ]a{.c} and [a _b_ ]d{.c} and ![ ]b{.c} drop.
+
+B x [ab]c{.c} and [a
+]b{.c} wrap.
+
+C [a _b _}c]d{.c} and [a [b ]c ]d{.c} drop.
+
+D *a .*}{.a} and _a [b_}c{.a} and *a _b_ .*}{.a} drop.
+
+E _a _}{.a} and x *a.*}{.a} wrap.
+
+F *a b{.d} .*}{.e} wraps only b.
+
+G x
+{}{.a}y keeps the soft break target.
+
+H x
+{%c%}{.a}{.b} merges, but x {}{.a} drops.
+
+I *a b>{.c}*}{.d} and [a b>{.c}]x{.d} take the dropped word.
+
+J *a b>{.c}x*}{.e} and p b_c{.d}_}{.e} leave it.
+
+K *x p b_c{.d}_}{.d}*}{.e} takes the joined word.

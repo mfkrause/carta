@@ -1,0 +1,43 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+x \f[I]a
+.PD 0
+.P
+.PD
+\f[R] y
+.PP
+x \f[B]\f[BI]a
+.PD 0
+.P
+.PD
+\f[B]\f[R] y
+.PP
+x \f[I]a
+.PD 0
+.P
+.PD
+.PD 0
+.P
+.PD
+\f[R] y
+.PP
+x[STRIKEOUT:a
+.PD 0
+.P
+.PD
+]y
+.PP
+x ^a
+.PD 0
+.P
+.PD
+\ ^ y
+.PP
+x \f[I]
+.PD 0
+.P
+.PD
+a\f[R] y

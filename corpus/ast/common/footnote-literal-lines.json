@@ -1,0 +1,287 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "Inline"
+        },
+        {
+          "t": "Note",
+          "c": [
+            {
+              "t": "Para",
+              "c": [
+                {
+                  "t": "Code",
+                  "c": [
+                    [
+                      "",
+                      [],
+                      []
+                    ],
+                    "first\nsecond"
+                  ]
+                },
+                {
+                  "t": "Space"
+                },
+                {
+                  "t": "Math",
+                  "c": [
+                    {
+                      "t": "InlineMath"
+                    },
+                    "m\nn"
+                  ]
+                },
+                {
+                  "t": "Space"
+                },
+                {
+                  "t": "RawInline",
+                  "c": [
+                    "latex",
+                    "\\relax\n\\relax"
+                  ]
+                },
+                {
+                  "t": "Space"
+                },
+                {
+                  "t": "Code",
+                  "c": [
+                    [
+                      "",
+                      [],
+                      []
+                    ],
+                    "gap\n\nafter"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "Quoted"
+        },
+        {
+          "t": "Note",
+          "c": [
+            {
+              "t": "Para",
+              "c": [
+                {
+                  "t": "Str",
+                  "c": "lead"
+                }
+              ]
+            },
+            {
+              "t": "BlockQuote",
+              "c": [
+                {
+                  "t": "CodeBlock",
+                  "c": [
+                    [
+                      "",
+                      [],
+                      []
+                    ],
+                    "quoted code"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "Divided"
+        },
+        {
+          "t": "Note",
+          "c": [
+            {
+              "t": "Div",
+              "c": [
+                [
+                  "wrap",
+                  [],
+                  []
+                ],
+                [
+                  {
+                    "t": "Para",
+                    "c": [
+                      {
+                        "t": "Str",
+                        "c": "para"
+                      }
+                    ]
+                  },
+                  {
+                    "t": "CodeBlock",
+                    "c": [
+                      [
+                        "",
+                        [],
+                        []
+                      ],
+                      "closing"
+                    ]
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "Highlighted"
+        },
+        {
+          "t": "Note",
+          "c": [
+            {
+              "t": "BlockQuote",
+              "c": [
+                {
+                  "t": "CodeBlock",
+                  "c": [
+                    [
+                      "",
+                      [
+                        "haskell"
+                      ],
+                      []
+                    ],
+                    "x = 1"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "Note",
+          "c": [
+            {
+              "t": "Div",
+              "c": [
+                [
+                  "",
+                  [],
+                  []
+                ],
+                [
+                  {
+                    "t": "CodeBlock",
+                    "c": [
+                      [
+                        "",
+                        [
+                          "haskell"
+                        ],
+                        []
+                      ],
+                      "y = 2"
+                    ]
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "Listed"
+        },
+        {
+          "t": "Note",
+          "c": [
+            {
+              "t": "BulletList",
+              "c": [
+                [
+                  {
+                    "t": "Plain",
+                    "c": [
+                      {
+                        "t": "Str",
+                        "c": "item"
+                      }
+                    ]
+                  },
+                  {
+                    "t": "CodeBlock",
+                    "c": [
+                      [
+                        "",
+                        [],
+                        []
+                      ],
+                      "listed\ncode"
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "t": "Plain",
+                    "c": [
+                      {
+                        "t": "Str",
+                        "c": "tail"
+                      }
+                    ]
+                  },
+                  {
+                    "t": "CodeBlock",
+                    "c": [
+                      [
+                        "anchored",
+                        [],
+                        []
+                      ],
+                      "last"
+                    ]
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x {_a\
+_} y
+
+x *{_a\
+_}* y
+
+x {_a\
+\
+_} y
+
+x{-a\
+-}y
+
+x {^a\
+{} ^} y
+
+x _\
+a_ y

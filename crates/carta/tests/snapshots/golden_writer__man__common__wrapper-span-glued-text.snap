@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+axb
+.PP
+a\ b
+.PP
+axyzb
+.PP
+axb
+.PP
+axb
+.PP
+axb ax yb axb
+.PP
+axb
+.PP
+axb axb axb
+.PP
+ab ab

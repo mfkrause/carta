@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_reader.rs
+expression: json
+---
+{"pandoc-api-version":[1,23,1,2],"meta":{},"blocks":[{"t":"BlockQuote","c":[{"t":"CodeBlock","c":[["",[""],[]]," x\n  y\n  z\n"]}]},{"t":"BlockQuote","c":[{"t":"CodeBlock","c":[["",[""],[]],"   a\n"]}]},{"t":"BlockQuote","c":[{"t":"BulletList","c":[[{"t":"CodeBlock","c":[["",[""],[]]," b\n"]}]]}]},{"t":"BulletList","c":[[{"t":"BlockQuote","c":[{"t":"CodeBlock","c":[["",[""],[]]," c\n"]}]}]]},{"t":"CodeBlock","c":[["",[""],[]],"first\n﻿second\n﻿third\n"]},{"t":"RawBlock","c":["html","<p>\n﻿<br>\n"]}]}

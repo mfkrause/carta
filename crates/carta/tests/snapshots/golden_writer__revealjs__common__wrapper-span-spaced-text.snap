@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level6">
+
+<p>a b<span class="s" data-wrapper="1">c</span></p>
+<p>a b<span class="s" data-k="v" data-wrapper="1">c</span> e</p>
+<p> c<span class="s" data-wrapper="1"></span></p>
+a -<span class="c" data-wrapper="1">-b</span>
+a $<span class="c" data-wrapper="1">b</span>
+a	b<span class="c" data-wrapper="1">x</span>d
+<p><span class="c" data-wrapper="1">y z<span class="d"
+data-wrapper="1">b</span></span></p>
+<p><span class="c" data-wrapper="1">y z<span class="d" data-k="v"
+data-wrapper="1">b</span></span></p>
+<p>y z<span class="c" data-wrapper="1">a<span class="d"
+data-wrapper="1">b</span></span></p>
+</section>

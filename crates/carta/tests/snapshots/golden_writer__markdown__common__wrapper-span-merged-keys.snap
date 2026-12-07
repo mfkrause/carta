@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[[a]{wrapper="" wrapper="1"}]{wrapper="1"} [[b]{wrapper="x"
+wrapper="1"}c]{.c wrapper="1"} [[d]{wrapper="2"
+wrapper="1"}]{wrapper="1" k="v"}

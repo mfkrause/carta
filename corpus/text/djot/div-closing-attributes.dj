@@ -1,0 +1,17 @@
+::: note
+{.inside}
+:::
+{.after}
+Joined with the attributes before the fence.
+
+::: note
+{#kept}
+:::
+
+{.later}
+Revived across a blank line.
+
+::: note
+{.dropped}
+:::
+Plain paragraph.

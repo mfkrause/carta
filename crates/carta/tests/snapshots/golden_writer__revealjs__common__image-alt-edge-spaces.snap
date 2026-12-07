@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level6">
+
+<p>Blank: <img data-src="blank.png" alt=" " /></p>
+<p>Trailing: <img data-src="u.png" alt="x " /></p>
+<p>Leading: <img data-src="v.png" title="Title" alt=" x" /></p>
+<p>Unnamed: <img data-src="dir/name.png" /></p>
+<p>Long: <img data-src="long.png"
+alt="an alternative text long enough to pass the line width" /></p>
+</section>

@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Blank: ![ ](blank.png)\n",
+    "\n",
+    "Trailing: ![x ](u.png)\n",
+    "\n",
+    "Leading: ![ x](v.png \"Title\")\n",
+    "\n",
+    "Unnamed: ![](dir/name.png)\n",
+    "\n",
+    "Long: ![an alternative text long enough to pass the line\n",
+    "width](long.png)"
+   ],
+   "id": "08ab291a-c522-4c6e-a8b6-b405ac484544"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

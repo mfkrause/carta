@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x :sup:`y` z
+
+x :sub:`1` z
+
+x z
+
+x :sup:`a b c` z

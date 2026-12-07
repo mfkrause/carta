@@ -1,0 +1,36 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+* k
+* 
++
+____
+q
+____
+* 
++
+....
+c
+....
+
+[arabic]
+. m
+. n
+
+a[multiblock footnote omitted] c[multiblock footnote omitted]
+
+____
+
+e
+____
+
+t::
+  +
+  u
+
+f
+
+g
+
+h

@@ -1,0 +1,25 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+* {blank}
++
+== Listed
+
+item
+* {blank}
++
+== Bare
+
+____
+== Quoted
+
+inside
+____
+
+term::
+  == Defined
+
+  meaning
+
+noted[multiblock footnote omitted]

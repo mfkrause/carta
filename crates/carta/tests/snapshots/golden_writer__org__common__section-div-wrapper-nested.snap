@@ -1,0 +1,35 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+* Top
+:PROPERTIES:
+:CUSTOM_ID: top
+:END:
+t
+
+#+begin_quote
+
+**** h
+
+p
+#+end_quote
+
+#+begin_quote
+
+a
+
+*** g
+
+f
+#+end_quote
+
+n[fn:1]
+
+[fn:1] 
+
+       a
+
+       *** g
+
+       f

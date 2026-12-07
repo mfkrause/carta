@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  x <emphasis> </emphasis> z
+</para>
+<para>
+  x<emphasis role="strong"> </emphasis>z
+</para>
+<para>
+  x <emphasis role="strikethrough"> a </emphasis> z
+</para>

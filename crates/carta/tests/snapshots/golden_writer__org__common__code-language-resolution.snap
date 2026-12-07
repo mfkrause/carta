@@ -1,0 +1,77 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#+begin_src h
+x = 1 # c
+#+end_src
+
+#+begin_src H
+x = 1 # c
+#+end_src
+
+#+begin_src m
+x = 1 # c
+#+end_src
+
+#+begin_src cl
+x = 1 # c
+#+end_src
+
+#+begin_src s
+x = 1 # c
+#+end_src
+
+#+begin_src asm
+x = 1 # c
+#+end_src
+
+#+begin_src txt
+x = 1 # c
+#+end_src
+
+#+begin_src Js
+x = 1 # c
+#+end_src
+
+#+begin_src Py
+x = 1 # c
+#+end_src
+
+#+begin_src YACC
+x = 1 # c
+#+end_src
+
+#+begin_src y
+x = 1 # c
+#+end_src
+
+#+begin_src CSharp
+x = 1 # c
+#+end_src
+
+#+begin_src csharp
+x = 1 # c
+#+end_src
+
+#+begin_src x.py
+x = 1 # c
+#+end_src
+
+#+begin_src zshrc
+x = 1 # c
+#+end_src
+
+#+begin_src ui.rc
+x = 1 # c
+#+end_src
+
+#+begin_src control
+x = 1 # c
+#+end_src
+
+#+begin_src htm
+x = 1 # c
+#+end_src
+
+=x = 1= =x = 1= =x = 1= =x = 1= =x = 1=

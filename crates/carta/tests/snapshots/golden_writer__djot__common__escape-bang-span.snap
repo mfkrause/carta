@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Hi\![foo]{.symbol}
+
+a\![b]{.x k="v"}
+
+c\![d]{k="v"}

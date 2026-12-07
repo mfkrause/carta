@@ -1,0 +1,64 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para [ Emph [ Superscript [ Space , Str "a" , Space ] ] ]
+, Para
+    [ Strong [ Subscript [ Space , Str "a" , Space ] ]
+    , Space
+    , Str "and"
+    , Space
+    , Emph
+        [ Str "b"
+        , Space
+        , Superscript [ Space , Str "a" , Space ]
+        , Space
+        , Str "c"
+        ]
+    ]
+, Para
+    [ Str "x"
+    , Space
+    , Emph [ Superscript [ Space ] ]
+    , Space
+    , Str "y"
+    , Space
+    , Emph
+        [ Str "b"
+        , Superscript [ Str "a" , Space , Str "x" ]
+        , Str "c"
+        ]
+    ]
+, Para
+    [ Link
+        ( "" , [] , [] )
+        [ Superscript [ Space , Str "a" , Space ] ]
+        ( "https://example.com" , "" )
+    , Space
+    , Link
+        ( "" , [] , [] )
+        [ Str "b"
+        , Superscript [ Space , Str "a" , Space ]
+        , Str "c"
+        ]
+        ( "https://example.org" , "" )
+    ]
+, Para
+    [ Str "x"
+    , SmallCaps [ Space , Str "small" , Space ]
+    , Str "y"
+    ]
+, Para
+    [ Str "x"
+    , Superscript [ Superscript [ Space , Str "n" , Space ] ]
+    , Str "y"
+    , Space
+    , Emph [ Str "b" , SmallCaps [ Str "s" ] , Str "c" ]
+    , Space
+    , Emph
+        [ Str "b"
+        , Strikeout [ Space , Str "s" , Space ]
+        , Str "c"
+        ]
+    ]
+]

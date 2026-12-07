@@ -342,46 +342,30 @@ fn character_and_named_reference_detection() {
 
 #[test]
 fn escape_str_escapes_markup_and_references() {
+    assert_eq!(escape_str("a*b`c[d]e<f>"), "a\\*b\\`c\\[d\\]e\\<f\\>");
+    assert_eq!(escape_str("&amp;"), "\\&amp;");
+    assert_eq!(escape_str("&#65;"), "\\&#65;");
+    assert_eq!(escape_str("a_b"), "a_b");
+    assert_eq!(escape_str("a _ b"), "a \\_ b");
+    assert_eq!(escape_str("#lead"), "\\#lead");
+}
+
+#[test]
+fn only_a_whole_first_word_escapes_as_a_list_marker() {
+    let word = |text: &str| Inline::Str(text.to_owned().into());
+    let render_para = |inlines| render(vec![para(inlines)]);
+    assert_eq!(render_para(vec![word("-\u{a0}a")]), "-\u{a0}a");
+    assert_eq!(render_para(vec![word("(1) a")]), "(1) a");
+    assert_eq!(render_para(vec![word("-"), word("a")]), "\\-a");
     assert_eq!(
-        escape_str("a*b`c[d]e<f>", false),
-        "a\\*b\\`c\\[d\\]e\\<f\\>"
+        render_para(vec![word("1."), Inline::Space, word("a")]),
+        "1\\. a"
     );
-    assert_eq!(escape_str("&amp;", false), "\\&amp;");
-    assert_eq!(escape_str("&#65;", false), "\\&#65;");
-    assert_eq!(escape_str("a_b", false), "a_b");
-    assert_eq!(escape_str("a _ b", false), "a \\_ b");
-    assert_eq!(escape_str("#lead", true), "\\#lead");
-}
-
-#[test]
-fn leading_escape_finds_block_starters() {
-    assert_eq!(leading_escape("#x"), Some(0));
-    assert_eq!(leading_escape("- x"), Some(0));
-    assert_eq!(leading_escape("+ x"), Some(0));
-    assert_eq!(leading_escape("-x"), None);
-    assert_eq!(leading_escape("12. x"), Some(2));
-    assert_eq!(leading_escape("12) x"), Some(2));
-    assert_eq!(leading_escape("12.x"), None);
-    assert_eq!(leading_escape("1234567890. x"), None);
-    assert_eq!(leading_escape("abc"), None);
-}
-
-#[test]
-fn paren_marker_close_finds_decimal_paren_markers() {
-    assert_eq!(paren_marker_close("(1) x"), Some(2));
-    assert_eq!(paren_marker_close("(12) x"), Some(3));
-    assert_eq!(paren_marker_close("(1)"), Some(2));
-    assert_eq!(paren_marker_close("(1)x"), None);
-    assert_eq!(paren_marker_close("(a) x"), None);
-    assert_eq!(paren_marker_close("1) x"), None);
-    assert_eq!(paren_marker_close("(1234567890) x"), None);
-}
-
-#[test]
-fn escape_str_escapes_decimal_paren_markers_only_at_line_start() {
-    assert_eq!(escape_str("(1) item", true), "\\(1\\) item");
-    assert_eq!(escape_str("(1) item", false), "(1) item");
-    assert_eq!(escape_str("(a) item", true), "(a) item");
+    assert_eq!(render_para(vec![word("1."), word("a")]), "1.a");
+    assert_eq!(
+        render_para(vec![word("(a)"), Inline::Space, word("b")]),
+        "\\(a\\) b"
+    );
 }
 
 #[test]
@@ -481,9 +465,18 @@ fn display_math_fallback_keeps_edge_whitespace() {
 }
 
 #[test]
-fn inline_math_fallback_of_lone_backslash_escapes() {
-    // `\` wraps to `$\$`, escaped to `$\\`; a bailed `\ ` trims to the same body.
-    assert_eq!(render(vec![para(vec![inline_math("\\")])]), "$\\\\");
+fn inline_math_fallback_of_lone_backslash_keeps_the_closing_dollar() {
+    // `\` wraps to `$\$`; the doubled backslash cannot escape the closing `$`.
+    assert_eq!(render(vec![para(vec![inline_math("\\")])]), "$\\\\$");
+}
+
+#[test]
+fn backslash_before_punctuation_keeps_the_next_character() {
+    assert_eq!(escape_str("\\*"), "\\\\\\*");
+    assert_eq!(escape_str("a\\#b a\\!b"), "a\\\\#b a\\\\!b");
+    assert_eq!(escape_str("a\\\\b"), "a\\\\\\b");
+    assert_eq!(escape_str("\\\u{2019} end\\"), "\\\\\u{2019} end\\\\");
+    assert_eq!(escape_str("\\a \\\u{e9}"), "\\a \\\u{e9}");
 }
 
 #[test]
@@ -708,4 +701,65 @@ fn consecutive_display_math_each_take_a_line() {
         Inline::Str("b".into()),
     ])]);
     assert_eq!(out, format!("a\n{X_EQ_Y}\n*p*\u{2004}=\u{2004}*q*\nb"));
+}
+
+#[test]
+fn anchor_text_breaks_at_lone_spaces_only() {
+    let mut pieces = Vec::new();
+    push_anchor_words(&mut pieces, "a b  c<d");
+    assert_eq!(fill(&pieces, 1, WrapMode::Auto), "a\nb  c&lt;d");
+}
+
+#[test]
+fn preserved_soft_break_keeps_a_term_on_two_lines() {
+    let document = Document {
+        blocks: vec![Block::DefinitionList(vec![(
+            vec![
+                Inline::Str("s".into()),
+                Inline::SoftBreak,
+                Inline::Str("x".into()),
+            ],
+            vec![vec![para(str_inlines("d"))]],
+        )])],
+        ..Document::default()
+    };
+    let mut options = WriterOptions::default();
+    options.wrap = WrapMode::Preserve;
+    let out = CommonmarkWriter.write(&document, &options).unwrap();
+    assert_eq!(out, "s\nx  \nd");
+}
+
+#[test]
+fn closing_quote_lines_count_as_the_blank_line_after_an_item_or_note() {
+    let quote = || {
+        Block::BlockQuote(vec![
+            para(str_inlines("x")),
+            Block::RawBlock(Format("markdown".into()), "foo\n\n\n".into()),
+        ])
+    };
+    let out = render(vec![
+        Block::BulletList(vec![vec![quote()], plain_item("y")]),
+        para(vec![
+            Inline::Str("z".into()),
+            Inline::Note(vec![quote()]),
+            Inline::Note(vec![para(str_inlines("y"))]),
+        ]),
+    ]);
+    assert_eq!(
+        out,
+        "- > x\n  >\n  > foo\n  >\n- y\n\nz[1][2]\n\n[1]\n> x\n>\n> foo\n>\n[2] y"
+    );
+}
+
+#[test]
+fn math_before_a_digit_takes_a_comment_separator() {
+    let math = || Inline::Math(MathType::InlineMath, "m".into());
+    let out = render(vec![para(vec![
+        math(),
+        Inline::Str("1".into()),
+        Inline::Space,
+        math(),
+        Inline::Str("a".into()),
+    ])]);
+    assert_eq!(out, "*m*<!-- -->1 *m*a");
 }

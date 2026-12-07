@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ CodeBlock ( "" , [ "" ] , [] ) "plain text"
+, CodeBlock ( "" , [ "" , "python" ] , [] ) "x = 1"
+]

@@ -1,0 +1,80 @@
+---
+source: crates/carta/tests/epub.rs
+expression: content
+---
+<!-- EPUB/nav.xhtml -->
+<nav epub:type="toc" role="doc-toc" id="toc"><h1 id="toc-title">UNTITLED</h1><ol class="toc"><li id="toc-li-1"><a href="text/ch001.xhtml#grouped">Grouped</a></li></ol></nav>
+<nav epub:type="landmarks" id="landmarks" hidden="hidden">
+  <ol>
+    <li>
+      <a href="text/title_page.xhtml" epub:type="titlepage">Title Page</a>
+    </li>
+  </ol>
+</nav>
+<!-- EPUB/text/ch001.xhtml -->
+<section id="intro">
+<section id="intro-1" class="level1">
+<h1>Intro</h1>
+<p>first</p>
+<blockquote>
+<section id="quoted" class="level1">
+<h1>Quoted</h1>
+<p>inside</p>
+</section>
+</blockquote>
+<div class="box">
+<p>boxed</p>
+<section id="boxed" class="level1">
+<h1>Boxed</h1>
+<p>held</p>
+</section>
+</div>
+</section>
+<div class="columns">
+<div class="column">
+<section id="left" class="level1">
+<h1>Left</h1>
+<p>west</p>
+</section>
+</div><div class="column">
+<p>east</p>
+</div>
+</div>
+</section>
+<div class="group">
+<section id="grouped" class="level1">
+<h1>Grouped</h1>
+<p>member</p>
+</section>
+</div>
+<p>loose</p>
+<!-- EPUB/text/title_page.xhtml -->
+<section epub:type="titlepage" class="titlepage">
+</section>
+<!-- EPUB/toc.ncx -->
+<?xml version="1.0" encoding="UTF-8"?>
+<ncx version="2005-1" xmlns="http://www.daisy.org/z3986/2005/ncx/">
+  <head>
+    <meta name="dtb:uid" content="urn:uuid:9c510924-9022-6efb-f32f-1d91eb96dc96" />
+    <meta name="dtb:depth" content="1" />
+    <meta name="dtb:totalPageCount" content="0" />
+    <meta name="dtb:maxPageNumber" content="0" />
+  </head>
+  <docTitle>
+    <text>UNTITLED</text>
+  </docTitle>
+  <navMap>
+    <navPoint id="navPoint-0">
+      <navLabel>
+        <text></text>
+      </navLabel>
+      <content src="text/title_page.xhtml" />
+    </navPoint>
+    <navPoint id="navPoint-1">
+      <navLabel>
+        <text>Grouped</text>
+      </navLabel>
+      <content src="text/ch001.xhtml#grouped" />
+    </navPoint>
+  </navMap>
+</ncx>

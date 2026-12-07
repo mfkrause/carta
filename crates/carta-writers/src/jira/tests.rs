@@ -147,9 +147,20 @@ fn preceding_emphasis_guards_against_convertible_math_starting_with_a_letter() {
 }
 
 #[test]
-fn only_plain_space_and_newline_are_word_boundaries() {
+fn markers_treat_every_space_but_the_plain_one_as_content() {
+    assert_eq!(escape_text_with("a\u{a0}_b", None, None), "a\u{a0}_b");
+    assert_eq!(
+        escape_text_with("*\u{2003}b", Some(' '), None),
+        "\\*\u{2003}b"
+    );
+    assert_eq!(escape_text_with("a\t-", None, Some(' ')), "a\t\\-");
+}
+
+#[test]
+fn only_plain_space_and_line_break_are_word_boundaries() {
     assert!(is_word_boundary(' '));
-    assert!(is_word_boundary('\n'));
+    assert!(is_word_boundary(LINE_BREAK));
+    assert!(!is_word_boundary('\n'));
     assert!(!is_word_boundary('\u{00a0}'));
     assert!(!is_word_boundary('\u{2004}'));
     assert!(!is_word_boundary('\u{2005}'));
@@ -489,5 +500,32 @@ fn span_macros_bound_the_emphasis_beside_them() {
     assert_eq!(
         render(vec![para(vec![colored, str_inline("b")])]),
         "{color:red}_a_{color}b"
+    );
+}
+
+#[test]
+fn an_empty_quotation_counts_as_link_and_alt_text() {
+    let empty_quote = || vec![Inline::Quoted(QuoteType::DoubleQuote, Vec::new())];
+    let target = |url: &str| {
+        Box::new(Target {
+            url: url.into(),
+            title: "".into(),
+        })
+    };
+    assert_eq!(
+        render(vec![para(vec![Inline::Link(
+            Box::default(),
+            empty_quote(),
+            target("")
+        )])]),
+        "[\"\"|]"
+    );
+    assert_eq!(
+        render(vec![para(vec![Inline::Image(
+            Box::default(),
+            empty_quote(),
+            target("i")
+        )])]),
+        "!i|alt=“”!"
     );
 }

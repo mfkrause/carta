@@ -1,0 +1,33 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
++ #quote(block: true)[
+  quoted
+  ]
+
+  after
+
++ ```
+  code
+  ```
+
+  more
+
++ 
+
+  #horizontalrule
+
++ #block[
+  x
+
+  y
+
+  ]
+  z
+
++ text
+
+  #quote(block: true)[
+  nested
+  ]

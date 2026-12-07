@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\section{Half}\label{auxbd}
+
+\section{Dot}\label{buxb7ux203f}
+
+x (a (b\\
+(c \emph{ (d}( ; \hyperref[auxbd]{half} \hyperref[buxb7ux203f]{dot}

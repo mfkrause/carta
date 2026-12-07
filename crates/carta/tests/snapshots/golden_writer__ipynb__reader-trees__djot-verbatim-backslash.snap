@@ -1,0 +1,31 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Use `C:\\` and `D:\\` drives.\n",
+    "\n",
+    "|       |       |\n",
+    "|-------|-------|\n",
+    "| `C:\\` | `D:\\` |\n",
+    "\n",
+    "`a\\`b` c`\n",
+    "\n",
+    "Path `C:\\`\n",
+    "\n",
+    "Open `a\\`b and `\\`\n",
+    "\n",
+    "End `a\\`b"
+   ],
+   "id": "adc57a44-74f1-4b70-a722-37be3e664eb0"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

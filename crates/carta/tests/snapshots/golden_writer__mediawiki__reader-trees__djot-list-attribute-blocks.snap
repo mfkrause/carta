@@ -1,0 +1,44 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+*
+** nested
+* loose after an attribute block
+
+Rule.
+
+*
+** nested
+* loose after a comment block
+
+Rule.
+
+<ul>
+<li><div id="heading" class="section">
+= heading =
+
+</div></li>
+<li>tight after a heading section</li></ul>
+
+Rule.
+
+<ul>
+<li></li>
+<li><div class="held" data-wrapper="1">
+<ul>
+<li>first list</li></ul>
+
+</div>
+
+<div class="held" data-wrapper="1">
+<ul>
+<li>second list</li></ul>
+
+</div>
+
+<div class="newer held" data-wrapper="1">
+<ul>
+<li>third list</li></ul>
+
+</div></li></ul>

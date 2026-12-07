@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\url{http://a\%7Cb} \url{http://a\%5Eb} \url{http://a\%7Bb\%7D}
+\url{http://a/b}
+
+\href{u}{{[}\href{mailto:a@b}{\nolinkurl{a@b}}}

@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x#footnote[a#footnote[b#footnote[e]] a2#footnote[f]]
+y#footnote[c#footnote[d]]
+
+z#footnote[g]

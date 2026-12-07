@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<blockquote>
+<h1 id="Lazy">Lazy</h1>
+<p>text continued lazily</p>
+</blockquote>
+<h1 id="Lazy-1">Lazy</h1>

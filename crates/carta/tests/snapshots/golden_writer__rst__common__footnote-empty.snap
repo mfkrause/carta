@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Empty [1]_ and full [2]_.
+
+.. [1]
+
+.. [2]
+   body

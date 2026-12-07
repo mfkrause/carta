@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Empty[fn:1] and full[fn:2].
+
+[fn:1] 
+
+[fn:2] body

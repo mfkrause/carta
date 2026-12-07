@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\protect\phantomsection\label{lead}{w} after
+
+{b}

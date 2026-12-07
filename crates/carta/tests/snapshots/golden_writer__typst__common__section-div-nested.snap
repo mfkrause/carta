@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+intro
+
+#quote(block: true)[
+== Quoted
+<quoted>
+inside
+]
+
+- === Listed
+  <listed>
+  item
+
+after

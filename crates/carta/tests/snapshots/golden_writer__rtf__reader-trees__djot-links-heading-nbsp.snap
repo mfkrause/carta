@@ -1,0 +1,20 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 no\u160 ?break\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 See {\field{\*\fldinst{HYPERLINK "#nobreak"}}{\fldrslt{\ul
+no\u160 ?break
+}}}
+, {\cf1 [image: #nobreak]\cf0} and {\field{\*\fldinst{HYPERLINK "#nobreak"}}{\fldrslt{\ul
+{\b no\u160 ?break}
+}}}
+.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 x no\u160 ?break\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Also {\field{\*\fldinst{HYPERLINK "#x-nobreak"}}{\fldrslt{\ul
+x no\u160 ?break
+}}}
+, but not {\field{\*\fldinst{HYPERLINK ""}}{\fldrslt{\ul
+no\u160 ?break
+}}}
+.\par}

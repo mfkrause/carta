@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<p>inline: <b>HTML</b> <b>Html5</b> <b>revealjs</b> <b>S5</b>
+<b>slidy</b> <b>dzslides</b> end</p>
+<div>Slideous block</div>
+<div>HTML block</div>
+<div>html5 block</div>
+<p>after</p>

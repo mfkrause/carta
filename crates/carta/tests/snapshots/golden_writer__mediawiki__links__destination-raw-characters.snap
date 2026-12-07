@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[[a b|space]] [[u|v|pipe]] [[https://example.org/x<y>^`[z]{w}|delimiters]] [[u"v|quote]]

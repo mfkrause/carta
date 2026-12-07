@@ -1,0 +1,33 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Link
+        ( "" , [] , [] ) [ Str "http://a|b" ] ( "http://a|b" , "" )
+    , Space
+    , Link
+        ( "" , [] , [] ) [ Str "http://a^b" ] ( "http://a^b" , "" )
+    , Space
+    , Link
+        ( "" , [] , [] )
+        [ Str "http://a{b}" ]
+        ( "http://a{b}" , "" )
+    , Space
+    , Link
+        ( "" , [] , [] )
+        [ Str "http://a\\b" ]
+        ( "http://a\\b" , "" )
+    ]
+, Para
+    [ Link
+        ( "" , [] , [] )
+        [ Str "["
+        , Link
+            ( "" , [ "email" ] , [] )
+            [ Str "a@b" ]
+            ( "mailto:a@b" , "" )
+        ]
+        ( "u" , "" )
+    ]
+]

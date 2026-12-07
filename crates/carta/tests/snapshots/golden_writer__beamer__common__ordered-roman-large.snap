@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+\begin{enumerate}
+[i.]
+\setcounter{enumi}{3999}
+\tightlist
+\item
+  a
+\item
+  b
+\end{enumerate}
+
+\begin{enumerate}
+[I)]
+\setcounter{enumi}{4999}
+\tightlist
+\item
+  c
+\end{enumerate}
+\end{frame}

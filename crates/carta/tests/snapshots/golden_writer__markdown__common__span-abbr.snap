@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Use [CSS]{.abbr title="Cascading Style Sheets"} [HTML]{.other .abbr
+.more}

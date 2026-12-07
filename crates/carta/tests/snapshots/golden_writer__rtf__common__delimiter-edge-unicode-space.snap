@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 x{\i \u160 ?y}z {\b y\u8195 ?} {\super \u12288 ?} \u8216'\u160 ?\u8217' \u8220"a\u8239 ?\u8221" x{\sub \u160 ?n}y \u160 ?a {\i \tab a} {\b a }\par}

@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
++-----------+
+|           |
++===========+
+| trailing  |
++-----------+
+| leading   |
++-----------+
+
+========== =========
+h          k
+========== =========
+two gaps   - *item*
+========== =========

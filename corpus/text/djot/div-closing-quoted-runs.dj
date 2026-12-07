@@ -1,0 +1,20 @@
+:::::: outer
+::::: middle
+::::
+inner paragraph
+
+> ::: quoted
+> quoted text
+> :::::
+> still quoted
+
+  :::::
+middle closed by an indented run
+
+> :::: second
+> > :::
+> > deep
+> > ::::
+> after deep
+::::::
+after all

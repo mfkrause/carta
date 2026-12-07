@@ -1,0 +1,18 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{| class="wikitable"
+|+ <div id="captioned" class="section">
+= Captioned =
+
+</div>
+|-
+| cell
+|}
+
+<ol style="list-style-type: decimal;">
+<li><div id="numbered" class="section">
+= Numbered =
+
+</div></li></ol>

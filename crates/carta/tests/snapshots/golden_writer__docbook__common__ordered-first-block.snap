@@ -1,0 +1,47 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<orderedlist numeration="arabic">
+  <listitem>
+    <blockquote>
+      <para>
+        quoted
+      </para>
+    </blockquote>
+    <para>
+      after
+    </para>
+  </listitem>
+  <listitem>
+    <programlisting>
+code
+</programlisting>
+    <para>
+      more
+    </para>
+  </listitem>
+  <listitem>
+  </listitem>
+  <listitem>
+    <para>
+      x
+    </para>
+    <para>
+      y
+    </para>
+    <para>
+      z
+    </para>
+  </listitem>
+  <listitem>
+    <para>
+      text
+    </para>
+    <blockquote>
+      <para>
+        nested
+      </para>
+    </blockquote>
+  </listitem>
+</orderedlist>

@@ -1,0 +1,59 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<itemizedlist>
+  <listitem>
+  </listitem>
+  <listitem>
+    <section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="i">
+      <title>h</title>
+      <para>
+      </para>
+    </section>
+  </listitem>
+</itemizedlist>
+<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="h">
+  <title>h</title>
+  <itemizedlist spacing="compact">
+    <listitem>
+    </listitem>
+  </itemizedlist>
+  <itemizedlist spacing="compact">
+    <listitem>
+      <para>
+        [X]
+      </para>
+      <section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="j">
+        <title>g</title>
+        <para>
+        </para>
+      </section>
+    </listitem>
+  </itemizedlist>
+  <para>
+    <link linkend="j">g</link>
+  </para>
+  <variablelist>
+    <varlistentry>
+      <term>
+      </term>
+      <listitem>
+      </listitem>
+    </varlistentry>
+    <varlistentry>
+      <term>
+      </term>
+      <listitem>
+        <section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="k">
+          <title>d e</title>
+          <para>
+          </para>
+        </section>
+      </listitem>
+    </varlistentry>
+  </variablelist>
+  <para>
+    <link linkend="k">d e</link>
+  </para>
+</section>

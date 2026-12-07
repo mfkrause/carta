@@ -1,0 +1,54 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Str "Blank:"
+    , Space
+    , Image ( "" , [] , [] ) [ Space ] ( "blank.png" , "" )
+    ]
+, Para
+    [ Str "Trailing:"
+    , Space
+    , Image
+        ( "" , [] , [] ) [ Str "x" , Space ] ( "u.png" , "" )
+    ]
+, Para
+    [ Str "Leading:"
+    , Space
+    , Image
+        ( "" , [] , [] ) [ Space , Str "x" ] ( "v.png" , "Title" )
+    ]
+, Para
+    [ Str "Unnamed:"
+    , Space
+    , Image ( "" , [] , [] ) [] ( "dir/name.png" , "" )
+    ]
+, Para
+    [ Str "Long:"
+    , Space
+    , Image
+        ( "" , [] , [] )
+        [ Str "an"
+        , Space
+        , Str "alternative"
+        , Space
+        , Str "text"
+        , Space
+        , Str "long"
+        , Space
+        , Str "enough"
+        , Space
+        , Str "to"
+        , Space
+        , Str "pass"
+        , Space
+        , Str "the"
+        , Space
+        , Str "line"
+        , Space
+        , Str "width"
+        ]
+        ( "long.png" , "" )
+    ]
+]

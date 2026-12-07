@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<p>x <span id="a&amp;b&quot;" class="c&lt;d&gt;">a</span></p>

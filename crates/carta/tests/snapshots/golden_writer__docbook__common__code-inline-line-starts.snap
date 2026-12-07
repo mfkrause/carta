@@ -1,0 +1,36 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  <literal>a
+  .b
+  'c</literal>
+</para>
+<para>
+  Text <literal>.q
+  .r</literal> after.
+</para>
+<variablelist spacing="compact">
+  <varlistentry>
+    <term>
+      <literal>term
+      .line</literal>
+    </term>
+    <listitem>
+      <para>
+        body
+      </para>
+    </listitem>
+  </varlistentry>
+</variablelist>
+<para>
+  <emphasis><literal>s
+  .t</literal></emphasis>
+</para>
+<para>
+  raw.b
+</para>
+<para>
+  .lead
+</para>

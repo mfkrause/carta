@@ -1,0 +1,111 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "Div",
+      "c": [
+        [
+          "intro",
+          [
+            "section"
+          ],
+          []
+        ],
+        [
+          {
+            "t": "Header",
+            "c": [
+              1,
+              [
+                "",
+                [],
+                []
+              ],
+              [
+                {
+                  "t": "Str",
+                  "c": "Intro"
+                }
+              ]
+            ]
+          },
+          {
+            "t": "Para",
+            "c": [
+              {
+                "t": "Str",
+                "c": "First"
+              },
+              {
+                "t": "Space"
+              },
+              {
+                "t": "Str",
+                "c": "section."
+              }
+            ]
+          },
+          {
+            "t": "Div",
+            "c": [
+              [
+                "details",
+                [
+                  "section",
+                  "aside"
+                ],
+                [
+                  [
+                    "k",
+                    "v"
+                  ]
+                ]
+              ],
+              [
+                {
+                  "t": "Header",
+                  "c": [
+                    2,
+                    [
+                      "",
+                      [],
+                      []
+                    ],
+                    [
+                      {
+                        "t": "Str",
+                        "c": "Details"
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "t": "Para",
+                  "c": [
+                    {
+                      "t": "Str",
+                      "c": "Nested"
+                    },
+                    {
+                      "t": "Space"
+                    },
+                    {
+                      "t": "Str",
+                      "c": "section."
+                    }
+                  ]
+                }
+              ]
+            ]
+          }
+        ]
+      ]
+    }
+  ]
+}

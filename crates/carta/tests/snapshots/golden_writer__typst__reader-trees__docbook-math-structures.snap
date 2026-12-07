@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Symbols and escapes: $x lt.eq y in bb(R) upright("50%#1")$.
+
+Fences and scripts:
+$(a \, b) [c \; d] frak(p)^2 a_1^2 sqrt(b + c) root(3, d)$.
+
+Accents and limits: $hat(v) sum_(i = 1)^n i_2$.
+
+#block[
+$ (p / q) = mat(delim: "[", 1, 0; 0, 1) $
+
+]
+#block[
+$ zws_3^4 F_1^2 $
+
+]

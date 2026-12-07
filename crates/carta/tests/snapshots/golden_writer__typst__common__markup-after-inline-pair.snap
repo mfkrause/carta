@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#emph[a]b#strong[c]
+
+#strong[a]b#emph[c]
+
+#super[a]b#strong[c]
+
+#emph[a]b#strike[c]

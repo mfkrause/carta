@@ -1,0 +1,26 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+Use \f[CR]C:\(rs\f[R] and \f[CR]D:\(rs\f[R] drives.
+.PP
+.TS
+tab(@);
+l l.
+T{
+.sp
+\f[CR]C:\(rs\f[R]
+T}@T{
+.sp
+\f[CR]D:\(rs\f[R]
+T}
+.TE
+.PP
+\f[CR]a\(rs\f[R]b\f[CR] c\f[R]
+.PP
+Path \f[CR]C:\(rs\f[R]
+.PP
+Open \f[CR]a\(rs\f[R]b and \f[CR]\(rs\f[R]
+.PP
+End \f[CR]a\(rs\f[R]b

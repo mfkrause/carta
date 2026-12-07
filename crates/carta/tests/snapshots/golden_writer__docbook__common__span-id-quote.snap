@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  x <anchor xml:id="a&amp;b&quot;" />a
+</para>

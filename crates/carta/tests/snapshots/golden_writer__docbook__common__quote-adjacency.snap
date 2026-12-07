@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  <quote>said <quote>inner</quote></quote>
+  <quote><quote>nested</quote></quote>
+</para>
+<para>
+  x&quot;<quote>a</quote>&quot; <quote>`tick</quote> <quote>it'</quote>
+</para>

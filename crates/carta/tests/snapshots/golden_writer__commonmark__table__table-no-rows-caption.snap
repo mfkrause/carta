@@ -1,0 +1,25 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x
+
+<table>
+<caption><p>cap one</p></caption>
+&#10;</table>
+
+y
+
+<table>
+<caption><p>first</p>
+<p>second</p></caption>
+<tbody>
+</tbody>
+</table>
+
+- d
+  <table>
+  <caption>item cap</caption>
+  &#10;</table>
+
+z

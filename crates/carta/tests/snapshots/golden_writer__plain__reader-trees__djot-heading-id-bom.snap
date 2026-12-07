@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Mark
+
+Mark
+
+Mark and Mark reach the second heading.
+
+!
+
+and reach an empty heading, ! the last one.

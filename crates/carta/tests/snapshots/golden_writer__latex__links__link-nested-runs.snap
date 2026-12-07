@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\href{u}{x\href{v}{a}y}
+
+\href{u}{x\href{v}{a}\href{w}{b}y}
+
+\href{u}{x \href{v}{a}y \href{w}{b} z}
+
+\href{u}{\url{a:b}x}
+
+\href{u}{x\texttt{c}\href{v}{a}\texttt{d}y}

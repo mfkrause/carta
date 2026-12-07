@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#+begin_src C
+int x;
+#+end_src
+
+#+begin_src y
+%%
+#+end_src
+
+#+begin_src cpp
+int y;
+#+end_src
+
+- a
+
+  #+begin_src C
+  int z;
+  z = 1;
+  #+end_src
+
+- b
+
+  #+begin_src abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwx
+  plain
+  #+end_src

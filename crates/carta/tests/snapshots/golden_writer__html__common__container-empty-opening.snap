@@ -1,0 +1,36 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<blockquote>
+<p>a</p>
+</blockquote>
+<div>
+<p>b</p>
+</div>
+<p>x<a href="#fn1" class="footnote-ref" id="fnref1"
+role="doc-noteref"><sup>1</sup></a></p>
+<ul>
+<li><p>c</p></li>
+</ul>
+<dl>
+<dt>t</dt>
+<dd>
+
+</dd>
+<dd>
+<p>d</p>
+</dd>
+</dl>
+<blockquote>
+e
+<p>f</p>
+</blockquote>
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>n<a href="#fnref1" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>

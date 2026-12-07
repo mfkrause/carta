@@ -1,0 +1,25 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a
+
+|--|
+
+b
+
+> |--|
+>
+> c
+
+- d
+
+  |--|
+
+  ^ cap
+
+e[^1]
+
+[^1]: |--|
+
+    n

@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+| a _ x_ | a b ^ ^ |
+| _ &bsol;t_ ) | [t  ps://x .y/a_b_{.c}_c] |

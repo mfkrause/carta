@@ -5,6 +5,7 @@ use super::{
     Ctx, Inherited, Item, LIST_INDENT_STEP, TABLE_TEXT_WIDTH, blocks_plain_text, close_bookmark,
     open_bookmark, paragraph_props, render_blocks,
 };
+use crate::common::normalized_table;
 use carta_ast::{Alignment, Cell, ColSpec, ColWidth, Row, Table};
 use carta_core::container::xml::Element;
 
@@ -12,6 +13,7 @@ use carta_core::container::xml::Element;
 /// cells laid out. A table inside a list item is shifted to align under its item's text and uses up
 /// the item's marker; its caption and cells bind to no list number.
 pub(super) fn render_table(table: &Table, out: &mut Element, ctx: &mut Ctx, inherited: Inherited) {
+    let table = &*normalized_table(table);
     let columns = table.col_specs.len();
     let has_head = !table.head.rows.is_empty();
     let has_foot = !table.foot.rows.is_empty();

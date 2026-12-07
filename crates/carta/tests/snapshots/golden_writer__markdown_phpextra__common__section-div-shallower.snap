@@ -1,0 +1,35 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+# Slides {#slides}
+
+intro
+
+<div id="outer" class="section" data-markdown="1">
+
+### Outer
+
+<div data-markdown="1">
+
+### Sibling
+
+x
+
+</div>
+
+</div>
+
+<div id="deeper" class="section" data-markdown="1">
+
+### Deeper
+
+<div data-markdown="1">
+
+#### Child
+
+y
+
+</div>
+
+</div>

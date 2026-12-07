@@ -1,0 +1,65 @@
+---
+source: crates/carta/tests/epub.rs
+expression: content
+---
+<!-- EPUB/nav.xhtml -->
+<div id="toc"><h1 id="toc-title">UNTITLED</h1><ol class="toc"><li id="toc-li-1"><a href="text/ch001.xhtml#section">UNTITLED</a></li></ol></div>
+<!-- EPUB/text/ch001.xhtml -->
+<div id="section" class="section level1 unnumbered">
+<h1 class="unnumbered"></h1>
+<p>x<a href="#fn1" class="footnote-ref" id="fnref1">1</a> y<a href="#fn2" class="footnote-ref" id="fnref2">2</a></p>
+<p>z<a href="#fn3" class="footnote-ref" id="fnref3">3</a></p>
+</div>
+<div class="footnotes footnotes-end-of-document">
+<hr />
+<div id="fn1">
+<p><a href="#fnref1" class="footnote-back">1</a>. a<a href="#fn4" class="footnote-ref" id="fnref4">4</a> a2<a href="#fn5" class="footnote-ref" id="fnref5">5</a></p>
+</div>
+<div id="fn2">
+<p><a href="#fnref2" class="footnote-back">2</a>. c<a href="#fn6" class="footnote-ref" id="fnref6">6</a></p>
+</div>
+<div id="fn3">
+<p><a href="#fnref3" class="footnote-back">3</a>. g</p>
+</div>
+<div id="fn4">
+<p><a href="#fnref4" class="footnote-back">4</a>. b<a href="#fn7" class="footnote-ref" id="fnref7">7</a></p>
+</div>
+<div id="fn5">
+<p><a href="#fnref5" class="footnote-back">5</a>. f</p>
+</div>
+<div id="fn6">
+<p><a href="#fnref6" class="footnote-back">6</a>. d</p>
+</div>
+<div id="fn7">
+<p><a href="#fnref7" class="footnote-back">7</a>. e</p>
+</div>
+</div>
+<!-- EPUB/text/title_page.xhtml -->
+<div class="titlepage"></div>
+<!-- EPUB/toc.ncx -->
+<?xml version="1.0" encoding="UTF-8"?>
+<ncx version="2005-1" xmlns="http://www.daisy.org/z3986/2005/ncx/">
+  <head>
+    <meta name="dtb:uid" content="urn:uuid:bba63801-b99f-9a1c-1e7a-fe5a637a001f" />
+    <meta name="dtb:depth" content="1" />
+    <meta name="dtb:totalPageCount" content="0" />
+    <meta name="dtb:maxPageNumber" content="0" />
+  </head>
+  <docTitle>
+    <text>UNTITLED</text>
+  </docTitle>
+  <navMap>
+    <navPoint id="navPoint-0">
+      <navLabel>
+        <text></text>
+      </navLabel>
+      <content src="text/title_page.xhtml" />
+    </navPoint>
+    <navPoint id="navPoint-1">
+      <navLabel>
+        <text></text>
+      </navLabel>
+      <content src="text/ch001.xhtml#section" />
+    </navPoint>
+  </navMap>
+</ncx>

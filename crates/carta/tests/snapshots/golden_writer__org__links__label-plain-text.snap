@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[[file:‘u’][‘u’]]
+
+[[file:u][/u/]] [[file:u][=u=]] [[file:u][u]]
+
+[[file:x"y][x"y]] [[file:a&b]]
+
+[[http://x/a b]] [[http://x][//]]
+
+[[file:i.png]]
+
+#+caption: “c”
+[[file:f.png]]
+
+** “h” x
+:PROPERTIES:
+:CUSTOM_ID: “h”_x
+:END:

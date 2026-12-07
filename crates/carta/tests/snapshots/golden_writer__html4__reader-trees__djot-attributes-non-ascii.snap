@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<p><span class="ö" wrapper="1">Word</span> and <span id="ж"
+wrapper="1">word</span>.</p>
+<p class="größe">Paragraph with a non-ASCII class.</p>
+<p>A <a href="u">link</a>{ü=v} and word{k=ü} keep their text.</p>
+<p>{ü=v}</p>
+<p>Paragraph after an attribute with a non-ASCII key.</p>
+<p>A quoted <span wrapper="1" k="ü">word</span> value is valid.</p>
+<h1 id="größe">Größe</h1>

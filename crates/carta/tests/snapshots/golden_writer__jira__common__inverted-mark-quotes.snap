@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Wow!“ said ?‘q \!` ?`` \!““ \!“ \!” _\!_` a!b?c

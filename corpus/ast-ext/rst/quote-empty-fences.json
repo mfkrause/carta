@@ -1,0 +1,119 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "BulletList",
+      "c": [
+        [
+          {
+            "t": "BlockQuote",
+            "c": []
+          }
+        ],
+        [
+          {
+            "t": "BlockQuote",
+            "c": []
+          },
+          {
+            "t": "Para",
+            "c": [
+              {
+                "t": "Str",
+                "c": "after"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "t": "Div",
+      "c": [
+        [
+          "",
+          [],
+          []
+        ],
+        [
+          {
+            "t": "BlockQuote",
+            "c": []
+          }
+        ]
+      ]
+    },
+    {
+      "t": "DefinitionList",
+      "c": [
+        [
+          [
+            {
+              "t": "Str",
+              "c": "term"
+            }
+          ],
+          [
+            [
+              {
+                "t": "BlockQuote",
+                "c": []
+              }
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "BulletList",
+      "c": [
+        [
+          {
+            "t": "Plain",
+            "c": [
+              {
+                "t": "Str",
+                "c": "item"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "t": "BlockQuote",
+      "c": []
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "end"
+        }
+      ]
+    },
+    {
+      "t": "BulletList",
+      "c": [
+        [
+          {
+            "t": "BlockQuote",
+            "c": [
+              {
+                "t": "BlockQuote",
+                "c": []
+              }
+            ]
+          }
+        ]
+      ]
+    }
+  ]
+}

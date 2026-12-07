@@ -7,11 +7,18 @@ use carta_core::WrapMode;
 
 use crate::common::display_width;
 
-use super::escape::trim_percent;
-use super::inline::{fill_cell, fragments, inline_run};
-use super::{Fragment, bracketed, indent_continuation, label, spaced_blocks};
+use super::escape::{TextStyle, trim_percent};
+use super::inline::{escape_block_head, fill_cell, fill_inlines, fragments};
+use super::{
+    Fragment, Opening, bracketed, indent_continuation, keep_closing_space, label, spaced_blocks,
+};
 
-pub(super) fn render_table(table: &Table, width: usize, wrap: WrapMode, smart: bool) -> String {
+pub(super) fn render_table(
+    table: &Table,
+    width: usize,
+    wrap: WrapMode,
+    style: TextStyle,
+) -> String {
     let columns = table_columns(table);
     let aligns = table_aligns(table);
     let mut grid = String::new();
@@ -24,18 +31,18 @@ pub(super) fn render_table(table: &Table, width: usize, wrap: WrapMode, smart: b
         let _ = writeln!(
             grid,
             "    table.header({},),",
-            render_row(&cells, "    table.header(", ",),", 6, width, wrap, smart)
+            render_row(&cells, "    table.header(", ",),", 6, width, wrap, style)
         );
         grid.push_str("    table.hline(),\n");
     }
 
     for body in &table.bodies {
         let head = collect_rows(&body.head);
-        emit_rows(&mut grid, &head, width, wrap, smart);
+        emit_rows(&mut grid, &head, width, wrap, style);
         if !head.is_empty() {
             grid.push_str("    table.hline(),\n");
         }
-        emit_rows(&mut grid, &collect_rows(&body.body), width, wrap, smart);
+        emit_rows(&mut grid, &collect_rows(&body.body), width, wrap, style);
     }
 
     let foot_rows = collect_rows(&table.foot.rows);
@@ -45,7 +52,7 @@ pub(super) fn render_table(table: &Table, width: usize, wrap: WrapMode, smart: b
         let _ = writeln!(
             grid,
             "    table.footer({},),",
-            render_row(&cells, "    table.footer(", ",),", 6, width, wrap, smart)
+            render_row(&cells, "    table.footer(", ",),", 6, width, wrap, style)
         );
     }
 
@@ -54,7 +61,7 @@ pub(super) fn render_table(table: &Table, width: usize, wrap: WrapMode, smart: b
         let _ = writeln!(
             out,
             "  , caption: {}",
-            table_caption(&table.caption.long, width, smart)
+            table_caption(&table.caption.long, width, wrap, style)
         );
     }
     out.push_str("  , kind: table\n  )");
@@ -64,21 +71,37 @@ pub(super) fn render_table(table: &Table, width: usize, wrap: WrapMode, smart: b
     }
 }
 
-/// Wraps a table caption in a content block, nesting continuation lines by two columns.
-fn table_caption(content: &[Block], width: usize, smart: bool) -> String {
+/// Wraps a table caption in a content block, nesting continuation lines by two columns. The first
+/// line starts after the `  , caption: [` prefix.
+fn table_caption(content: &[Block], width: usize, wrap: WrapMode, style: TextStyle) -> String {
+    let width = width.saturating_sub(2);
+    let opening = Opening::Block {
+        line_end: false,
+        column: "  , caption: [".len() - 2,
+    };
     if let [Block::Plain(inlines)] = content {
-        format!("[{}]", inline_run(inlines, width, WrapMode::Auto, smart))
+        let mut text = fill_inlines(inlines, width, wrap, style, opening);
+        keep_closing_space(&mut text, content, wrap);
+        bracketed(&text, "  ")
     } else {
-        bracketed(&spaced_blocks(content, width, WrapMode::Auto, smart), "  ")
+        let mut text = spaced_blocks(content, width, wrap, style, opening);
+        keep_closing_space(&mut text, content, wrap);
+        bracketed(&text, "  ")
     }
 }
 
-fn emit_rows(grid: &mut String, rows: &[Vec<&Cell>], width: usize, wrap: WrapMode, smart: bool) {
+fn emit_rows(
+    grid: &mut String,
+    rows: &[Vec<&Cell>],
+    width: usize,
+    wrap: WrapMode,
+    style: TextStyle,
+) {
     for row in rows {
         let _ = writeln!(
             grid,
             "    {},",
-            render_row(row, "    ", ",", 4, width, wrap, smart)
+            render_row(row, "    ", ",", 4, width, wrap, style)
         );
     }
 }
@@ -95,16 +118,30 @@ enum CellBody {
     Blocks(String),
 }
 
-fn cell_body(cell: &Cell, width: usize, wrap: WrapMode, smart: bool) -> CellBody {
+fn cell_body(cell: &Cell, width: usize, wrap: WrapMode, style: TextStyle) -> CellBody {
     match cell.content.as_slice() {
         [] => CellBody::Empty,
-        [block @ (Block::Plain(inlines) | Block::Para(inlines))] => CellBody::Inline {
-            fragments: fragments(inlines, width, wrap, smart),
-            trailing_space: matches!(inlines.last(), Some(Inline::Space)),
-            paragraph: matches!(block, Block::Para(_)),
-        },
+        [block @ (Block::Plain(inlines) | Block::Para(inlines))] => {
+            let paragraph = matches!(block, Block::Para(_));
+            let mut fragments = fragments(inlines, width, wrap, style);
+            escape_block_head(&mut fragments, paragraph);
+            CellBody::Inline {
+                fragments,
+                trailing_space: matches!(inlines.last(), Some(Inline::Space)),
+                paragraph,
+            }
+        }
         other => {
-            let body = spaced_blocks(other, width, wrap, smart);
+            let body = spaced_blocks(
+                other,
+                width,
+                wrap,
+                style,
+                Opening::Block {
+                    line_end: false,
+                    column: 0,
+                },
+            );
             if body.is_empty() {
                 CellBody::Empty
             } else {
@@ -124,11 +161,11 @@ fn render_row(
     indent: usize,
     width: usize,
     wrap: WrapMode,
-    smart: bool,
+    style: TextStyle,
 ) -> String {
     let cells: Vec<(String, CellBody)> = row
         .iter()
-        .map(|cell| (cell_prefix(cell), cell_body(cell, width, wrap, smart)))
+        .map(|cell| (cell_prefix(cell), cell_body(cell, width, wrap, style)))
         .collect();
     let glues = trailing_glue_widths(&cells, suffix);
 
@@ -184,8 +221,8 @@ fn leading_run(body: &CellBody) -> (usize, bool) {
             let mut run = 0;
             for fragment in fragments {
                 match fragment {
-                    Fragment::Text(text) | Fragment::Atom(text) => run += display_width(text),
-                    Fragment::Space | Fragment::Soft => return (run, true),
+                    Fragment::Marker(text) | Fragment::Atom(text) => run += display_width(text),
+                    Fragment::Space | Fragment::Soft { .. } => return (run, true),
                 }
             }
             (run, *paragraph)
@@ -315,7 +352,7 @@ mod tests {
                 col_span: 1,
                 content: vec![content],
             };
-            let body = cell_body(&cell, 72, WrapMode::Auto, false);
+            let body = cell_body(&cell, 72, WrapMode::Auto, TextStyle::default());
             assert_eq!(
                 render_cell_body(&body, 4, 4, 72, WrapMode::Auto, 0),
                 expected

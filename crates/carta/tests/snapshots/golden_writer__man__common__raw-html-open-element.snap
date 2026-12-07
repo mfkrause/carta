@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+Before.
+.PP
+Inside.
+.PP
+Section.
+.PP
+Comment.
+After.

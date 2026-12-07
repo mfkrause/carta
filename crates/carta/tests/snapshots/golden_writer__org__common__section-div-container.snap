@@ -1,0 +1,43 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+--------------
+
+<<intro>>
+** Intro
+first
+
+<<outer>>
+** Outer
+
+<<inner>>
+** Inner
+boxed
+
+#+name: group
+#+begin_note
+** One
+x
+
+--------------
+
+y
+
+** Two
+:PROPERTIES:
+:CUSTOM_ID: two
+:END:
+z
+#+end_note
+
+<<part>>
+* Part
+
+--------------
+
+lead
+
+<<sub>>
+** Sub
+body

@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 bc{\i x}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 a{\i y}{\b z}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 ab{\i x} a1{\b x} \u233 ?b{\i x}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 abx abx\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 a){\i x} {\b a}${\i x}\par}

@@ -1,0 +1,29 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\section[Heading
+\protect\hypertarget{lux5cux257Cux5cux255Eux5cux2560}{}\href{https://example.com}{link}
+]{\texorpdfstring{Heading
+\protect\hypertarget{lux5cux257Cux5cux255Eux5cux2560}{}\href{https://example.com}{link}
+\protect\pandocbounded{\includegraphics[keepaspectratio]{pic.png}}}{Heading link }}\label{hux5cux257Cux5cux255Eux5cux2560}
+
+\hyperref[hux5cux257Cux5cux255Eux5cux2560]{back}
+
+\begin{longtable}[]{@{}l@{}}
+\caption{caption}\label{tux5cux257Cux5cux255Eux5cux2560}\tabularnewline
+\toprule\noalign{}
+\endfirsthead
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+cell \\
+\end{longtable}
+
+\protect\phantomsection\label{dux5cux257Cux5cux255Eux5cux2560}
+div
+
+\protect\phantomsection\label{cux5cux257Cux5cux255Eux5cux2560}%
+\begin{verbatim}
+code
+\end{verbatim}

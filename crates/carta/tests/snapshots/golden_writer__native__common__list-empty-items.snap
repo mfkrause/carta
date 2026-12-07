@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ BulletList [ [] ]
+, Para [ Str "Between." ]
+, OrderedList
+    ( 1 , Decimal , Period )
+    [ [ Plain [ Str "a" ] ] , [] , [ Plain [ Str "b" ] ] ]
+, Para [ Str "Between." ]
+, BulletList
+    [ [ Plain [ Str "a" ] ] , [] , [ Plain [ Str "b" ] ] ]
+]

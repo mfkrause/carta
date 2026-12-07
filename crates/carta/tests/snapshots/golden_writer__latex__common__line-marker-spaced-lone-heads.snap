@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\section{\texorpdfstring{a\emph{ - c}}{a - c}}\label{a}
+
+\begin{description}
+\tightlist
+\item[b\emph{ + c}]
+d
+\end{description}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lllll@{}}
+\toprule\noalign{}
+h & i & j & k & l \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+- & + & = & 1. & / \\
+\end{longtable}
+}

@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+x （*a*） y
+
+「*b*」 a*） （*c
+
+（\_w 「\_v ）\_u
+\end{frame}

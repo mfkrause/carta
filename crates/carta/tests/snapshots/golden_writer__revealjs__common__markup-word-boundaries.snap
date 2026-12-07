@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level6">
+
+<p>😀<strong>a</strong> <span class="c">]</span>€ ·<em>punct</em> <span
+class="symbol">1</span>&lt;<span class="emoji">❌</span>
+x$<strong>dollar</strong> <em>one</em><em>two</em><em>three</em></p>
+</section>

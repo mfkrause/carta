@@ -1,0 +1,44 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level2">
+
+</section>
+<section id="intro" class="slide level2">
+<h2>Intro</h2>
+<p>first</p>
+</section>
+<section id="outer">
+<section class="slide level2">
+<h2>Outer</h2>
+</section>
+<div class="box">
+<section id="inner" class="slide level2">
+<h2>Inner</h2>
+<p>boxed</p>
+</section>
+</div>
+</section>
+<div id="group" class="note">
+<section class="slide level2">
+<h2>One</h2>
+<p>x</p>
+<hr />
+<p>y</p>
+</section>
+<section id="two" class="slide level2">
+<h2>Two</h2>
+<p>z</p>
+</section>
+</div>
+<section>
+<section id="part" class="title-slide slide level1">
+<h1>Part</h1>
+<hr />
+<p>lead</p>
+</section>
+<section id="sub" class="slide level2">
+<h2>Sub</h2>
+<p>body</p>
+</section></section>

@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+Wow!\(lq said ?\(oqq !\(ga ?\(ga\(ga !\(lq\(lq !\(lq !\(rq
+\f[I]!\f[R]\(ga a!b?c

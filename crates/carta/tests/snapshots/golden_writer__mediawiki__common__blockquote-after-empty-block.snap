@@ -1,0 +1,45 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x
+
+* a
+
+<blockquote>q
+</blockquote>
+end
+
+<pre>c
+
+
+</pre>
+<blockquote>r
+</blockquote>
+last
+
+p
+
+<ul>
+<li><blockquote><p>q</p>
+</blockquote></li></ul>
+
+p
+
+<ul>
+<li><p></p>
+<blockquote><p>r</p>
+</blockquote></li></ul>
+
+p
+
+<ol style="list-style-type: decimal;">
+<li><blockquote><p>s</p>
+</blockquote></li></ol>
+
+p
+
+<dl>
+<dt>t</dt>
+<dd><blockquote><p>u</p>
+</blockquote></dd></dl>

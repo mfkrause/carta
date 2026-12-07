@@ -30,8 +30,10 @@ write-gaps = [
 name = "djot"
 title = "Djot"
 family = "markdown"
-read = "not-started"
-write = "not-started"
+read = "usable"
+write = "usable"
+read-feature = "read-djot"
+write-feature = "write-djot"
 
 [[format]]
 name = "gfm"
@@ -791,7 +793,7 @@ name = "Tab expansion (`--tab-stop`)"
 status = "usable"
 
 [[feature]]
-name = "Section numbering (`--number-sections`)"
+name = "Section numbering (`--number-sections`, `--number-offset`)"
 status = "usable"
 
 [[feature]]

@@ -1,0 +1,34 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<ul>
+<li><ul>
+<li>nested</li></ul>
+
+after</li></ul>
+
+separator
+
+<ul>
+<li>x</li>
+<li><ol style="list-style-type: decimal;">
+<li>a</li></ol>
+
+b</li>
+<li>y</li></ul>
+
+separator
+
+* x
+*
+** only
+
+separator
+
+<ul>
+<li><ul>
+<li>a</li></ul>
+
+<ul>
+<li>b</li></ul></li></ul>

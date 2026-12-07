@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ CodeBlock ( "" , [] , [ ( "lang" , "a b" ) ] ) "x"
+, CodeBlock ( "" , [] , [ ( "lang" , "`" ) ] ) "x"
+, CodeBlock ( "" , [] , [ ( "lang" , "=html" ) ] ) "x"
+, CodeBlock ( "" , [] , [ ( "lang" , "a\tb" ) ] ) "x"
+, CodeBlock ( "" , [] , [ ( "lang" , "a\nb" ) ] ) "x"
+, CodeBlock
+    ( ""
+    , []
+    , [ ( "lang"
+        , "pythonpythonpythonpythonpythonpythonpythonpythonpythonpythonpythonpythonpythonpython"
+        )
+      ]
+    )
+    "x"
+]

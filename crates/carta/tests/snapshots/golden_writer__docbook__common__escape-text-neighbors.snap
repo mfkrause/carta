@@ -1,0 +1,44 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  a _b
+</para>
+<para>
+  a_ 
+</para>
+<para>
+  a _ b
+</para>
+<para>
+  y _ z
+</para>
+<para>
+  A * star
+</para>
+<para>
+  b* *
+</para>
+<para>
+  c	+d +　e f [g
+</para>
+<para>
+  h
+  <emphasis>i</emphasis>
+</para>
+<para>
+  Wow!<footnote>
+    <para>
+      x
+    </para>
+  </footnote> a_<footnote>
+    <para>
+      y
+    </para>
+  </footnote>b _<footnote>
+    <para>
+      z
+    </para>
+  </footnote><emphasis>c</emphasis>
+</para>

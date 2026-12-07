@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 \u8220"quoted\u8221" heading\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 see {\field{\*\fldinst{HYPERLINK "#quoted"}}{\fldrslt{\ul
+\u8220"quoted\u8221"
+}}}
+ abc\par}

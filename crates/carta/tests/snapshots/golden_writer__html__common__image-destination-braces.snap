@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<p><img src="a{b.png" alt="open" /> and <img src="c}d\e.png"
+alt="close" /> after</p>

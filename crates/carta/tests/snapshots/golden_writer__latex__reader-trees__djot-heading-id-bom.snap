@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\section{Mark}\label{Mark}
+
+\section{Mark}\label{Mark-1}
+
+\hyperref[Mark-1]{Mark} and \hyperref[Mark-1]{Mark} reach the second
+heading.
+
+\section{}\label{sec}
+
+\section{}\label{sec-1}
+
+\section{!}\label{sec-2}
+
+\hyperref[sec-1]{} and \hyperref[sec-1]{} reach an empty heading,
+\hyperref[sec-2]{!} the last one.

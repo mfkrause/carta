@@ -1,0 +1,15 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+before((A
+))
+
+|x((B))|y|
+|z((C))|w|
+
+^h((D))^
+|b((E))|
+
+after((F
+))

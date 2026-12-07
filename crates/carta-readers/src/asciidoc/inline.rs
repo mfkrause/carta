@@ -4,7 +4,8 @@ use super::{
     MONOSPACE_SCOPE, REFERENCE_LABEL,
 };
 use super::{Attributes, Parser, class_attr, push_text, text_inlines};
-use carta_ast::{Attr, Block, BlockParts, Inline, MathType, QuoteType, Table, Target};
+use crate::char_class::is_letter_or_number;
+use carta_ast::{Attr, Block, BlockParts, Inline, MathType, QuoteType, Table, Target, is_letter};
 use std::collections::BTreeMap;
 
 impl Parser {
@@ -62,7 +63,7 @@ impl Parser {
 
             if rest.starts_with('\\')
                 && let Some(next) = rest[1..].chars().next()
-                && (letter(next) || punctuation(next))
+                && (is_letter(next) || punctuation(next))
             {
                 finish_text(&mut output, &mut raw_hard_break);
                 push_text(&mut output, &next.to_string());
@@ -101,8 +102,8 @@ impl Parser {
             }
             if rest.starts_with("--")
                 && position > replacement_start
-                && previous.is_some_and(alpha_numeric)
-                && rest[2..].chars().next().is_some_and(alpha_numeric)
+                && previous.is_some_and(is_letter_or_number)
+                && rest[2..].chars().next().is_some_and(is_letter_or_number)
             {
                 push_text(&mut output, "—\u{200B}");
                 position += 2;
@@ -327,7 +328,7 @@ impl Parser {
                 replacement_start = position;
                 continue;
             }
-            if position >= ahead.address_free && letter(character) {
+            if position >= ahead.address_free && is_letter(character) {
                 match email_address(rest) {
                     Ok(address) => {
                         let (nodes, consumed) =
@@ -1145,20 +1146,20 @@ impl<'a> Lookahead<'a> {
         if starts_markup(character) {
             return 0;
         }
-        if !alpha_numeric(character) {
+        if !is_letter_or_number(character) {
             return rest
-                .find(|character| starts_markup(character) || alpha_numeric(character))
+                .find(|character| starts_markup(character) || is_letter_or_number(character))
                 .unwrap_or(rest.len());
         }
         if position < self.word_end {
             return 0;
         }
         let word = rest
-            .find(|character| !alpha_numeric(character))
+            .find(|character| !is_letter_or_number(character))
             .unwrap_or(rest.len());
         self.word_end = position + word;
         if position >= self.address_free
-            && letter(character)
+            && is_letter(character)
             && let Err(length) = email_address(rest)
         {
             self.address_free = position + length;
@@ -1847,7 +1848,7 @@ fn entity(source: &str) -> Result<Option<(String, usize)>, ()> {
             terminator = Some((position, character.len_utf8()));
             break;
         }
-        if !alpha_numeric(character) {
+        if !is_letter_or_number(character) {
             return Ok(None);
         }
     }
@@ -1872,29 +1873,6 @@ fn punctuation(character: char) -> bool {
             | GeneralCategory::OpenPunctuation
             | GeneralCategory::OtherPunctuation
     )
-}
-
-fn letter(character: char) -> bool {
-    use unicode_general_category::{GeneralCategory, get_general_category};
-    matches!(
-        get_general_category(character),
-        GeneralCategory::UppercaseLetter
-            | GeneralCategory::LowercaseLetter
-            | GeneralCategory::TitlecaseLetter
-            | GeneralCategory::ModifierLetter
-            | GeneralCategory::OtherLetter
-    )
-}
-
-pub(super) fn alpha_numeric(character: char) -> bool {
-    use unicode_general_category::{GeneralCategory, get_general_category};
-    letter(character)
-        || matches!(
-            get_general_category(character),
-            GeneralCategory::DecimalNumber
-                | GeneralCategory::LetterNumber
-                | GeneralCategory::OtherNumber
-        )
 }
 
 /// Reads the bracketed description of a link, when one opens at offset `at`.
@@ -1970,7 +1948,7 @@ fn email_address(source: &str) -> Result<&str, usize> {
     let domain = &source[local + 1..];
     let host = domain
         .chars()
-        .take_while(|character| letter(*character))
+        .take_while(|character| is_letter(*character))
         .map(char::len_utf8)
         .sum::<usize>();
     if host == 0 || !domain[host..].starts_with('.') {
@@ -1979,7 +1957,7 @@ fn email_address(source: &str) -> Result<&str, usize> {
     let suffix = &domain[host + 1..];
     let count = suffix
         .chars()
-        .take_while(|character| letter(*character))
+        .take_while(|character| is_letter(*character))
         .count();
     if !(2..=5).contains(&count) {
         return Err(local);
@@ -1993,5 +1971,5 @@ fn email_address(source: &str) -> Result<&str, usize> {
 }
 
 fn email_local_character(character: char) -> bool {
-    alpha_numeric(character) || "_.+".contains(character)
+    is_letter_or_number(character) || "_.+".contains(character)
 }

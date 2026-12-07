@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 x\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 cap one\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 y\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 first\line second\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab d\par}
+{\pard \ql \f0 \sa180 \li360 \fi0 item cap\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 z\par}

@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 {\field{\*\fldinst{HYPERLINK "u"}}{\fldrslt{\ul
+a
+}}}
+ {\field{\*\fldinst{HYPERLINK "v"}}{\fldrslt{\ul
+b
+}}}
+ {\cf1 [image: p.png]\cf0}\par}

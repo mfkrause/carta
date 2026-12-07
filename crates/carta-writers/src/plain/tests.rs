@@ -390,3 +390,225 @@ fn gutenberg_preserves_emphasis_and_merges_heading_margins() {
         "First Straße\n\nSecond\n\nsoft words strong Straße\n\nSubheading\n\nlast"
     );
 }
+
+#[test]
+fn script_spaces_join_the_line_unless_the_content_is_parenthesized() {
+    let para = |script: Inline| {
+        render(vec![Block::Para(vec![
+            Inline::Str("x".to_owned().into()),
+            Inline::Space,
+            script,
+            Inline::Space,
+            Inline::Str("z".to_owned().into()),
+        ])])
+    };
+    let word = |text: &str| Inline::Str(text.to_owned().into());
+    assert_eq!(para(Inline::Superscript(vec![Inline::Space])), "x z");
+    assert_eq!(
+        para(Inline::Subscript(vec![
+            Inline::Space,
+            word("1"),
+            Inline::Space
+        ])),
+        "x \u{2081} z"
+    );
+    assert_eq!(
+        para(Inline::Superscript(vec![
+            Inline::Space,
+            word("y"),
+            Inline::Space
+        ])),
+        "x ^(y) z"
+    );
+    assert_eq!(
+        para(Inline::Subscript(vec![
+            Inline::Space,
+            Inline::Emph(vec![word("2")]),
+            Inline::Space,
+        ])),
+        "x \u{b2} z"
+    );
+}
+
+fn word(text: &str) -> Inline {
+    Inline::Str(text.into())
+}
+
+#[test]
+fn container_openings_keep_their_marker_line() {
+    use carta_ast::{
+        Alignment, Cell, ColSpec, ColWidth, ListNumberDelim, ListNumberStyle, Row, Table, TableBody,
+    };
+    let cell = Cell {
+        attr: Attr::default(),
+        align: Alignment::AlignDefault,
+        row_span: 1,
+        col_span: 1,
+        content: vec![Block::Plain(vec![word("cell")])],
+    };
+    let table = Block::Table(Box::new(Table {
+        col_specs: vec![ColSpec {
+            align: Alignment::AlignDefault,
+            width: ColWidth::ColWidthDefault,
+        }],
+        bodies: vec![TableBody {
+            body: vec![Row {
+                attr: Attr::default(),
+                cells: vec![cell],
+            }],
+            ..TableBody::default()
+        }],
+        ..Table::default()
+    }));
+    assert_eq!(
+        render(vec![Block::BulletList(vec![vec![table]])]),
+        "- ------\n    cell\n    ------"
+    );
+    assert_eq!(
+        render(vec![Block::BulletList(vec![vec![
+            Block::Plain(Vec::new()),
+            Block::Plain(vec![word("y")]),
+        ]])]),
+        "- \n  y"
+    );
+    assert_eq!(
+        render(vec![Block::BulletList(vec![vec![Block::Div(
+            Box::default(),
+            vec![Block::Plain(vec![Inline::Space, word("t")])],
+        )]])]),
+        "-  t"
+    );
+    let attributes = ListAttributes {
+        start: 1,
+        style: ListNumberStyle::Decimal,
+        delim: ListNumberDelim::Period,
+    };
+    let rule = Block::OrderedList(attributes, vec![vec![Block::HorizontalRule]]);
+    assert_eq!(
+        render_columns(vec![rule], 20),
+        format!("1.  \n\n    {}", "-".repeat(20))
+    );
+}
+
+#[test]
+fn definition_term_keeps_its_spaces_and_drops_empty_lines() {
+    let term = vec![
+        Inline::Space,
+        word("t"),
+        Inline::LineBreak,
+        Inline::LineBreak,
+        word("u"),
+    ];
+    assert_eq!(
+        render(vec![Block::DefinitionList(vec![(
+            term,
+            vec![vec![Block::Plain(vec![word("d")])]],
+        )])]),
+        " t\nu\n  d"
+    );
+}
+
+#[test]
+fn simple_table_header_needs_a_cell_with_a_block() {
+    use carta_ast::{
+        Alignment, Attr, Cell, ColSpec, ColWidth, Inline, Row, Table, TableBody, TableHead,
+    };
+    let cell = |content: Vec<Block>| Cell {
+        attr: Attr::default(),
+        align: Alignment::AlignDefault,
+        row_span: 1,
+        col_span: 1,
+        content,
+    };
+    let row = |content: Vec<Block>| Row {
+        attr: Attr::default(),
+        cells: vec![cell(content)],
+    };
+    let table = |head: Vec<Block>| {
+        Block::Table(Box::new(Table {
+            col_specs: vec![ColSpec {
+                align: Alignment::AlignDefault,
+                width: ColWidth::ColWidthDefault,
+            }],
+            head: TableHead {
+                attr: Attr::default(),
+                rows: vec![row(head)],
+            },
+            bodies: vec![TableBody {
+                body: vec![
+                    row(vec![]),
+                    row(vec![Block::Plain(vec![Inline::Str("y".into())])]),
+                ],
+                ..TableBody::default()
+            }],
+            ..Table::default()
+        }))
+    };
+    // An empty header line and an empty single-cell row both leave no line behind.
+    assert_eq!(
+        render(vec![table(vec![Block::Plain(vec![])])]),
+        "  ---\n  y"
+    );
+    assert_eq!(render(vec![table(vec![])]), "  ---\n  y\n  ---");
+}
+
+#[test]
+fn tab_stop_sets_ordered_fields_code_indent_and_note_labels() {
+    use carta_ast::{ListNumberDelim, ListNumberStyle};
+    let document = Document {
+        blocks: vec![
+            Block::OrderedList(
+                ListAttributes {
+                    start: 1,
+                    style: ListNumberStyle::Decimal,
+                    delim: ListNumberDelim::Period,
+                },
+                vec![vec![Block::Plain(vec![
+                    Inline::Str("a".into()),
+                    Inline::Note(vec![Block::Para(vec![Inline::Str("n".into())])]),
+                ])]],
+            ),
+            Block::CodeBlock(Box::default(), "x".into()),
+        ],
+        ..Document::default()
+    };
+    let mut options = WriterOptions::default();
+    options.tab_stop = Some(8);
+    assert_eq!(
+        PlainWriter.write(&document, &options).unwrap(),
+        "1.      a[1]\n\n        x\n\n[1]   n"
+    );
+}
+
+#[test]
+fn title_block_ends_only_the_lines_that_hold_text() {
+    use carta_ast::MetaValue;
+
+    let block = |entries: Vec<(&str, MetaValue)>| {
+        let document = Document {
+            meta: entries
+                .into_iter()
+                .map(|(key, value)| (key.into(), value))
+                .collect(),
+            ..Document::default()
+        };
+        PlainWriter
+            .title_block(&document, &WriterOptions::default())
+            .unwrap()
+    };
+    let text = |value: &str| MetaValue::MetaInlines(vec![Inline::Str(value.into())]);
+    assert_eq!(block(Vec::new()), None);
+    assert_eq!(block(vec![("title", text("t"))]).unwrap(), "t\n\0");
+    assert_eq!(block(vec![("date", text("d"))]).unwrap(), "\n\0d");
+    assert_eq!(block(vec![("lang", text("en"))]).unwrap(), "\n\0");
+    let authors = MetaValue::MetaList(vec![text("a"), MetaValue::MetaBool(true)]);
+    assert_eq!(
+        block(vec![("author", authors), ("title", text("t"))]).unwrap(),
+        "t\n\0"
+    );
+    let blank = MetaValue::MetaBlocks(vec![Block::Plain(Vec::new())]);
+    assert_eq!(
+        block(vec![("author", text("a")), ("date", blank)]).unwrap(),
+        "\n\0a\n\n"
+    );
+}

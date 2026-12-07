@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[lowerroman, start=4000]
+. a
+. b
+
+[upperroman, start=5000]
+. c

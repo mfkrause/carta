@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[[u|x<span>a</span>y]]
+
+[[u|x<span>a</span><span>b</span>y]]
+
+[[u|x <span>a</span>y <span>b</span> z]]
+
+[[u|<span>a:b</span>x]]
+
+[[u|x<code>c</code><span>a</span><code>d</code>y]]

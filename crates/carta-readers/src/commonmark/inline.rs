@@ -3,9 +3,10 @@
 use std::cell::Cell;
 use std::collections::{BTreeMap, BTreeSet};
 
-use carta_ast::{Inline, Text};
+use carta_ast::{Attr, Inline, Text};
 use carta_core::{Extension, Extensions};
 
+use super::attr;
 use super::emphasis::{delimiter_literal, process_emphasis, resolve_mark};
 use super::resolve::RefContext;
 use super::scan::{char_at, is_ascii_punctuation};
@@ -33,6 +34,8 @@ pub(super) enum Node {
     SoftBreak,
     LineBreak,
     Delimiter(Delimiter),
+    /// An inline attribute block, attached to the node before it when the list collapses.
+    Attributes(Box<Attr>),
     /// A slot vacated during emphasis resolution: its former content was folded into a wrapping
     /// inline. Emitted by [`process_emphasis`] and dropped by [`collapse`].
     Empty,
@@ -114,6 +117,8 @@ fn parse_inlines_shared(
         raw_tex_verbatim_groups: std::cell::OnceCell::new(),
         raw_tex_environments: std::cell::OnceCell::new(),
         wiki_failed_until: 0,
+        last_atom: None,
+        url_run: None,
     };
     parser.run();
     let mut inlines = resolve_inline_nodes(parser.nodes, ext, notes.markdown);
@@ -236,6 +241,20 @@ struct InlineParser<'a> {
     /// Environment opening-group ends mapped to their matching closing-marker ends.
     raw_tex_environments: std::cell::OnceCell<BTreeMap<usize, usize>>,
     wiki_failed_until: usize,
+    /// The latest text an inline attribute block treats as one indivisible token (a decoded
+    /// entity, a folded dash run), so a following block attaches to all of it and nothing before.
+    last_atom: Option<TextAtom>,
+    /// How far the bare-URL test of [`InlineParser::in_bare_url`] has scanned, and whether the
+    /// whitespace-delimited run reaching that point holds a URL start.
+    url_run: Option<(usize, bool)>,
+}
+
+/// A byte range of the text node at `node` pushed as one token.
+#[derive(Debug, Clone, Copy)]
+struct TextAtom {
+    node: usize,
+    start: usize,
+    end: usize,
 }
 
 /// The ASCII characters that can begin an inline construct under `ext`; every other character is
@@ -255,6 +274,7 @@ fn interesting_chars(ext: Extensions) -> [bool; 128] {
             '=' => ext.contains(Extension::Mark),
             '@' => ext.contains(Extension::ExampleLists) || ext.contains(Extension::Citations),
             ':' => ext.contains(Extension::Emoji),
+            '{' => ext.contains(Extension::Attributes),
             '\'' | '"' | '-' | '.' => smart,
             _ => false,
         }
@@ -339,6 +359,7 @@ impl InlineParser<'_> {
                     self.at_sign();
                 }
                 ':' if self.ext.contains(Extension::Emoji) && self.try_emoji() => {}
+                '{' if self.try_inline_attributes() => {}
                 '\'' | '"' if self.ext.contains(Extension::Smart) => self.emphasis_run(ch as u8),
                 '-' if self.ext.contains(Extension::Smart) => self.smart_dash(),
                 '.' if self.ext.contains(Extension::Smart) => self.smart_period(),
@@ -385,12 +406,134 @@ impl InlineParser<'_> {
             self.nodes.push(Node::Text(value.to_owned()));
         }
     }
+
+    /// Push text that an inline attribute block treats as one token.
+    fn push_atom(&mut self, value: &str) {
+        let start = match self.nodes.last() {
+            Some(Node::Text(text)) => text.len(),
+            _ => 0,
+        };
+        self.push_str(value);
+        self.last_atom = Some(TextAtom {
+            node: self.nodes.len().saturating_sub(1),
+            start,
+            end: start + value.len(),
+        });
+    }
+
+    /// Consume an attribute block at the cursor, splitting the token it attaches to off the end of
+    /// the text before it. False when no non-empty attribute block starts here.
+    fn try_inline_attributes(&mut self) -> bool {
+        if !self.ext.contains(Extension::Attributes)
+            || (self.ext.contains(Extension::Autolink) && self.in_bare_url())
+        {
+            return false;
+        }
+        let Some((attr, next)) = self.scan_attr_block() else {
+            return false;
+        };
+        self.pos = next;
+        let last = self.nodes.len().saturating_sub(1);
+        let atom = self
+            .last_atom
+            .filter(|atom| atom.node == last)
+            .map(|atom| (atom.start, atom.end));
+        if let Some(Node::Text(text)) = self.nodes.last_mut() {
+            let split = last_token_start(text, atom);
+            if split > 0
+                && let Some(token) = text.get(split..).map(str::to_owned)
+            {
+                text.truncate(split);
+                self.nodes.push(Node::Text(token));
+            }
+        }
+        self.nodes.push(Node::Attributes(Box::new(attr)));
+        true
+    }
+
+    /// Whether the run of text before the cursor, up to whitespace or `<`, holds a bare URL or
+    /// `www.` host, which the autolink pass extends over a following brace. Each call scans only
+    /// the text since the previous one.
+    fn in_bare_url(&mut self) -> bool {
+        let (scanned, mut seen) = self
+            .url_run
+            .filter(|&(scanned, _)| scanned <= self.pos)
+            .unwrap_or((0, false));
+        let tail = self.text.get(scanned..self.pos).unwrap_or_default();
+        let mut from = scanned.saturating_sub(3);
+        if let Some((offset, boundary)) = tail
+            .char_indices()
+            .rev()
+            .find(|&(_, ch)| ch.is_whitespace() || ch == '<')
+        {
+            seen = false;
+            from = scanned + offset + boundary.len_utf8();
+        }
+        let window = self
+            .text
+            .get(self.text.floor_char_boundary(from)..self.pos)
+            .unwrap_or_default();
+        seen |= window.contains("://") || window.contains("www.");
+        self.url_run = Some((self.pos, seen));
+        seen
+    }
+}
+
+/// Where the last token of `text` starts: the trailing atom (a byte range pushed as one token)
+/// when it ends the text, else a trailing run of spaces, a trailing run of letters, marks and
+/// numbers after any atom, or the last character.
+fn last_token_start(text: &str, atom: Option<(usize, usize)>) -> usize {
+    if let Some((start, end)) = atom
+        && end == text.len()
+        && text.is_char_boundary(start)
+    {
+        return start;
+    }
+    let floor = atom
+        .map(|(_, end)| end)
+        .filter(|&end| end < text.len() && text.is_char_boundary(end))
+        .unwrap_or(0);
+    let tail = text.get(floor..).unwrap_or_default();
+    let Some(last) = tail.chars().next_back() else {
+        return floor;
+    };
+    let keep: fn(char) -> bool = if matches!(last, ' ' | '\t') {
+        |ch| matches!(ch, ' ' | '\t')
+    } else if attr::is_alphanumeric_or_mark(last) {
+        attr::is_alphanumeric_or_mark
+    } else {
+        return floor + tail.len() - last.len_utf8();
+    };
+    floor + tail.trim_end_matches(keep).len()
+}
+
+/// Attach an inline attribute block to the inlines of the token before it. A lone link, image,
+/// code span, or span takes the block's attributes ahead of its own; anything else is wrapped in a
+/// span flagged `wrapper`.
+fn attach_attributes(mut attr: Attr, mut target: Vec<Inline>) -> Inline {
+    if target.len() == 1
+        && let Some(mut inline) = target.pop()
+    {
+        if let Inline::Link(own, ..)
+        | Inline::Image(own, ..)
+        | Inline::Code(own, _)
+        | Inline::Span(own, _) = &mut inline
+        {
+            attr::merge(&mut attr, std::mem::take(own.as_mut()));
+            **own = attr;
+            return inline;
+        }
+        target.push(inline);
+    }
+    Inline::Span(Box::new(attr::wrapper(attr)), target)
 }
 
 /// Collapse the node list into final inlines: leftover delimiters become text, adjacent text is
 /// merged, and text is split into `Str`/`Space` runs.
 pub(super) fn collapse(nodes: Vec<Node>, merge_styles: bool) -> Vec<Inline> {
     let mut text = String::new();
+    // Where the latest text node starts in `text`: the token an attribute block attaches to.
+    let mut token_start = 0;
     let mut out: Vec<Inline> = Vec::new();
     let flush = |text: &mut String, out: &mut Vec<Inline>| {
         if !text.is_empty() {
@@ -400,13 +543,36 @@ pub(super) fn collapse(nodes: Vec<Node>, merge_styles: bool) -> Vec<Inline> {
     };
     for node in nodes {
         match node {
-            Node::Text(t) => text.push_str(&t),
+            Node::Text(t) => {
+                token_start = text.len();
+                text.push_str(&t);
+            }
             Node::Delimiter(d) => {
                 // The `!` lives in the `image` flag, not a node; restore it here.
                 if d.image {
                     text.push('!');
                 }
+                token_start = text.len();
                 text.push_str(&delimiter_literal(d.ch, d.count));
+            }
+            Node::Attributes(attr) => {
+                let target = if text.is_empty() {
+                    out.pop().map(|inline| vec![inline])
+                } else {
+                    let token = text
+                        .get(token_start..)
+                        .map(str::to_owned)
+                        .unwrap_or_default();
+                    text.truncate(text.len() - token.len());
+                    flush(&mut text, &mut out);
+                    let mut inlines = Vec::new();
+                    push_text_inlines(&mut inlines, &token);
+                    Some(inlines)
+                };
+                // A block with nothing before it is dropped.
+                if let Some(target) = target {
+                    out.push(attach_attributes(*attr, target));
+                }
             }
             Node::Inline(mut inline) => {
                 flush(&mut text, &mut out);

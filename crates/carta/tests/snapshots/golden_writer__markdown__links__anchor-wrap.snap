@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+See
+[http://a b c d e f g h i j k l m n o p q r s t u v w x y z](http://a b c d e f g h i j k l m n o p q r s t u v w x y z){#ref
+.external} and
+[wide  gap  text  that  runs  past  the  fill  column  of  the  page](https://example.com/x){#two}
+[with `<b class="k">`{=html}bold`</b>`{=html}
+markup](https://example.com/y){#raw}
+![alt](https://example.com/image-with-a-long-name.png){width="40"}

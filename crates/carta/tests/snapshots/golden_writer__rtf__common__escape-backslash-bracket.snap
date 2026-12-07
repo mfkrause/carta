@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa0 \li0 \fi0 \\[\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 a\\[b \\( \\] x\\[y](z)\par}
+{\pard \ql \f0 \sa0 \li720 \fi0  \\[\par}

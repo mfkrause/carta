@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x[1] y[2]
+
+z[3]
+
+
+\[1] a[4] a2[5]
+
+
+\[2] c[6]
+
+
+\[3] g
+
+
+\[4] b[7]
+
+
+\[5] f
+
+
+\[6] d
+
+
+\[7] e

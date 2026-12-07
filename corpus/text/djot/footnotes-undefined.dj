@@ -1,0 +1,5 @@
+Here is a note[^ghost] that has no body.
+
+[^unused]: Nobody points here.
+
+| A cell ending in a ghost note [^ghost] |

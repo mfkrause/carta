@@ -2,7 +2,7 @@
 source: crates/carta/tests/golden_writer.rs
 expression: output
 ---
-**strong** and ``two`` ``words``.
+**strong** and ``two``\  \ ``words``.
 
  [1]_
 

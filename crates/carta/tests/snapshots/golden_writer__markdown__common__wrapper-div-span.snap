@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+::: {.note wrapper="1"}
+First block.
+
+Second block.
+:::
+
+a-[-b c]{.c wrapper="1"} end

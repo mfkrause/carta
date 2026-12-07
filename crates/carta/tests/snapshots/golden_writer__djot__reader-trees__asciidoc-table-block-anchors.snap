@@ -1,0 +1,41 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{.table}
+- -
+
+- + {#next}
+    Next line
+
+- + {#labeled,label}
+    Label text
+
+- + []{#inline} remainder
+
+- + before []{#middle} after
+
+    {#after-blank}
+    After blank
+
+- + []{#space inside} Whitespace id
+
+- + []{#bad]bracket} Malformed id
+
+- + []{#trailing} Trailing spaces
+
+{.table}
+- -
+
+- + ::::
+    {.title}
+    :::
+    [1]{.counter name="ordered"} title
+
+    :::
+
+    [2]{.counter name="ordered"} body
+
+    ::::
+
+[1]{.counter name="dangling"} [3]{.counter name="ordered"}

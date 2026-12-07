@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ CodeBlock ( "" , [ "x" ] , [] ) "\n"
+, Para [ Str "a" ]
+, CodeBlock ( "" , [] , [] ) "\n\nleading"
+, Header 1 ( "h" , [] , [] ) [ Str "h" ]
+, CodeBlock ( "" , [] , [] ) "\nafter heading"
+, Div
+    ( "" , [] , [] ) [ CodeBlock ( "" , [] , [] ) "\nin div" ]
+, BulletList [ [ Plain [ Str "item" ] ] ]
+, CodeBlock ( "" , [] , [] ) "\nafter list"
+, BulletList
+    [ [ Plain [ Str "tight" ]
+      , CodeBlock ( "" , [] , [] ) "\n\nin item"
+      ]
+    ]
+, CodeBlock ( "" , [] , [] ) "inner\n\nblank\n\n"
+, CodeBlock ( "" , [ "x" ] , [] ) "trailing\n\n"
+, Para [ Str "end" ]
+]

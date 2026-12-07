@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+``q '' x ` s' y
+
+a`` both ''b ``\emph{e }'' \textbf{s}`` after''
+
+c`` soft ''d `\hfill\break
+hard'e
+\end{frame}

@@ -1,0 +1,26 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ DefinitionList
+    [ ( [ Str "t" ]
+      , [ [ Para [ Str "p" ]
+          , BulletList [ [ Plain [ Str "a" ] ] ]
+          , BulletList [ [ Plain [ Str "b" ] ] ]
+          , CodeBlock ( "" , [] , [] ) "c"
+          ]
+        , [ OrderedList
+              ( 1 , Decimal , Period ) [ [ Plain [ Str "d" ] ] ]
+          ]
+        , [ OrderedList
+              ( 1 , Decimal , Period ) [ [ Plain [ Str "e" ] ] ]
+          ]
+        ]
+      )
+    ]
+, BulletList [ [ Plain [ Str "f" ] ] ]
+, RawBlock (Format "openxml") "<w:p/>"
+, BulletList [ [ Plain [ Str "g" ] ] ]
+, RawBlock (Format "openxml") "<w:p/>"
+, CodeBlock ( "" , [] , [] ) "h"
+]

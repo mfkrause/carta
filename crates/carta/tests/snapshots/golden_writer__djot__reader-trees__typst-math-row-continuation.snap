@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+$$`\begin{array}{r}
+a = b \\
+c = d \\
+e = f
+\end{array}`
+
+$$`\begin{pmatrix}
+1 & 2 \\
+3 & 4
+\end{pmatrix}`

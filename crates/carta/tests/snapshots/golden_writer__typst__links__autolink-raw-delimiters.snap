@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#link("http://a|b") #link("http://a^b") #link("http://a{b}")
+#link("http://a\\b")
+
+#link("u")[\[#link("mailto:a@b")[a\@b]]

@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_reader.rs
+expression: json
+---
+{"pandoc-api-version":[1,23,1,2],"meta":{},"blocks":[{"t":"BulletList","c":[[],[{"t":"Div","c":[["i",["section"],[]],[{"t":"Header","c":[1,["",[],[]],[{"t":"Str","c":"h"}]]}]]}]]},{"t":"Div","c":[["h",["section"],[]],[{"t":"Header","c":[1,["",[],[]],[{"t":"Str","c":"h"}]]},{"t":"BulletList","c":[[]]},{"t":"BulletList","c":[[{"t":"Plain","c":[{"t":"Str","c":"[X]"}]},{"t":"Div","c":[["j",["section"],[]],[{"t":"Header","c":[1,["",[],[]],[{"t":"Str","c":"g"}]]}]]}]]},{"t":"Para","c":[{"t":"Link","c":[["",[],[]],[{"t":"Str","c":"g"}],["#j",""]]}]},{"t":"DefinitionList","c":[[[],[[]]],[[],[[{"t":"Div","c":[["k",["section"],[]],[{"t":"Header","c":[1,["",[],[]],[{"t":"Str","c":"d"},{"t":"SoftBreak"},{"t":"Str","c":"e"}]]}]]}]]]]},{"t":"Para","c":[{"t":"Link","c":[["",[],[]],[{"t":"Str","c":"d"},{"t":"Space"},{"t":"Str","c":"e"}],["#k",""]]}]}]]}]}

@@ -15,9 +15,10 @@ pub struct NativeWriter;
 
 impl Writer for NativeWriter {
     fn render_document(&self, document: &Document, _options: &WriterOptions) -> Result<String> {
-        Ok(render_doc(&list(
-            document.blocks.iter().map(block).collect(),
-        )))
+        Ok(render_doc(
+            &list(document.blocks.iter().map(block).collect()),
+            0,
+        ))
     }
 
     fn standalone_document(
@@ -25,20 +26,22 @@ impl Writer for NativeWriter {
         document: &Document,
         _options: &WriterOptions,
     ) -> Result<Option<String>> {
-        let mut out = render_doc(&document_doc(document));
+        // The closing newline counts as one more column on the last line.
+        let mut out = render_doc(&document_doc(document), 1);
         out.push('\n');
         Ok(Some(out))
     }
 }
 
-/// Lay a document tree out to its textual form (no trailing newline).
-fn render_doc(tree: &Doc) -> String {
+/// Lay a document tree out to its textual form (no trailing newline), keeping `trailing` columns
+/// free after its last character.
+fn render_doc(tree: &Doc, trailing: usize) -> String {
     let mut printer = Printer {
         out: String::new(),
         col: 0,
         line_indent: 0,
     };
-    printer.render(tree, 0);
+    printer.render(tree, trailing);
     printer.out
 }
 
@@ -759,6 +762,20 @@ mod tests {
     #[test]
     fn empty_document() {
         assert_eq!(render(vec![]), "[]");
+    }
+
+    #[test]
+    fn standalone_body_keeps_a_column_for_the_closing_newline() {
+        let document = Document {
+            blocks: vec![Block::Para(vec![Inline::Str("a".repeat(41).into())])],
+            ..Document::default()
+        };
+        let standalone = NativeWriter
+            .standalone_document(&document, &WriterOptions::default())
+            .ok()
+            .flatten()
+            .unwrap_or_default();
+        assert!(standalone.ends_with(&format!("  [ Para [ Str \"{}\" ]\n  ]\n", "a".repeat(41))));
     }
 
     #[test]

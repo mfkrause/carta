@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 {\i a}b{\b c}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\b a}b{\i c}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\super a}b{\b c}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\i a}b{\strike c}\par}

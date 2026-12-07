@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+x\f[I]\ y\f[R]z \f[B]y \f[R] ^　^ `\ ' \(lqa \(rq x~\ n~y \ a
+\f[I]	a\f[R] \f[B]a \f[R]

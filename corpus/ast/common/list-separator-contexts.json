@@ -1,0 +1,195 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "DefinitionList",
+      "c": [
+        [
+          [
+            {
+              "t": "Str",
+              "c": "t"
+            }
+          ],
+          [
+            [
+              {
+                "t": "Para",
+                "c": [
+                  {
+                    "t": "Str",
+                    "c": "p"
+                  }
+                ]
+              },
+              {
+                "t": "BulletList",
+                "c": [
+                  [
+                    {
+                      "t": "Plain",
+                      "c": [
+                        {
+                          "t": "Str",
+                          "c": "a"
+                        }
+                      ]
+                    }
+                  ]
+                ]
+              },
+              {
+                "t": "BulletList",
+                "c": [
+                  [
+                    {
+                      "t": "Plain",
+                      "c": [
+                        {
+                          "t": "Str",
+                          "c": "b"
+                        }
+                      ]
+                    }
+                  ]
+                ]
+              },
+              {
+                "t": "CodeBlock",
+                "c": [
+                  [
+                    "",
+                    [],
+                    []
+                  ],
+                  "c"
+                ]
+              }
+            ],
+            [
+              {
+                "t": "OrderedList",
+                "c": [
+                  [
+                    1,
+                    {
+                      "t": "Decimal"
+                    },
+                    {
+                      "t": "Period"
+                    }
+                  ],
+                  [
+                    [
+                      {
+                        "t": "Plain",
+                        "c": [
+                          {
+                            "t": "Str",
+                            "c": "d"
+                          }
+                        ]
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              {
+                "t": "OrderedList",
+                "c": [
+                  [
+                    1,
+                    {
+                      "t": "Decimal"
+                    },
+                    {
+                      "t": "Period"
+                    }
+                  ],
+                  [
+                    [
+                      {
+                        "t": "Plain",
+                        "c": [
+                          {
+                            "t": "Str",
+                            "c": "e"
+                          }
+                        ]
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "BulletList",
+      "c": [
+        [
+          {
+            "t": "Plain",
+            "c": [
+              {
+                "t": "Str",
+                "c": "f"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "t": "RawBlock",
+      "c": [
+        "openxml",
+        "<w:p/>"
+      ]
+    },
+    {
+      "t": "BulletList",
+      "c": [
+        [
+          {
+            "t": "Plain",
+            "c": [
+              {
+                "t": "Str",
+                "c": "g"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "t": "RawBlock",
+      "c": [
+        "openxml",
+        "<w:p/>"
+      ]
+    },
+    {
+      "t": "CodeBlock",
+      "c": [
+        [
+          "",
+          [],
+          []
+        ],
+        "h"
+      ]
+    }
+  ]
+}

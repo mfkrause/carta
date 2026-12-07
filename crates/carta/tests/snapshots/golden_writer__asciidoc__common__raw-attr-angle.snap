@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[[>c]]
+y
+
+[[<d>]]
+[.k<]#z#
+
+[source,c<d]
+----
+code
+----

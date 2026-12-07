@@ -1,0 +1,39 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+\begin{itemize}
+\item
+  \begin{quote}
+  \end{quote}
+\end{itemize}
+
+a
+
+\begin{itemize}
+\tightlist
+\item
+  e
+
+  \begin{itemize}
+  \item
+    \begin{quote}
+    \end{quote}
+  \end{itemize}
+\end{itemize}
+
+\begin{description}
+\item[]
+\begin{quote}
+\end{quote}
+\end{description}
+
+z
+
+\begin{itemize}
+\item
+  \begin{quote}
+  \end{quote}
+\end{itemize}
+\end{frame}

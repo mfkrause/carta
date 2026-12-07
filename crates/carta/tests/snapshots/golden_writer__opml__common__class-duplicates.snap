@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<outline text="Heading" _note="::: {.k .k}&#10;div&#10;:::&#10;&#10;``` {.x .x}&#10;plain block&#10;```&#10;&#10;``` {.python .x .python .sourceCode}&#10;f(x)&#10;```">
+</outline>

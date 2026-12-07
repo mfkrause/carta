@@ -1,0 +1,42 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "a \\_b\n",
+    "\n",
+    "a\\_ \n",
+    "\n",
+    "a \\_ b\n",
+    "\n",
+    "y \\_ z\n",
+    "\n",
+    "A \\* star\n",
+    "\n",
+    "b\\* \\*\n",
+    "\n",
+    "c\t+d +　e f \\[g\n",
+    "\n",
+    "h\n",
+    "*i*\n",
+    "\n",
+    "Wow![1] a\\_[2]b \\_[3]*c*\n",
+    "\n",
+    "[1] x\n",
+    "\n",
+    "[2] y\n",
+    "\n",
+    "[3] z"
+   ],
+   "id": "e4113937-362d-4779-b67a-dec08ccaff28"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

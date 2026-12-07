@@ -1,0 +1,38 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+x\f[I] a\f[R]
+.PP
+x\f[B] a\f[R]
+.PP
+x\f[I]a \f[R]y
+.PP
+x(\f[I] a\f[R]
+.PP
+x^ a^
+.PP
+x~a ~y
+.PP
+x[STRIKEOUT: struck ]y
+.PP
+b \f[I]^
+.PD 0
+.P
+.PD
+a^\f[R] c
+.PP
+b \f[I]^a
+.PD 0
+.P
+.PD
+^\f[R] c
+.PP
+x ^
+.PD 0
+.P
+.PD
+a^ y
+.PP
+w^  two  ^v

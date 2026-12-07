@@ -1,0 +1,18 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+a\footnote<\value{beamerpauses}->[frame]{}b\footnote<\value{beamerpauses}->[frame]{\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}}.
+
+\emph{emph\footnote<\value{beamerpauses}->[frame]{e}},
+\href{http://e.com}{link\footnote<\value{beamerpauses}->[frame]{l}}.
+
+\begin{itemize}
+\tightlist
+\item
+  i\footnote<\value{beamerpauses}->[frame]{j}
+\end{itemize}
+
+\footnote<\value{beamerpauses}->[frame]{q}
+\end{frame}

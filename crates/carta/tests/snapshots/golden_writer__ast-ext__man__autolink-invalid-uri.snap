@@ -1,0 +1,30 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+a b\(atc a%zz\(atc \c
+.MT a b@c
+a\ b\(atc
+.ME \c
+\ \c
+.MT a%20b@c
+.ME \c
+\ \c
+.MT x@y
+.ME \c
+\ \c
+.UR http://h/é
+.UE \c
+\ \c
+.UR http://h/%C3%A9
+http://h/é
+.UE \c
+\ http://h:p/ http://h/a##b \c
+.UR http://[::1]/
+http://[::1]/
+.UE \c
+\ label \c
+.UR HTTP://h/
+label
+.UE \c

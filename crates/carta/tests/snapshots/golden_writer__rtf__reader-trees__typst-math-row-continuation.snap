@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 $$\\begin\{array\}\{r\}
+a = b \\\\
+c = d \\\\
+e = f
+\\end\{array\}$$\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 $$\\begin\{pmatrix\}
+1 & 2 \\\\
+3 & 4
+\\end\{pmatrix\}$$\par}

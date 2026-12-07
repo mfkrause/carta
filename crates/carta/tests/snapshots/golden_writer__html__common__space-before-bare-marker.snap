@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<p> .</p>
+<p> ) b</p>
+<p>x .</p>
+<p>x ) y</p>
+<ul>
+<li> .</li>
+<li>a )</li>
+</ul>

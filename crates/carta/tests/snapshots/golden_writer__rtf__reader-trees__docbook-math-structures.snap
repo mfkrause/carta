@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 Symbols and escapes: {\i x}\u8196 ?\u8804 ?\u8196 ?{\i y}\u8196 ?\u8712 ?\u8196 ?\u8477 ?50%#1.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Fences and scripts: $\\left( \{a,b\} \\right)\\left\\lbrack \{c;d\} \\right\\rbrack\\mathfrak\{p\}^\{2\}a_\{1\}^\{2\}\\sqrt\{b + c\}\\sqrt[3]\{d\}$.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Accents and limits: $\\hat\{v\}\\sum\\limits_\{i = 1\}^\{n\}i_\{2\}$.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 $$\\left( \\frac\{p\}\{q\} \\right) = \\begin\{bmatrix\}
+1 & 0 \\\\
+0 & 1
+\\end\{bmatrix\}$$\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\sub 3}{\super 4}{\i F}{\sub 1}{\super 2}\par}

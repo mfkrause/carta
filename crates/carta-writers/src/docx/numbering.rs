@@ -100,12 +100,23 @@ impl ListPlan {
     }
 }
 
-/// The abstract identifier an ordered list maps to, encoding its marker style, delimiter and start so
-/// lists that agree on all three share one definition.
+/// The abstract identifier an ordered list maps to: the digits `99`, its marker style and delimiter,
+/// then its start, so lists that agree on all three share one definition. A start that is negative or
+/// longer than three digits is clamped to one digit, keeping the `nsid` within eight hex digits.
 fn ordered_abstract_id(attrs: &ListAttributes) -> u32 {
-    let base = 99_000 + style_code(attrs.style) * 100 + delim_code(attrs.delim) * 10;
-    let start = attrs.start.clamp(0, 9);
-    u32::try_from(i64::from(base) + start).unwrap_or(99_000)
+    let prefix = 9_900 + style_code(attrs.style) * 10 + delim_code(attrs.delim);
+    let start = if (0..1000).contains(&attrs.start) {
+        attrs.start
+    } else {
+        attrs.start.clamp(0, 9)
+    };
+    let start = u32::try_from(start).unwrap_or(0);
+    let scale = match start {
+        0..=9 => 10,
+        10..=99 => 100,
+        _ => 1000,
+    };
+    prefix * scale + start
 }
 
 /// The style component of an ordered definition's identifier.
@@ -300,4 +311,26 @@ pub(super) fn numbering_xml(plan: &ListPlan) -> String {
         root.push(num(num_id, *abstract_id, *start_override));
     }
     root.render_document()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{nsid, ordered_abstract_id};
+    use carta_ast::{ListAttributes, ListNumberDelim, ListNumberStyle};
+
+    #[test]
+    fn ordered_ids_carry_the_start_while_the_nsid_fits() {
+        let id = |start, style| {
+            ordered_abstract_id(&ListAttributes {
+                start,
+                style,
+                delim: ListNumberDelim::Period,
+            })
+        };
+        assert_eq!(id(25, ListNumberStyle::LowerAlpha), 997_125);
+        assert_eq!(id(100, ListNumberStyle::Decimal), 9_941_100);
+        assert_eq!(id(19_872, ListNumberStyle::Decimal), 99_419);
+        assert_eq!(id(-2, ListNumberStyle::Decimal), 99_410);
+        assert_eq!(nsid(id(999, ListNumberStyle::UpperAlpha)), "A9981999");
+    }
 }

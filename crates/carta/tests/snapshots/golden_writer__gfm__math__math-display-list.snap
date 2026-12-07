@@ -1,0 +1,16 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+- 
+  ``` math
+  x^2
+  ```
+- b
+
+lead
+``` math
+z
+```
+
+next

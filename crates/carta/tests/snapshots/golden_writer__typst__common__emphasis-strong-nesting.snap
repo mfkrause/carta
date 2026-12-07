@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#emph[#strong[both]] x#emph[#strong[inside]]y
+#emph[#strong[#emph[deep]]] #emph[#strong[#strong[twice]]]
+#emph[#strong[two words]]
+
+x#strong[#emph[ lead]] x#emph[#strong[trail ]]y
+
+x#super[ sup]y x#sub[sub ]y x#strike[#strong[struck ]]y
+
+a-long-run-of-text-that-fills-most-of-the-line-before-the-sup
+#super[upper words] end

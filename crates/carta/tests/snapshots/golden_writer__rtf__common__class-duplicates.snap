@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 {\field{\*\fldinst{HYPERLINK "u"}}{\fldrslt{\ul
+link
+}}}
+ span {\cf1 [image: pic.png]\cf0} {\f1 plain} {\f1 f(x)} kbd\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel1 \b \fs32 Heading\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 div\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 plain block\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 f(x)\par}

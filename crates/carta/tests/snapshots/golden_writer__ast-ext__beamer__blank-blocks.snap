@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}{Frame}
+\protect\phantomsection\label{frame}
+
+content after a blank
+
+inside
+
+\end{frame}
+
+\begin{frame}{Next}
+\protect\phantomsection\label{next}
+\begin{itemize}
+\tightlist
+\item
+
+  item
+\end{itemize}
+\end{frame}

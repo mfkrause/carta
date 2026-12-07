@@ -1,0 +1,39 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="top">
+  <title>Top</title>
+  <section xml:id="slide">
+    <title>Slide</title>
+    <para>
+      lead
+    </para>
+    <anchor xml:id="mid" />
+    <section>
+      <title>Mid</title>
+      <para>
+        body
+      </para>
+    </section>
+    <section xml:id="lifted">
+      <title>Lifted</title>
+      <para>
+      </para>
+    </section>
+    <para>
+      tail
+    </para>
+    <blockquote>
+      <section xml:id="quoted">
+        <title>Quoted</title>
+        <simplesect xml:id="deep">
+          <title>Deep</title>
+          <para>
+            inside
+          </para>
+        </simplesect>
+      </section>
+    </blockquote>
+  </section>
+</section>

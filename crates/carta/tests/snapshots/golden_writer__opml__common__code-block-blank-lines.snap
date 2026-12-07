@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<outline text="h" _note="&#10;    after heading&#10;&#10;::: {}&#10;&#10;    in div&#10;:::&#10;&#10;- item&#10;&#10;&lt;!-- --&gt;&#10;&#10;&#10;    after list&#10;&#10;- tight&#10;&#10;&#10;      in item&#10;&#10;&lt;!-- --&gt;&#10;&#10;    inner&#10;&#10;    blank&#10;&#10;``` x&#10;trailing&#10;&#10;```&#10;&#10;end">
+</outline>

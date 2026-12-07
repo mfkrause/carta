@@ -1,0 +1,57 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Link
+        ( "" , [] , [] )
+        [ Str "x"
+        , Link ( "" , [] , [] ) [ Str "a" ] ( "v" , "" )
+        , Str "y"
+        ]
+        ( "u" , "" )
+    ]
+, Para
+    [ Link
+        ( "" , [] , [] )
+        [ Str "x"
+        , Link ( "" , [] , [] ) [ Str "a" ] ( "v" , "" )
+        , Link ( "" , [] , [] ) [ Str "b" ] ( "w" , "" )
+        , Str "y"
+        ]
+        ( "u" , "" )
+    ]
+, Para
+    [ Link
+        ( "" , [] , [] )
+        [ Str "x"
+        , SoftBreak
+        , Link ( "" , [] , [] ) [ Str "a" ] ( "v" , "" )
+        , Str "y"
+        , Space
+        , Link ( "" , [] , [] ) [ Str "b" ] ( "w" , "" )
+        , Space
+        , Str "z"
+        ]
+        ( "u" , "" )
+    ]
+, Para
+    [ Link
+        ( "" , [] , [] )
+        [ Link ( "" , [] , [] ) [ Str "a:b" ] ( "a:b" , "" )
+        , Str "x"
+        ]
+        ( "u" , "" )
+    ]
+, Para
+    [ Link
+        ( "" , [] , [] )
+        [ Str "x"
+        , Code ( "" , [] , [] ) "c"
+        , Link ( "" , [] , [] ) [ Str "a" ] ( "v" , "" )
+        , Code ( "" , [] , [] ) "d"
+        , Str "y"
+        ]
+        ( "u" , "" )
+    ]
+]

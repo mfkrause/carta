@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa0 \li720 \fi-360 \bullet \tx360\tab \endash \tx360\tab nested\sa180\par}
+{\pard \ql \f0 \sa180 \li360 \fi-360 \bullet \tx360\tab loose after an attribute block\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Rule.\par}
+{\pard \ql \f0 \sa0 \li720 \fi-360 \bullet \tx360\tab \endash \tx360\tab nested\sa180\par}
+{\pard \ql \f0 \sa180 \li360 \fi-360 \bullet \tx360\tab loose after a comment block\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Rule.\par}
+{\pard \ql \f0 \sa180 \li360 \fi-360 \bullet \tx360\tab \outlinelevel0 \b \fs36 heading\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab tight after a heading section\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Rule.\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab \par}
+{\pard \ql \f0 \sa0 \li720 \fi-360 \bullet \tx360\tab \endash \tx360\tab first list\sa180\par}
+{\pard \ql \f0 \sa0 \li720 \fi-360 \endash \tx360\tab second list\sa180\par}
+{\pard \ql \f0 \sa0 \li720 \fi-360 \endash \tx360\tab third list\sa180\sa180\par}

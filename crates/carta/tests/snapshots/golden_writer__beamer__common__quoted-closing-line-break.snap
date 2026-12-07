@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+x `a\\
+' y
+
+`\hfill\break
+'
+
+`\emph{a}\\
+'
+
+a`\hfill\break
+'
+\end{frame}

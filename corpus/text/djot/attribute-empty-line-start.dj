@@ -1,0 +1,38 @@
+A d
+{} {#a} drops the attribute after the space.
+
+B d
+{%c%}	{#a} e and after a tab.
+
+- d
+  {} {.b} in a list item.
+
+> C a
+> {} x+{.d} is not at the line start, x
+> {} y.z{.c} neither, x
+> {}y.z{.c} is.
+
+D a {}﻿c{.b}, a {.z}﻿c{.b} and a {%c%}﻿c{.b} drop the mark.
+
+E x
+{}﻿c and x
+{}{}﻿c{.b} drop it at the line start, x
+﻿{}﻿c keeps the second.
+
+F a {}﻿{.b} vanishes, a {}﻿﻿{.b} keeps one, a {}﻿c stays, x
+{}﻿{.c}y vanishes.
+
+G a{.c}﻿b{.c} and z a.b{.c}﻿d{.c} keep the mark when joining, a{.c}﻿b{.d} does
+not, and a ﻿{.c}﻿{.c} keeps a mark-only wrapper.
+
+H [b
+﻿  ax+{.d} has a space after the line-start mark, `v`﻿{}﻿y keeps the
+second mark, a{.c}﻿{.d}﻿y drops both, x
+﻿{.c}﻿y drops both too, and x
+﻿{.c}﻿y{.c} joins.
+
+I [a {.z}x]y{#i} and [a {}]x+{#i} drop the attribute, as the failed bracket is one chunk.
+
+J a ﻿{.c}\
+{.i}b and a [^missing] \
+{.i}c keep the space before the wrapped break.

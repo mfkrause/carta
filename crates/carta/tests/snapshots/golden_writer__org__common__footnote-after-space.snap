@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+ [fn:1]
+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa [fn:2]
+b
+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa [fn:3]
+c
+
+#+begin_quote
+ [fn:4]d
+#+end_quote
+
+[fn:1] x
+
+[fn:2] y
+
+[fn:3] z
+
+[fn:4] w

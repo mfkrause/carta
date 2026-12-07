@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level6">
+
+<div><?php x ?>
+<p>a</p>
+<section><!DOCTYPE html>
+<p>b</p>
+<div><![CDATA[c]]>
+<p>c</p>
+</section>

@@ -1,0 +1,31 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+Inline math \f[I]x\f[R]^2^ + \f[I]y\f[R]^2^ = \f[I]z\f[R]^2^ inside a
+sentence.
+.PP
+.RS
+$$\(rssum_{i = 1}\(ha{n}i = \(rsfrac{n(n + 1)}{2}$$
+.RE
+.PP
+Fractions and roots: $\(rsfrac{a}{b}$, $\(rssqrt{x}$, $\(rssqrt[3]{x}$.
+.PP
+Matrices:
+.PP
+.RS
+$$\(rsbegin{pmatrix}
+1 & 2 \(rs\(rs
+3 & 4
+\(rsend{pmatrix}$$
+.RE
+.PP
+Cases:
+.PP
+.RS
+$$\(rsbegin{cases}
+x\(rstext{ if }y \(rs\(rs
+z\(rstext{ otherwise}
+\(rsend{cases}$$
+.RE

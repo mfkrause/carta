@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+- + a
+- -
+
+1. 1. a
+
+x [1]_
+
+`+ a <u>`__
+
++-----+
+| x   |
++=====+
+| + a |
++-----+
+
+.. [1]
+   + a

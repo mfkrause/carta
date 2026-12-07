@@ -1,0 +1,54 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  Blank: <inlinemediaobject>
+    <imageobject>
+      <imagedata fileref="blank.png" />
+    </imageobject>
+    <textobject>
+      <phrase> </phrase>
+    </textobject>
+  </inlinemediaobject>
+</para>
+<para>
+  Trailing: <inlinemediaobject>
+    <imageobject>
+      <imagedata fileref="u.png" />
+    </imageobject>
+    <textobject>
+      <phrase>x </phrase>
+    </textobject>
+  </inlinemediaobject>
+</para>
+<para>
+  Leading: <inlinemediaobject>
+    <imageobject>
+      <objectinfo>
+        <title>Title</title>
+      </objectinfo>
+      <imagedata fileref="v.png" />
+    </imageobject>
+    <textobject>
+      <phrase> x</phrase>
+    </textobject>
+  </inlinemediaobject>
+</para>
+<para>
+  Unnamed: <inlinemediaobject>
+    <imageobject>
+      <imagedata fileref="dir/name.png" />
+    </imageobject>
+  </inlinemediaobject>
+</para>
+<para>
+  Long: <inlinemediaobject>
+    <imageobject>
+      <imagedata fileref="long.png" />
+    </imageobject>
+    <textobject>
+      <phrase>an alternative text long enough to pass the line width</phrase>
+    </textobject>
+  </inlinemediaobject>
+</para>

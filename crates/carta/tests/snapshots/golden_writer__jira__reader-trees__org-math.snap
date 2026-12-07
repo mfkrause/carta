@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Inline math _a_^2^ + {_}b{_}^2^ = {_}c{_}^2^ appears mid-sentence.
+
+Dollar-delimited math _E_ = {_}m{_}_c_^2^ also renders inline.
+
+Display math is set apart:
+
+
+$$
+\int_0^1 x^2 &bsol;, dx = &bsol;frac\{1\}\{3\}
+$$

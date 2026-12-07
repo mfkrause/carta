@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<blockquote>
+</blockquote>
+between
+
+<blockquote>quoted
+
+<blockquote>
+</blockquote>
+</blockquote>
+<ul>
+<li>item
+<blockquote>
+</blockquote></li></ul>
+
+<ol style="list-style-type: decimal;">
+<li><blockquote>
+</blockquote></li></ol>

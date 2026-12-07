@@ -1,0 +1,48 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Div
+    ( "nobreak" , [ "section" ] , [] )
+    [ Header 1 ( "" , [] , [] ) [ Str "no\160break" ]
+    , Para
+        [ Str "See"
+        , Space
+        , Link
+            ( "" , [] , [] ) [ Str "no\160break" ] ( "#nobreak" , "" )
+        , Str ","
+        , Space
+        , Image
+            ( "" , [] , [] ) [ Str "no\160break" ] ( "#nobreak" , "" )
+        , Space
+        , Str "and"
+        , Space
+        , Link
+            ( "" , [] , [] )
+            [ Strong [ Str "no\160break" ] ]
+            ( "#nobreak" , "" )
+        , Str "."
+        ]
+    ]
+, Div
+    ( "x-nobreak" , [ "section" ] , [] )
+    [ Header
+        1 ( "" , [] , [] ) [ Str "x" , Space , Str "no\160break" ]
+    , Para
+        [ Str "Also"
+        , Space
+        , Link
+            ( "" , [] , [] )
+            [ Str "x" , Space , Str "no\160break" ]
+            ( "#x-nobreak" , "" )
+        , Str ","
+        , Space
+        , Str "but"
+        , Space
+        , Str "not"
+        , Space
+        , Link ( "" , [] , [] ) [ Str "no\160break" ] ( "" , "" )
+        , Str "."
+        ]
+    ]
+]

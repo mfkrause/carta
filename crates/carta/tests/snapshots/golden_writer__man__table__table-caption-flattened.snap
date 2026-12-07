@@ -1,0 +1,122 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+Lead text
+.PD 0
+.P
+.PD
+onetwo
+.PD 0
+.P
+.PD
+Heading \f[CR]x|y\f[R]
+.PD 0
+.P
+.PD
+\f[CR]block\f[R]
+.PD 0
+.P
+.PD
+term: defbare:
+.PD 0
+.P
+.PD
+.PD 0
+.P
+.PD
+h1h2
+.PD 0
+.P
+.PD
+c1
+.PD 0
+.P
+.PD
+c1bc2
+.PD 0
+.P
+.PD
+d1d2
+.PD 0
+.P
+.PD
+figure
+.PD 0
+.P
+.PD
+l1
+.PD 0
+.P
+.PD
+l2
+.PD 0
+.P
+.PD
+.PD 0
+.P
+.PD
+quoted
+.PD 0
+.P
+.PD
+o1
+.PD 0
+.P
+.PD
+o2
+.PD 0
+.P
+.PD
+tail
+.TS
+tab(@);
+l.
+T{
+a
+T}
+.TE
+.PP
+\
+.TS
+tab(@);
+l.
+T{
+a
+T}
+.TE
+.PP
+.TS
+tab(@);
+l.
+T{
+a
+T}
+.TE
+.PP
+.TS
+tab(@);
+l.
+T{
+a
+T}
+.TE
+.PP
+Labelled
+.TS
+tab(@);
+l.
+T{
+a
+T}
+.TE
+.PP
+only:
+.TS
+tab(@);
+l.
+T{
+a
+T}
+.TE

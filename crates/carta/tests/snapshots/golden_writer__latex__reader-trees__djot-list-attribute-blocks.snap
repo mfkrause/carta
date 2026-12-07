@@ -1,0 +1,60 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{itemize}
+\item
+  \begin{itemize}
+  \tightlist
+  \item
+    nested
+  \end{itemize}
+\item
+  loose after an attribute block
+\end{itemize}
+
+Rule.
+
+\begin{itemize}
+\item
+  \begin{itemize}
+  \tightlist
+  \item
+    nested
+  \end{itemize}
+\item
+  loose after a comment block
+\end{itemize}
+
+Rule.
+
+\begin{itemize}
+\item
+  \section{heading}\label{heading}
+\item
+  tight after a heading section
+\end{itemize}
+
+Rule.
+
+\begin{itemize}
+\item
+\item
+  \begin{itemize}
+  \tightlist
+  \item
+    first list
+  \end{itemize}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    second list
+  \end{itemize}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    third list
+  \end{itemize}
+\end{itemize}

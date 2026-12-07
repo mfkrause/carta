@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_reader.rs
+expression: json
+---
+{"pandoc-api-version":[1,23,1,2],"meta":{},"blocks":[{"t":"Para","c":[{"t":"Str","c":"Smile"},{"t":"Space"},{"t":"Span","c":[["",["emoji"],[["data-emoji","smile"]]],[{"t":"Str","c":"😄"}]]},{"t":"Space"},{"t":"Str","c":"and"},{"t":"Space"},{"t":"Span","c":[["",["emoji"],[["data-emoji","thumbsup"]]],[{"t":"Str","c":"👍"}]]},{"t":"Space"},{"t":"Str","c":"but"},{"t":"Space"},{"t":"Span","c":[["",["symbol"],[]],[{"t":"Str","c":"not_a_real_name"}]]},{"t":"Space"},{"t":"Str","c":"stays."}]},{"t":"Para","c":[{"t":"Str","c":"A"},{"t":"Space"},{"t":"Str","c":"technologist"},{"t":"Space"},{"t":"Span","c":[["",["emoji"],[["data-emoji","woman_technologist"]]],[{"t":"Str","c":"👩‍💻"}]]},{"t":"Space"},{"t":"Str","c":"and"},{"t":"Space"},{"t":"Str","c":"a"},{"t":"Space"},{"t":"Str","c":"keycap"},{"t":"Space"},{"t":"Span","c":[["",["emoji"],[["data-emoji","one"]]],[{"t":"Str","c":"1️⃣"}]]},{"t":"Str","c":"."}]}]}

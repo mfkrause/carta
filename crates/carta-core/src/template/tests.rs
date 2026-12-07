@@ -446,6 +446,16 @@ fn marked_lines_claim_column_zero() {
 }
 
 #[test]
+fn a_line_end_opening_a_marked_value_ends_only_a_line_holding_text() {
+    let line_end = format!("\n{}", crate::FLUSH_LINE);
+    let ctx = map(&[("end", s(&line_end)), ("next", s(&format!("{line_end}a")))]);
+    assert_eq!(render("X$end$Y", &ctx), "X\nY");
+    assert_eq!(render("$end$Y", &ctx), "Y");
+    assert_eq!(render("X\n$next$", &ctx), "X\na");
+    assert_eq!(render("X $next$", &ctx), "X \na");
+}
+
+#[test]
 fn non_space_prefix_suppresses_indent() {
     let ctx = map(&[("body", s("<p>p1</p>\n<p>p2</p>"))]);
     assert_eq!(render("XY: $body$\n", &ctx), "XY: <p>p1</p>\n<p>p2</p>\n");
@@ -471,6 +481,151 @@ fn value_trailing_newline_absorbs_the_line_break_after_it() {
         render("before\n$body$\n\n\nafter\n", &ctx),
         "before\nfirst\n\nsecond\n\nafter\n"
     );
+}
+
+#[test]
+fn absorption_survives_pieces_that_add_nothing() {
+    let ctx = map(&[("body", s("p\n\n")), ("empty", s(""))]);
+    assert_eq!(render("$body$\n$empty$\n\nafter\n", &ctx), "p\n\nafter\n");
+    assert_eq!(
+        render("$body$\n$if(missing)$x$endif$\n\nafter\n", &ctx),
+        "p\n\nafter\n"
+    );
+}
+
+#[test]
+fn an_indented_value_absorbs_only_one_newline() {
+    let ctx = map(&[("body", s("p\n\nq\n\n"))]);
+    assert_eq!(
+        render(":\n  $body$\nafter\n", &ctx),
+        ":\n  p\n\n  q\n\nafter\n"
+    );
+    assert_eq!(
+        render(":\n  $body$\n$if(missing)$x$endif$\n\nafter\n", &ctx),
+        ":\n  p\n\n  q\n\n\n\nafter\n"
+    );
+}
+
+#[test]
+fn newline_only_value_merges_with_the_newlines_before_it() {
+    let ctx = map(&[("blank", s("\n\n"))]);
+    assert_eq!(render("$blank$\nafter\n", &ctx), "after\n");
+    assert_eq!(render("a\n\n$blank$\nb\n", &ctx), "a\n\nb\n");
+    assert_eq!(render("a\n$blank$\nb\n", &ctx), "a\n\nb\n");
+    assert_eq!(render("a$blank$b\n", &ctx), "a\n\nb\n");
+}
+
+fn render_document(src: &str, body: &str, opening: crate::BodyOpening) -> String {
+    Template::parse(src)
+        .expect("template should parse")
+        .render_document(&map(&[("body", s(body))]), &no_partials, opening)
+        .expect("template should render")
+}
+
+#[test]
+fn a_body_gap_takes_the_place_of_one_line_end_before_it() {
+    let gap = || crate::BodyOpening {
+        gap: true,
+        ..crate::BodyOpening::default()
+    };
+    assert_eq!(render_document("\n\n$body$\n", "x\n\n", gap()), "\nx\n");
+    assert_eq!(
+        render_document("A\n$body$\nB\n", "x\n\n", gap()),
+        "A\n\nx\n\nB\n"
+    );
+    assert_eq!(
+        render_document("A\n\n\n$body$\nB\n", "\n\n", gap()),
+        "A\n\nB\n"
+    );
+    assert_eq!(render_document("A\n\n$body$\n", "\n\n", gap()), "A\n");
+}
+
+#[test]
+fn body_empty_lines_keep_their_blank_line_open() {
+    let lines = |empty_lines| crate::BodyOpening {
+        empty_lines,
+        ..crate::BodyOpening::default()
+    };
+    assert_eq!(render_document("A\n\n$body$\n", "\n\n", lines(1)), "A\n\n");
+    assert_eq!(render_document("A\n$body$", "\n\n", lines(1)), "A\n");
+    assert_eq!(render_document("A\n$body$", "\n\n", lines(2)), "A\n\n");
+    assert_eq!(
+        render_document("A\n$body$\nB\n", "x\n\n", lines(1)),
+        "A\n\nx\n\nB\n"
+    );
+    assert_eq!(
+        render_document("\n\n$body$\nB\n", "\n\n", lines(2)),
+        "\n\nB\n"
+    );
+}
+
+#[test]
+fn a_marked_body_line_shows_only_where_no_blank_line_is() {
+    let marked = || crate::BodyOpening {
+        marked_line: Some(">".to_owned()),
+        ..crate::BodyOpening::default()
+    };
+    assert_eq!(
+        render_document("A$body$\n", "> x\n\n", marked()),
+        "A\n>\n> x\n"
+    );
+    assert_eq!(
+        render_document("A\n\n$body$\n", "> x\n\n", marked()),
+        "A\n\n> x\n"
+    );
+    assert_eq!(render_document("$body$\n", "> x\n\n", marked()), "> x\n");
+}
+
+#[test]
+fn body_endings_meet_the_template_text_after_them() {
+    use crate::BodyEnding;
+
+    let ending = |ending, hard_lines| crate::BodyOpening {
+        hard_lines,
+        ending,
+        ..crate::BodyOpening::default()
+    };
+    let line = || ending(BodyEnding::Line, 0);
+    assert_eq!(
+        render_document("$body$\n\nB\n", "x\n\n", line()),
+        "x\n\n\nB\n"
+    );
+    assert_eq!(
+        render_document("[$body$]\n", "x\n\n\n", line()),
+        "[x\n\n]\n"
+    );
+    let soft = || ending(BodyEnding::Soft, 0);
+    assert_eq!(render_document("$body$\n$x$\n", "x\n\n\n", soft()), "x\n\n");
+    assert_eq!(
+        render_document("$body$\nB\n", "x\n\n\n", soft()),
+        "x\n\nB\n"
+    );
+    let line_end = || ending(BodyEnding::Break, 0);
+    assert_eq!(render_document("A$body$B\n", "\n\n", line_end()), "A\nB\n");
+    assert_eq!(
+        render_document("A\n\n$body$\n\nB\n", "\n\n", line_end()),
+        "A\n\n\n\nB\n"
+    );
+    // An empty body leaves the line ends of the value before it absorbing the template's.
+    let ctx = map(&[("x", s("x\n\n")), ("body", s(""))]);
+    let rendered = Template::parse("$x$\n$body$\n")
+        .expect("template should parse")
+        .render_document(&ctx, &no_partials, line_end())
+        .expect("template should render");
+    assert_eq!(rendered, "x\n");
+    let hard = |count| ending(BodyEnding::Blank, count);
+    assert_eq!(render_document("$body$\n", "\n\n\n", hard(2)), "\n\n");
+    assert_eq!(
+        render_document("A$body$B\n", "\nx\n\n", hard(1)),
+        "A\n\nx\n\nB\n"
+    );
+}
+
+#[test]
+fn a_list_of_blank_values_shows_one_blank_line() {
+    let blank = || s("\n\n");
+    let ctx = map(&[("x", Value::List(vec![blank(), blank()]))]);
+    assert_eq!(render("A$x$B\n", &ctx), "A\n\nB\n");
 }
 
 fn map_merge(base: &Value, key: &str, value: Value) -> Value {

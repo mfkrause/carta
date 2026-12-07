@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<h1>p<span class="c"> </span> [</h1>
+<dl>
+<dt>“: “x:y” <code>a:b</code></dt>
+<dd>
+d
+</dd>
+</dl>
+<p><a href="https://example.org"> a b </a> <code
+class="lang">code</code> <code class="a b">x"y</code></p>

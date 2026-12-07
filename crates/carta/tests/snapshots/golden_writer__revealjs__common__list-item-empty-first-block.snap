@@ -1,0 +1,26 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level6">
+
+<ul>
+<li><ol type="1">
+<li>b</li>
+</ol></li>
+</ul>
+<p>separator</p>
+<ul>
+<li><ul>
+<li>a</li>
+</ul></li>
+<li>x</li>
+</ul>
+<p>separator</p>
+<ol>
+<li><ul>
+<li>c</li>
+</ul></li>
+<li>d</li>
+</ol>
+</section>

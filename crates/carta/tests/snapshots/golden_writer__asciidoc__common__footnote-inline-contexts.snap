@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a[multiblock footnote omitted]b[multiblock footnote omitted].
+
+_emphfootnote:[e]_, http://e.com[linkfootnote:[l]].
+
+* ifootnote:[j]
+
+footnote:[q]

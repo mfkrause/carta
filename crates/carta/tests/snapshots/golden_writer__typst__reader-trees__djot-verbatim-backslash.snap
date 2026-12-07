@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Use `C:\` and `D:\` drives.
+
+#figure(
+  align(center)[#table(
+    columns: 2,
+    align: (auto,auto,),
+    table.header(,),
+    table.hline(),
+    [`C:\`
+
+    ], [`D:\`
+
+    ],
+  )]
+  , kind: table
+  )
+
+`a\`b` c`
+
+Path `C:\`
+
+Open `a\`b and `\`
+
+End `a\`b

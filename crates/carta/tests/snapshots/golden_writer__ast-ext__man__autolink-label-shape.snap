@@ -1,0 +1,50 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+\c
+.UR http://x/a
+.UE \c
+.PP
+\c
+.UR http://x/a
+http://x/a
+.UE \c
+.PP
+\c
+.UR http://x/a
+\f[I]http://x/a\f[R]
+.UE \c
+.PP
+\c
+.UR http://x/a
+\f[CR]http://x/a\f[R]
+.UE \c
+.PP
+\c
+.UR http://x/a
+http://x/a
+.UE \c
+.PP
+\c
+.MT a@b.c
+.ME \c
+.PP
+\c
+.MT a@b.c
+a\(atb.c
+.ME \c
+.PP
+\c
+.UR http://x/a%20b
+http://x/a b
+.UE \c
+.PP
+\c
+.UR http://x/a%20b
+.UE \c
+.PP
+\c
+.UR http://x/a
+.UE \c

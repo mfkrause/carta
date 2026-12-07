@@ -1,0 +1,15 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<note>
+  <para>
+    First block.
+  </para>
+  <para>
+    Second block.
+  </para>
+</note>
+<para>
+  a--b c end
+</para>

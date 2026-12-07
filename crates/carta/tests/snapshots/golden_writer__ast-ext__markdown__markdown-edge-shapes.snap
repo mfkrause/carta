@@ -1,0 +1,25 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+# a[^1]
+
+# a b
+
+## a  bb {#x .c}
+
+### a b
+
+##  
+
+1.a
+
+x ****** z
+
+x *a\*
+z
+
+x ^a\^
+z
+
+[^1]: x y

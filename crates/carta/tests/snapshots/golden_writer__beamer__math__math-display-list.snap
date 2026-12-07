@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+\begin{itemize}
+\tightlist
+\item
+  \[x^2\]
+\item
+  b
+\end{itemize}
+
+lead \[z\]
+
+next
+\end{frame}

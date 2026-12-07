@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+bare classed keyed \f[CR]code\f[R] [STRIKEOUT:\f[CR]struck\f[R]]

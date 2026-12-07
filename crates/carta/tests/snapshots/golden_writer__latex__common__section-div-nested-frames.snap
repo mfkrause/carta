@@ -1,0 +1,33 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\protect\phantomsection\label{intro}
+\section{Intro}
+
+first
+
+\begin{quote}
+\mbox{}%
+\section{Quoted}\label{quoted}
+
+inside
+\end{quote}
+
+boxed
+
+\section{Boxed}\label{boxed}
+
+held
+
+\section{Left}\label{left}
+
+west
+
+east
+
+\section{Grouped}\label{grouped}
+
+member
+
+loose

@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+para
+
+h1. {anchor:}a
+b
+text
+
+h1. {anchor:} Alpha
+more
+
+h2. {anchor:} Beta

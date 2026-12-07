@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Ä. a
+
+   b
+
+一) wide
+
+    ```
+    x
+    ```

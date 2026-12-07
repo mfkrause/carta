@@ -1,0 +1,46 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+| Cell body. |
+|----------|
+
+|  |
+||
+
+{.table}
+- - _First paragraph._
+
+    {#_cell_section}
+    # Cell section
+
+    Section body.
+
+{.table}
+- - `First` `paragraph.`
+
+    {#_cell_section_2}
+    # Cell section
+
+    Section body.
+
+{.example}
+:::
+{.table}
+- - == Paragraph text
+
+    Next paragraph.
+
+:::
+
+{#_outer}
+# Outer
+
+{.table}
+- - {#_inner}
+    ## Inner
+
+    Inner body.
+
+| _Before   After_ |
+|----------------|

@@ -1,0 +1,20 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#link("u")[link] span #box(image("pic.png", alt: "image"))
+#raw(lang:"x", "plain") #raw(lang:"python", "f(x)") kbd
+
+== Heading
+<h>
+#block[
+div
+
+]
+```x
+plain block
+```
+
+```python
+f(x)
+```

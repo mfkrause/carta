@@ -1,0 +1,20 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+.TS
+tab(@);
+l l.
+T{
+\f[CR]a|b\f[R]
+T}@T{
+c | d
+T}
+_
+T{
+\f[B]*|_\f[R]
+T}@T{
+\f[CR]x\(rs|y\f[R]
+T}
+.TE

@@ -1,0 +1,46 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Header 1 ( "top" , [] , [] ) [ Str "Top" ]
+, Para [ Str "t" ]
+, BlockQuote
+    [ Div
+        ( "" , [] , [] )
+        [ Div
+            ( "" , [ "section" ] , [ ( "wrapper" , "1" ) ] )
+            [ Header 4 ( "" , [] , [] ) [ Str "h" ]
+            , Div ( "" , [] , [] ) [ Para [ Str "p" ] ]
+            ]
+        ]
+    ]
+, BlockQuote
+    [ Div
+        ( "" , [ "x" ] , [] )
+        [ Para [ Str "a" ]
+        , Div
+            ( "" , [ "section" , "y" ] , [ ( "wrapper" , "1" ) ] )
+            [ Header 3 ( "" , [] , [] ) [ Str "g" ]
+            , Div
+                ( "" , [] , [] )
+                [ Div ( "" , [] , [] ) [ Para [ Str "f" ] ] ]
+            ]
+        ]
+    ]
+, Para
+    [ Str "n"
+    , Note
+        [ Div
+            ( "" , [ "x" ] , [] )
+            [ Para [ Str "a" ]
+            , Div
+                ( "" , [ "section" , "y" ] , [ ( "wrapper" , "1" ) ] )
+                [ Header 3 ( "" , [] , [] ) [ Str "g" ]
+                , Div
+                    ( "" , [] , [] )
+                    [ Div ( "" , [] , [] ) [ Para [ Str "f" ] ] ]
+                ]
+            ]
+        ]
+    ]
+]

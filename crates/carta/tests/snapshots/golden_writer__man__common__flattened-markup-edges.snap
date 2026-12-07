@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+\f[I]^ a ^\f[R]
+.PP
+\f[B]~ a ~\f[R] and \f[I]b ^ a ^ c\f[R]
+.PP
+x \f[I]^ ^\f[R] y \f[I]b^a x^c\f[R]
+.PP
+\c
+.UR https://example.com
+^ a ^
+.UE \c
+\ \c
+.UR https://example.org
+b^ a ^c
+.UE \c
+.PP
+x small y
+.PP
+x^^ n ^^y \f[I]bsc\f[R] \f[I]b[STRIKEOUT: s ]c\f[R]

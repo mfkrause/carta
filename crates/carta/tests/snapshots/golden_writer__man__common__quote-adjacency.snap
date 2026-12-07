@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+\(lqsaid `inner'\(rq `\(lqnested\(rq'
+.PP
+x\(dq`a'\(dq \(lq\(gatick\(rq `it\(aq'

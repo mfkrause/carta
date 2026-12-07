@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+= no~break
+<nobreak>
+See #link(<nobreak>)[no~break], #box(image("#nobreak", alt: "no break"))
+and #link(<nobreak>)[#strong[no~break]].
+
+= x no~break
+<x-nobreak>
+Also #link(<x-nobreak>)[x no~break], but not #link("")[no~break].

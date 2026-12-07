@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+|         |                                                         |
+|---------|---------------------------------------------------------|
+| a *x*   | a b <sup>\ </sup>                                       |
+|  *\t* ) | <a href="t  ps://x .y/a_b_{.c}_c" class="uri">t  ps://x 
+           .y/a_b_{.c}_c</a>                                        |

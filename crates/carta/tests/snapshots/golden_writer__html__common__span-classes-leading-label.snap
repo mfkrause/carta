@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<p> <span id="lead">w</span> after</p>
+<p><span class="smallcaps">b</span></p>

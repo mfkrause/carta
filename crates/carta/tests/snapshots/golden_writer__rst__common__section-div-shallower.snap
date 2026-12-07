@@ -1,0 +1,30 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Slides
+======
+
+intro
+
+.. container:: section
+   :name: outer
+
+   .. rubric:: Outer
+
+   .. container::
+
+      .. rubric:: Sibling
+
+      x
+
+.. container:: section
+   :name: deeper
+
+   .. rubric:: Deeper
+
+   .. container::
+
+      .. rubric:: Child
+
+      y

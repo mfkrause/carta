@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li720 \fi0 q\par}
+{\pard \ql \f0 \sa180 \li720 \fi0 \outlinelevel1 \b \fs32 Quoted\par}
+{\pard \ql \f0 \sa180 \li720 \fi0 i\par}

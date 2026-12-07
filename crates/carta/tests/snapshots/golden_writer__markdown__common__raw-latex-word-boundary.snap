@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\$`m`{=tex}
+
+a`m`{=latex}x
+
+a `m`{=latex}b c

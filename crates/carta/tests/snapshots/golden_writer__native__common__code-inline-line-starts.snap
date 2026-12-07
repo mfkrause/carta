@@ -1,0 +1,25 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para [ Code ( "" , [] , [] ) "a\n.b\n'c" ]
+, Para
+    [ Str "Text"
+    , Space
+    , Code ( "" , [] , [] ) ".q\n.r"
+    , Space
+    , Str "after."
+    ]
+, DefinitionList
+    [ ( [ Code ( "" , [] , [] ) "term\n.line" ]
+      , [ [ Plain [ Str "body" ] ] ]
+      )
+    ]
+, Para [ Emph [ Code ( "" , [] , [] ) "s\n.t" ] ]
+, Para
+    [ Str "raw"
+    , RawInline (Format "man") "\n.br\n"
+    , Str ".b"
+    ]
+, Para [ Space , Str ".lead" ]
+]

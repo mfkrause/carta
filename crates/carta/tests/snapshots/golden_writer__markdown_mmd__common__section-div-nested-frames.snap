@@ -1,0 +1,65 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<div id="intro" class="section" data-markdown="1">
+
+# Intro
+
+first
+
+> <div id="quoted" class="section" data-markdown="1">
+>
+> # Quoted
+>
+> inside
+>
+> </div>
+
+<div class="box" data-markdown="1">
+
+boxed
+
+<div id="boxed" class="section" data-markdown="1">
+
+# Boxed
+
+held
+
+</div>
+
+</div>
+
+<div class="columns" data-markdown="1">
+
+<div class="column" data-markdown="1">
+
+# Left
+
+west
+
+</div>
+
+<div class="column" data-markdown="1">
+
+east
+
+</div>
+
+</div>
+
+</div>
+
+<div class="group" data-markdown="1">
+
+<div id="grouped" class="section" data-markdown="1">
+
+# Grouped
+
+member
+
+</div>
+
+</div>
+
+loose

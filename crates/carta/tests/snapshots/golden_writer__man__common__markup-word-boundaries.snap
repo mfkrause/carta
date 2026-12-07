@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+😀\f[B]a\f[R] ]€ ·\f[I]punct\f[R] 1<❌ x$\f[B]dollar\f[R]
+\f[I]one\f[R]\f[I]two\f[R]\f[I]three\f[R]

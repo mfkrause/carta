@@ -255,6 +255,143 @@ pub(crate) fn fill_hang(pieces: &[Piece], width: usize, wrap: WrapMode) -> Strin
     )
 }
 
+/// Fill a paragraph that starts at the margin, like [`fill`] or, with `keep_leading`, [`fill_hang`].
+/// When the paragraph opens with a breakable space that its first word cannot share a line with,
+/// the line break takes that space's place and the text opens with an empty line; the flag
+/// reports that opening, which a line above the paragraph absorbs.
+#[cfg_attr(
+    not(any(
+        feature = "commonmark",
+        feature = "gfm",
+        feature = "markdown",
+        feature = "plain"
+    )),
+    allow(dead_code)
+)]
+pub(crate) fn fill_paragraph(
+    pieces: &[Piece],
+    width: usize,
+    keep_leading: bool,
+    wrap: WrapMode,
+) -> (String, bool) {
+    let width = match wrap {
+        WrapMode::Auto => width.max(1),
+        WrapMode::None | WrapMode::Preserve => usize::MAX,
+    };
+    let preserve_softs = matches!(wrap, WrapMode::Preserve);
+    let opens_apart = opens_with_overflowing_space(pieces, width);
+    let keep_leading = keep_leading && !opens_apart;
+    let body = fill_core(pieces, width, 0, preserve_softs, keep_leading, &[], &[]);
+    if opens_apart {
+        (format!("\n{body}"), true)
+    } else {
+        (body, false)
+    }
+}
+
+/// Append `body` to `out` between `open` and `close`. Spaces and breaks at either edge move outside
+/// the markers; content that is all space keeps empty markers after its spaces.
+#[cfg_attr(
+    not(any(
+        feature = "commonmark",
+        feature = "gfm",
+        feature = "markdown",
+        feature = "plain"
+    )),
+    allow(dead_code)
+)]
+pub(crate) fn push_enclosed(out: &mut Vec<Piece>, body: Vec<Piece>, open: &str, close: &str) {
+    let is_gap = |piece: &&Piece| matches!(piece, Piece::Space | Piece::Soft | Piece::Hard);
+    let leading = body.iter().take_while(is_gap).count();
+    let trailing = body.iter().skip(leading).rev().take_while(is_gap).count();
+    let core = body.len() - leading - trailing;
+    let mut body = body.into_iter();
+    out.extend(body.by_ref().take(leading));
+    out.push(Piece::text(open));
+    out.extend(body.by_ref().take(core));
+    out.push(Piece::text(close));
+    out.extend(body);
+}
+
+/// Remove the soft breaks and empty texts that close `pieces`: content that ends its own line, such
+/// as a heading, needs no newline for them where soft breaks are preserved.
+#[cfg_attr(not(any(feature = "asciidoc", feature = "org")), allow(dead_code))]
+pub(crate) fn drop_closing_soft_breaks(pieces: &mut Vec<Piece>) {
+    let end = pieces
+        .iter()
+        .rposition(|piece| match piece {
+            Piece::Text(text) => !text.is_empty(),
+            Piece::Space | Piece::Hard => true,
+            Piece::Soft => false,
+        })
+        .map_or(0, |index| index + 1);
+    pieces.truncate(end);
+}
+
+/// Remove the spaces, breaks, and empty texts that close `pieces`.
+#[cfg_attr(
+    not(any(feature = "commonmark", feature = "gfm", feature = "markdown")),
+    allow(dead_code)
+)]
+pub(crate) fn chomp_breaks(pieces: &mut Vec<Piece>) {
+    let end = pieces
+        .iter()
+        .rposition(|piece| matches!(piece, Piece::Text(text) if !text.is_empty()))
+        .map_or(0, |index| index + 1);
+    pieces.truncate(end);
+}
+
+/// Lay out a definition term without wrapping. A forced break, and a soft break when `keep_soft`
+/// is set, ends a line that holds text; the line end closing the term drops, since the line end
+/// that follows the term stands in for it.
+#[cfg_attr(
+    not(any(
+        feature = "commonmark",
+        feature = "gfm",
+        feature = "markdown",
+        feature = "rst"
+    )),
+    allow(dead_code)
+)]
+pub(crate) fn term_lines(pieces: &[Piece], keep_soft: bool) -> String {
+    let mut out = String::new();
+    for piece in pieces {
+        match piece {
+            Piece::Text(text) => out.push_str(text),
+            Piece::Soft if keep_soft => end_term_line(&mut out),
+            Piece::Space | Piece::Soft => out.push(' '),
+            Piece::Hard => end_term_line(&mut out),
+        }
+    }
+    if out.ends_with('\n') {
+        out.pop();
+    }
+    out
+}
+
+fn end_term_line(out: &mut String) {
+    if !out.is_empty() && !out.ends_with('\n') {
+        out.push('\n');
+    }
+}
+
+/// Lay pieces out on unbroken lines that keep every space, untrimmed and uncollapsed: the extent a
+/// table column must reserve for content whose layout collapses or drops spaces. A source soft break
+/// stays a line break under [`WrapMode::Preserve`].
+#[cfg_attr(not(any(feature = "org", feature = "rst")), allow(dead_code))]
+pub(crate) fn spaced_lines(pieces: &[Piece], wrap: WrapMode) -> String {
+    let mut out = String::new();
+    for piece in pieces {
+        match piece {
+            Piece::Text(text) => out.push_str(text),
+            Piece::Soft if matches!(wrap, WrapMode::Preserve) => out.push('\n'),
+            Piece::Space | Piece::Soft => out.push(' '),
+            Piece::Hard => out.push('\n'),
+        }
+    }
+    out
+}
+
 /// Lay out a table cell's inline content to a fixed-width column field. Unlike [`fill`], the field
 /// reflows to `width` under both [`WrapMode::Auto`] and [`WrapMode::Preserve`] (a bordered cell is
 /// always bounded by its column) while [`WrapMode::None`] still renders the content on one line so
@@ -438,12 +575,18 @@ fn fill_pieces<S: Sink>(
                     word_width = 0;
                     pending_space = false;
                 }
-                if word.is_empty() {
-                    word_indent = indents.get(index).copied().unwrap_or(0);
+                // Empty text is no word: the spaces on either side of it collapse into one.
+                let text: &str = text.as_ref();
+                if !text.is_empty() {
+                    if word.is_empty() {
+                        word_indent = indents.get(index).copied().unwrap_or(0);
+                    }
+                    word.push(text);
+                    // A multi-line word is measured by its first and last lines alone.
+                    if !text.contains('\n') {
+                        word_width += display_width(text);
+                    }
                 }
-                let text = text.as_ref();
-                word.push(text);
-                word_width += display_width(text);
             }
             // A soft break splits lines only under Preserve; otherwise it is inter-word space.
             Some(Piece::Soft) if preserve_softs => {
@@ -519,6 +662,30 @@ fn fill_pieces<S: Sink>(
         width,
         word_indent,
     );
+}
+
+/// Whether `pieces` open with a breakable space and the first word after it does not fit beside
+/// that space within `width`: the line break then takes the space's place, leaving the content to
+/// open with an empty line.
+fn opens_with_overflowing_space(pieces: &[Piece], width: usize) -> bool {
+    let is_empty_text = |piece: &&Piece| matches!(piece, Piece::Text(text) if text.is_empty());
+    let mut rest = pieces.iter().skip_while(is_empty_text);
+    if !matches!(rest.next(), Some(Piece::Space | Piece::Soft)) {
+        return false;
+    }
+    let mut first_line = 0;
+    for piece in
+        rest.skip_while(|piece| matches!(piece, Piece::Space | Piece::Soft) || is_empty_text(piece))
+    {
+        let Piece::Text(text) = piece else { break };
+        let text: &str = text.as_ref();
+        if let Some((head, _)) = text.split_once('\n') {
+            first_line += display_width(head);
+            break;
+        }
+        first_line += display_width(text);
+    }
+    first_line > 0 && first_line + 1 > width
 }
 
 /// A line-oriented output target: appends filled content into a caller's buffer, applying a hanging
@@ -731,7 +898,12 @@ fn place_word<S: Sink>(
             sink.write(&" ".repeat(indent));
         }
         *at_line_start = false;
-    } else if pending_space {
+    } else if pending_space
+        && !word
+            .iter()
+            .find(|part| !part.is_empty())
+            .is_some_and(|part| part.starts_with('\n'))
+    {
         sink.write(" ");
         *column += 1;
     }
@@ -743,6 +915,10 @@ fn place_word<S: Sink>(
     } else {
         *column + word_width
     };
+    // A space that would open a line the word broke onto is dropped.
+    if multiline && last_line == 0 {
+        *at_line_start = true;
+    }
 }
 
 /// For each piece, whether an indentation scope starts or ends there, where the gathered word is
@@ -803,13 +979,24 @@ fn scope_boundaries(pieces: &[Piece], scopes: &[IndentScope]) -> Vec<Option<usiz
 /// A gathered word's first-line width, whether it spans more than one line, and its last-line width.
 /// Without an embedded line break the first and last lines are the whole word.
 pub(crate) fn word_line_metrics(word: &[&str], word_width: usize) -> (usize, bool, usize) {
-    if !word.iter().any(|part| part.contains('\n')) {
+    let Some(opening) = word.iter().position(|part| part.contains('\n')) else {
         return (word_width, false, word_width);
+    };
+    let closing = word
+        .iter()
+        .rposition(|part| part.contains('\n'))
+        .unwrap_or(opening);
+    // Only the text around the outermost breaks is joined, so a long body is never copied.
+    let mut first: String = word.iter().take(opening).copied().collect();
+    if let Some(part) = word.get(opening) {
+        first.push_str(part.split('\n').next().unwrap_or_default());
     }
-    let joined = word.concat();
-    let first = joined.split('\n').next().unwrap_or("");
-    let last = joined.rsplit('\n').next().unwrap_or("");
-    (display_width(first), true, display_width(last))
+    let mut last = String::new();
+    if let Some(part) = word.get(closing) {
+        last.push_str(part.rsplit('\n').next().unwrap_or_default());
+    }
+    last.extend(word.iter().skip(closing + 1).copied());
+    (display_width(&first), true, display_width(&last))
 }
 
 /// Apply `first` to the first line and `rest` to each non-empty later line, leaving blank lines
@@ -828,7 +1015,7 @@ pub(crate) fn word_line_metrics(word: &[&str], word_width: usize) -> (usize, boo
     allow(dead_code)
 )]
 pub(crate) fn indent_block(body: &str, first: &str, rest: &str) -> String {
-    let mut out = String::new();
+    let mut out = String::with_capacity(body.len() + first.len());
     for (index, line) in body.split('\n').enumerate() {
         if index > 0 {
             out.push('\n');
@@ -840,6 +1027,37 @@ pub(crate) fn indent_block(body: &str, first: &str, rest: &str) -> String {
             out.push_str(rest);
             out.push_str(line);
         }
+    }
+    out
+}
+
+/// An indented code block: every non-blank line is prefixed with one tab stop of spaces, blank
+/// lines stay empty, and trailing blank lines are dropped. Empty content yields no output.
+#[cfg_attr(
+    not(any(
+        feature = "commonmark",
+        feature = "gfm",
+        feature = "markdown",
+        feature = "plain"
+    )),
+    allow(dead_code)
+)]
+pub(crate) fn indent_code(text: &str, tab_stop: usize) -> String {
+    let indent = " ".repeat(tab_stop);
+    let body = text.trim_end_matches('\n');
+    let mut out = String::new();
+    for (index, line) in body.split('\n').enumerate() {
+        if index > 0 {
+            out.push('\n');
+        }
+        if !line.is_empty() {
+            out.push_str(&indent);
+            out.push_str(line);
+        }
+    }
+    // Empty lines closing the code, past the final line break, stay as blank lines.
+    if !body.is_empty() {
+        super::close_with_blank_lines(&mut out, (text.len() - body.len()).saturating_sub(2));
     }
     out
 }
@@ -877,6 +1095,22 @@ pub(crate) fn quote_block(body: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn term_lines_merge_break_runs_and_drop_the_closing_line_end() {
+        let pieces = [
+            Piece::Soft,
+            Piece::text("a"),
+            Piece::Soft,
+            Piece::Hard,
+            Piece::text("b"),
+            Piece::Hard,
+            Piece::Space,
+            Piece::Hard,
+        ];
+        assert_eq!(term_lines(&pieces, true), "a\nb\n ");
+        assert_eq!(term_lines(&pieces, false), " a \nb\n ");
+    }
 
     #[cfg(feature = "latex")]
     #[test]
@@ -916,6 +1150,14 @@ mod tests {
     }
 
     #[test]
+    fn word_line_metrics_join_the_parts_around_the_outer_breaks() {
+        let word = ["ab", "c\nbody\nd", "e", "\nfg", "h"];
+        assert_eq!(word_line_metrics(&word, 0), (3, true, 3));
+        assert_eq!(word_line_metrics(&["中", "\nx"], 0), (2, true, 1));
+        assert_eq!(word_line_metrics(&["ab", "c"], 3), (3, false, 3));
+    }
+
+    #[test]
     fn fill_wraps_at_column_boundary() {
         let pieces = vec![
             Piece::Text("hello".into()),
@@ -938,6 +1180,38 @@ mod tests {
             Piece::Space,
         ];
         assert_eq!(fill(&pieces, 72, WrapMode::Auto), "abcd ef");
+    }
+
+    #[test]
+    fn fill_treats_empty_text_as_no_word() {
+        let between = vec![
+            Piece::Text("a".into()),
+            Piece::Space,
+            Piece::Text("".into()),
+            Piece::Space,
+            Piece::Text("b".into()),
+        ];
+        assert_eq!(fill(&between, 72, WrapMode::Auto), "a b");
+        let leading = vec![
+            Piece::Text("".into()),
+            Piece::Space,
+            Piece::Text("b".into()),
+        ];
+        assert_eq!(fill(&leading, 72, WrapMode::Auto), "b");
+    }
+
+    #[test]
+    fn fill_drops_a_space_at_a_line_a_word_breaks_onto() {
+        let before = vec![
+            Piece::text("a"),
+            Piece::Space,
+            Piece::text("\nb"),
+            Piece::Space,
+            Piece::text("c"),
+        ];
+        assert_eq!(fill(&before, 72, WrapMode::Auto), "a\nb c");
+        let after = vec![Piece::text("a\n"), Piece::Space, Piece::text("b")];
+        assert_eq!(fill(&after, 72, WrapMode::Auto), "a\nb");
     }
 
     #[test]
@@ -1106,5 +1380,28 @@ mod tests {
             );
             assert_eq!(out, expected);
         }
+    }
+
+    #[cfg(feature = "plain")]
+    #[test]
+    fn fill_paragraph_breaks_an_opening_space_the_first_word_overflows() {
+        let pieces = [
+            Piece::Space,
+            Piece::text("abcdefgh"),
+            Piece::Space,
+            Piece::text("i"),
+        ];
+        assert_eq!(
+            fill_paragraph(&pieces, 5, true, WrapMode::Auto),
+            ("\nabcdefgh\ni".to_owned(), true)
+        );
+        assert_eq!(
+            fill_paragraph(&pieces, 9, true, WrapMode::Auto),
+            (" abcdefgh\ni".to_owned(), false)
+        );
+        assert_eq!(
+            fill_paragraph(&pieces, 10, false, WrapMode::Auto),
+            ("abcdefgh i".to_owned(), false)
+        );
     }
 }

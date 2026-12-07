@@ -1,0 +1,26 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "***both*** x***inside***y ****deep**** *****twice***** ***two words***\n",
+    "\n",
+    "x ***lead*** x***trail*** y\n",
+    "\n",
+    "x<sup>\\ sup</sup>y x<sub>sub\\ </sub>y x~~**struck**~~ y\n",
+    "\n",
+    "a-long-run-of-text-that-fills-most-of-the-line-before-the-sup\n",
+    "<sup>upper\\ words</sup> end"
+   ],
+   "id": "81701785-1553-47b4-bd26-40ad60c100c8"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

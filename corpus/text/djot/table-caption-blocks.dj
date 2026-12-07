@@ -1,0 +1,42 @@
+| a |
+^ - item
+lazy
+
+Captions hold blocks.
+
+| b |
+^ > quote
+| row text |
+
+Text.
+
+| c |
+^ # Caption heading
+
+Text.
+
+| d |
+^ {.e}
+after
+
+| f |
+
+^ blank before
+| g |
+
+> | h |
+> ^ quoted
+lazy
+
+- | i |
+  ^ listed
+lazy
+- | j |
+  ^ ended
+> quote in item
+
+[^n]: | k |
+  ^ noted
+lazy
+
+Note[^n] and [Caption heading][].

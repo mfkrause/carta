@@ -1,0 +1,24 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+trailing
+both
+ lone  two  spaces x
+
+div
+next
+
+#+begin_quote
+quote
+#+end_quote
+
+- term :: def
+
+- item
+  more
+
+run of spaces
+
+a long word run whose lone spaces are break points so that it fills to the column like spaces
+and  double  spaces  stay  literal

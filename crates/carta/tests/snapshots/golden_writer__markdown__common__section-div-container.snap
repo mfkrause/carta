@@ -1,0 +1,51 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+------------------------------------------------------------------------
+
+::: {#intro .section}
+## Intro
+
+first
+:::
+
+::::: {#outer .section}
+## Outer
+
+:::: box
+::: {#inner .section}
+## Inner
+
+boxed
+:::
+::::
+:::::
+
+::: {#group .note}
+## One
+
+x
+
+------------------------------------------------------------------------
+
+y
+
+## Two
+
+z
+:::
+
+:::: {#part .section}
+# Part
+
+------------------------------------------------------------------------
+
+lead
+
+::: {#sub .section}
+## Sub
+
+body
+:::
+::::

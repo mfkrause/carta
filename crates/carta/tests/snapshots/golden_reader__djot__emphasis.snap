@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_reader.rs
+expression: json
+---
+{"pandoc-api-version":[1,23,1,2],"meta":{},"blocks":[{"t":"Para","c":[{"t":"Str","c":"A"},{"t":"Space"},{"t":"Emph","c":[{"t":"Str","c":"quiet"}]},{"t":"Space"},{"t":"Str","c":"word"},{"t":"Space"},{"t":"Str","c":"and"},{"t":"Space"},{"t":"Str","c":"a"},{"t":"Space"},{"t":"Strong","c":[{"t":"Str","c":"loud"}]},{"t":"Space"},{"t":"Str","c":"one."}]},{"t":"Para","c":[{"t":"Emph","c":[{"t":"Str","c":"nested"},{"t":"Space"},{"t":"Strong","c":[{"t":"Str","c":"strong"}]},{"t":"Space"},{"t":"Str","c":"inside"}]},{"t":"Space"},{"t":"Str","c":"and"},{"t":"Space"},{"t":"Strong","c":[{"t":"Str","c":"strong"},{"t":"Space"},{"t":"Emph","c":[{"t":"Str","c":"with"}]},{"t":"Space"},{"t":"Str","c":"emphasis"}]},{"t":"Str","c":"."}]},{"t":"Para","c":[{"t":"Str","c":"snake"},{"t":"Emph","c":[{"t":"Str","c":"case"}]},{"t":"Str","c":"name"},{"t":"Space"},{"t":"Str","c":"stays"},{"t":"Space"},{"t":"Str","c":"plain,"},{"t":"Space"},{"t":"Str","c":"but"},{"t":"Space"},{"t":"Emph","c":[{"t":"Str","c":"this"}]},{"t":"Space"},{"t":"Str","c":"is"},{"t":"Space"},{"t":"Str","c":"explicit."}]}]}

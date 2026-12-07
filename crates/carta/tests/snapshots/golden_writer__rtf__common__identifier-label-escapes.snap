@@ -1,0 +1,24 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 Heading {\field{\*\fldinst{HYPERLINK "https://example.com"}}{\fldrslt{\ul
+link
+}}}
+ {\cf1 [image: pic.png]\cf0}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\field{\*\fldinst{HYPERLINK "#h|^`"}}{\fldrslt{\ul
+back
+}}}
+\par}
+{
+\trowd \trgaph120
+\cellx8640
+\trkeep\intbl
+{
+{{\pard\intbl \ql \f0 \sa0 \li0 \fi0 cell\par}
+\cell}
+}
+\intbl\row}
+{\pard \ql \f0 \sa180 \li0 \fi0 caption\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 div\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 code\par}

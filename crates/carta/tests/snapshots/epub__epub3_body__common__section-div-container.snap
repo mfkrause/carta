@@ -1,0 +1,103 @@
+---
+source: crates/carta/tests/epub.rs
+expression: content
+---
+<!-- EPUB/nav.xhtml -->
+<nav epub:type="toc" role="doc-toc" id="toc"><h1 id="toc-title">UNTITLED</h1><ol class="toc"><li id="toc-li-1"><a href="text/ch001.xhtml#section">UNTITLED</a><ol class="toc"><li id="toc-li-2"><a href="text/ch001.xhtml#intro">Intro</a></li></ol></li><li id="toc-li-3"><a href="text/ch002.xhtml#part">Part</a><ol class="toc"><li id="toc-li-4"><a href="text/ch002.xhtml#sub">Sub</a></li></ol></li></ol></nav>
+<nav epub:type="landmarks" id="landmarks" hidden="hidden">
+  <ol>
+    <li>
+      <a href="text/title_page.xhtml" epub:type="titlepage">Title Page</a>
+    </li>
+  </ol>
+</nav>
+<!-- EPUB/text/ch001.xhtml -->
+<section id="section" class="level1 unnumbered">
+<h1 class="unnumbered"></h1>
+<hr />
+<section id="intro" class="level2">
+<h2>Intro</h2>
+<p>first</p>
+</section>
+<section id="outer">
+<section id="outer-1" class="level2">
+<h2>Outer</h2>
+</section>
+<div class="box">
+<section id="inner" class="level2">
+<h2>Inner</h2>
+<p>boxed</p>
+</section>
+</div>
+</section>
+<div id="group" class="note">
+<section id="one" class="level2">
+<h2>One</h2>
+<p>x</p>
+<hr />
+<p>y</p>
+</section>
+<section id="two" class="level2">
+<h2>Two</h2>
+<p>z</p>
+</section>
+</div>
+</section>
+<!-- EPUB/text/ch002.xhtml -->
+<section id="part" class="level1">
+<h1>Part</h1>
+<hr />
+<p>lead</p>
+<section id="sub" class="level2">
+<h2>Sub</h2>
+<p>body</p>
+</section>
+</section>
+<!-- EPUB/text/title_page.xhtml -->
+<section epub:type="titlepage" class="titlepage">
+</section>
+<!-- EPUB/toc.ncx -->
+<?xml version="1.0" encoding="UTF-8"?>
+<ncx version="2005-1" xmlns="http://www.daisy.org/z3986/2005/ncx/">
+  <head>
+    <meta name="dtb:uid" content="urn:uuid:feedf443-8945-d3ff-1f1b-7e051ce56050" />
+    <meta name="dtb:depth" content="1" />
+    <meta name="dtb:totalPageCount" content="0" />
+    <meta name="dtb:maxPageNumber" content="0" />
+  </head>
+  <docTitle>
+    <text>UNTITLED</text>
+  </docTitle>
+  <navMap>
+    <navPoint id="navPoint-0">
+      <navLabel>
+        <text></text>
+      </navLabel>
+      <content src="text/title_page.xhtml" />
+    </navPoint>
+    <navPoint id="navPoint-1">
+      <navLabel>
+        <text></text>
+      </navLabel>
+      <content src="text/ch001.xhtml#section" />
+      <navPoint id="navPoint-2">
+        <navLabel>
+          <text>Intro</text>
+        </navLabel>
+        <content src="text/ch001.xhtml#intro" />
+      </navPoint>
+    </navPoint>
+    <navPoint id="navPoint-3">
+      <navLabel>
+        <text>Part</text>
+      </navLabel>
+      <content src="text/ch002.xhtml#part" />
+      <navPoint id="navPoint-4">
+        <navLabel>
+          <text>Sub</text>
+        </navLabel>
+        <content src="text/ch002.xhtml#sub" />
+      </navPoint>
+    </navPoint>
+  </navMap>
+</ncx>

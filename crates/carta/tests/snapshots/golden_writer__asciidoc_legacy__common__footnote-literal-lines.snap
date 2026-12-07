@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Inlinefootnote:[`first
+second` latexmath:[$m
+n$] `gap
+
+after`]
+
+Quoted[multiblock footnote omitted]
+
+Divided[multiblock footnote omitted]
+
+Highlighted[multiblock footnote omitted][multiblock footnote omitted]
+
+Listed[multiblock footnote omitted]

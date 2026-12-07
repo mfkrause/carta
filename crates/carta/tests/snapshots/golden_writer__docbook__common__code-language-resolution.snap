@@ -1,0 +1,63 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<programlisting language="c">
+x = 1 # c
+</programlisting>
+<programlisting language="c">
+x = 1 # c
+</programlisting>
+<programlisting language="matlab">
+x = 1 # c
+</programlisting>
+<programlisting language="common lisp">
+x = 1 # c
+</programlisting>
+<programlisting language="gnu assembler">
+x = 1 # c
+</programlisting>
+<programlisting language="intel x86 (fasm)">
+x = 1 # c
+</programlisting>
+<programlisting language="default">
+x = 1 # c
+</programlisting>
+<programlisting language="javascript">
+x = 1 # c
+</programlisting>
+<programlisting language="python">
+x = 1 # c
+</programlisting>
+<programlisting>
+x = 1 # c
+</programlisting>
+<programlisting language="yacc/bison">
+x = 1 # c
+</programlisting>
+<programlisting>
+x = 1 # c
+</programlisting>
+<programlisting>
+x = 1 # c
+</programlisting>
+<programlisting language="python">
+x = 1 # c
+</programlisting>
+<programlisting>
+x = 1 # c
+</programlisting>
+<programlisting language="toml">
+x = 1 # c
+</programlisting>
+<programlisting>
+x = 1 # c
+</programlisting>
+<programlisting language="django html template">
+x = 1 # c
+</programlisting>
+<para>
+  <literal>x = 1</literal> <literal>x = 1</literal>
+  <literal>x = 1</literal> <literal>x = 1</literal>
+  <literal>x = 1</literal>
+</para>

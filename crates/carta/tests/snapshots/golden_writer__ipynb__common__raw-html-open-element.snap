@@ -1,0 +1,36 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Before.\n",
+    "\n",
+    "<div class=note>\n",
+    "\n",
+    "Inside.\n",
+    "\n",
+    "<p title='a &amp; b'>x &lt; y</p>\n",
+    "</div>\n",
+    "<section markdown=\"0\" hidden>\n",
+    "\n",
+    "Section.\n",
+    "\n",
+    "<div><!-- comment -->\n",
+    "\n",
+    "Comment.\n",
+    "\n",
+    "<br/>\n",
+    "After."
+   ],
+   "id": "fd492700-bb29-4ce3-91d3-a426da893f1e"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

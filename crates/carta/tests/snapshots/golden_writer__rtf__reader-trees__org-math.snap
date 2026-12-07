@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 Inline math {\i a}{\super 2}\u8197 ?+\u8197 ?{\i b}{\super 2}\u8196 ?=\u8196 ?{\i c}{\super 2} appears mid-sentence.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Dollar-delimited math {\i E}\u8196 ?=\u8196 ?{\i m}{\i c}{\super 2} also renders inline.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Display math is set apart:\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 $$
+\\int_0^1 x^2 \\, dx = \\frac\{1\}\{3\}
+$$\par}

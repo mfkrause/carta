@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+Word and word.
+.PP
+Paragraph with a non\-ASCII class.
+.PP
+A link{ü=v} and word{k=ü} keep their text.
+.PP
+{ü=v}
+.PP
+Paragraph after an attribute with a non\-ASCII key.
+.PP
+A quoted word value is valid.
+.SH Größe

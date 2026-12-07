@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+y
+
+
+z
+
+
+<code c<d>
+code
+</code>

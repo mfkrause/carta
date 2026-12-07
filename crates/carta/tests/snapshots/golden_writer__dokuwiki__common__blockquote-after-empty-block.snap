@@ -1,0 +1,52 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x
+
+  * a
+
+
+
+> q
+
+end
+
+<code>
+c
+
+
+</code>
+
+
+> r
+
+last
+
+p
+
+  * <WRAP>
+
+> q
+</WRAP>
+
+p
+
+  * <WRAP>
+
+> r
+</WRAP>
+
+p
+
+  - <WRAP>
+
+> s
+</WRAP>
+
+p
+
+  * **t** <WRAP>
+
+> u
+</WRAP>

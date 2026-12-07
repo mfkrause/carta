@@ -1,0 +1,18 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Div
+    ( "outer" , [ "section" ] , [] )
+    [ Div
+        ( "inner" , [ "section" ] , [] )
+        [ Header 1 ( "" , [] , [] ) [ Str "Inner" ]
+        , Para [ Str "body" ]
+        ]
+    ]
+, Div
+    ( "next" , [ "section" ] , [] )
+    [ Header 1 ( "" , [] , [] ) [ Str "Next" ]
+    , Para [ Str "more" ]
+    ]
+]

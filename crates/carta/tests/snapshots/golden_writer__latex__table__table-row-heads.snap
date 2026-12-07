@@ -1,0 +1,18 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llr@{}}
+\toprule\noalign{}
+k & x & y \\
+\midrule\noalign{}
+\endhead
+\midrule\noalign{}
+sum & & 9 \\
+\bottomrule\noalign{}
+\endlastfoot
+a & b & wide cell \\
+c & d & e \\
+\end{longtable}
+}

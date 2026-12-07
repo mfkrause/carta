@@ -26,17 +26,43 @@ fn xml_special_characters_are_escaped() {
 }
 
 #[test]
+fn glyphless_characters_and_quote_marks_become_references() {
+    let mut out = String::new();
+    super::escape_text(
+        "'\"\t\n\r\u{1}\u{a0}é\u{ad}\u{2028}\u{2061}\u{e000}\u{378}\u{1F600}",
+        &mut out,
+    );
+    assert_eq!(
+        out,
+        "&#39;&quot;&#9;\n&#13;\u{a0}é&#173;&#8232;&#8289;&#57344;&#888;\u{1F600}"
+    );
+}
+
+#[test]
+fn text_collapses_only_gaps_opened_by_a_space_or_tab() {
+    let rendered =
+        to_mathml("\\text{a \n\t b\n\tc\u{a0}\u{b}\rd}", false, false).unwrap_or_default();
+    assert!(rendered.contains(">a b\n c\u{a0}&#13;d</mtext>"));
+}
+
+#[test]
+fn line_separator_is_an_identifier_not_a_space() {
+    let rendered = to_mathml("x\u{2028}y", false, false).unwrap_or_default();
+    assert!(rendered.contains("<mi>x</mi><mi>&#8232;</mi><mi>y</mi>"));
+}
+
+#[test]
 fn function_application_tracks_scripts_and_following_atoms() {
     for (source, display, body) in [
         (
             r"\sin x",
             false,
-            "<mrow><mrow><mi mathvariant=\"normal\">sin</mi><mo>⁡</mo></mrow><mi>x</mi></mrow>",
+            "<mrow><mrow><mi mathvariant=\"normal\">sin</mi><mo>&#8289;</mo></mrow><mi>x</mi></mrow>",
         ),
         (
             r"\sin^2",
             false,
-            "<msup><mrow><mi mathvariant=\"normal\">sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup>",
+            "<msup><mrow><mi mathvariant=\"normal\">sin</mi><mo>&#8289;</mo></mrow><mn>2</mn></msup>",
         ),
         (
             r"\lim_x",
@@ -51,7 +77,7 @@ fn function_application_tracks_scripts_and_following_atoms() {
         (
             r"\operatorname{foo} x",
             false,
-            "<mrow><mrow><mi mathvariant=\"normal\">foo</mi><mo>⁡</mo></mrow><mi>x</mi></mrow>",
+            "<mrow><mrow><mi mathvariant=\"normal\">foo</mi><mo>&#8289;</mo></mrow><mi>x</mi></mrow>",
         ),
         (
             r"\operatorname*{foo}_x",

@@ -1,0 +1,44 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{code:x}
+
+
+{code}
+a
+
+{noformat}
+
+
+leading{noformat}
+h1. {anchor:h}h
+{noformat}
+
+after heading{noformat}
+{noformat}
+
+in div{noformat}
+* item
+
+{noformat}
+
+after list{noformat}
+* tight
+{noformat}
+
+
+in item{noformat}
+
+{noformat}
+inner
+
+blank
+
+{noformat}
+{code:x}
+trailing
+
+
+{code}
+end

@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+inline: <b>HTML</b> <b>Html5</b> **Markdown** **GFM** end
+
+_COMMONMARK block_
+
+<div>HTML block</div>
+
+<div>html5 block</div>
+
+after

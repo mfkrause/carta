@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Str "a"
+    , Space
+    , RawInline (Format "markdown") "<x>"
+    , Space
+    , Str "b"
+    , Space
+    , RawInline (Format "gfm") "*y*"
+    , Space
+    , Str "c"
+    ]
+, RawBlock (Format "markdown") "<y>\n*z*\n"
+, RawBlock (Format "commonmark") "<w>\n"
+, Plain [ Str "d" ]
+, RawBlock (Format "markdown_strict") "<v>\n"
+, RawBlock (Format "foo") "<u>\n"
+, Para [ Str "e" ]
+]

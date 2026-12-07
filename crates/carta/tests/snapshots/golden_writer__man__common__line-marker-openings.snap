@@ -1,0 +1,38 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+\f[I]+\f[R] \f[B]= a\f[R] ^\-a^ \f[I]1.
+a\f[R] \f[I] +\f[R]
+.PP
+1.
+opens this line
+.PP
+12.x
+.IP \(bu 2
+\-b
+.IP \(bu 2
+.PD 0
+.P
+.PD
+c
+.IP \(bu 2
+\ d
+.IP \(bu 2
++1
+.IP "1." 3
+\-b
+.SS + plus
+.TP
+= term
++ def
+.PP
+x[1] \c
+.UR https://example.org
+\-
+.UE \c
+.SH NOTES
+.SS [1]
+.PP
++

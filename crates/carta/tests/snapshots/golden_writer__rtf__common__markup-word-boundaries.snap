@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 \u55357 ?\u56832 ?{\b a} ]\u8364 ? \u183 ?{\i punct} 1<\u10060 ? x${\b dollar} {\i one}{\i two}{\i three}\par}

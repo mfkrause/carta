@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#block[
+#set enum(numbering: "a.", start: 25)
++ y
++ z
++ past
++ b
+]
+
+#block[
+#set enum(numbering: "A)", start: 52)
++ Z
++ A
+]
+
+#block[
+#set enum(numbering: "(a)", start: 0)
++ zero
++ next
+]
+
+#block[
+#set enum(numbering: "A.", start: -2)
++ negative
+]

@@ -1,0 +1,40 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+:
+
+#quote(block: true)[
+a
+]
+
+#quote(block: true)[
+b
+c
+]
+
+/ t: #block[
+d
+]
+
+- e
+
+  f
+
+g \ h
+
+/  term : #block[
+o
+
+p
+]
+
+#figure(
+  align(center)[#table(
+    columns: 1,
+    align: (auto,),
+    [x],
+  )]
+  , caption: [ cap]
+  , kind: table
+  )

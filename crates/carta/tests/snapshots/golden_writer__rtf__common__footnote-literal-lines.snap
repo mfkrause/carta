@@ -1,0 +1,24 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 Inline{\super\chftn}{\*\footnote\chftn\~\plain\pard {\pard \ql \f0 \sa180 \li0 \fi0 {\f1 first\line
+second} {\i m}{\i n}  {\f1 gap\line
+\line
+after}\par}
+}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Quoted{\super\chftn}{\*\footnote\chftn\~\plain\pard {\pard \ql \f0 \sa180 \li0 \fi0 lead\par}
+{\pard \ql \f0 \sa180 \li720 \fi0 \f1 quoted code\par}
+}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Divided{\super\chftn}{\*\footnote\chftn\~\plain\pard {\pard \ql \f0 \sa180 \li0 \fi0 para\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 closing\par}
+}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Highlighted{\super\chftn}{\*\footnote\chftn\~\plain\pard {\pard \ql \f0 \sa180 \li720 \fi0 \f1 x = 1\par}
+}{\super\chftn}{\*\footnote\chftn\~\plain\pard {\pard \ql \f0 \sa180 \li0 \fi0 \f1 y = 2\par}
+}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Listed{\super\chftn}{\*\footnote\chftn\~\plain\pard {\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab item\par}
+{\pard \ql \f0 \sa180 \li360 \fi0 \f1 listed\line
+code\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab tail\par}
+{\pard \ql \f0 \sa180 \li360 \fi0 \f1 last\sa180\par}
+}\par}

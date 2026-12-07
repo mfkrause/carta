@@ -1,0 +1,37 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Div
+    ( "top" , [ "section" ] , [] )
+    [ Header 2 ( "" , [] , [] ) [ Str "Top" ]
+    , Div
+        ( "slide" , [ "section" ] , [] )
+        [ Header 3 ( "" , [] , [] ) [ Str "Slide" ]
+        , Para [ Str "lead" ]
+        , Div
+            ( "mid" , [ "section" ] , [] )
+            [ Header 4 ( "" , [] , [] ) [ Str "Mid" ]
+            , Para [ Str "body" ]
+            , Div
+                ( "" , [ "box" ] , [] )
+                [ Div
+                    ( "lifted" , [ "section" ] , [] )
+                    [ Header 4 ( "" , [] , [] ) [ Str "Lifted" ] ]
+                ]
+            , Para [ Str "tail" ]
+            ]
+        , BlockQuote
+            [ Div
+                ( "quoted" , [ "section" ] , [] )
+                [ Header 5 ( "" , [] , [] ) [ Str "Quoted" ]
+                , Div
+                    ( "deep" , [ "section" ] , [] )
+                    [ Header 6 ( "" , [] , [] ) [ Str "Deep" ]
+                    , Para [ Str "inside" ]
+                    ]
+                ]
+            ]
+        ]
+    ]
+]

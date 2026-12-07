@@ -1,0 +1,16 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#emph[#super[ a ]]
+
+#strong[#sub[ a ]] and #emph[b #super[ a ] c]
+
+x #emph[#super[ ]] y #emph[b#super[a x]c]
+
+#link("https://example.com")[#super[ a ]]
+#link("https://example.org")[b#super[ a ]c]
+
+x#smallcaps[ small ]y
+
+x#super[#super[ n ]]y #emph[b#smallcaps[s]c] #emph[b#strike[ s ]c]

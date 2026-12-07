@@ -1,0 +1,219 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "Plain",
+      "c": [
+        {
+          "t": "Str",
+          "c": "trailing"
+        },
+        {
+          "t": "Space"
+        }
+      ]
+    },
+    {
+      "t": "Plain",
+      "c": [
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Str",
+          "c": "both"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Space"
+        }
+      ]
+    },
+    {
+      "t": "Plain",
+      "c": [
+        {
+          "t": "Str",
+          "c": " lone "
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Str",
+          "c": "two  spaces"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Str",
+          "c": "x"
+        }
+      ]
+    },
+    {
+      "t": "Div",
+      "c": [
+        [
+          "",
+          [],
+          []
+        ],
+        [
+          {
+            "t": "Plain",
+            "c": [
+              {
+                "t": "Str",
+                "c": "div"
+              },
+              {
+                "t": "Space"
+              }
+            ]
+          },
+          {
+            "t": "Plain",
+            "c": [
+              {
+                "t": "Space"
+              },
+              {
+                "t": "Str",
+                "c": "next"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "t": "BlockQuote",
+      "c": [
+        {
+          "t": "Plain",
+          "c": [
+            {
+              "t": "Str",
+              "c": "quote"
+            },
+            {
+              "t": "SoftBreak"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "t": "DefinitionList",
+      "c": [
+        [
+          [
+            {
+              "t": "Str",
+              "c": "term"
+            }
+          ],
+          [
+            [
+              {
+                "t": "Plain",
+                "c": [
+                  {
+                    "t": "Str",
+                    "c": "def"
+                  },
+                  {
+                    "t": "Space"
+                  }
+                ]
+              }
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "BulletList",
+      "c": [
+        [
+          {
+            "t": "Plain",
+            "c": [
+              {
+                "t": "Str",
+                "c": "item"
+              },
+              {
+                "t": "Space"
+              }
+            ]
+          },
+          {
+            "t": "Plain",
+            "c": [
+              {
+                "t": "Str",
+                "c": "more"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "run"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Str",
+          "c": "of"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "SoftBreak"
+        },
+        {
+          "t": "Str",
+          "c": "spaces"
+        }
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "a long word run whose lone spaces are break points so that it fills to the column like spaces"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Str",
+          "c": "and  double  spaces  stay  literal"
+        }
+      ]
+    }
+  ]
+}

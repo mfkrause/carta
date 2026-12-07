@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Hi\!<span class="symbol">foo</span>
+
+a\!<span class="x" data-k="v">b</span>
+
+c\!<span data-k="v">d</span>

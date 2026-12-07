@@ -1,0 +1,20 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 \line Options\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Intro.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel1 \b \fs32 {\field{\*\fldinst{HYPERLINK "https://example.org"}}{\fldrslt{\ul
+site
+}}}
+ after\par}
+{\pard \ql \f0 \sa0 \li0 \fi0 \line broken\par}
+{\pard \ql \f0 \sa0 \li360 \fi0 first\par}
+{\pard \ql \f0 \sa0 \li0 \fi0 {\field{\*\fldinst{HYPERLINK "https://example.org"}}{\fldrslt{\ul
+home
+}}}
+.rc\par}
+{\pard \ql \f0 \sa0 \li360 \fi0 second\par}
+{\pard \ql \f0 \sa0 \li0 \fi0  padded\par}
+{\pard \ql \f0 \sa0 \li360 \fi0 third\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 raw\line \par}

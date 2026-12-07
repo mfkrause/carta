@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x _a_ y
+
+_b_ _c_
+
+e 
+_f_

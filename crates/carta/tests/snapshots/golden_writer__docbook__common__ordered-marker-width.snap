@@ -1,0 +1,24 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<orderedlist numeration="loweralpha" startingnumber="100">
+  <listitem>
+    <para>
+      a
+    </para>
+    <para>
+      b
+    </para>
+  </listitem>
+</orderedlist>
+<orderedlist numeration="loweralpha" startingnumber="19872">
+  <listitem>
+    <para>
+      wide
+    </para>
+    <programlisting>
+x
+</programlisting>
+  </listitem>
+</orderedlist>

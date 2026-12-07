@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{anchor:nobreak}
+
+h1. {anchor:}no break
+See [no break|#nobreak], !#nobreak|alt=no break! and [*no break*|#nobreak].
+
+{anchor:x-nobreak}
+
+h1. {anchor:}x no break
+Also [x no break|#x-nobreak], but not [no break|].

@@ -1,0 +1,41 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+inline: end
+
+.. raw:: slideous
+
+   <div>Slideous block</div>
+
+.. raw:: epub
+
+   <div>EPUB block</div>
+
+.. raw:: man
+
+   .B Man block
+
+.. raw:: mediawiki
+
+   ''MediaWiki block''
+
+.. raw:: jira
+
+   _Jira block_
+
+.. RST block
+
+.. raw:: commonmark
+
+   _COMMONMARK block_
+
+.. raw:: html
+
+   <div>HTML block</div>
+
+.. raw:: html5
+
+   <div>html5 block</div>
+
+after

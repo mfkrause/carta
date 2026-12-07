@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+|open| and |close| after
+
+.. |open| image:: a{b.png
+.. |close| image:: c}d\e.png

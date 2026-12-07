@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+x\footnote<\value{beamerpauses}->[frame]{a\footnotemark{}
+  a2\addtocounter{footnote}{1}\footnotemark{}}\addtocounter{footnote}{-2}\footnotetext{b\footnotemark{}}\footnotetext{e}\addtocounter{footnote}{1}\footnotetext{f}
+y\footnote<\value{beamerpauses}->[frame]{c\footnotemark{}}\footnotetext{d}
+
+z\footnote<\value{beamerpauses}->[frame]{g}
+\end{frame}

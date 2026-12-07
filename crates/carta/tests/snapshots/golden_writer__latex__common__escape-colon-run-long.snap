@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+::::
+
+a ::::
+
+::::: a::::::b
+
+\begin{quote}
+::::::
+\end{quote}

@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x <math display="inline"> a </math> y
+
+<math display="inline">	b
+</math> <math display="inline"> c </math>
+
+e <math display="block">
+f
+</math>

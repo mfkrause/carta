@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Str "a"
+    , Note []
+    , Str "b"
+    , Note [ HorizontalRule ]
+    , Str "."
+    ]
+, Para
+    [ Emph [ Str "emph" , Note [ Para [ Str "e" ] ] ]
+    , Str ","
+    , Space
+    , Link
+        ( "" , [] , [] )
+        [ Str "link" , Note [ Para [ Str "l" ] ] ]
+        ( "http://e.com" , "" )
+    , Str "."
+    ]
+, BulletList
+    [ [ Plain [ Str "i" , Note [ Para [ Str "j" ] ] ] ] ]
+, Para
+    [ RawInline (Format "docbook") "<footnote>\SOH\n</footnote>"
+    , Note [ Para [ Str "q" ] ]
+    ]
+]

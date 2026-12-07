@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+Alignment: $\(rsbegin{pmatrix}
+1 & 2
+\(rsend{pmatrix}$.
+.PP
+Rows: $\(rsbegin{pmatrix}
+1 & 2 \(rs\(rs
+3 & 4
+\(rsend{pmatrix}$.
+.PP
+Vector: $\(rsbegin{pmatrix}
+a \(rs\(rs
+b
+\(rsend{pmatrix}$.
+.PP
+Cases: $\(rsbegin{cases}
+a \(rs\(rs
+b
+\(rsend{cases}$.

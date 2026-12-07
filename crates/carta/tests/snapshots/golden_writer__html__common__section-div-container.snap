@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<hr />
+<h2 id="intro">Intro</h2>
+<p>first</p>
+<section id="outer">
+<h2>Outer</h2>
+<div class="box">
+<h2 id="inner">Inner</h2>
+<p>boxed</p>
+</div>
+</section>
+<div id="group" class="note">
+<h2>One</h2>
+<p>x</p>
+<hr />
+<p>y</p>
+<h2 id="two">Two</h2>
+<p>z</p>
+</div>
+<h1 id="part">Part</h1>
+<hr />
+<p>lead</p>
+<h2 id="sub">Sub</h2>
+<p>body</p>

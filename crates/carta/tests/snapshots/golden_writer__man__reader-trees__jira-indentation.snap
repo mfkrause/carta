@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+\ leading space starts this paragraph.
+.PP
+\ more deeply indented text keeps one leading space.
+.IP \(bu 2
+.RS 2
+.IP \(bu 2
+.RS 2
+.IP \(bu 2
+thrice nested bullet item
+.RE
+.RE
+.IP \(bu 2
+indented marker is still a bullet
+.PP
+\ \-\-\-\-
+.IP \(bu 2
+\ bullet with extra leading space in its text

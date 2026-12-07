@@ -5,9 +5,10 @@
 use super::metadata::{BookMeta, UNTITLED};
 use super::pages::{BodyKind, inline_plain, xhtml_page};
 use super::{Anchor, Version};
-use crate::html::{letter_prefix, render_epub_inlines};
+use crate::html::{Placement, letter_prefix, render_epub_inlines};
 use carta_ast::{Attr, Block, Inline, Text};
-use carta_core::container::xml::{Element, escape_attribute, escape_text};
+use carta_core::container::xml::{Element, escape_attribute, escape_text_with_quote_marks};
+use carta_core::sections::section_heading;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
@@ -37,7 +38,8 @@ pub(crate) fn collect_toc(
     collect(sections, file_of, toc_depth)
 }
 
-/// The section entries directly within `blocks`, each carrying its own nested subsections.
+/// The section entries within `blocks`: each section division led by its heading, carrying its own
+/// nested subsections, and the entries of a division whose only block holds them.
 fn collect(
     blocks: &[Block],
     file_of: &BTreeMap<String, Anchor>,
@@ -48,19 +50,13 @@ fn collect(
         let Block::Div(attr, children) = block else {
             continue;
         };
-        if !attr.classes.iter().any(|class| class == "section") {
+        let Some((level, _, title)) = section_heading(attr, children) else {
+            if let [only] = children.as_slice() {
+                out.extend(collect(std::slice::from_ref(only), file_of, toc_depth));
+            }
             continue;
-        }
-        let level = attr
-            .classes
-            .iter()
-            .find_map(|class| {
-                class
-                    .strip_prefix("level")
-                    .and_then(|n| n.parse::<usize>().ok())
-            })
-            .unwrap_or(1);
-        if level > toc_depth {
+        };
+        if usize::try_from(level).map_or(true, |level| level > toc_depth) {
             continue;
         }
         let file = file_of
@@ -68,7 +64,7 @@ fn collect(
             .map(|anchor| anchor.file.clone())
             .unwrap_or_default();
         out.push(TocEntry {
-            title: header_inlines(children),
+            title: title.to_vec(),
             file,
             anchor: format!("{}{}", letter_prefix(&attr.id), attr.id),
             children: collect(children, file_of, toc_depth),
@@ -77,15 +73,28 @@ fn collect(
     out
 }
 
-/// The inline content of the first heading among a section's children.
-fn header_inlines(blocks: &[Block]) -> Vec<Inline> {
-    blocks
-        .iter()
-        .find_map(|block| match block {
-            Block::Header(_, _, inlines) => Some(inlines.clone()),
-            _ => None,
-        })
-        .unwrap_or_default()
+/// Escape the quote marks in the text of rendered markup, leaving its tags alone: `"` as `&quot;` and
+/// `'` as `&#39;`.
+fn escape_quote_marks(markup: &str) -> String {
+    let mut out = String::with_capacity(markup.len());
+    let mut in_tag = false;
+    for ch in markup.chars() {
+        match ch {
+            '<' => in_tag = true,
+            '>' => in_tag = false,
+            '"' if !in_tag => {
+                out.push_str("&quot;");
+                continue;
+            }
+            '\'' if !in_tag => {
+                out.push_str("&#39;");
+                continue;
+            }
+            _ => {}
+        }
+        out.push(ch);
+    }
+    out
 }
 
 /// Which optional entries the navigation landmarks list carries alongside the title page: the cover
@@ -113,7 +122,7 @@ pub(crate) fn nav_xhtml(
     // A toc `<nav>` must hold one non-empty `<ol>`; with no sections it points at the title page.
     let list = if list.is_empty() {
         let mut label = String::new();
-        escape_text(meta.display_title(), &mut label);
+        escape_text_with_quote_marks(meta.display_title(), &mut label);
         format!(
             "<ol class=\"toc\"><li id=\"toc-li-1\"><a href=\"{TITLE_PAGE_HREF}\">{label}</a></li></ol>"
         )
@@ -122,7 +131,7 @@ pub(crate) fn nav_xhtml(
     };
 
     let mut title = String::new();
-    escape_text(meta.display_title(), &mut title);
+    escape_text_with_quote_marks(meta.display_title(), &mut title);
     let heading = format!("<h1 id=\"toc-title\">{title}</h1>");
 
     let body = if epub3 {
@@ -162,10 +171,11 @@ fn render_list(entries: &[TocEntry], epub3: bool, counter: &mut usize) -> String
         let index = *counter;
         let mut href = String::new();
         escape_attribute(&format!("{}#{}", entry.file, entry.anchor), &mut href);
-        let text = canonical_tags(&render_epub_inlines(
+        let text = escape_quote_marks(&canonical_tags(&render_epub_inlines(
             &nav_label_inlines(&entry.title),
             epub3,
-        ));
+            Placement::Body,
+        )));
         // An anchor must carry text; an untitled section falls back to a placeholder.
         let label = if text.is_empty() { UNTITLED } else { &text };
         let anchor = format!("<a href=\"text/{href}\">{label}</a>");
@@ -359,7 +369,8 @@ pub(crate) fn toc_ncx(
         head.push(ncx_meta("cover", cover));
     }
 
-    let doc_title = Element::new("docTitle").child(Element::new("text").text(meta.display_title()));
+    let doc_title =
+        Element::new("docTitle").child(Element::new("text").quoted_text(meta.display_title()));
 
     let mut counter = 0usize;
     let mut nav_map = Element::new("navMap");
@@ -403,7 +414,7 @@ fn nav_point(counter: &mut usize, src: &str, label: &str, children: &[TocEntry])
     *counter += 1;
     let mut point = Element::new("navPoint")
         .attr("id", &id)
-        .child(Element::new("navLabel").child(Element::new("text").text(label)))
+        .child(Element::new("navLabel").child(Element::new("text").quoted_text(label)))
         .child(Element::new("content").attr("src", src));
     for child in children {
         point.push(entry_nav_point(child, counter));

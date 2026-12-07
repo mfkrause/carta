@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+_+_ *= a* ^-a^ _1. a_ {_ +_}
+
+1. opens this line
+
+12.x
+
+- -b
+- \
+  c
+-  d
+- +1
+
+1. -b
+
+## + plus
+
+: = term
+
+  + def
+
+x[^1] [-](https://example.org)
+
+[^1]: +

@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<outline text="Top" _note="t&#10;&#10;&gt; ::::: {}&#10;&gt; :::: {.section wrapper=&quot;1&quot;}&#10;&gt; #### h&#10;&gt;&#10;&gt; ::: {}&#10;&gt; p&#10;&gt; :::&#10;&gt; ::::&#10;&gt; :::::&#10;&#10;&gt; :::::: x&#10;&gt; a&#10;&gt;&#10;&gt; ::::: {.section .y wrapper=&quot;1&quot;}&#10;&gt; ### g&#10;&gt;&#10;&gt; :::: {}&#10;&gt; ::: {}&#10;&gt; f&#10;&gt; :::&#10;&gt; ::::&#10;&gt; :::::&#10;&gt; ::::::&#10;&#10;n[^1]&#10;&#10;[^1]:&#10;    :::::: x&#10;    a&#10;&#10;    ::::: {.section .y wrapper=&quot;1&quot;}&#10;    ### g&#10;&#10;    :::: {}&#10;    ::: {}&#10;    f&#10;    :::&#10;    ::::&#10;    :::::&#10;    ::::::">
+</outline>

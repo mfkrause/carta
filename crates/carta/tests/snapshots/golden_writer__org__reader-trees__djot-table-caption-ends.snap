@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+| x |
+#+caption: first
+
+| y |
+#+caption: second
+
+| a | b |
+#+caption: third
+
+| z |

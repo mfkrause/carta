@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level6">
+
+<p><mark>b</mark>c<em>x</em></p>
+<p>a<em>y</em><strong>z</strong></p>
+<p>ab<em>x</em> a1<strong>x</strong> éb<em>x</em></p>
+<p>ab<span class="c">x</span> ab<mark>x</mark></p>
+<p>a)<em>x</em> <strong>a</strong>$<em>x</em></p>
+</section>

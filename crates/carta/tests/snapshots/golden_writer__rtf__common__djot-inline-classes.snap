@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 marked added removed \u55357 ?\u56836 ? {\i both} non\u160 ?breaking\par}

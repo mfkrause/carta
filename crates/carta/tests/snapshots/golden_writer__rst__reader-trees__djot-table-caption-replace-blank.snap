@@ -1,0 +1,39 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.. table:: second
+
+   +---+
+   |   |
+   +===+
+   | a |
+   +---+
+
+Text after the replaced caption.
+
+- 
+
+  .. table:: second
+
+     +---+
+     |   |
+     +===+
+     | b |
+     +---+
+
+  item text
+
+- tight item
+
+..
+
+   .. table:: second
+
+      +---+
+      |   |
+      +===+
+      | c |
+      +---+
+
+   quoted text

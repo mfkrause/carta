@@ -1,0 +1,29 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<blockquote>
+  <para>
+    <literal>a
+    b</literal>
+  </para>
+</blockquote>
+<blockquote>
+<literallayout>x <emphasis>a
+b</emphasis> y</literallayout>
+</blockquote>
+<blockquote>
+<literallayout>a
+b</literallayout>
+</blockquote>
+<blockquote>
+<literallayout><quote>a
+b</quote></literallayout>
+</blockquote>
+<blockquote>
+  <literallayout>one</literallayout>
+</blockquote>
+<blockquote>
+  <literallayout>one
+  two</literallayout>
+</blockquote>

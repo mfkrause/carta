@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<span id="quoted"></span>
+= “Q” a =
+
+<span id="nested"></span>
+== ‘“n”’ ==
+
+<span id="cited"></span>
+== @key ==

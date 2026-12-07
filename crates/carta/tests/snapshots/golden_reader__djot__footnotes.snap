@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_reader.rs
+expression: json
+---
+{"pandoc-api-version":[1,23,1,2],"meta":{},"blocks":[{"t":"Para","c":[{"t":"Str","c":"A"},{"t":"Space"},{"t":"Str","c":"claim"},{"t":"Note","c":[{"t":"Para","c":[{"t":"Str","c":"The"},{"t":"Space"},{"t":"Str","c":"source"},{"t":"Space"},{"t":"Str","c":"says"},{"t":"Space"},{"t":"Str","c":"so."}]}]},{"t":"Space"},{"t":"Str","c":"and"},{"t":"Space"},{"t":"Str","c":"another"},{"t":"Note","c":[{"t":"Para","c":[{"t":"Str","c":"Further"},{"t":"Space"},{"t":"Str","c":"notes."}]},{"t":"Para","c":[{"t":"Str","c":"With"},{"t":"Space"},{"t":"Str","c":"an"},{"t":"Space"},{"t":"Str","c":"indented"},{"t":"Space"},{"t":"Str","c":"paragraph."}]}]},{"t":"Str","c":"."}]}]}

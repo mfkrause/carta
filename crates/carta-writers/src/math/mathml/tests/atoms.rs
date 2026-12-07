@@ -464,10 +464,24 @@ pub(super) const GOLDENS: &[(&str, bool, Option<&str>)] = &[
         ),
     ),
     (
+        "\\text{ if }",
+        false,
+        Some(
+            "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mspace width=\"0.333em\"></mspace><mtext mathvariant=\"normal\"> if </mtext><mspace width=\"0.333em\"></mspace></mrow></math>",
+        ),
+    ),
+    (
         "\\textit{x}",
         false,
         Some(
-            "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mtext>x</mtext></math>",
+            "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mtext mathvariant=\"italic\">𝑥</mtext></math>",
+        ),
+    ),
+    (
+        "\\textbf{a1}",
+        false,
+        Some(
+            "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mtext mathvariant=\"bold\">𝐚𝟏</mtext></math>",
         ),
     ),
     (

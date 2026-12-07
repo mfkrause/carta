@@ -1,0 +1,45 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+trailing
+both
+ lone  two  spaces x
+<para>
+  div
+</para>
+<para>
+  next
+</para>
+<blockquote>
+  quote
+</blockquote>
+<variablelist spacing="compact">
+  <varlistentry>
+    <term>
+      term
+    </term>
+    <listitem>
+      <para>
+        def
+      </para>
+    </listitem>
+  </varlistentry>
+</variablelist>
+<itemizedlist spacing="compact">
+  <listitem>
+    <para>
+      item
+    </para>
+    <para>
+      more
+    </para>
+  </listitem>
+</itemizedlist>
+<para>
+  run of spaces
+</para>
+<para>
+  a long word run whose lone spaces are break points so that it fills to the column like spaces
+  and  double  spaces  stay  literal
+</para>

@@ -1,0 +1,16 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Plain [ Str "\\[" ]
+, Para
+    [ Str "a\\[b"
+    , Space
+    , Str "\\("
+    , Space
+    , Str "\\]"
+    , Space
+    , Str "x\\[y](z)"
+    ]
+, BlockQuote [ Plain [ Space , Str "\\[" ] ]
+]

@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level6">
+
+<p><em><strong>both</strong></em> x<em><strong>inside</strong></em>y
+<em><strong><em>deep</em></strong></em>
+<em><strong><strong>twice</strong></strong></em> <em><strong>two
+words</strong></em></p>
+<p>x<strong><em> lead</em></strong> x<em><strong>trail
+</strong></em>y</p>
+<p>x<sup> sup</sup>y x<sub>sub </sub>y x<del><strong>struck
+</strong></del>y</p>
+<p>a-long-run-of-text-that-fills-most-of-the-line-before-the-sup
+<sup>upper words</sup> end</p>
+</section>

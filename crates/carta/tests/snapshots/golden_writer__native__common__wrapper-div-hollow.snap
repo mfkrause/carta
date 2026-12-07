@@ -1,0 +1,26 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Div ( "" , [ "" ] , [ ( "wrapper" , "1" ) ] ) [ Para [] ]
+, Para [ Str "after" , Space , Str "hollow" ]
+, Div ( "kept" , [] , [ ( "wrapper" , "1" ) ] ) [ Para [] ]
+, Para [ Str "after" , Space , Str "kept" ]
+, Div
+    ( "" , [] , [ ( "wrapper" , "1" ) ] )
+    [ RawBlock (Format "latex") "\\relax" ]
+, Para [ Str "after" , Space , Str "foreign" ]
+, Div
+    ( "" , [] , [ ( "wrapper" , "1" ) , ( "k" , "v" ) ] )
+    [ RawBlock (Format "latex") "\\relax" ]
+, Para [ Str "after" , Space , Str "attributed" ]
+, Div
+    ( "" , [] , [ ( "wrapper" , "1" ) ] )
+    [ Plain [ RawInline (Format "latex") "\\relax" ] ]
+, Para [ Str "after" , Space , Str "inline" ]
+, Plain [ Str "" ]
+, Para
+    [ Str "after" , Space , Str "empty" , Space , Str "text" ]
+, RawBlock (Format "html") ""
+, Para [ Str "after" , Space , Str "raw" ]
+]

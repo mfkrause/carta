@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<x@y> <a href="mailto:a##b@c" class="email">a##b@c</a>
+[mailto:x@y](mailto:x@y) [x@y](MAILTO:x@y) [label](HTTP://h/)

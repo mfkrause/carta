@@ -1,0 +1,14 @@
+Visit [the harbor](https://example.org/harbor "ignored") today.
+
+A [multi
+line](http://example.org/a
+b) destination.
+
+Joined [first](b\
+\x), [doubled](b\
+\
+c), [paren](b\
+\)
+), [lone](b\
+) and ![image](b\
+  \_) destinations.

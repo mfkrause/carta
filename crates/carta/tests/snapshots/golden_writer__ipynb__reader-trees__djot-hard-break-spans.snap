@@ -1,0 +1,48 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "a <span class=\"c\">  \n",
+    "</span> b <span class=\"mark\">  \n",
+    "</span> c <span class=\"inserted\">  \n",
+    "</span> d <span class=\"deleted\">  \n",
+    "</span>\n",
+    "\n",
+    "e   \n",
+    "{.c f <span class=\"d\">  \n",
+    "b</span>\n",
+    "\n",
+    "x<span class=\"c\" data-wrapper=\"1\">  \n",
+    "</span>y\n",
+    "\n",
+    "x <span class=\"c\" data-wrapper=\"1\">  \n",
+    "</span>y\n",
+    "\n",
+    "x <span class=\"c\" data-wrapper=\"1\">  \n",
+    "</span>y\n",
+    "\n",
+    "x<span class=\"c\" data-wrapper=\"1\">  \n",
+    "</span>y\n",
+    "\n",
+    "x <span class=\"c\" data-wrapper=\"1\">  \n",
+    "</span>y\n",
+    "\n",
+    "x <span class=\"c\" data-wrapper=\"1\">  \n",
+    "</span>y\n",
+    "\n",
+    "<span class=\"d\">x<span class=\"c\" data-wrapper=\"1\">  \n",
+    "</span></span>"
+   ],
+   "id": "efa02e47-606d-4cf6-9e02-9e3fee752c3c"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+\hl{marked} {added} {removed} {😄}
+\protect\phantomsection\label{m}{\emph{both}} non~breaking
+\end{frame}

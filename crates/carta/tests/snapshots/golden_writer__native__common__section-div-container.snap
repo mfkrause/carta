@@ -1,0 +1,43 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ HorizontalRule
+, Div
+    ( "intro" , [ "section" ] , [] )
+    [ Header 2 ( "" , [] , [] ) [ Str "Intro" ]
+    , Para [ Str "first" ]
+    ]
+, Div
+    ( "outer" , [ "section" ] , [] )
+    [ Header 2 ( "" , [] , [] ) [ Str "Outer" ]
+    , Div
+        ( "" , [ "box" ] , [] )
+        [ Div
+            ( "inner" , [ "section" ] , [] )
+            [ Header 2 ( "" , [] , [] ) [ Str "Inner" ]
+            , Para [ Str "boxed" ]
+            ]
+        ]
+    ]
+, Div
+    ( "group" , [ "note" ] , [] )
+    [ Header 2 ( "" , [] , [] ) [ Str "One" ]
+    , Para [ Str "x" ]
+    , HorizontalRule
+    , Para [ Str "y" ]
+    , Header 2 ( "two" , [] , [] ) [ Str "Two" ]
+    , Para [ Str "z" ]
+    ]
+, Div
+    ( "part" , [ "section" ] , [] )
+    [ Header 1 ( "" , [] , [] ) [ Str "Part" ]
+    , HorizontalRule
+    , Para [ Str "lead" ]
+    , Div
+        ( "sub" , [ "section" ] , [] )
+        [ Header 2 ( "" , [] , [] ) [ Str "Sub" ]
+        , Para [ Str "body" ]
+        ]
+    ]
+]

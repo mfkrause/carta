@@ -1,0 +1,39 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<pre class="x">
+</pre>
+a
+
+<pre>
+
+leading</pre>
+= h =
+
+<pre>
+after heading</pre>
+<div>
+<pre>
+in div</pre>
+</div>
+
+* item
+
+<pre>
+after list</pre>
+<ul>
+<li>tight
+<pre>
+
+in item</pre></li></ul>
+
+<pre>inner
+
+blank
+
+</pre>
+<pre class="x">trailing
+
+</pre>
+end

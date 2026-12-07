@@ -1,0 +1,18 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+|   | m |
+| x | n |
+
+|  | m |
+
+|  | m |
+||-|
+|  | n |
+
+|   |   |
+| x | n |
+
+| {}  | m |
+| x   | n |

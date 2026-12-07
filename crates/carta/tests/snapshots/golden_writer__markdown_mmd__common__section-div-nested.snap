@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+intro
+
+> <div id="quoted" class="section" data-markdown="1">
+>
+> ## Quoted
+>
+> inside
+>
+> </div>
+
+- <div id="listed" class="section" data-markdown="1">
+
+  ### Listed
+
+  item
+
+  </div>
+
+after

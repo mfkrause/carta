@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para xml:id="id_&gt;c">
+  y
+</para>
+<para xml:id="id_&lt;d&gt;">
+  z
+</para>
+<programlisting>
+code
+</programlisting>

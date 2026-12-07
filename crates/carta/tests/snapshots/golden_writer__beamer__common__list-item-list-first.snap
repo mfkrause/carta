@@ -1,0 +1,64 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+\begin{itemize}
+\item
+  \begin{itemize}
+  \tightlist
+  \item
+    nested
+  \end{itemize}
+
+  after
+\end{itemize}
+
+separator
+
+\begin{itemize}
+\item
+  x
+\item
+  \begin{enumerate}
+  \tightlist
+  \item
+    a
+  \end{enumerate}
+
+  b
+\item
+  y
+\end{itemize}
+
+separator
+
+\begin{itemize}
+\tightlist
+\item
+  x
+\item
+  \begin{itemize}
+  \tightlist
+  \item
+    only
+  \end{itemize}
+\end{itemize}
+
+separator
+
+\begin{itemize}
+\item
+  \begin{itemize}
+  \tightlist
+  \item
+    a
+  \end{itemize}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    b
+  \end{itemize}
+\end{itemize}
+\end{frame}

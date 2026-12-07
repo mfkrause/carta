@@ -1,0 +1,53 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Inline\footnote{\texttt{first
+  second} \(m
+  n\) \relax
+  \relax \texttt{gap
+
+  after}}
+
+Quoted\footnote{lead
+
+  \begin{quote}
+\begin{Verbatim}
+quoted code
+\end{Verbatim}
+  \end{quote}}
+
+Divided\footnote{\protect\phantomsection\label{wrap}
+  para
+
+\begin{Verbatim}
+closing
+\end{Verbatim}
+}
+
+Highlighted\footnote{\begin{quote}
+\begin{Verbatim}
+x = 1
+\end{Verbatim}
+  \end{quote}}\footnote{\begin{Verbatim}
+y = 2
+\end{Verbatim}
+}
+
+Listed\footnote{\begin{itemize}
+  \tightlist
+  \item
+    item
+
+\begin{Verbatim}
+listed
+code
+\end{Verbatim}
+  \item
+    tail
+
+\protect\phantomsection\label{anchored}%
+\begin{Verbatim}
+last
+\end{Verbatim}
+  \end{itemize}}

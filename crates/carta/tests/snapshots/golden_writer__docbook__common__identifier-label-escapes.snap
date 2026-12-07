@@ -1,0 +1,35 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="h|^`">
+  <title>Heading
+  <link xlink:href="https://example.com" id="l|^`">link</link>
+  <inlinemediaobject>
+    <imageobject>
+      <imagedata fileref="pic.png" />
+    </imageobject>
+  </inlinemediaobject></title>
+  <para>
+    <link linkend="h|^`">back</link>
+  </para>
+  <table>
+    <title>caption</title>
+    <tgroup cols="1">
+      <colspec align="left" />
+      <tbody>
+        <row>
+          <entry>
+            cell
+          </entry>
+        </row>
+      </tbody>
+    </tgroup>
+  </table>
+  <para xml:id="d|^`">
+    div
+  </para>
+  <programlisting>
+code
+</programlisting>
+</section>

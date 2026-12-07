@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.TP
+s x
+d e
+.TP
+\f[I]f g\f[R] h
+i
+.RS
+.IP \(bu 2
+j
+.RE

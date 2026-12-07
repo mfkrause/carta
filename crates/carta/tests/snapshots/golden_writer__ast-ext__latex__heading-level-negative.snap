@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+neg2
+
+p
+
+\chapter{zero}\label{z}
+
+\part{m1}\label{m}

@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#emph[\+] #strong[\= a] #super[\-a] #emph[\1. a] #emph[ +]
+
+\1. opens this line
+
+\12.x
+
+- -b
+-  \ c
+-  d
+- +1
+
++ -b
+
+== + plus
+/ = term: #block[
+\+ def
+]
+
+x#footnote[+] #link("https://example.org")[-]

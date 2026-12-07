@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+Empty\footnote<\value{beamerpauses}->[frame]{} and
+full\footnote<\value{beamerpauses}->[frame]{body}.
+\end{frame}

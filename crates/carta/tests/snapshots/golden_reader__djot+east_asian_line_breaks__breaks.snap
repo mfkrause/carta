@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_reader.rs
+expression: json
+---
+{"pandoc-api-version":[1,23,1,2],"meta":{},"blocks":[{"t":"Div","c":[["春の-朝",["section"],[]],[{"t":"Header","c":[1,["",[],[]],[{"t":"Str","c":"春の"},{"t":"Str","c":"朝"}]]},{"t":"Para","c":[{"t":"Str","c":"山が"},{"t":"Str","c":"見える。"},{"t":"SoftBreak"},{"t":"Str","c":"The"},{"t":"Space"},{"t":"Str","c":"river"},{"t":"SoftBreak"},{"t":"Str","c":"flows"},{"t":"Space"},{"t":"Str","c":"on."}]},{"t":"BlockQuote","c":[{"t":"Para","c":[{"t":"Str","c":"雨の日"},{"t":"Str","c":"静か"}]}]},{"t":"BulletList","c":[[{"t":"Plain","c":[{"t":"Str","c":"花"},{"t":"Str","c":"咲く"},{"t":"Space"},{"t":"Emph","c":[{"t":"Str","c":"一"},{"t":"Str","c":"輪"}]}]}]]},{"t":"Para","c":[{"t":"Str","c":"Note"},{"t":"Space"},{"t":"Str","c":"here"},{"t":"Note","c":[{"t":"Para","c":[{"t":"Str","c":"秋の"},{"t":"Str","c":"夕べ"}]}]},{"t":"Str","c":"."}]}]]}]}

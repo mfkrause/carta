@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\href{u}{a} \href{v}{b}
+\pandocbounded{\includegraphics[keepaspectratio,alt={i}]{p.png}}

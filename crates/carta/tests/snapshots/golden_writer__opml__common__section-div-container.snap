@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<outline text="Intro" _note="first">
+</outline>
+<outline text="Part" _note="------------------------------------------------------------------------&#10;&#10;lead">
+  <outline text="Sub" _note="body">
+  </outline>
+</outline>

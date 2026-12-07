@@ -1,0 +1,84 @@
+---
+source: crates/carta/tests/epub.rs
+expression: content
+---
+<!-- EPUB/nav.xhtml -->
+<div id="toc"><h1 id="toc-title">UNTITLED</h1><ol class="toc"><li id="toc-li-1"><a href="text/ch001.xhtml#section">UNTITLED</a></li></ol></div>
+<!-- EPUB/text/ch001.xhtml -->
+<div id="section" class="section level1 unnumbered">
+<h1 class="unnumbered"></h1>
+<p>a</p>
+<table>
+<tbody>
+<tr>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>b</p>
+<blockquote>
+<table>
+<tbody>
+<tr>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>c</p>
+</blockquote>
+<ul>
+<li>d
+<table>
+<caption>cap</caption>
+<tbody>
+<tr>
+<td></td>
+</tr>
+</tbody>
+</table></li>
+</ul>
+<p>e<a href="#fn1" class="footnote-ref" id="fnref1">1</a></p>
+</div>
+<div class="footnotes footnotes-end-of-document">
+<hr />
+<div id="fn1">
+<p><a href="#fnref1" class="footnote-back">1</a>.</p>
+<table>
+<tbody>
+<tr>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>n</p>
+</div>
+</div>
+<!-- EPUB/text/title_page.xhtml -->
+<div class="titlepage"></div>
+<!-- EPUB/toc.ncx -->
+<?xml version="1.0" encoding="UTF-8"?>
+<ncx version="2005-1" xmlns="http://www.daisy.org/z3986/2005/ncx/">
+  <head>
+    <meta name="dtb:uid" content="urn:uuid:ee47a428-4aa5-7fc2-f861-e5ede5eff6bc" />
+    <meta name="dtb:depth" content="1" />
+    <meta name="dtb:totalPageCount" content="0" />
+    <meta name="dtb:maxPageNumber" content="0" />
+  </head>
+  <docTitle>
+    <text>UNTITLED</text>
+  </docTitle>
+  <navMap>
+    <navPoint id="navPoint-0">
+      <navLabel>
+        <text></text>
+      </navLabel>
+      <content src="text/title_page.xhtml" />
+    </navPoint>
+    <navPoint id="navPoint-1">
+      <navLabel>
+        <text></text>
+      </navLabel>
+      <content src="text/ch001.xhtml#section" />
+    </navPoint>
+  </navMap>
+</ncx>

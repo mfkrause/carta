@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<‘u’>
+
+<u> <u> <u>
+
+<x"y> <a&b>
+
+[http\://x/a b](http://x/a%20b) [{__}](http://x)
+
+!["a 'b'"](i.png)
+
+::::
+!["c”](f.png)
+
+{.caption}
+:::
+"c"
+
+:::
+
+::::
+
+{#“h”_x}
+## "h" x

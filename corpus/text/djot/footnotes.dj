@@ -1,0 +1,7 @@
+A claim[^src] and another[^more].
+
+[^src]: The source says so.
+
+[^more]: Further notes.
+
+    With an indented paragraph.

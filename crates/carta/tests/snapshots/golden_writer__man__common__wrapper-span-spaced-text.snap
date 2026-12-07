@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+a bc
+.PP
+a bc e
+.PP
+ c
+a \-\-b
+a $b
+a	bxd
+.PP
+y zb
+.PP
+y zb
+.PP
+y zab

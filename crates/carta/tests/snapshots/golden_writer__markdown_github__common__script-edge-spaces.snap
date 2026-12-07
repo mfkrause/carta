@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x <sup>\ y\ </sup> z
+
+x <sub>\ 1\ </sub> z
+
+x <sup>\ </sup> z
+
+x <sup>\ a\ b\ c</sup> z

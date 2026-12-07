@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+= Half
+#label("a½")
+= Dot
+<b·‿>
+x \(a (b \ (c #emph[ (d]\( \; #link(label("a½"))[half] #link(<b·‿>)[dot]

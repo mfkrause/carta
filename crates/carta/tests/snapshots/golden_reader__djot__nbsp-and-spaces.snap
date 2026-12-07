@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_reader.rs
+expression: json
+---
+{"pandoc-api-version":[1,23,1,2],"meta":{},"blocks":[{"t":"Para","c":[{"t":"Str","c":"Ten kilometers"},{"t":"Space"},{"t":"Str","c":"and"},{"t":"Space"},{"t":"Str","c":"extra"},{"t":"Space"},{"t":"Str","c":"spaces."}]},{"t":"Para","c":[{"t":"Str","c":"Trailing"},{"t":"Space"},{"t":"Str","c":"spaces"},{"t":"Space"},{"t":"Str","c":"at"},{"t":"Space"},{"t":"Str","c":"end"},{"t":"SoftBreak"},{"t":"Str","c":"next"},{"t":"Space"},{"t":"Str","c":"line"}]}]}

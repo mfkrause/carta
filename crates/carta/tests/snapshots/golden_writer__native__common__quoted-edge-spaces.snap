@@ -1,0 +1,32 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Quoted DoubleQuote [ Str "q" , Space ]
+    , Space
+    , Str "x"
+    , Space
+    , Quoted SingleQuote [ Space , Str "s" ]
+    , Space
+    , Str "y"
+    ]
+, Para
+    [ Str "a"
+    , Quoted DoubleQuote [ Space , Str "both" , Space ]
+    , Str "b"
+    , Space
+    , Quoted DoubleQuote [ Emph [ Str "e" , Space ] ]
+    , Space
+    , Strong [ Str "s" ]
+    , Quoted DoubleQuote [ Space , Str "after" ]
+    ]
+, Para
+    [ Str "c"
+    , Quoted DoubleQuote [ SoftBreak , Str "soft" , SoftBreak ]
+    , Str "d"
+    , Space
+    , Quoted SingleQuote [ LineBreak , Str "hard" ]
+    , Str "e"
+    ]
+]

@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+* {anchor:listed}
+h1. {anchor:}Listed
+item
+* {anchor:bare}
+h1. {anchor:}Bare
+
+{quote}
+{anchor:quoted}
+
+h1. {anchor:}Quoted
+inside
+{quote}
+* *term*
+{anchor:defined}
+h1. {anchor:}Defined
+meaning
+
+noted[1]
+
+
+\[1] {anchor:noted}
+
+h1. {anchor:}Noted

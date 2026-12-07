@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level6">
+
+<pre class="h"><code>x = 1 # c</code></pre>
+<pre class="H"><code>x = 1 # c</code></pre>
+<pre class="m"><code>x = 1 # c</code></pre>
+<pre class="cl"><code>x = 1 # c</code></pre>
+<pre class="s"><code>x = 1 # c</code></pre>
+<pre class="asm"><code>x = 1 # c</code></pre>
+<pre class="txt"><code>x = 1 # c</code></pre>
+<pre class="Js"><code>x = 1 # c</code></pre>
+<pre class="Py"><code>x = 1 # c</code></pre>
+<pre class="YACC"><code>x = 1 # c</code></pre>
+<pre class="y"><code>x = 1 # c</code></pre>
+<pre class="CSharp"><code>x = 1 # c</code></pre>
+<pre class="csharp"><code>x = 1 # c</code></pre>
+<pre class="x.py"><code>x = 1 # c</code></pre>
+<pre class="zshrc"><code>x = 1 # c</code></pre>
+<pre class="ui.rc"><code>x = 1 # c</code></pre>
+<pre class="control"><code>x = 1 # c</code></pre>
+<pre class="htm"><code>x = 1 # c</code></pre>
+<p><code class="h">x = 1</code> <code class="Js">x = 1</code> <code
+class="txt">x = 1</code> <code class="YACC">x = 1</code> <code
+class="csharp">x = 1</code></p>
+</section>

@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{anchor:"}
+
+h1. {anchor:}"
+{anchor:a&b}g

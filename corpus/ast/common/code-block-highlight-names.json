@@ -1,0 +1,38 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "CodeBlock",
+      "c": [
+        [
+          "",
+          [
+            "text"
+          ],
+          []
+        ],
+        "plain"
+      ]
+    },
+    {
+      "t": "CodeBlock",
+      "c": [
+        [
+          "",
+          [
+            "notalanguage",
+            "python"
+          ],
+          []
+        ],
+        "x = 1"
+      ]
+    }
+  ]
+}

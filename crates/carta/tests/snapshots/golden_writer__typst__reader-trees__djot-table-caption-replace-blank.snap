@@ -1,0 +1,61 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#figure(
+  align(center)[#table(
+    columns: 1,
+    align: (auto,),
+    table.header(,),
+    table.hline(),
+    [a
+
+    ],
+  )]
+  , caption: [second
+
+  ]
+  , kind: table
+  )
+
+Text after the replaced caption.
+
+- #figure(
+    align(center)[#table(
+      columns: 1,
+      align: (auto,),
+      table.header(,),
+      table.hline(),
+      [b
+
+      ],
+    )]
+    , caption: [second
+
+    ]
+    , kind: table
+    )
+
+  item text
+
+- tight item
+
+#quote(block: true)[
+#figure(
+  align(center)[#table(
+    columns: 1,
+    align: (auto,),
+    table.header(,),
+    table.hline(),
+    [c
+
+    ],
+  )]
+  , caption: [second
+
+  ]
+  , kind: table
+  )
+
+quoted text
+]

@@ -156,6 +156,26 @@ fn raw_cell_maps_asciidoc_mime() {
 }
 
 #[test]
+fn raw_cell_mime_ignores_letter_case_and_a_notebook_cell_has_none() {
+    assert_eq!(format_to_mime("Slidy"), "text/html");
+    assert_eq!(format_to_mime("LaTeX"), "text/latex");
+    assert_eq!(format_to_mime("FooBar"), "FooBar");
+    let notebook = write(vec![Block::Div(
+        Box::new(Attr {
+            id: String::new().into(),
+            classes: vec!["cell".to_owned().into(), "raw".to_owned().into()],
+            attributes: Vec::new(),
+        }),
+        vec![Block::RawBlock(
+            Format("ipynb".to_owned().into()),
+            "x".to_owned().into(),
+        )],
+    )]);
+    assert!(notebook.contains("\"metadata\": {}"));
+    assert!(!notebook.contains("raw_mimetype"));
+}
+
+#[test]
 fn stream_and_error_outputs_round_trip() {
     let notebook = write(vec![Block::Div(
         Box::new(Attr {

@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 One a.{\i  b} c?{\b  d} e!{\i  }f.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\i Two.} a {\b b?} {\f1 c.} d\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\i Three {\b e.} f.} g\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Four a. b c. {\i d. e}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 (a.) b [c?] d!) e.)) f.)] g." h\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 A. B? \u931 ?. \u453 ?. \u8544 ?. \u9398 ?. \u233 ?. A.) C. z\par}

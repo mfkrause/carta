@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+before
+
+<div id="rule" data-markdown="1" data-wrapper="1">
+
+<hr markdown="1">
+
+</div>
+
+<div id="page" class="break" data-markdown="1" data-wrapper="1"
+data-k="v">
+
+```{=latex}
+\newpage
+```
+
+</div>
+
+after

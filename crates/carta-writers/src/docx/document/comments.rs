@@ -5,9 +5,13 @@ use super::{Comment, Ctx, attr_value, paragraph_props};
 use carta_ast::{Attr, Inline};
 use carta_core::container::xml::Element;
 
-/// The identifier that ties a comment's range markers to its entry, drawn from the marker's `id`.
+/// The identifier that ties a comment's range markers to its entry: the marker's `id` attribute,
+/// else its own identifier, else `0`.
 fn comment_id(attr: &Attr) -> String {
-    attr_value(attr, "id").unwrap_or("0").to_owned()
+    attr_value(attr, "id")
+        .or_else(|| Some(attr.id.as_str()).filter(|id| !id.is_empty()))
+        .unwrap_or("0")
+        .to_owned()
 }
 
 /// Opens a comment range: drops the range-start boundary into the flow and queues the comment's text

@@ -1,0 +1,61 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Inline[1]\n",
+    "\n",
+    "Quoted[2]\n",
+    "\n",
+    "Divided[3]\n",
+    "\n",
+    "Highlighted[4][5]\n",
+    "\n",
+    "Listed[6]\n",
+    "\n",
+    "[1] `first\n",
+    "second` $m\n",
+    "n$ `gap\n",
+    "\n",
+    "after`\n",
+    "\n",
+    "[2] lead\n",
+    "\n",
+    ">     quoted code\n",
+    "\n",
+    "[3]\n",
+    "para\n",
+    "\n",
+    "    closing\n",
+    "\n",
+    "[4]\n",
+    "> ``` haskell\n",
+    "> x = 1\n",
+    "> ```\n",
+    "\n",
+    "[5]\n",
+    "``` haskell\n",
+    "y = 2\n",
+    "```\n",
+    "\n",
+    "[6]\n",
+    "- item\n",
+    "      listed\n",
+    "      code\n",
+    "- tail\n",
+    "  ```\n",
+    "  last\n",
+    "  ```"
+   ],
+   "id": "e6876445-0c5e-4f8b-96a8-f6e14e6052c6"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

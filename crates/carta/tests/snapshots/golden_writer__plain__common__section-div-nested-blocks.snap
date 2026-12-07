@@ -1,0 +1,24 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+- Listed
+
+  item
+
+- Bare
+
+  Quoted
+
+  inside
+
+term
+
+  Defined
+
+  meaning
+
+noted[1]
+
+[1]
+Noted

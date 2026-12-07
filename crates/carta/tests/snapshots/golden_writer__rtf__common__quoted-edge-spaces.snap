@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 \u8220"q \u8221" x \u8216' s\u8217' y\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 a\u8220" both \u8221"b \u8220"{\i e }\u8221" {\b s}\u8220" after\u8221"\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 c\u8220" soft \u8221"d \u8216'\line hard\u8217'e\par}

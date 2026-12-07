@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}[fragile]{Heading
+\protect\phantomsection\label{lux5cux257Cux5cux255Eux5cux2560}\href{https://example.com}{link}
+\pandocbounded{\includegraphics[keepaspectratio]{pic.png}}}
+\protect\phantomsection\label{hux5cux257Cux5cux255Eux5cux2560}
+\hyperlink{hux5cux257Cux5cux255Eux5cux2560}{back}
+
+\begin{longtable}[]{@{}l@{}}
+\caption{caption}\label{tux5cux257Cux5cux255Eux5cux2560}\tabularnewline
+\toprule\noalign{}
+\endfirsthead
+\endhead
+cell \\
+\bottomrule\noalign{}
+\end{longtable}
+
+\protect\phantomsection\label{dux5cux257Cux5cux255Eux5cux2560}
+div
+
+\protect\phantomsection\label{cux5cux257Cux5cux255Eux5cux2560}%
+\begin{verbatim}
+code
+\end{verbatim}
+\end{frame}

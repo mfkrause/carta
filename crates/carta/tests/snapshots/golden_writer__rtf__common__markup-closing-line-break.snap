@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 x {\i a\line } y\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 x {\b {\i a\line }} y\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 x {\i a\line \line } y\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 x{\strike a\line }y\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 x {\super a\line  } y\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 x {\i \line a} y\par}

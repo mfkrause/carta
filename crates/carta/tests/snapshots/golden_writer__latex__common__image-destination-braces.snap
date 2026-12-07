@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\pandocbounded{\includegraphics[keepaspectratio,alt={open}]{a\%7Bb.png}}
+and
+\pandocbounded{\includegraphics[keepaspectratio,alt={close}]{c\%7Dd/e.png}}
+after

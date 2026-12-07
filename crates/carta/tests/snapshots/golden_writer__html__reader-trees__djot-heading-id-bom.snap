@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<h1 id="Mark">Mark</h1>
+<h1 id="Mark-1">Mark</h1>
+<p><a href="#Mark-1">Mark</a> and <a href="#Mark-1">Mark</a> reach the
+second heading.</p>
+<h1 id="sec"></h1>
+<h1 id="sec-1"></h1>
+<h1 id="sec-2">!</h1>
+<p><a href="#sec-1"></a> and <a href="#sec-1"></a> reach an empty
+heading, <a href="#sec-2">!</a> the last one.</p>

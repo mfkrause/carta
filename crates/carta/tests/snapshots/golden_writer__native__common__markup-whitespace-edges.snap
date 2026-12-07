@@ -1,0 +1,75 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para [ Emph [ Space , Strong [ Space ] , Space ] ]
+, Para
+    [ Str "a"
+    , Space
+    , Emph [ Space , Strong [ Space ] , Space ]
+    , Space
+    , Str "b"
+    ]
+, Para
+    [ Str "a"
+    , Emph [ Span ( "" , [] , [] ) [ Space ] ]
+    , Str "b"
+    ]
+, Para
+    [ Str "x"
+    , Space
+    , Emph
+        [ Span
+            ( "" , [ "deleted" ] , [] ) [ Space , Str "a" , Space ]
+        ]
+    , Space
+    , Str "y"
+    ]
+, Para
+    [ Str "x"
+    , Space
+    , Strong
+        [ Span ( "" , [] , [] ) [ Space , Str "a" , Space ] ]
+    , Space
+    , Str "y"
+    ]
+, Para
+    [ Str "x"
+    , Space
+    , Superscript
+        [ Span ( "" , [] , [] ) [ Space , Str "s" , Space ] ]
+    , Space
+    , Str "y"
+    ]
+, Para
+    [ Str "a"
+    , Subscript [ Span ( "" , [] , [] ) [ Space ] ]
+    , Str "b"
+    ]
+, Para
+    [ Str "b"
+    , Space
+    , Emph [ Span ( "" , [] , [] ) [ LineBreak ] ]
+    , Space
+    , Str "c"
+    ]
+, Para
+    [ Str "b"
+    , Space
+    , Span ( "" , [ "mark" ] , [] ) [ LineBreak ]
+    , Space
+    , Str "c"
+    ]
+, Para
+    [ Str "b"
+    , Span ( "" , [ "mark" ] , [] ) [ Space ]
+    , Str "c"
+    ]
+, Para
+    [ Str "b"
+    , Space
+    , Span ( "" , [] , [ ( "role" , "x" ) ] ) [ Space ]
+    , Space
+    , Str "c"
+    ]
+]

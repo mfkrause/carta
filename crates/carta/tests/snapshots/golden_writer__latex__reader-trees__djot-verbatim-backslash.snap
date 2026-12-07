@@ -1,0 +1,25 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Use \texttt{C:\textbackslash{}} and \texttt{D:\textbackslash{}} drives.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+& \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{C:\textbackslash{}} & \texttt{D:\textbackslash{}} \\
+\end{longtable}
+}
+
+\texttt{a\textbackslash{}}b\texttt{\ c}
+
+Path \texttt{C:\textbackslash{}}
+
+Open \texttt{a\textbackslash{}}b and \texttt{\textbackslash{}}
+
+End \texttt{a\textbackslash{}}b

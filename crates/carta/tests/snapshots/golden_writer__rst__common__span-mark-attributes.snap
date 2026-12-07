@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+:mark:`bare` classed :mark:`keyed` :mark:```code```
+[STRIKEOUT:``struck``]

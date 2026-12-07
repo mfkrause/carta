@@ -1,73 +1,29 @@
 //! Code-block and inline-code rendering, with optional syntax highlighting.
 
-use std::cell::RefCell;
 #[cfg(feature = "highlight")]
 use std::fmt::Write as _;
 
 use carta_ast::Attr;
-use carta_core::{Extension, WriterOptions};
 
 use crate::common::is_literate_code;
 
 #[cfg(feature = "highlight")]
 use crate::highlight::{is_number_lines_class, plain_source_lines, start_from, start_line};
 #[cfg(feature = "highlight")]
-use carta_highlight::{Highlighter, Token as HighlightToken, TokenKind};
+use carta_highlight::{Token as HighlightToken, TokenKind};
 
 #[cfg(feature = "highlight")]
 use super::escaping::{EscapeMode, escape};
-use super::phantom_label;
+use super::{Context, phantom_label};
 
-/// Rendering context for code presentation and nested table cells.
-#[derive(Clone, Copy)]
-#[allow(clippy::struct_excessive_bools)]
-pub(crate) struct Hl<'a> {
-    #[cfg(feature = "highlight")]
-    highlighter: Option<&'a Highlighter>,
-    #[cfg(feature = "highlight")]
-    idiomatic: bool,
-    #[cfg(not(feature = "highlight"))]
-    _lifetime: core::marker::PhantomData<&'a ()>,
-    pub(super) in_table: bool,
-    pub(super) stacked_lines: bool,
-    literate_code: bool,
-    /// The footnote texts of the enclosing slide table, which follow the table.
-    pub(super) table_notes: Option<&'a RefCell<Vec<String>>>,
-}
-
-impl Hl<'_> {
-    pub(super) fn table_content(mut self) -> Self {
-        self.in_table = true;
-        self
-    }
-}
-
-/// The code-block presentation a render draws from the writer options.
-#[cfg(feature = "highlight")]
-pub(crate) fn code_highlighting(options: &WriterOptions) -> Hl<'_> {
-    Hl {
-        highlighter: options.highlight.highlighter.as_deref(),
-        idiomatic: options.highlight.idiomatic,
-        in_table: false,
-        stacked_lines: false,
-        literate_code: options.extensions.contains(Extension::LiterateHaskell),
-        table_notes: None,
-    }
-}
-#[cfg(not(feature = "highlight"))]
-pub(crate) fn code_highlighting(options: &WriterOptions) -> Hl<'_> {
-    Hl {
-        _lifetime: core::marker::PhantomData,
-        in_table: false,
-        stacked_lines: false,
-        literate_code: options.extensions.contains(Extension::LiterateHaskell),
-        table_notes: None,
-    }
-}
-
-pub(super) fn code_block(attr: &Attr, text: &str, hl: Hl<'_>) -> String {
-    highlighted_code_block(attr, text, hl)
-        .unwrap_or_else(|| code_block_fallback(attr, text, hl, "verbatim"))
+pub(super) fn code_block(attr: &Attr, text: &str, context: Context<'_>) -> String {
+    let plain_env = if context.in_note {
+        "Verbatim"
+    } else {
+        "verbatim"
+    };
+    highlighted_code_block(attr, text, context)
+        .unwrap_or_else(|| code_block_fallback(attr, text, context, plain_env))
 }
 
 /// The uncolorized rendering of a code block: under idiomatic presentation the format's own
@@ -75,21 +31,31 @@ pub(super) fn code_block(attr: &Attr, text: &str, hl: Hl<'_>) -> String {
 /// otherwise the plain verbatim environment named by `plain_env` (`verbatim` in the document body,
 /// the reduced `Verbatim` inside a footnote).
 #[cfg(feature = "highlight")]
-pub(super) fn code_block_fallback(attr: &Attr, text: &str, hl: Hl<'_>, plain_env: &str) -> String {
-    if hl.literate_code && is_literate_code(attr) {
+pub(super) fn code_block_fallback(
+    attr: &Attr,
+    text: &str,
+    context: Context<'_>,
+    plain_env: &str,
+) -> String {
+    if context.literate_code && is_literate_code(attr) {
         code_block_env(attr, text, "code")
-    } else if hl.idiomatic {
+    } else if context.idiomatic {
         listings_code_block(attr, text)
     } else {
         code_block_env(attr, text, plain_env)
     }
 }
 #[cfg(not(feature = "highlight"))]
-pub(super) fn code_block_fallback(attr: &Attr, text: &str, hl: Hl<'_>, plain_env: &str) -> String {
+pub(super) fn code_block_fallback(
+    attr: &Attr,
+    text: &str,
+    context: Context<'_>,
+    plain_env: &str,
+) -> String {
     code_block_env(
         attr,
         text,
-        if hl.literate_code && is_literate_code(attr) {
+        if context.literate_code && is_literate_code(attr) {
             "code"
         } else {
             plain_env
@@ -276,11 +242,15 @@ pub(super) fn listings_language(class: &str) -> Option<&'static str> {
 /// or the block carries no class to name a language or request line numbering. A colorized block is a
 /// `Shaded`/`Highlighting` environment pair regardless of the surrounding context.
 #[cfg(feature = "highlight")]
-pub(super) fn highlighted_code_block(attr: &Attr, text: &str, hl: Hl<'_>) -> Option<String> {
-    if hl.literate_code && is_literate_code(attr) {
+pub(super) fn highlighted_code_block(
+    attr: &Attr,
+    text: &str,
+    context: Context<'_>,
+) -> Option<String> {
+    if context.literate_code && is_literate_code(attr) {
         return None;
     }
-    let highlighter = hl.highlighter?;
+    let highlighter = context.highlighter?;
     if attr.classes.is_empty() {
         return None;
     }
@@ -289,12 +259,16 @@ pub(super) fn highlighted_code_block(attr: &Attr, text: &str, hl: Hl<'_>) -> Opt
         .classes
         .iter()
         .find(|class| highlighter.registry().is_known(class.as_str()));
-    let lines = match language {
+    let mut lines = match language {
         Some(language) => highlighter
             .highlight(language.as_str(), code)
             .unwrap_or_default(),
         None => plain_source_lines(code),
     };
+    // Only the block's own final newline is dropped; a blank line before it stays in the listing.
+    if code.ends_with('\n') {
+        lines.push(Vec::new());
+    }
     let numbered = attr.classes.iter().any(is_number_lines_class);
     let mut body = String::new();
     for (index, line) in lines.iter().enumerate() {
@@ -317,7 +291,11 @@ pub(super) fn highlighted_code_block(attr: &Attr, text: &str, hl: Hl<'_>) -> Opt
 }
 
 #[cfg(not(feature = "highlight"))]
-pub(super) fn highlighted_code_block(_attr: &Attr, _text: &str, _hl: Hl<'_>) -> Option<String> {
+pub(super) fn highlighted_code_block(
+    _attr: &Attr,
+    _text: &str,
+    _context: Context<'_>,
+) -> Option<String> {
     None
 }
 
@@ -325,8 +303,12 @@ pub(super) fn highlighted_code_block(_attr: &Attr, _text: &str, _hl: Hl<'_>) -> 
 /// the span names no known language. The token macros ride inside a `\VERB` group delimited by a
 /// bar; a literal bar in the source becomes `\VerbBar{}` so it cannot close the group early.
 #[cfg(feature = "highlight")]
-pub(super) fn highlighted_code_inline(attr: &Attr, text: &str, hl: Hl<'_>) -> Option<String> {
-    let highlighter = hl.highlighter?;
+pub(super) fn highlighted_code_inline(
+    attr: &Attr,
+    text: &str,
+    context: Context<'_>,
+) -> Option<String> {
+    let highlighter = context.highlighter?;
     let language = attr
         .classes
         .iter()
@@ -350,8 +332,12 @@ pub(super) fn highlighted_code_inline(attr: &Attr, text: &str, hl: Hl<'_>) -> Op
 /// source rides verbatim inside `\lstinline`, carrying a `language=` option when a class maps to a
 /// listings language; the delimiter is the first candidate glyph absent from the text.
 #[cfg(feature = "highlight")]
-pub(super) fn idiomatic_code_inline(attr: &Attr, text: &str, hl: Hl<'_>) -> Option<String> {
-    if !hl.idiomatic {
+pub(super) fn idiomatic_code_inline(
+    attr: &Attr,
+    text: &str,
+    context: Context<'_>,
+) -> Option<String> {
+    if !context.idiomatic {
         return None;
     }
     let language = attr
@@ -379,12 +365,20 @@ fn lstinline_delimiter(text: &str) -> char {
 }
 
 #[cfg(not(feature = "highlight"))]
-pub(super) fn highlighted_code_inline(_attr: &Attr, _text: &str, _hl: Hl<'_>) -> Option<String> {
+pub(super) fn highlighted_code_inline(
+    _attr: &Attr,
+    _text: &str,
+    _context: Context<'_>,
+) -> Option<String> {
     None
 }
 
 #[cfg(not(feature = "highlight"))]
-pub(super) fn idiomatic_code_inline(_attr: &Attr, _text: &str, _hl: Hl<'_>) -> Option<String> {
+pub(super) fn idiomatic_code_inline(
+    _attr: &Attr,
+    _text: &str,
+    _context: Context<'_>,
+) -> Option<String> {
     None
 }
 

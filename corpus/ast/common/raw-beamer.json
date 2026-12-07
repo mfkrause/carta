@@ -1,0 +1,44 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "a"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "RawInline",
+          "c": [
+            "beamer",
+            "\\alert{x}"
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Str",
+          "c": "b"
+        }
+      ]
+    },
+    {
+      "t": "RawBlock",
+      "c": [
+        "beamer",
+        "\\pause"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+"`q `" x '` s`' y
+
+a"` both `"b "`_e_ `" **s**"` after`"
+
+c"` soft `"d '` +
+hard`'e

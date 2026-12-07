@@ -1,0 +1,75 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ BulletList
+    [ [ BulletList [ [ Plain [ Str "nested" ] ] ] ]
+    , [ Para
+          [ Str "loose"
+          , Space
+          , Str "after"
+          , Space
+          , Str "an"
+          , Space
+          , Str "attribute"
+          , Space
+          , Str "block"
+          ]
+      ]
+    ]
+, Para [ Str "Rule." ]
+, BulletList
+    [ [ BulletList [ [ Plain [ Str "nested" ] ] ] ]
+    , [ Para
+          [ Str "loose"
+          , Space
+          , Str "after"
+          , Space
+          , Str "a"
+          , Space
+          , Str "comment"
+          , Space
+          , Str "block"
+          ]
+      ]
+    ]
+, Para [ Str "Rule." ]
+, BulletList
+    [ [ Div
+          ( "heading" , [ "section" ] , [] )
+          [ Header 1 ( "" , [] , [] ) [ Str "heading" ] ]
+      ]
+    , [ Plain
+          [ Str "tight"
+          , Space
+          , Str "after"
+          , Space
+          , Str "a"
+          , Space
+          , Str "heading"
+          , Space
+          , Str "section"
+          ]
+      ]
+    ]
+, Para [ Str "Rule." ]
+, BulletList
+    [ []
+    , [ Div
+          ( "" , [ "held" ] , [ ( "wrapper" , "1" ) ] )
+          [ BulletList
+              [ [ Plain [ Str "first" , Space , Str "list" ] ] ]
+          ]
+      , Div
+          ( "" , [ "held" ] , [ ( "wrapper" , "1" ) ] )
+          [ BulletList
+              [ [ Plain [ Str "second" , Space , Str "list" ] ] ]
+          ]
+      , Div
+          ( "" , [ "newer held" ] , [ ( "wrapper" , "1" ) ] )
+          [ BulletList
+              [ [ Plain [ Str "third" , Space , Str "list" ] ] ]
+          ]
+      ]
+    ]
+]

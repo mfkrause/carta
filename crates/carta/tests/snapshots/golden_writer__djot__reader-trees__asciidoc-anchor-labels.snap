@@ -1,0 +1,18 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[]{#point} See [Reference Text](#point){.cross-reference} and
+[](#missing){.cross-reference}.
+
+{#other,Label}
+# Heading
+
+See [other](#other){.cross-reference}.
+
+{#multi,One,Two}
+See [multi](#multi){.cross-reference}.
+
+[]{#macro} See [AlphaBeta](#macro){.cross-reference}.
+
+[]{#bib}

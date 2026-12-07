@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<outline text="h" _note="- &#10;&#10;&lt;!-- --&gt;&#10;&#10;- \[X\]&#10;&#10;  ::: {#j .section}&#10;  # g&#10;  :::&#10;&#10;[g](#j)&#10;&#10;: &#10;&#10;: ::: {#k .section}&#10;  # d e&#10;  :::&#10;&#10;[d e](#k)">
+</outline>

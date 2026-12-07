@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+bcx
+
+ayz
+
+abx a1x ébx
+
+abx abx
+
+a)x a$x

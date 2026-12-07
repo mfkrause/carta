@@ -1,0 +1,33 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="Mark">
+  <title>Mark</title>
+  <para>
+  </para>
+</section>
+<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="Mark-1">
+  <title>Mark</title>
+  <para>
+    <link linkend="Mark-1">Mark</link> and
+    <link linkend="Mark-1">Mark</link> reach the second heading.
+  </para>
+</section>
+<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="sec">
+  <title></title>
+  <para>
+  </para>
+</section>
+<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="sec-1">
+  <title></title>
+  <para>
+  </para>
+</section>
+<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="sec-2">
+  <title>!</title>
+  <para>
+    <xref linkend="sec-1"></xref> and <xref linkend="sec-1"></xref>
+    reach an empty heading, <link linkend="sec-2">!</link> the last one.
+  </para>
+</section>

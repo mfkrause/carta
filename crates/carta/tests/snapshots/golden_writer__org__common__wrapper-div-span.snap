@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#+attr_html: :wrapper 1
+#+begin_note
+First block.
+
+Second block.
+#+end_note
+
+a--b c end

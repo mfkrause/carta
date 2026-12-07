@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x __a__
+
+x **a**
+
+x__a__ y
+
+x( _a_
+
+x ^a^
+
+x~a~ y
+
+x [line-through]#struck# y
+
+b _^ +
+a^_ c
+
+b _^a +^_
+c
+
+x ^ +
+a^ y
+
+w ^two^ v

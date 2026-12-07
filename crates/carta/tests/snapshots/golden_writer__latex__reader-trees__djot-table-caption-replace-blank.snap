@@ -1,0 +1,61 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{longtable}[]{@{}l@{}}
+\caption{second}\tabularnewline
+\toprule\noalign{}
+ \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+ \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+a \\
+\end{longtable}
+
+Text after the replaced caption.
+
+\begin{itemize}
+\item
+  \begin{longtable}[]{@{}l@{}}
+  \caption{second}\tabularnewline
+  \toprule\noalign{}
+   \\
+  \midrule\noalign{}
+  \endfirsthead
+  \toprule\noalign{}
+   \\
+  \midrule\noalign{}
+  \endhead
+  \bottomrule\noalign{}
+  \endlastfoot
+  b \\
+  \end{longtable}
+
+  item text
+\item
+  tight item
+\end{itemize}
+
+\begin{quote}
+\begin{longtable}[]{@{}l@{}}
+\caption{second}\tabularnewline
+\toprule\noalign{}
+ \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+ \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+c \\
+\end{longtable}
+
+quoted text
+\end{quote}

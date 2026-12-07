@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}[fragile]
+\hl{bare} {classed} {keyed} \hl{\mbox{\texttt{code}}}
+\st{\mbox{\texttt{struck}}}
+\end{frame}

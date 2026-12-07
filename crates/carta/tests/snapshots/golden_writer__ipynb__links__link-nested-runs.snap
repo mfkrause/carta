@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "[x[a](v)y](u)\n",
+    "\n",
+    "[x[a](v)[b](w)y](u)\n",
+    "\n",
+    "[x [a](v)y [b](w) z](u)\n",
+    "\n",
+    "[[a:b](a:b)x](u)\n",
+    "\n",
+    "[x`c`[a](v)`d`y](u)"
+   ],
+   "id": "4e6052bd-de74-4c35-bdd1-e1cefc47b33c"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

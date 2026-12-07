@@ -1,0 +1,30 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#+begin_quote
+
+a
+#+end_quote
+
+b
+
+x[fn:1]
+
+- 
+
+  c
+
+- t :: 
+
+  d
+
+#+begin_quote
+e
+
+f
+#+end_quote
+
+[fn:1] 
+
+       n

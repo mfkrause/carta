@@ -6,14 +6,15 @@ use std::fmt::Write as _;
 use std::sync::Arc;
 
 use carta_ast::{
-    Alignment, Attr, Block, Caption, Cell, ColSpec, ColWidth, Document, Inline, ListAttributes,
+    Alignment, Attr, Block, Caption, ColSpec, ColWidth, Document, Inline, ListAttributes,
     ListNumberDelim, ListNumberStyle, MathType, QuoteType, Row, Table, Target,
 };
 use carta_core::{MediaBag, Result, Writer, WriterOptions};
 
+use crate::common::normalized_table;
 use crate::common::{
-    GridSlot, RawTrim, RowSpanGrid, attribute_value, clean_prefix_len, dimension_inches,
-    escape_uri, offset_as_i64, ordered_marker, parse_dimension, quote_marks, raw_passthrough,
+    GridSlot, RawTrim, RowSpanGrid, attribute_value, caption_inlines, clean_prefix_len,
+    dimension_inches, ordered_marker, parse_dimension, quote_marks, raw_passthrough,
 };
 use crate::image_size::{RasterFormat, image_dimensions, image_dpi, raster_format};
 
@@ -152,13 +153,9 @@ impl State {
         self.paragraph(180, &body)
     }
 
-    /// A code block sets the monospace font and preserves its internal line breaks as `\line`, each
-    /// followed by a real newline. Exactly one final line terminator is dropped, so interior blank
-    /// lines survive as empty `\line`-separated segments.
+    /// A code block sets the monospace font and preserves its line breaks as `\line`.
     fn code_block(&mut self, text: &str) -> String {
-        let body_text = text.strip_suffix('\n').unwrap_or(text);
-        let escaped: Vec<String> = body_text.split('\n').map(rtf_escape).collect();
-        let body = format!("\\f1 {}", escaped.join("\\line\n"));
+        let body = format!("\\f1 {}", rtf_escape_lines(text));
         self.paragraph(180, &body)
     }
 
@@ -213,8 +210,7 @@ impl State {
         };
         let mut out = String::new();
         for (offset, item) in items.iter().enumerate() {
-            let number = attrs.start.saturating_add(offset_as_i64(offset));
-            let marker = ordered_marker(number, style, attrs.delim);
+            let marker = ordered_marker(attrs.start, offset, style, attrs.delim);
             out.push_str(&self.list_item(&marker, item));
         }
         self.list_depth = self.list_depth.saturating_sub(1);
@@ -282,12 +278,15 @@ impl State {
     }
 
     /// A table lays each row out in a `\trowd` group and always follows the rows with a single caption
-    /// paragraph, which is empty when the table carries no caption. Header rows underline their cells.
+    /// paragraph, which is empty when the table carries no caption. Only the first head row is the
+    /// header: it underlines its cells and is left out when none of its cells holds any block. Later
+    /// head rows render like body rows.
     /// Rows are expanded to a full grid: a cell that spans columns or rows leaves an empty filler cell
     /// in each further column it covers and in each column of the rows below it continues into, so
     /// every row emits exactly one cell per column. Row spans are tracked within a section (the head,
     /// each body, and the foot each track their own) and do not carry across section boundaries.
     fn table(&mut self, table: &Table) -> String {
+        let table = &*normalized_table(table);
         self.table_depth = self.table_depth.saturating_add(1);
         let widths = column_widths(&table.col_specs, self.available_width);
         let columns = table.col_specs.len();
@@ -328,7 +327,7 @@ impl State {
     }
 
     /// Render one table section (a contiguous run of rows sharing row-span tracking) to its `\trowd`
-    /// groups.
+    /// groups. With `header`, the section's first row is the table header.
     fn table_section<'a>(
         &mut self,
         rows: impl Iterator<Item = &'a Row>,
@@ -339,14 +338,14 @@ impl State {
     ) -> String {
         let mut grid = RowSpanGrid::new(columns);
         let mut out = String::new();
-        let mut border = header;
-        for row in rows {
-            if header && row.cells.iter().all(cell_is_blank) {
+        for (index, row) in rows.enumerate() {
+            // A skipped header still places its slots, so its row spans shift the rows below.
+            let slots = grid.place_slots(&row.cells);
+            let is_header = header && index == 0;
+            if is_header && row.cells.iter().all(|cell| cell.content.is_empty()) {
                 continue;
             }
-            let slots = grid.place_slots(&row.cells);
-            out.push_str(&self.table_row(&slots, columns, specs, widths, border));
-            border = false;
+            out.push_str(&self.table_row(&slots, columns, specs, widths, is_header));
         }
         out
     }
@@ -456,7 +455,7 @@ impl State {
             Inline::Superscript(items) => self.group("\\super ", items),
             Inline::Subscript(items) => self.group("\\sub ", items),
             Inline::SmallCaps(items) => self.group("\\scaps ", items),
-            Inline::Code(_, text) => format!("{{\\f1 {}}}", rtf_escape(text)),
+            Inline::Code(_, text) => format!("{{\\f1 {}}}", rtf_escape_lines(text)),
             Inline::Quoted(kind, items) => self.quoted(kind, items),
             Inline::Cite(_, items) => self.inlines(items),
             Inline::Math(kind, text) => self.math(kind, text),
@@ -483,10 +482,10 @@ impl State {
         )
     }
 
-    /// A link becomes a `HYPERLINK` field; the destination is percent-escaped for URI safety and then
-    /// RTF-escaped. The title and attributes are not represented.
+    /// A link becomes a `HYPERLINK` field whose destination is written as given, RTF-escaped with its
+    /// line breaks as `\line`. The title and attributes are not represented.
     fn link(&mut self, items: &[Inline], target: &Target) -> String {
-        let url = rtf_escape(&escape_uri(&target.url));
+        let url = rtf_escape_lines(&target.url);
         let content = self.inlines(items);
         let mut out = String::from("{\\field{\\*\\fldinst{HYPERLINK \"");
         out.push_str(&url);
@@ -709,44 +708,6 @@ fn column_widths(specs: &[ColSpec], width: i64) -> Vec<i64> {
     edges
 }
 
-/// The inline content of a caption's block sequence, flattening its paragraphs into one run with a
-/// forced break between successive paragraphs. A wrapping division contributes the paragraphs nested
-/// inside it, so a caption grouped under attributes still yields its text.
-fn caption_inlines(blocks: &[Block]) -> Vec<Inline> {
-    let mut out: Vec<Inline> = Vec::new();
-    collect_caption_inlines(blocks, &mut out);
-    out
-}
-
-fn collect_caption_inlines(blocks: &[Block], out: &mut Vec<Inline>) {
-    for block in blocks {
-        match block {
-            Block::Plain(items) | Block::Para(items) => {
-                if !out.is_empty() {
-                    out.push(Inline::LineBreak);
-                }
-                out.extend(items.iter().cloned());
-            }
-            Block::Div(_, inner) => collect_caption_inlines(inner, out),
-            _ => {}
-        }
-    }
-}
-
-/// Whether a cell carries no visible content: it has no blocks, or only empty paragraphs (directly or
-/// inside a division). An all-blank header row is dropped rather than drawn.
-fn cell_is_blank(cell: &Cell) -> bool {
-    cell.content.iter().all(block_is_blank)
-}
-
-fn block_is_blank(block: &Block) -> bool {
-    match block {
-        Block::Plain(items) | Block::Para(items) => items.is_empty(),
-        Block::Div(_, blocks) => blocks.iter().all(block_is_blank),
-        _ => false,
-    }
-}
-
 /// Escape literal text for RTF: the control characters `\`, `{`, and `}` are backslash-escaped; a tab
 /// becomes the `\tab` control word; a few typographic characters carry an ASCII fallback after their
 /// `\uN` escape; every other non-ASCII character becomes one `\uN ?` escape per UTF-16 code unit (a
@@ -781,6 +742,14 @@ fn rtf_escape(text: &str) -> String {
         rest = chars.as_str();
     }
     out
+}
+
+/// Escape text for RTF with each line break written as `\line` plus a newline. One final line
+/// terminator is dropped, so interior blank lines survive as empty segments.
+fn rtf_escape_lines(text: &str) -> String {
+    let body = text.strip_suffix('\n').unwrap_or(text);
+    let lines: Vec<String> = body.split('\n').map(rtf_escape).collect();
+    lines.join("\\line\n")
 }
 
 /// Append a non-ASCII character as `\uN ?` escapes: one for a basic-plane character, a UTF-16

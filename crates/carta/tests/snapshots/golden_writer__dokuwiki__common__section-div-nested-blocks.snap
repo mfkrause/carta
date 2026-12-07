@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+  * <WRAP>
+====== Listed ======
+
+item
+</WRAP>
+  * <WRAP>
+====== Bare ======
+
+</WRAP>
+
+====== Quoted ======
+
+> inside
+
+
+  * **term** <WRAP>
+====== Defined ======
+
+meaning
+</WRAP>
+
+noted((====== Noted ======
+
+))

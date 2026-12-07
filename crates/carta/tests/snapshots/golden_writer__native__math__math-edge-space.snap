@@ -1,0 +1,18 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Str "x"
+    , Space
+    , Math InlineMath " a "
+    , Space
+    , Str "y"
+    ]
+, Para
+    [ Math InlineMath "\tb\n"
+    , Space
+    , Math InlineMath "\160c\160"
+    ]
+, Para [ Str "e" , Space , Math DisplayMath "\nf\n" ]
+]

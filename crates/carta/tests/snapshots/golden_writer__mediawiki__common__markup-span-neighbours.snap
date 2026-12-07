@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+''a''<span class="c" data-wrapper="1"> </span> b
+
+''a''<span>-b</span> <span>x-</span>''y''
+
+<code>a</code><span> </span><code>b</code>
+
+<span>''a''c</span>b <span>''d''</span>-
+
+''a''<ref>n</ref> '''s'''
+
+-''<i>a'' ''b</i>''-
+
+<span class="mark">a</span>’s “<span class="mark">b</span>” <span class="mark">c</span>—<span class="mark">d</span>… <span class="mark">e</span><span class="mark">f</span>
+
+<span class="mark">a '''b'''</span>’s <span class="mark">''c'' d</span>’s x<span class="mark"></span>y
+
+a–<code>x</code>–b ''y''—<math display="inline">z</math>
+
+<references />

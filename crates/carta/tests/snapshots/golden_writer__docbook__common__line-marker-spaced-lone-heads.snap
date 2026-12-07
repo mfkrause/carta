@@ -1,0 +1,76 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="a">
+  <title>a<emphasis> - c</emphasis></title>
+  <variablelist spacing="compact">
+    <varlistentry>
+      <term>
+        b<emphasis> + c</emphasis>
+      </term>
+      <listitem>
+        <para>
+          d
+        </para>
+      </listitem>
+    </varlistentry>
+  </variablelist>
+  <informaltable>
+    <tgroup cols="5">
+      <colspec align="left" />
+      <colspec align="left" />
+      <colspec align="left" />
+      <colspec align="left" />
+      <colspec align="left" />
+      <thead>
+        <row>
+          <entry>
+            h
+          </entry>
+          <entry>
+            i
+          </entry>
+          <entry>
+            j
+          </entry>
+          <entry>
+            k
+          </entry>
+          <entry>
+            l
+          </entry>
+        </row>
+      </thead>
+      <tbody>
+        <row>
+          <entry>
+            <para>
+              -
+            </para>
+          </entry>
+          <entry>
+            <para>
+              +
+            </para>
+          </entry>
+          <entry>
+            <para>
+              =
+            </para>
+          </entry>
+          <entry>
+            <para>
+              1.
+            </para>
+          </entry>
+          <entry>
+            <para>
+              /
+            </para>
+          </entry>
+        </row>
+      </tbody>
+    </tgroup>
+  </informaltable>
+</section>

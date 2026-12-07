@@ -1,0 +1,29 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+# Intro
+
+first
+
+> # Quoted
+>
+> inside
+
+boxed
+
+# Boxed
+
+held
+
+# Left
+
+west
+
+east
+
+# Grouped
+
+member
+
+loose

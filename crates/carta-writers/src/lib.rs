@@ -17,6 +17,7 @@
     feature = "mediawiki",
     feature = "typst",
     feature = "asciidoc",
+    feature = "djot",
     feature = "man",
     feature = "dokuwiki",
     feature = "jira",
@@ -54,6 +55,9 @@ mod highlight;
 ))]
 mod math;
 
+#[cfg(feature = "html")]
+mod entities;
+
 #[cfg(any(feature = "commonmark", feature = "markdown", feature = "gfm"))]
 mod markdown_common;
 
@@ -69,6 +73,8 @@ pub mod asciidoc;
 pub mod beamer;
 #[cfg(feature = "commonmark")]
 pub mod commonmark;
+#[cfg(feature = "djot")]
+pub mod djot;
 #[cfg(feature = "docbook")]
 pub mod docbook;
 #[cfg(feature = "docx")]
@@ -120,6 +126,8 @@ pub use asciidoc::{AsciidocLegacyWriter, AsciidocWriter};
 pub use beamer::BeamerWriter;
 #[cfg(feature = "commonmark")]
 pub use commonmark::CommonmarkWriter;
+#[cfg(feature = "djot")]
+pub use djot::DjotWriter;
 #[cfg(feature = "docbook")]
 pub use docbook::DocbookWriter;
 #[cfg(feature = "docx")]

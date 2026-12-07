@@ -1,0 +1,15 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+''<sup> a </sup>''
+
+'''<sub> a </sub>''' and ''b <sup> a </sup> c''
+
+x ''<sup> </sup>'' y ''b<sup>a x</sup>c''
+
+[https://example.com <sup> a </sup>] [https://example.org b<sup> a </sup>c]
+
+x small y
+
+x<sup><sup> n </sup></sup>y ''bsc'' ''b<s> s </s>c''

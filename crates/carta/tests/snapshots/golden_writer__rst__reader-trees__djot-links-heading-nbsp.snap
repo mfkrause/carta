@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.. container:: section
+   :name: nobreak
+
+   .. rubric:: no break
+
+   See `no break <#nobreak>`__, |no break| and `no break <#nobreak>`__.
+
+.. container:: section
+   :name: x-nobreak
+
+   .. rubric:: x no break
+
+   Also `x no break <#x-nobreak>`__, but not `no break <>`__.
+
+.. |no break| image:: #nobreak

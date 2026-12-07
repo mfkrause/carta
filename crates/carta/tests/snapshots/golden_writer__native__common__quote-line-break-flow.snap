@@ -1,0 +1,25 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ BlockQuote [ Para [ Code ( "" , [] , [] ) "a\nb" ] ]
+, BlockQuote
+    [ Para
+        [ Str "x"
+        , Space
+        , Emph [ Str "a" , LineBreak , Str "b" ]
+        , Space
+        , Str "y"
+        ]
+    ]
+, BlockQuote
+    [ Para
+        [ Span ( "" , [] , [] ) [ Str "a" , LineBreak , Str "b" ] ]
+    ]
+, BlockQuote
+    [ Para
+        [ Quoted DoubleQuote [ Str "a" , LineBreak , Str "b" ] ]
+    ]
+, BlockQuote [ LineBlock [ [ Str "one" ] ] ]
+, BlockQuote [ LineBlock [ [ Str "one" ] , [ Str "two" ] ] ]
+]

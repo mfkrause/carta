@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}{Half}
+\protect\phantomsection\label{auxbd}
+\end{frame}
+
+\begin{frame}{Dot}
+\protect\phantomsection\label{buxb7ux203f}
+x (a (b\\
+(c \emph{ (d}( ; \hyperlink{auxbd}{half} \hyperlink{buxb7ux203f}{dot}
+\end{frame}

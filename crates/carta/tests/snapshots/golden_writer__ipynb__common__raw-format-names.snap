@@ -1,0 +1,24 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "inline: <b>HTML</b> <b>Html5</b> **Markdown** end\n",
+    "\n",
+    "<div>HTML block</div>\n",
+    "<div>html5 block</div>\n",
+    "\n",
+    "after"
+   ],
+   "id": "9d6d1430-504f-4808-9c8f-db6bb10de8c0"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

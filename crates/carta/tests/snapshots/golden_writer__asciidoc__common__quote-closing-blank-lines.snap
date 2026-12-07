@@ -1,0 +1,59 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+* a
++
+____
+x
+
+[cols="",]
+|===
+|===
+____
+* y
+
+[arabic]
+. b
++
+____
+--
+____
+x
+
+[cols="",]
+|===
+|===
+____
+
+--
+____
+. y
+
+a::
+  c
+  +
+  ____
+  x
+
+  [cols="",]
+  |===
+  |===
+  ____
+b::
+  y
+
+____
+--
+____
+x
+
+[cols="",]
+|===
+|===
+____
+
+--
+____
+
+z[multiblock footnote omitted]footnote:[y]

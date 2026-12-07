@@ -1,0 +1,55 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#figure(
+  align(center)[#table(
+    columns: 1,
+    align: (auto,),
+    [x],
+  )]
+  , caption: [``
+
+  ]
+  , kind: table
+  )
+<a>
+
+#figure(
+  align(center)[#table(
+    columns: 1,
+    align: (auto,),
+    [x],
+  )]
+  , caption: [```
+  ```
+
+  ]
+  , kind: table
+  )
+<b>
+
+#figure(
+  align(center)[#table(
+    columns: 1,
+    align: (auto,),
+    [x],
+  )]
+  , caption: [#emph[]
+
+  ]
+  , kind: table
+  )
+<d>
+
+#figure(
+  align(center)[#table(
+    columns: 1,
+    align: (auto,),
+    [x],
+  )]
+  , caption: [``
+
+  ]
+  , kind: table
+  )

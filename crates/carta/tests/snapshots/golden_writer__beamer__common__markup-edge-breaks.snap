@@ -1,0 +1,30 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+x\emph{ a}
+
+x\textbf{ a}
+
+x\emph{a }y
+
+x(\emph{ a}
+
+x\textsuperscript{ a}
+
+x\textsubscript{a }y
+
+x\st{ struck }y
+
+b \emph{\textsuperscript{\hfill\break
+a}} c
+
+b \emph{\textsuperscript{a\\
+}} c
+
+x \textsuperscript{\hfill\break
+a} y
+
+w\textsuperscript{ two }v
+\end{frame}

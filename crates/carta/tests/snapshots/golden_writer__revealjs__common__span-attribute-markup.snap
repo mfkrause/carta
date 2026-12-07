@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level6">
+
+<p><span data-k="v"><em>emph</em></span> <span class="c"
+data-wrapper="1"><strong>strong</strong></span> <span
+data-wrapper="1">x<sup>sup</sup></span> <span
+data-k="v"><sub>sub</sub></span> <mark data-k="v">mark</mark> <span
+data-k="v"><img data-src="pic.png" alt="pic" /></span></p>
+</section>

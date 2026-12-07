@@ -1,0 +1,31 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Symbols and escapes: $x \\leq y \\in {\\mathbb{R}}\\text{50\\% \\#1}$.\n",
+    "\n",
+    "Fences and scripts:\n",
+    "$\\left( {a,b} \\right)\\left\\lbrack {c;d} \\right\\rbrack\\mathfrak{p}^{2}a_{1}^{2}\\sqrt{b + c}\\sqrt[3]{d}$.\n",
+    "\n",
+    "Accents and limits: $\\hat{v}\\sum\\limits_{i = 1}^{n}i_{2}$.\n",
+    "\n",
+    "$$\\left( \\frac{p}{q} \\right) = \\begin{bmatrix}\n",
+    "1 & 0 \\\\\n",
+    "0 & 1\n",
+    "\\end{bmatrix}$$\n",
+    "\n",
+    "$${}_{3}^{4}F_{1}^{2}$$"
+   ],
+   "id": "c457c5b4-db10-4825-9342-a8b396fef816"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

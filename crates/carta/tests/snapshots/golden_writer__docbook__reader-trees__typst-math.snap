@@ -1,0 +1,33 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  Inline math
+  <emphasis>x</emphasis><superscript>2</superscript> + <emphasis>y</emphasis><superscript>2</superscript> = <emphasis>z</emphasis><superscript>2</superscript>
+  inside a sentence.
+</para>
+<para>
+  $$\sum_{i = 1}^{n}i = \frac{n(n + 1)}{2}$$
+</para>
+<para>
+  Fractions and roots: $\frac{a}{b}$, $\sqrt{x}$, $\sqrt[3]{x}$.
+</para>
+<para>
+  Matrices:
+</para>
+<para>
+  $$\begin{pmatrix}
+  1 &amp; 2 \\
+  3 &amp; 4
+  \end{pmatrix}$$
+</para>
+<para>
+  Cases:
+</para>
+<para>
+  $$\begin{cases}
+  x\text{ if }y \\
+  z\text{ otherwise}
+  \end{cases}$$
+</para>

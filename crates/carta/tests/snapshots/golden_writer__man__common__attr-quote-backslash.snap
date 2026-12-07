@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+\f[CR]c\f[R]
+.IP
+.EX
+z
+.EE

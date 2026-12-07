@@ -1,0 +1,64 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Str
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    , Space
+    , Str "1."
+    , Space
+    , Str "b"
+    ]
+, Para
+    [ Span
+        ( "" , [ "c" ] , [] )
+        [ Str
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ]
+    , Space
+    , Str "1."
+    , Space
+    , Str "b"
+    ]
+, Para
+    [ Str
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    , SoftBreak
+    , Str "-"
+    , Space
+    , Str "b"
+    ]
+, Para
+    [ Str
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    , Space
+    , Str "+"
+    , SoftBreak
+    , Str "b"
+    ]
+, Para
+    [ Str
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    , Space
+    , Str "1)"
+    , Space
+    , Str "b"
+    ]
+, Para
+    [ Str
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    , Space
+    , Str "*"
+    , Space
+    , Str "b"
+    ]
+, Para
+    [ Str
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    , Space
+    , Str "1.x"
+    , Space
+    , Str "b"
+    ]
+]

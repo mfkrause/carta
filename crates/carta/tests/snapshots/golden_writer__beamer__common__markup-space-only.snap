@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+x \emph{ } z
+
+x\textbf{ }z
+
+x \st{ a } z
+\end{frame}

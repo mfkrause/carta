@@ -1,0 +1,26 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<p>x<a href="#fn1" class="footnote-ref" id="fnref1"><sup>1</sup></a> y<a
+href="#fn2" class="footnote-ref" id="fnref2"><sup>2</sup></a></p>
+<p>z<a href="#fn3" class="footnote-ref" id="fnref3"><sup>3</sup></a></p>
+<div class="footnotes footnotes-end-of-document">
+<hr />
+<ol>
+<li id="fn1"><p>a<a href="#fn4" class="footnote-ref"
+id="fnref4"><sup>4</sup></a> a2<a href="#fn5" class="footnote-ref"
+id="fnref5"><sup>5</sup></a><a href="#fnref1"
+class="footnote-back">↩︎</a></p></li>
+<li id="fn2"><p>c<a href="#fn6" class="footnote-ref"
+id="fnref6"><sup>6</sup></a><a href="#fnref2"
+class="footnote-back">↩︎</a></p></li>
+<li id="fn3"><p>g<a href="#fnref3" class="footnote-back">↩︎</a></p></li>
+<li id="fn4"><p>b<a href="#fn7" class="footnote-ref"
+id="fnref7"><sup>7</sup></a><a href="#fnref4"
+class="footnote-back">↩︎</a></p></li>
+<li id="fn5"><p>f<a href="#fnref5" class="footnote-back">↩︎</a></p></li>
+<li id="fn6"><p>d<a href="#fnref6" class="footnote-back">↩︎</a></p></li>
+<li id="fn7"><p>e<a href="#fnref7" class="footnote-back">↩︎</a></p></li>
+</ol>
+</div>

@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#+begin_quote
+q
+
+** Quoted
+:PROPERTIES:
+:CUSTOM_ID: quoted
+:END:
+i
+#+end_quote

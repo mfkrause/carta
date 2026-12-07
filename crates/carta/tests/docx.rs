@@ -27,30 +27,66 @@ fn docx_bytes(to: &str, input: &str) -> Vec<u8> {
     }
 }
 
-/// The main document part of a DOCX archive, pretty-printed one element per line for review.
-fn document_part(bytes: &[u8]) -> String {
+/// A part of a DOCX archive, pretty-printed one element per line for review.
+/// A bare name reads `word/<part>.xml`; a full file name such as `footnotes.xml.rels` reads the
+/// `word/_rels/<part>` relationships part.
+fn word_part(bytes: &[u8], part: &str) -> String {
+    let name = if part.contains('.') {
+        format!("word/_rels/{part}")
+    } else {
+        format!("word/{part}.xml")
+    };
     let entries = zip::read(bytes).expect("read docx archive");
-    let part = entries
+    let entry = entries
         .iter()
-        .find(|entry| entry.name == "word/document.xml")
-        .expect("word/document.xml present");
-    let xml = std::str::from_utf8(&part.data).expect("document.xml is utf-8");
+        .find(|entry| entry.name == name)
+        .unwrap_or_else(|| panic!("{name} present"));
+    let xml = std::str::from_utf8(&entry.data).expect("part is utf-8");
     xml.replace("><", ">\n<")
 }
 
-/// The `corpus/ast` cases whose document part a conformance control checks, as `group/label`.
-const CONTROL_CASES: &[(&str, &str)] = &[("reader-trees", "latex-nested-tables")];
+/// The main document part of a DOCX archive, pretty-printed one element per line for review.
+fn document_part(bytes: &[u8]) -> String {
+    word_part(bytes, "document")
+}
+
+/// The `corpus/ast` and `corpus/ast-ext/docx*` parts a conformance control checks, as
+/// `(group, label, part)`.
+const CONTROL_CASES: &[(&str, &str, &str)] = &[
+    ("reader-trees", "latex-nested-tables", "document"),
+    ("common", "footnote-nested", "footnotes"),
+    ("common", "escape-text-neighbors", "document"),
+    ("common", "ordered-alpha-cycle", "numbering"),
+    ("common", "ordered-marker-width", "numbering"),
+    ("common", "ordered-roman-large", "numbering"),
+    ("docx", "note-comment-image", "footnotes"),
+    ("docx", "note-comment-image", "footnotes.xml.rels"),
+];
 
 #[test]
-fn docx_control_document_snapshots() {
-    let cases = corpus_cases("ast");
-    for &(group, label) in CONTROL_CASES {
+fn docx_control_snapshots() {
+    let cases: Vec<_> = corpus_cases("ast")
+        .into_iter()
+        .chain(corpus_cases("ast-ext"))
+        .collect();
+    for &(group, label, part) in CONTROL_CASES {
         let case = cases
             .iter()
             .find(|case| case.group == group && case.label == label)
             .unwrap_or_else(|| panic!("missing corpus case {group}/{label}"));
-        let output = document_part(&docx_bytes("docx", &case.input));
-        insta::assert_snapshot!(format!("corpus__{group}__{label}"), output);
+        // An extension case's group is the format it is written as.
+        let format = if group.starts_with("docx") {
+            group
+        } else {
+            "docx"
+        };
+        let output = word_part(&docx_bytes(format, &case.input), part);
+        let suffix = if part == "document" {
+            String::new()
+        } else {
+            format!("__{part}")
+        };
+        insta::assert_snapshot!(format!("corpus__{group}__{label}{suffix}"), output);
     }
 }
 

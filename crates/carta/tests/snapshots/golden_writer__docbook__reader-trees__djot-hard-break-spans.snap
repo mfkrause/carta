@@ -1,0 +1,26 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<literallayout>a 
+ b 
+ c 
+ d 
+</literallayout>
+<literallayout>e 
+{.c f 
+b</literallayout>
+<literallayout>x
+y</literallayout>
+<literallayout>x 
+y</literallayout>
+<literallayout>x 
+y</literallayout>
+<literallayout>x
+y</literallayout>
+<literallayout>x 
+y</literallayout>
+<literallayout>x 
+y</literallayout>
+<literallayout>x
+</literallayout>

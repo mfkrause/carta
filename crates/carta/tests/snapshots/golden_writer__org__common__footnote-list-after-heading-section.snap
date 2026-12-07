@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x[fn:1]
+
+* h[fn:2]
+- b
+
+[fn:1] - a
+
+[fn:2] - c

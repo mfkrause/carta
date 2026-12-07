@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[mailto:x@y x@y] [mailto:a##b@c a##b@c] mailto:x@y [MAILTO:x@y x@y] [HTTP://h/ label]

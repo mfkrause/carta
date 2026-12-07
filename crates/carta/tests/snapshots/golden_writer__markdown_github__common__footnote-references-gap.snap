@@ -1,0 +1,16 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a[^1]
+
+b  
+
+c  
+
+d  
+e
+
+    code
+
+[^1]: x

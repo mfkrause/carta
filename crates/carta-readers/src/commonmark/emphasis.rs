@@ -491,7 +491,7 @@ fn nodes_carry_break(nodes: &[Node]) -> bool {
         Node::Text(text) => text.chars().any(|c| c == ' ' || c == '\t'),
         Node::SoftBreak | Node::LineBreak => true,
         Node::Inline(inline) => inline_carries_break(inline),
-        Node::Delimiter(_) | Node::Empty => false,
+        Node::Delimiter(_) | Node::Attributes(_) | Node::Empty => false,
     })
 }
 

@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ BlockQuote [ Para [] , Para [ Str "a" ] ]
+, Div ( "" , [] , [] ) [ Para [] , Para [ Str "b" ] ]
+, Para [ Str "x" , Note [ Para [] , Para [ Str "n" ] ] ]
+, BulletList [ [ Para [] , Para [ Str "c" ] ] ]
+, DefinitionList
+    [ ( [ Str "t" ] , [ [ Para [] ] , [ Para [ Str "d" ] ] ] ) ]
+, BlockQuote
+    [ Plain [ Str "e" ] , Para [] , Para [ Str "f" ] ]
+]

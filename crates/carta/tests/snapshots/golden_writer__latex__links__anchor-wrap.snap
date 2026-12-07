@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+See
+\protect\phantomsection\label{ref}\url{http://a\%20b\%20c\%20d\%20e\%20f\%20g\%20h\%20i\%20j\%20k\%20l\%20m\%20n\%20o\%20p\%20q\%20r\%20s\%20t\%20u\%20v\%20w\%20x\%20y\%20z}
+and
+\protect\phantomsection\label{two}\href{https://example.com/x}{wide  gap  text  that  runs  past  the  fill  column  of  the  page}
+\protect\phantomsection\label{raw}\href{https://example.com/y}{with bold
+markup}
+\includegraphics[width=0.41667in,height=\textheight,keepaspectratio,alt={alt}]{https://example.com/image-with-a-long-name.png}

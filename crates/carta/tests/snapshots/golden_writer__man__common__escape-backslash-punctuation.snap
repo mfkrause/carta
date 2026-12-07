@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+\(rs* a\(rs#b a\(rs!b a\(rs.b \(rs\(cq a\(rs\(rsb x\(rs\(gaa\(ga a\(rs_b
+\(rsa end\(rs

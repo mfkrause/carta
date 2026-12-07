@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  $
+</para>
+<para>
+  ax
+</para>
+<para>
+  a b c
+</para>

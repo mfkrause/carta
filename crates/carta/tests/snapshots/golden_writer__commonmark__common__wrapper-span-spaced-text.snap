@@ -1,0 +1,24 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a b<span class="s" data-wrapper="1">c</span>
+
+a b<span class="s" data-k="v" data-wrapper="1">c</span> e
+
+ c<span class="s" data-wrapper="1"></span>
+
+a -<span class="c" data-wrapper="1">-b</span>
+
+a $<span class="c" data-wrapper="1">b</span>
+
+a	b<span class="c" data-wrapper="1">x</span>d
+
+<span class="c" data-wrapper="1">y z<span class="d"
+data-wrapper="1">b</span></span>
+
+<span class="c" data-wrapper="1">y z<span class="d" data-k="v"
+data-wrapper="1">b</span></span>
+
+y z<span class="c" data-wrapper="1">a<span class="d"
+data-wrapper="1">b</span></span>

@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Header
+    1
+    ( "\FSquoted\GS" , [] , [] )
+    [ Str "\8220quoted\8221 heading\FS" ]
+, Para
+    [ Str "see"
+    , Space
+    , Link
+        ( "" , [] , [] )
+        [ Str "\8220quoted\8221" ]
+        ( "#\FSquoted\GS" , "" )
+    , Space
+    , Str "a\FSb\GSc"
+    ]
+]

@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[[file:u][link]] span [[file:pic.png]] =plain= =f(x)= kbd
+
+** Heading
+:PROPERTIES:
+:CUSTOM_ID: h
+:CLASS: k K k
+:END:
+
+div
+
+#+begin_src x
+plain block
+#+end_src
+
+#+begin_src python
+f(x)
+#+end_src

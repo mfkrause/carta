@@ -1,0 +1,33 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{| class="wikitable"
+|-
+! style="text-align: center;"| a
+! b
+! c
+|-
+| style="text-align: center;"| d
+| e
+| f
+|}
+
+{| class="wikitable"
+|-
+! g
+! h
+|}
+
+{| class="wikitable"
+|-
+!
+|-
+| x
+|}
+
+|
+
+A lone bar after text:
+
+|

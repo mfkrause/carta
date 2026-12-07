@@ -1,0 +1,43 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Str "See"
+    , Space
+    , Link
+        ( "ref" , [ "external" ] , [] )
+        [ Str
+            "http://a b c d e f g h i j k l m n o p q r s t u v w x y z"
+        ]
+        ( "http://a b c d e f g h i j k l m n o p q r s t u v w x y z"
+        , ""
+        )
+    , Space
+    , Str "and"
+    , Space
+    , Link
+        ( "two" , [] , [] )
+        [ Str
+            "wide  gap  text  that  runs  past  the  fill  column  of  the  page"
+        ]
+        ( "https://example.com/x" , "" )
+    , Space
+    , Link
+        ( "raw" , [] , [] )
+        [ Str "with"
+        , Space
+        , RawInline (Format "html") "<b class=\"k\">"
+        , Str "bold"
+        , RawInline (Format "html") "</b>"
+        , Space
+        , Str "markup"
+        ]
+        ( "https://example.com/y" , "" )
+    , Space
+    , Image
+        ( "" , [] , [ ( "width" , "40" ) ] )
+        [ Str "alt" ]
+        ( "https://example.com/image-with-a-long-name.png" , "" )
+    ]
+]

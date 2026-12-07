@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+__a__b**c**
+
+**a**b__c__
+
+^a^b**c**
+
+__a__b[line-through]#c#

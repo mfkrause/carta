@@ -1,0 +1,120 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<itemizedlist>
+  <listitem>
+    <para>
+      a
+    </para>
+    <blockquote>
+      <para>
+        x
+      </para>
+      <informaltable>
+        <tgroup cols="0">
+          <tbody>
+          </tbody>
+        </tgroup>
+      </informaltable>
+    </blockquote>
+  </listitem>
+  <listitem>
+    <para>
+      y
+    </para>
+  </listitem>
+</itemizedlist>
+<orderedlist numeration="arabic">
+  <listitem>
+    <para>
+      b
+    </para>
+    <blockquote>
+      <blockquote>
+        <para>
+          x
+        </para>
+        <informaltable>
+          <tgroup cols="0">
+            <tbody>
+            </tbody>
+          </tgroup>
+        </informaltable>
+      </blockquote>
+    </blockquote>
+  </listitem>
+  <listitem>
+    <para>
+      y
+    </para>
+  </listitem>
+</orderedlist>
+<variablelist>
+  <varlistentry>
+    <term>
+      a
+    </term>
+    <listitem>
+      <para>
+        c
+      </para>
+      <blockquote>
+        <para>
+          x
+        </para>
+        <informaltable>
+          <tgroup cols="0">
+            <tbody>
+            </tbody>
+          </tgroup>
+        </informaltable>
+      </blockquote>
+    </listitem>
+  </varlistentry>
+  <varlistentry>
+    <term>
+      b
+    </term>
+    <listitem>
+      <para>
+        y
+      </para>
+    </listitem>
+  </varlistentry>
+</variablelist>
+<blockquote>
+  <blockquote>
+    <para>
+      x
+    </para>
+    <informaltable>
+      <tgroup cols="0">
+        <tbody>
+        </tbody>
+      </tgroup>
+    </informaltable>
+  </blockquote>
+</blockquote>
+<para>
+  z<footnote>
+    <blockquote>
+      <para>
+        x
+      </para>
+      <informaltable>
+        <tgroup cols="0">
+          <tbody>
+          </tbody>
+        </tgroup>
+      </informaltable>
+    </blockquote>
+    <para>
+      w
+    </para>
+  </footnote><footnote>
+    <para>
+      y
+    </para>
+  </footnote>
+</para>

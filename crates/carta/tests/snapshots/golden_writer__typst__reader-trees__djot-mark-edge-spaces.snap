@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x#highlight[s ]y
+
+x#highlight[ s]y and x#highlight[ s ]y

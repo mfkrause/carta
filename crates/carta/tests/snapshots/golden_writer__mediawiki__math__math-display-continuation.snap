@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<ul>
+<li>a</li>
+<li>b <math display="block">x</math> c</li>
+<li><p>d <math display="block">y</math></p>
+<p>e</p></li></ul>
+
+; term
+: def <math display="block">z</math> f

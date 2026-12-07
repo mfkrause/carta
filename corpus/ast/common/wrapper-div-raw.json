@@ -1,0 +1,83 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "before"
+        }
+      ]
+    },
+    {
+      "t": "Div",
+      "c": [
+        [
+          "rule",
+          [],
+          [
+            [
+              "wrapper",
+              "1"
+            ]
+          ]
+        ],
+        [
+          {
+            "t": "RawBlock",
+            "c": [
+              "html",
+              "<hr>"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "t": "Div",
+      "c": [
+        [
+          "page",
+          [
+            "break"
+          ],
+          [
+            [
+              "wrapper",
+              "1"
+            ],
+            [
+              "k",
+              "v"
+            ]
+          ]
+        ],
+        [
+          {
+            "t": "RawBlock",
+            "c": [
+              "latex",
+              "\\newpage"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "after"
+        }
+      ]
+    }
+  ]
+}

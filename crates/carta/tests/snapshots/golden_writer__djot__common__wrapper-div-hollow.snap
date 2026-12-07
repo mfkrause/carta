@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+after hollow
+
+{#kept}
+
+after kept
+
+after foreign
+
+{k="v"}
+
+after attributed
+
+after inline
+
+after empty text
+
+after raw

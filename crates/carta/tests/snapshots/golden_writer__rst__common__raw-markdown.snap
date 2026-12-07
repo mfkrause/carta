@@ -1,0 +1,26 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a b c
+
+.. raw:: markdown
+
+   <y>
+   *z*
+
+.. raw:: commonmark
+
+   <w>
+
+d
+
+.. raw:: markdown_strict
+
+   <v>
+
+.. raw:: foo
+
+   <u>
+
+e

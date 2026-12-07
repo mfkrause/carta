@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 x = 1 # c\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 x = 1 # c\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 x = 1 # c\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 x = 1 # c\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 x = 1 # c\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 x = 1 # c\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 x = 1 # c\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 x = 1 # c\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 x = 1 # c\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 x = 1 # c\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 x = 1 # c\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 x = 1 # c\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 x = 1 # c\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 x = 1 # c\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 x = 1 # c\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 x = 1 # c\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 x = 1 # c\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 x = 1 # c\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\f1 x = 1} {\f1 x = 1} {\f1 x = 1} {\f1 x = 1} {\f1 x = 1}\par}

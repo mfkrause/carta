@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<h1 id="nobreak">no break</h1>
+<p>See <a href="#nobreak">no break</a>, <img src="#nobreak"
+alt="no break" /> and <a
+href="#nobreak"><strong>no break</strong></a>.</p>
+<h1 id="x-nobreak">x no break</h1>
+<p>Also <a href="#x-nobreak">x no break</a>, but not <a
+href="">no break</a>.</p>

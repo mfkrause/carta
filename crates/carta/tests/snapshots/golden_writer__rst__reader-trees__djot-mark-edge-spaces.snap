@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x\ :mark:`s` y
+
+x :mark:`s`\ y and x :mark:`s` y

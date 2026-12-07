@@ -1,0 +1,72 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+a
+.PD 0
+.P
+.PD
+\ b
+.PD 0
+.P
+.PD
+\ c
+.PD 0
+.P
+.PD
+\ d
+.PD 0
+.P
+.PD
+.PP
+e
+.PD 0
+.P
+.PD
+{.c f
+.PD 0
+.P
+.PD
+b
+.PP
+x
+.PD 0
+.P
+.PD
+y
+.PP
+x
+.PD 0
+.P
+.PD
+y
+.PP
+x
+.PD 0
+.P
+.PD
+y
+.PP
+x
+.PD 0
+.P
+.PD
+y
+.PP
+x
+.PD 0
+.P
+.PD
+y
+.PP
+x
+.PD 0
+.P
+.PD
+y
+.PP
+x
+.PD 0
+.P
+.PD

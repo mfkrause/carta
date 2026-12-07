@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+http://x/a
+
+http://x/a[http://x/a]
+
+http://x/a[_http://x/a_]
+
+http://x/a[`http://x/a`]
+
+http://x/a[http://x/a]
+
+a@b.c
+
+mailto:a@b.c[a@b.c]
+
+http://x/a%20b[http://x/a b]
+
+http://x/a%20b
+
+http://x/a[]

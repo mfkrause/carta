@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{anchor:intro-1}
+
+h1. {anchor:}Intro
+{anchor:intro}
+
+h2. {anchor:}Intro
+h1. {anchor:}Notes
+{anchor:notes-1}
+
+h1. {anchor:}Notes
+Text.
+
+{anchor:section}
+
+h1. {anchor:}1

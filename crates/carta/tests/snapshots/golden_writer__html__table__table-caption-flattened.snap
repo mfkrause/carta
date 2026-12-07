@@ -1,0 +1,110 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<table>
+<caption><p>Lead text </p>
+<ul>
+<li>one</li>
+<li>two</li>
+</ul>
+<h2>Heading <code>x|y</code></h2>
+<pre><code>block</code></pre>
+<dl>
+<dt>term</dt>
+<dd>
+def
+</dd>
+<dt>bare</dt>
+<dd>
+
+</dd>
+</dl>
+<hr />
+<table>
+<caption>ignored</caption>
+<thead>
+<tr>
+<th>h1</th>
+<th>h2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>c1
+c1b</td>
+<td>c2</td>
+</tr>
+<tr>
+<td>d1</td>
+<td>d2</td>
+</tr>
+</tbody>
+</table>
+<figure>
+figure
+<figcaption>hidden</figcaption>
+</figure>
+<div class="line-block">l1<br />
+l2</div>
+<blockquote>
+<p>quoted</p>
+</blockquote>
+<ol type="1">
+<li><p>o1</p>
+<p>o2</p></li>
+</ol>
+tail</caption>
+<tbody>
+<tr>
+<td>a</td>
+</tr>
+</tbody>
+</table>
+<table>
+<caption> </caption>
+<tbody>
+<tr>
+<td>a</td>
+</tr>
+</tbody>
+</table>
+<table>
+<caption><h1></h1></caption>
+<tbody>
+<tr>
+<td>a</td>
+</tr>
+</tbody>
+</table>
+<table>
+<caption><hr /></caption>
+<tbody>
+<tr>
+<td>a</td>
+</tr>
+</tbody>
+</table>
+<table>
+<caption><div id="labelled">
+<h1>Labelled</h1>
+</div></caption>
+<tbody>
+<tr>
+<td>a</td>
+</tr>
+</tbody>
+</table>
+<table>
+<caption><dl>
+<dt>only</dt>
+<dd>
+
+</dd>
+</dl></caption>
+<tbody>
+<tr>
+<td>a</td>
+</tr>
+</tbody>
+</table>

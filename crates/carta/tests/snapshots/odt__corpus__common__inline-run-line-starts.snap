@@ -1,0 +1,41 @@
+---
+source: crates/carta/tests/odt.rs
+expression: output
+---
+<?xml version="1.0" encoding="utf-8" ?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0" xmlns:number="urn:oasis:names:tc:opendocument:xmlns:datastyle:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:math="http://www.w3.org/1998/Math/MathML" office:version="1.3">
+<office:font-face-decls>
+<style:font-face style:name="Courier New" style:font-family-generic="modern" style:font-pitch="fixed" svg:font-family="'Courier New'" />
+</office:font-face-decls>
+<office:automatic-styles>
+<style:style style:name="fr2" style:family="graphic" style:parent-style-name="Formula">
+<style:graphic-properties style:vertical-pos="middle" style:vertical-rel="text" style:horizontal-pos="center" style:horizontal-rel="paragraph-content" style:wrap="none" />
+</style:style>
+<style:style style:name="fr1" style:family="graphic" style:parent-style-name="Formula">
+<style:graphic-properties style:vertical-pos="middle" style:vertical-rel="text" />
+</style:style>
+</office:automatic-styles>
+<office:body>
+<office:text>
+<text:h text:style-name="Heading_20_1" text:outline-level="1">
+<text:line-break />Options</text:h>
+<text:p text:style-name="First_20_paragraph">Intro.</text:p>
+<text:h text:style-name="Heading_20_2" text:outline-level="2">
+<text:a xlink:type="simple" xlink:href="https://example.org" office:name="">
+<text:span text:style-name="Definition">site</text:span>
+</text:a> after</text:h>
+<text:p text:style-name="Definition_20_Term_20_Tight">
+<text:line-break />broken</text:p>
+<text:p text:style-name="Definition_20_Definition_20_Tight">first</text:p>
+<text:p text:style-name="Definition_20_Term_20_Tight">
+<text:a xlink:type="simple" xlink:href="https://example.org" office:name="">
+<text:span text:style-name="Definition">home</text:span>
+</text:a>.rc</text:p>
+<text:p text:style-name="Definition_20_Definition_20_Tight">second</text:p>
+<text:p text:style-name="Definition_20_Term_20_Tight"> padded</text:p>
+<text:p text:style-name="Definition_20_Definition_20_Tight">third</text:p>
+<text:p text:style-name="First_20_paragraph">raw<text:line-break />
+</text:p>
+</office:text>
+</office:body>
+</office:document-content>

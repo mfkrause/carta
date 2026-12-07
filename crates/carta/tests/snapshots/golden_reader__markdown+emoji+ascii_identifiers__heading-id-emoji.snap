@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_reader.rs
+expression: json
+---
+{"pandoc-api-version":[1,23,1,2],"meta":{},"blocks":[{"t":"Header","c":[1,["laughing",[],[]],[{"t":"Span","c":[["",["emoji"],[["data-emoji","laughing"]]],[{"t":"Str","c":"😆"}]]}]]},{"t":"Header","c":[1,["thumbsup",[],[]],[{"t":"Span","c":[["",["emoji"],[["data-emoji","+1"]]],[{"t":"Str","c":"👍"}]]},{"t":"Space"},{"t":"Str","c":"👍"}]]},{"t":"Header","c":[1,["code-xy-and-smile",[],[]],[{"t":"Str","c":"Code"},{"t":"Space"},{"t":"Code","c":[["",[],[]],"x😆y"]},{"t":"Space"},{"t":"Str","c":"and"},{"t":"Space"},{"t":"Code","c":[["",[],[]],":smile:"]}]]},{"t":"Header","c":[1,["and-e",[],[]],[{"t":"Span","c":[["",["emoji"],[["data-emoji","😆"]]],[{"t":"Str","c":"x"}]]},{"t":"Space"},{"t":"Str","c":"and"},{"t":"Space"},{"t":"Span","c":[["",["emoji"],[["data-emoji","é"]]],[{"t":"Str","c":"y"}]]}]]},{"t":"Header","c":[1,["z",[],[]],[{"t":"Span","c":[["",["emoji","other"],[["data-emoji","wink"]]],[{"t":"Str","c":"z"}]]}]]}]}

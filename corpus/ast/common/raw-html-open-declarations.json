@@ -1,0 +1,59 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "RawBlock",
+      "c": [
+        "html",
+        "<div><?php x ?>"
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "a"
+        }
+      ]
+    },
+    {
+      "t": "RawBlock",
+      "c": [
+        "html",
+        "<section><!DOCTYPE html>"
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "b"
+        }
+      ]
+    },
+    {
+      "t": "RawBlock",
+      "c": [
+        "html",
+        "<div><![CDATA[c]]>"
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "c"
+        }
+      ]
+    }
+  ]
+}

@@ -4,7 +4,7 @@
 use carta_ast::Inline;
 use carta_ast::{Block, ListNumberDelim, ListNumberStyle};
 
-/// Whether each item is empty or opens with plain text or a tight nested list.
+/// Whether each item is empty, opens with plain text, or is nothing but a tight nested list.
 #[cfg_attr(
     not(any(
         feature = "commonmark",
@@ -19,9 +19,9 @@ use carta_ast::{Block, ListNumberDelim, ListNumberStyle};
 pub(crate) fn list_is_tight(items: &[Vec<Block>]) -> bool {
     let mut pending: Vec<_> = items.iter().collect();
     while let Some(item) = pending.pop() {
-        match item.first() {
-            None | Some(Block::Plain(_)) => {}
-            Some(Block::BulletList(children) | Block::OrderedList(_, children)) => {
+        match item.as_slice() {
+            [] | [Block::Plain(_), ..] => {}
+            [Block::BulletList(children) | Block::OrderedList(_, children)] => {
                 pending.extend(children);
             }
             _ => return false,
@@ -60,9 +60,16 @@ pub(crate) fn item_separator(loose: bool) -> &'static str {
     if loose { "\n\n" } else { "\n" }
 }
 
-/// Join already-rendered blocks with the document's default blank-line spacing, dropping blocks that
-/// produced no output. A [`Block::Plain`] contributes only a single newline (not a blank line)
-/// before the next visible block when an empty block falls between them.
+/// Append `text` to `out` after `separator`, a run of line breaks. Blank lines that already close
+/// `out` count toward the blank lines the separator makes, the larger count winning.
+#[cfg_attr(not(feature = "plain"), allow(dead_code))]
+pub(crate) fn push_merging_blanks(out: &mut String, separator: &str, text: &str) {
+    push_after_closing(out, closing_newlines(out), separator, text);
+}
+
+/// Append `text` to `out` after `separator` as [`push_merging_blanks`] does, taking `closing` as
+/// the count of blank lines that close `out`. A closing line need not be empty: a block quote's
+/// bare `>` line counts as a blank line.
 #[cfg_attr(
     not(any(
         feature = "commonmark",
@@ -72,29 +79,168 @@ pub(crate) fn item_separator(loose: bool) -> &'static str {
     )),
     allow(dead_code)
 )]
-pub(crate) fn join_loose(rendered: Vec<(bool, String)>) -> String {
+pub(crate) fn push_after_closing(out: &mut String, closing: usize, separator: &str, text: &str) {
+    let blank_lines = separator.len().saturating_sub(1).max(closing);
+    for _ in closing..=blank_lines {
+        out.push('\n');
+    }
+    out.push_str(text);
+}
+
+/// Join rendered parts, each paired with the count of blank lines closing it, with `separator`
+/// as [`push_after_closing`] places it between each pair.
+#[cfg_attr(
+    not(any(feature = "commonmark", feature = "gfm", feature = "markdown")),
+    allow(dead_code)
+)]
+pub(crate) fn join_after_closing(parts: &[(String, usize)], separator: &str) -> String {
     let mut out = String::new();
+    let mut closing = 0;
+    for (index, (part, part_closing)) in parts.iter().enumerate() {
+        if index == 0 {
+            out.push_str(part);
+        } else {
+            push_after_closing(&mut out, closing, separator, part);
+        }
+        closing = *part_closing;
+    }
+    out
+}
+
+/// The count of line breaks closing `text`.
+#[cfg_attr(
+    not(any(
+        feature = "commonmark",
+        feature = "gfm",
+        feature = "markdown",
+        feature = "plain"
+    )),
+    allow(dead_code)
+)]
+pub(crate) fn closing_newlines(text: &str) -> usize {
+    text.len() - text.trim_end_matches('\n').len()
+}
+
+/// Join rendered parts with `separator` as [`push_merging_blanks`] places it between each pair.
+#[cfg_attr(not(feature = "plain"), allow(dead_code))]
+pub(crate) fn join_merging_blanks(parts: &[String], separator: &str) -> String {
+    let mut out = String::new();
+    for (index, part) in parts.iter().enumerate() {
+        if index == 0 {
+            out.push_str(part);
+        } else {
+            push_merging_blanks(&mut out, separator, part);
+        }
+    }
+    out
+}
+
+/// Make `out` close with at least `count` blank lines (line breaks after its last text).
+#[cfg_attr(
+    not(any(
+        feature = "commonmark",
+        feature = "gfm",
+        feature = "markdown",
+        feature = "plain"
+    )),
+    allow(dead_code)
+)]
+pub(crate) fn close_with_blank_lines(out: &mut String, count: usize) {
+    for _ in closing_newlines(out)..count {
+        out.push('\n');
+    }
+}
+
+/// Whether rendered text holds nothing but the blank lines a block leaves after itself.
+#[cfg_attr(
+    not(any(
+        feature = "commonmark",
+        feature = "gfm",
+        feature = "markdown",
+        feature = "plain"
+    )),
+    allow(dead_code)
+)]
+pub(crate) fn is_blank_lines(text: &str) -> bool {
+    !text.is_empty() && text.bytes().all(|byte| byte == b'\n')
+}
+
+/// Join already-rendered blocks with the document's default blank-line spacing, dropping blocks that
+/// produced no output. A [`Block::Plain`] contributes only a single newline (not a blank line)
+/// before the next visible block when a raw block that rendered empty falls between them. An empty
+/// opening paragraph leaves an empty first line before the next visible block.
+#[cfg_attr(
+    not(any(
+        feature = "commonmark",
+        feature = "gfm",
+        feature = "markdown",
+        feature = "plain"
+    )),
+    allow(dead_code)
+)]
+pub(crate) fn join_loose(rendered: Vec<(&Block, String)>) -> String {
+    let rendered = rendered
+        .into_iter()
+        .map(|(block, text)| {
+            let closing = closing_newlines(&text);
+            (block, text, closing)
+        })
+        .collect();
+    join_loose_after_closing(rendered).0
+}
+
+/// Join already-rendered blocks as [`join_loose`] does, each paired with the count of blank lines
+/// closing it (see [`push_after_closing`]), and return the joined text with its own count.
+#[cfg_attr(
+    not(any(
+        feature = "commonmark",
+        feature = "gfm",
+        feature = "markdown",
+        feature = "plain"
+    )),
+    allow(dead_code)
+)]
+pub(crate) fn join_loose_after_closing(rendered: Vec<(&Block, String, usize)>) -> (String, usize) {
+    let mut out = String::new();
+    let mut closing = 0;
     let mut previous_was_plain: Option<bool> = None;
-    let mut empty_since_previous = false;
-    for (is_plain, text) in rendered {
+    let mut dropped_raw_since_previous = false;
+    for (block, text, text_closing) in rendered {
         if text.is_empty() {
-            if previous_was_plain.is_some() {
-                empty_since_previous = true;
+            match previous_was_plain {
+                Some(_) => dropped_raw_since_previous |= matches!(block, Block::RawBlock(..)),
+                None if matches!(block, Block::Plain(_) | Block::Para(_)) => {
+                    previous_was_plain = Some(false);
+                }
+                None => {}
+            }
+            continue;
+        }
+        if is_blank_lines(&text) {
+            // Blank lines with no text before them vanish; after text they merge with its own.
+            if previous_was_plain.is_some() && !out.is_empty() {
+                for _ in closing..text.len() {
+                    out.push('\n');
+                }
+                closing = closing.max(text.len());
             }
             continue;
         }
         if let Some(was_plain) = previous_was_plain {
-            if was_plain && empty_since_previous {
-                out.push('\n');
+            let separator = if was_plain && dropped_raw_since_previous {
+                "\n"
             } else {
-                out.push_str("\n\n");
-            }
+                "\n\n"
+            };
+            push_after_closing(&mut out, closing, separator, &text);
+        } else {
+            out.push_str(&text);
         }
-        out.push_str(&text);
-        previous_was_plain = Some(is_plain);
-        empty_since_previous = false;
+        closing = text_closing;
+        previous_was_plain = Some(matches!(block, Block::Plain(_)));
+        dropped_raw_since_previous = false;
     }
-    out
+    (out, closing)
 }
 
 /// Wrap an ordered-list numeral in its delimiter: `n.`, `n)`, or `(n)`.
@@ -119,8 +265,9 @@ pub(crate) fn wrap_delim(numeral: &str, delim: ListNumberDelim) -> String {
     }
 }
 
-/// The leading marker for an ordered-list item: its number in the list's numeral style, wrapped in
-/// the list's delimiter.
+/// The leading marker for the item at `offset` in an ordered list that starts at `start`: its number
+/// in the list's numeral style, wrapped in the list's delimiter. An alphabetic list that starts
+/// below 1 counts from `a`, since no letter stands for a non-positive number.
 #[cfg_attr(
     not(any(
         feature = "commonmark",
@@ -134,16 +281,57 @@ pub(crate) fn wrap_delim(numeral: &str, delim: ListNumberDelim) -> String {
     allow(dead_code)
 )]
 pub(crate) fn ordered_marker(
-    number: i64,
+    start: i64,
+    offset: usize,
     style: ListNumberStyle,
     delim: ListNumberDelim,
 ) -> String {
+    let first = match style {
+        ListNumberStyle::LowerAlpha | ListNumberStyle::UpperAlpha => start.max(1),
+        _ => start,
+    };
+    let number = first.saturating_add(super::offset_as_i64(offset));
     wrap_delim(&numeral(number, style), delim)
+}
+
+/// The spaces per tab stop when the writer options set none.
+#[cfg_attr(
+    not(any(
+        feature = "commonmark",
+        feature = "gfm",
+        feature = "markdown",
+        feature = "plain"
+    )),
+    allow(dead_code)
+)]
+pub(crate) const DEFAULT_TAB_STOP: usize = 4;
+
+/// The field an ordered-list marker is padded to: one space past the marker, at least four
+/// columns, and at least one tab stop.
+#[cfg_attr(
+    not(any(
+        feature = "commonmark",
+        feature = "gfm",
+        feature = "markdown",
+        feature = "plain"
+    )),
+    allow(dead_code)
+)]
+pub(crate) fn ordered_field(marker: &str, tab_stop: usize) -> usize {
+    (marker.chars().count() + 1).max(4).max(tab_stop)
 }
 
 /// Left-align a marker in a field of the given character width by appending spaces. A marker
 /// already at or past the field width is returned unpadded, so no field width can make this fail.
-#[cfg_attr(not(any(feature = "plain", feature = "rst")), allow(dead_code))]
+#[cfg_attr(
+    not(any(
+        feature = "gfm",
+        feature = "markdown",
+        feature = "plain",
+        feature = "rst"
+    )),
+    allow(dead_code)
+)]
 pub(crate) fn pad_marker(marker: &str, field: usize) -> String {
     let padding = field.saturating_sub(marker.chars().count());
     let mut out = String::with_capacity(marker.len() + padding);
@@ -178,22 +366,98 @@ pub(crate) fn numeral(number: i64, style: ListNumberStyle) -> String {
     }
 }
 
-/// Bijective base-26 alphabetic numeral (1 -> a, 26 -> z, 27 -> aa). Non-positive input falls back
-/// to the decimal form, which cannot be expressed as a letter.
+/// Whether `text` reads as an ordered-list marker: a number (see [`is_list_number`]) closed by
+/// `.` or `)`, or enclosed in parentheses.
+#[cfg_attr(
+    not(any(
+        feature = "commonmark",
+        feature = "gfm",
+        feature = "markdown",
+        feature = "plain"
+    )),
+    allow(dead_code)
+)]
+pub(crate) fn is_ordered_marker(text: &str) -> bool {
+    let number = match text.strip_prefix('(') {
+        Some(rest) => rest.strip_suffix(')'),
+        None => text.strip_suffix('.').or_else(|| text.strip_suffix(')')),
+    };
+    number.is_some_and(is_list_number)
+}
+
+/// Whether `number` is the numbering part of an ordered-list marker: decimal digits, a single
+/// letter, a roman numeral, `#`, or an `@` example label.
+#[cfg_attr(
+    not(any(
+        feature = "commonmark",
+        feature = "gfm",
+        feature = "markdown",
+        feature = "plain"
+    )),
+    allow(dead_code)
+)]
+pub(crate) fn is_list_number(number: &str) -> bool {
+    match number.as_bytes() {
+        [] => false,
+        [b'#'] => true,
+        [b'@', label @ ..] => label
+            .iter()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-')),
+        [letter] if letter.is_ascii_alphabetic() => true,
+        digits => digits.iter().all(u8::is_ascii_digit) || is_roman_numeral(number),
+    }
+}
+
+/// Whether `text` is a roman numeral in a single letter case: its value groups in descending
+/// order, each subtractive pair and each five-valued letter at most once.
+#[cfg_attr(
+    not(any(
+        feature = "asciidoc",
+        feature = "commonmark",
+        feature = "gfm",
+        feature = "markdown",
+        feature = "plain"
+    )),
+    allow(dead_code)
+)]
+pub(crate) fn is_roman_numeral(text: &str) -> bool {
+    const GROUPS: [(&str, bool); 13] = [
+        ("m", true),
+        ("cm", false),
+        ("d", false),
+        ("cd", false),
+        ("c", true),
+        ("xc", false),
+        ("l", false),
+        ("xl", false),
+        ("x", true),
+        ("ix", false),
+        ("v", false),
+        ("iv", false),
+        ("i", true),
+    ];
+    let lower = text.to_ascii_lowercase();
+    if text != lower && text != text.to_ascii_uppercase() {
+        return false;
+    }
+    let mut rest = lower.as_str();
+    for (group, repeats) in GROUPS {
+        while let Some(tail) = rest.strip_prefix(group) {
+            rest = tail;
+            if !repeats {
+                break;
+            }
+        }
+    }
+    !text.is_empty() && rest.is_empty()
+}
+
+/// Alphabetic numeral that cycles through the 26 letters (1 -> a, 26 -> z, 27 -> a), so every
+/// marker stays a single letter that reads back as an alphabetic list item.
 pub(crate) fn alpha(number: i64, upper: bool) -> String {
-    if number < 1 {
-        return number.to_string();
-    }
     let base = if upper { b'A' } else { b'a' };
-    let mut value = number;
-    let mut letters = Vec::new();
-    while value > 0 {
-        let remainder = (value - 1) % 26;
-        letters.push(base + u8::try_from(remainder).unwrap_or(0));
-        value = (value - 1) / 26;
-    }
-    letters.reverse();
-    String::from_utf8(letters).unwrap_or_else(|_| number.to_string())
+    let index = u8::try_from(number.saturating_sub(1).rem_euclid(26)).unwrap_or(0);
+    char::from(base + index).to_string()
 }
 
 /// Roman numeral for a number in `1..=3999`, the range the subtractive notation covers. Anything
@@ -262,6 +526,7 @@ pub(crate) fn strip_checkbox(item: &[Block]) -> Vec<Block> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use carta_ast::{Format, Inline};
 
     #[test]
     fn numeral_renders_every_style() {
@@ -269,18 +534,31 @@ mod tests {
         assert_eq!(numeral(5, ListNumberStyle::DefaultStyle), "5");
         assert_eq!(numeral(5, ListNumberStyle::Example), "5");
         assert_eq!(numeral(1, ListNumberStyle::LowerAlpha), "a");
-        assert_eq!(numeral(27, ListNumberStyle::LowerAlpha), "aa");
+        assert_eq!(numeral(26, ListNumberStyle::LowerAlpha), "z");
+        assert_eq!(numeral(27, ListNumberStyle::LowerAlpha), "a");
         assert_eq!(numeral(1, ListNumberStyle::UpperAlpha), "A");
-        assert_eq!(numeral(28, ListNumberStyle::UpperAlpha), "AB");
+        assert_eq!(numeral(28, ListNumberStyle::UpperAlpha), "B");
         assert_eq!(numeral(4, ListNumberStyle::LowerRoman), "iv");
         assert_eq!(numeral(9, ListNumberStyle::LowerRoman), "ix");
         assert_eq!(numeral(2024, ListNumberStyle::UpperRoman), "MMXXIV");
     }
 
     #[test]
+    fn ordered_marker_shapes() {
+        for marker in [
+            "2.", "10)", "(1)", "b)", "(B)", "iv.", "xcx.", "MCMXCIV)", "#.", "(#)", "@.", "(@a)",
+        ] {
+            assert!(is_ordered_marker(marker), "{marker}");
+        }
+        for word in [
+            "ab.", "Iv.", "vix.", "(a.)", "1.)", "(1.", "()", ".", "\u{e9}.",
+        ] {
+            assert!(!is_ordered_marker(word), "{word}");
+        }
+    }
+
+    #[test]
     fn numeral_non_positive_falls_back_to_decimal() {
-        assert_eq!(alpha(0, false), "0");
-        assert_eq!(alpha(-3, true), "-3");
         assert_eq!(roman(0, false), "0");
         assert_eq!(roman(-1, true), "-1");
     }
@@ -307,8 +585,25 @@ mod tests {
         assert_eq!(wrap_delim("3", ListNumberDelim::OneParen), "3)");
         assert_eq!(wrap_delim("3", ListNumberDelim::TwoParens), "(3)");
         assert_eq!(
-            ordered_marker(2, ListNumberStyle::LowerRoman, ListNumberDelim::OneParen),
+            ordered_marker(2, 0, ListNumberStyle::LowerRoman, ListNumberDelim::OneParen),
             "ii)"
+        );
+        assert_eq!(
+            ordered_marker(-2, 2, ListNumberStyle::Decimal, ListNumberDelim::Period),
+            "0."
+        );
+        assert_eq!(
+            ordered_marker(-2, 2, ListNumberStyle::LowerAlpha, ListNumberDelim::Period),
+            "c."
+        );
+        assert_eq!(
+            ordered_marker(
+                i64::MIN,
+                0,
+                ListNumberStyle::UpperAlpha,
+                ListNumberDelim::Period
+            ),
+            "A."
         );
     }
 
@@ -321,6 +616,10 @@ mod tests {
         assert!(is_loose(&loose));
         assert!(list_is_tight(&[vec![Block::BulletList(tight.clone())]]));
         assert!(!list_is_tight(&[vec![Block::BulletList(loose)]]));
+        assert!(!list_is_tight(&[vec![
+            Block::BulletList(tight.clone()),
+            Block::Plain(vec![])
+        ]]));
         assert!(list_is_tight(&[vec![
             Block::Plain(vec![]),
             Block::Para(vec![])
@@ -335,17 +634,38 @@ mod tests {
 
     #[test]
     fn join_loose_spaces_blocks() {
-        let rendered = vec![
-            (false, "A".to_owned()),
-            (false, String::new()),
-            (false, "B".to_owned()),
-        ];
-        assert_eq!(join_loose(rendered), "A\n\nB");
-        let plain_then_empty = vec![
-            (true, "x".to_owned()),
-            (false, String::new()),
-            (true, "y".to_owned()),
-        ];
-        assert_eq!(join_loose(plain_then_empty), "x\ny");
+        let plain = |text: &str| Block::Plain(vec![Inline::Str(text.into())]);
+        let empty_para = Block::Para(Vec::new());
+        let raw = Block::RawBlock(Format("latex".into()), "x".into());
+        let (a, b) = (plain("a"), plain("b"));
+        let join = |blocks: &[(&Block, &str)]| {
+            join_loose(
+                blocks
+                    .iter()
+                    .map(|(block, text)| (*block, (*text).to_owned()))
+                    .collect(),
+            )
+        };
+        assert_eq!(join(&[(&a, "a"), (&empty_para, ""), (&b, "b")]), "a\n\nb");
+        assert_eq!(join(&[(&a, "a"), (&raw, ""), (&b, "b")]), "a\nb");
+        assert_eq!(join(&[(&empty_para, ""), (&b, "b")]), "\n\nb");
+        assert_eq!(join(&[(&raw, ""), (&b, "b")]), "b");
+    }
+
+    #[cfg(feature = "plain")]
+    #[test]
+    fn merging_blanks_keeps_the_larger_gap() {
+        // Each newline closing the text already counts as one blank line below it.
+        let push = |out: &str, separator: &str| {
+            let mut out = out.to_owned();
+            push_merging_blanks(&mut out, separator, "b");
+            out
+        };
+        assert_eq!(push("x", "\n\n"), "x\n\nb");
+        assert_eq!(push("x\n", "\n\n"), "x\n\nb");
+        assert_eq!(push("x\n\n", "\n\n"), "x\n\n\nb");
+        assert_eq!(push("x\n\n", "\n"), "x\n\n\nb");
+        let parts = ["a\n".to_owned(), "b".to_owned(), "c".to_owned()];
+        assert_eq!(join_merging_blanks(&parts, "\n"), "a\n\nb\nc");
     }
 }

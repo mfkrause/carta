@@ -3,13 +3,15 @@
 use std::cell::RefCell;
 use std::fmt::Write as _;
 
-use carta_ast::{Alignment, Block, Cell, ColWidth, Row, Table};
+use carta_ast::{Alignment, Block, Cell, ColWidth, Inline, Row, Table};
 use carta_core::{WrapMode, budget};
 
+use crate::common::normalized_table;
 use crate::common::{Piece, display_width};
 use crate::grid;
 
-use super::{Dialect, Hl, InlineLayout, inline_pieces, render_blocks, to_label};
+use super::inline::footnote_texts;
+use super::{Context, Dialect, InlineLayout, inline_pieces, render_blocks, short_caption};
 
 const NESTED_CAPTION: &str = concat!(
     "\\expandafter\\def\\csname @captype\\endcsname{table}",
@@ -24,24 +26,18 @@ const NESTED_CAPTION: &str = concat!(
 /// Spans become `\multicolumn`/`\multirow`; columns are letter classes unless explicit or
 /// block-level cells call for sized `p{…}` columns with minipage cells.
 ///
-pub(super) fn render_table(
-    table: &Table,
-    width: usize,
-    dialect: Dialect,
-    wrap: WrapMode,
-    smart: bool,
-    hl: Hl<'_>,
-) -> String {
+pub(super) fn render_table(table: &Table, width: usize, context: Context<'_>) -> String {
+    let table = &*normalized_table(table);
     if budget::exhausted() {
         return String::new();
     }
-    let nested = hl.in_table;
-    let caption_hl = hl.table_content();
+    let nested = context.in_table;
+    let caption_context = context.table_content();
     let notes = RefCell::new(Vec::new());
-    let mut hl: Hl<'_> = caption_hl;
+    let mut context: Context<'_> = caption_context;
     // Slide footnotes cannot sit in a cell: the outermost table sets their texts after itself.
-    if dialect.is_slide() && hl.table_notes.is_none() {
-        hl.table_notes = Some(&notes);
+    if context.dialect.is_slide() && context.deferred_notes.is_none() {
+        context.deferred_notes = Some(&notes);
     }
     let plan = ColumnPlan::new(table);
     let head_rows: Vec<&Row> = table.head.rows.iter().collect();
@@ -52,10 +48,10 @@ pub(super) fn render_table(
         .collect();
     let foot_rows: Vec<&Row> = table.foot.rows.iter().collect();
 
-    let head_lines = render_section(&head_rows, &plan, true, width, dialect, wrap, smart, hl);
-    let body_lines = render_section(&body_rows, &plan, false, width, dialect, wrap, smart, hl);
-    let foot_lines = render_section(&foot_rows, &plan, false, width, dialect, wrap, smart, hl);
-    let caption = table_caption(table, width, dialect, wrap, smart, caption_hl, nested);
+    let head_lines = render_section(&head_rows, &plan, true, width, context);
+    let body_lines = render_section(&body_rows, &plan, false, width, context);
+    let foot_lines = render_section(&foot_rows, &plan, false, width, context);
+    let caption = table_caption(table, width, caption_context, nested);
     if budget::exhausted() {
         return String::new();
     }
@@ -95,7 +91,7 @@ pub(super) fn render_table(
     } else {
         parts.push(head_block(&head_lines, Some("\\endhead")));
     }
-    match dialect {
+    match context.dialect {
         Dialect::Article if !nested => {
             if !foot_lines.is_empty() {
                 parts.push("\\midrule\\noalign{}".to_owned());
@@ -115,7 +111,7 @@ pub(super) fn render_table(
         }
     }
     parts.push(format!("\\end{{{environment}}}"));
-    parts.extend(footnote_texts(&notes.into_inner()));
+    parts.extend(footnote_texts(&notes.into_inner(), "\n"));
     let body = parts.join("\n");
 
     let rendered = if nested {
@@ -131,18 +127,6 @@ pub(super) fn render_table(
     };
     budget::charge(rendered.len());
     rendered
-}
-
-/// The lines that set a slide table's footnote texts. Each mark stepped the footnote counter, so
-/// the texts count up again from the first mark.
-fn footnote_texts(notes: &[String]) -> Option<String> {
-    let rewind = notes.len().checked_sub(1)?;
-    let texts = notes.join("\n\\addtocounter{footnote}{1}\n");
-    Some(if rewind == 0 {
-        texts
-    } else {
-        format!("\\addtocounter{{footnote}}{{-{rewind}}}\n{texts}")
-    })
 }
 
 /// Render the table head, with a page header terminator for `longtable`.
@@ -253,57 +237,49 @@ fn all_rows(table: &Table) -> impl Iterator<Item = &Row> {
 }
 
 /// Shared layout context for a table section's rows: the column plan, whether these are header
-/// rows, the reflow width, the output dialect, and the text-layout mode for cell prose.
+/// rows, the reflow width, and the context cell content renders under.
 struct TableContext<'a> {
     plan: &'a ColumnPlan,
     head: bool,
     width: usize,
-    dialect: Dialect,
-    wrap: WrapMode,
-    smart: bool,
-    hl: Hl<'a>,
+    context: Context<'a>,
 }
 
 /// Render a section's rows, resolving spans against the section's own grid.
-#[allow(clippy::too_many_arguments)]
 fn render_section<'a>(
     rows: &[&Row],
     plan: &'a ColumnPlan,
     head: bool,
     width: usize,
-    dialect: Dialect,
-    wrap: WrapMode,
-    smart: bool,
-    hl: Hl<'a>,
+    context: Context<'a>,
 ) -> Vec<String> {
     if plan.columns == 0 {
         return Vec::new();
     }
-    let context = TableContext {
+    let section = TableContext {
         plan,
         head,
         width,
-        dialect,
-        wrap,
-        smart,
-        hl,
+        context,
     };
     let placements = grid::place_columns(rows, plan.columns);
     rows.iter()
         .enumerate()
         .map(|(index, row)| {
             let row_placements = placements.get(index).map_or(&[][..], Vec::as_slice);
-            render_row(row, row_placements, &context)
+            render_row(row, row_placements, &section)
         })
         .collect()
 }
 
-/// A single layout token in a table row: an unbreakable word, a breakable space, or a forced line
-/// break that survives reflow (it never collapses with an adjacent break).
+/// A single layout token in a table row: an unbreakable word, a breakable space, a forced line
+/// break that survives reflow (it never collapses with an adjacent break), or a kept soft break
+/// that ends a line only when the line has content and swallows the spaces around it.
 enum Token {
     Word(String),
     Space,
     Break,
+    Soft,
 }
 
 /// Render one row, reflowing it at `width` while preserving the hard breaks inside multi-line
@@ -311,7 +287,7 @@ enum Token {
 /// from an earlier or wider cell that still precedes a later cell contributes an empty field;
 /// columns trailing the row's last cell (covered by a multi-row cell stacked above) are dropped,
 /// ending the row early.
-fn render_row(row: &Row, placements: &[(usize, usize)], context: &TableContext) -> String {
+fn render_row(row: &Row, placements: &[(usize, usize)], section: &TableContext) -> String {
     let mut tokens: Vec<Token> = Vec::new();
     let mut cells = row.cells.iter().zip(placements.iter());
     let mut next = cells.next();
@@ -333,7 +309,7 @@ fn render_row(row: &Row, placements: &[(usize, usize)], context: &TableContext) 
         match next {
             Some((cell, &(start, span))) if start == column => {
                 let before = tokens.len();
-                render_field(&mut tokens, cell, start, span, context);
+                render_field(&mut tokens, cell, start, span, section);
                 trailing_cell_space =
                     tokens.len() > before && matches!(tokens.last(), Some(Token::Space));
                 column += span.max(1);
@@ -353,7 +329,7 @@ fn render_row(row: &Row, placements: &[(usize, usize)], context: &TableContext) 
         tokens.push(Token::Space);
     }
     glue_suffix(&mut tokens, " \\\\");
-    layout_row(&tokens, context.width, context.wrap)
+    layout_row(&tokens, section.width, section.context.wrap)
 }
 
 /// Split a rendered field into layout tokens: inter-word spaces become breakable, newlines forced
@@ -427,9 +403,43 @@ fn layout_row(tokens: &[Token], width: usize, wrap: WrapMode) -> String {
                 line_start = true;
                 pending_space = false;
             }
+            Token::Soft => {
+                if !line_start {
+                    out.push('\n');
+                    column = 0;
+                    line_start = true;
+                }
+                pending_space = false;
+            }
         }
     }
     out
+}
+
+/// Append flattened inline pieces as tokens. Text is literal, so its spaces never break and
+/// adjacent texts join into one word; newlines inside it are forced breaks.
+fn push_piece_tokens(tokens: &mut Vec<Token>, pieces: &[Piece]) {
+    for piece in pieces {
+        match piece {
+            Piece::Text(text) => {
+                for (index, line) in text.split('\n').enumerate() {
+                    if index > 0 {
+                        tokens.push(Token::Break);
+                    }
+                    if line.is_empty() {
+                        continue;
+                    }
+                    match tokens.last_mut() {
+                        Some(Token::Word(word)) => word.push_str(line),
+                        _ => tokens.push(Token::Word(line.to_owned())),
+                    }
+                }
+            }
+            Piece::Space => tokens.push(Token::Space),
+            Piece::Soft => tokens.push(Token::Soft),
+            Piece::Hard => tokens.push(Token::Break),
+        }
+    }
 }
 
 /// Render one field into the row's token stream, wrapping the cell content in `\multirow` and
@@ -440,17 +450,15 @@ fn render_field(
     cell: &Cell,
     start: usize,
     span: usize,
-    context: &TableContext,
+    section: &TableContext,
 ) {
-    let inner = render_cell(cell, start, context);
-    let mut field: Vec<Token> = Vec::new();
-    push_field_tokens(&mut field, &inner);
+    let mut field = render_cell(cell, start, section);
 
     let row_span = cell.row_span.max(1);
     if row_span > 1 {
-        let prefix = context.plan.aligns.get(start).map_or("", multirow_prefix);
+        let prefix = section.plan.aligns.get(start).map_or("", multirow_prefix);
         // `=` sizes the stacked cell to an explicit column width; `*` takes the content's own width.
-        let sizing = if context.plan.explicit { "=" } else { "*" };
+        let sizing = if section.plan.explicit { "=" } else { "*" };
         glue_prefix(
             &mut field,
             &format!("\\multirow{{{row_span}}}{{{sizing}}}{{{prefix}"),
@@ -458,7 +466,7 @@ fn render_field(
         glue_suffix(&mut field, "}");
     }
     if span > 1 {
-        let spec = multicolumn_spec(cell, start, span, context.plan);
+        let spec = multicolumn_spec(cell, start, span, section.plan);
         glue_suffix(&mut field, "}");
         let mut wrapped = vec![
             Token::Word(format!("\\multicolumn{{{span}}}{{{spec}}}{{%")),
@@ -486,55 +494,62 @@ fn glue_suffix(tokens: &mut Vec<Token>, suffix: &str) {
     }
 }
 
-/// Render a cell's content, wrapping it in a `minipage` when the columns are explicitly sized and
-/// the cell is a header cell or carries block-level content.
-fn render_cell(cell: &Cell, start: usize, context: &TableContext) -> String {
-    let stacked_lines = context.plan.sized && !context.plan.explicit;
-    let text = cell_content(
-        cell,
-        stacked_lines,
-        context.width,
-        context.dialect,
-        context.wrap,
-        context.smart,
-        context.hl,
-    );
-    if context.plan.explicit
-        && (context.head || !is_simple_cell(cell))
-        && context
+/// Render a cell's content as layout tokens, wrapping it in a `minipage` when the columns are
+/// explicitly sized and the cell is a header cell, holds a block other than a paragraph, or holds
+/// a hard line break.
+fn render_cell(cell: &Cell, start: usize, section: &TableContext) -> Vec<Token> {
+    let stacked_lines = section.plan.sized && !section.plan.explicit;
+    let tokens = cell_content(cell, stacked_lines, section.width, section.context);
+    let sized_column = section.plan.explicit
+        && section
             .plan
             .fractions
             .get(start)
-            .is_some_and(|width| *width > 0.0)
-    {
-        minipage(
-            context.head,
-            column_command(&resolved_align(cell, start, context.plan)),
-            &text,
-        )
-    } else {
-        text
+            .is_some_and(|width| *width > 0.0);
+    if !sized_column {
+        return tokens;
     }
+    let hard_break = has_line_break_including_notes(&cell.content);
+    let boxed = section.head
+        || hard_break
+        || cell
+            .content
+            .iter()
+            .any(|block| !matches!(block, Block::Plain(_) | Block::Para(_)));
+    if !boxed {
+        return tokens;
+    }
+    minipage(
+        section.head,
+        column_command(&resolved_align(cell, start, section.plan)),
+        tokens,
+        hard_break,
+    )
 }
 
-/// A `minipage` cell box. Header cells sit on the bottom baseline, body cells on the top; a hard
-/// line break in the content appends a `\strut` so the final line keeps its full height.
-fn minipage(head: bool, align: &str, content: &str) -> String {
+/// A `minipage` cell box. Header cells sit on the bottom baseline, body cells on the top; `strut`
+/// (a hard line break in the cell) ends the content with a `\strut` so its final line keeps its
+/// full height.
+fn minipage(head: bool, align: &str, mut content: Vec<Token>, strut: bool) -> Vec<Token> {
     let position = if head { "b" } else { "t" };
-    let mut lines = vec![format!(
-        "\\begin{{minipage}}[{position}]{{\\linewidth}}{align}"
-    )];
-    if !content.is_empty() {
-        let mut content_lines: Vec<String> = content.split('\n').map(str::to_owned).collect();
-        if content.contains("\\\\")
-            && let Some(last) = content_lines.last_mut()
-        {
-            last.push_str("\\strut");
-        }
-        lines.extend(content_lines);
+    let mut tokens = vec![
+        Token::Word(format!(
+            "\\begin{{minipage}}[{position}]{{\\linewidth}}{align}"
+        )),
+        Token::Break,
+    ];
+    while matches!(content.last(), Some(Token::Space | Token::Soft)) {
+        content.pop();
     }
-    lines.push("\\end{minipage}".to_owned());
-    lines.join("\n")
+    tokens.append(&mut content);
+    if strut {
+        glue_suffix(&mut tokens, "\\strut");
+    }
+    if !matches!(tokens.last(), Some(Token::Break)) {
+        tokens.push(Token::Break);
+    }
+    tokens.push(Token::Word("\\end{minipage}".to_owned()));
+    tokens
 }
 
 /// The column specification inside a `\multicolumn`: a letter class or a sized `p{…}` box, bounded
@@ -560,33 +575,30 @@ fn multicolumn_spec(cell: &Cell, start: usize, span: usize, plan: &ColumnPlan) -
     }
 }
 
-/// Render a cell's content to a string: simple cells flatten to one logical line, block-level cells
-/// render as stacked blocks.
+/// Render a cell's content to layout tokens: a simple cell flattens to one logical line, split at
+/// the soft breaks the wrap mode keeps; a block-level cell renders as stacked blocks.
 fn cell_content(
     cell: &Cell,
     stacked_lines: bool,
     width: usize,
-    dialect: Dialect,
-    wrap: WrapMode,
-    smart: bool,
-    hl: Hl<'_>,
-) -> String {
-    let mut hl = hl;
-    hl.stacked_lines = stacked_lines;
+    context: Context<'_>,
+) -> Vec<Token> {
+    let mut context = context;
+    context.stacked_lines = stacked_lines;
+    let mut tokens = Vec::new();
     if is_simple_cell(cell) {
-        match cell.content.first() {
-            Some(Block::Plain(inlines) | Block::Para(inlines)) => {
-                let text = inline_pieces(inlines, width, dialect, wrap, smart, hl).flatten();
-                text.trim_start_matches(' ').to_owned()
-            }
-            _ => String::new(),
+        if let Some(Block::Plain(inlines) | Block::Para(inlines)) = cell.content.first() {
+            let layout = inline_pieces(inlines, width, context);
+            push_piece_tokens(&mut tokens, &layout.flatten_pieces(context.wrap));
         }
     } else {
-        render_blocks(&cell.content, width, 0, dialect, wrap, smart, hl)
+        let text = render_blocks(&cell.content, width, context.with_enum_depth(0));
+        push_field_tokens(&mut tokens, &text);
     }
+    tokens
 }
 
-/// Whether a cell holds at most a single paragraph, so it can render without a minipage box.
+/// Whether a cell holds at most a single paragraph, so it flattens to one logical line.
 fn is_simple_cell(cell: &Cell) -> bool {
     match cell.content.as_slice() {
         [] => true,
@@ -598,11 +610,86 @@ fn is_simple_cell(cell: &Cell) -> bool {
 /// Whether a cell is a single paragraph split by a hard line break; such a cell forces the sized
 /// table form so its lines can stack.
 fn simple_cell_has_break(cell: &Cell) -> bool {
-    matches!(
-        cell.content.as_slice(),
-        [Block::Plain(inlines) | Block::Para(inlines)]
-            if crate::common::has_line_break(inlines)
-    )
+    is_simple_cell(cell) && has_line_break_including_notes(&cell.content)
+}
+
+/// Whether blocks hold a hard line break at any depth, notes and image descriptions included.
+fn has_line_break_including_notes(blocks: &[Block]) -> bool {
+    enum Node<'a> {
+        Blocks(&'a [Block]),
+        Inlines(&'a [Inline]),
+    }
+    let mut pending = vec![Node::Blocks(blocks)];
+    while let Some(node) = pending.pop() {
+        match node {
+            Node::Blocks(blocks) => {
+                for block in blocks {
+                    match block {
+                        Block::Plain(inlines)
+                        | Block::Para(inlines)
+                        | Block::Header(_, _, inlines) => {
+                            pending.push(Node::Inlines(inlines));
+                        }
+                        Block::LineBlock(lines) => {
+                            pending.extend(lines.iter().map(|line| Node::Inlines(line)));
+                        }
+                        Block::BlockQuote(blocks) | Block::Div(_, blocks) => {
+                            pending.push(Node::Blocks(blocks));
+                        }
+                        Block::Figure(_, caption, blocks) => {
+                            pending.push(Node::Blocks(&caption.long));
+                            pending.push(Node::Blocks(blocks));
+                        }
+                        Block::BulletList(items) | Block::OrderedList(_, items) => {
+                            pending.extend(items.iter().map(|item| Node::Blocks(item)));
+                        }
+                        Block::DefinitionList(entries) => {
+                            for (term, definitions) in entries {
+                                pending.push(Node::Inlines(term));
+                                pending.extend(definitions.iter().map(|item| Node::Blocks(item)));
+                            }
+                        }
+                        Block::Table(table) => {
+                            pending.push(Node::Blocks(&table.caption.long));
+                            pending.extend(
+                                all_rows(table)
+                                    .flat_map(|row| row.cells.iter())
+                                    .map(|cell| Node::Blocks(&cell.content)),
+                            );
+                        }
+                        Block::CodeBlock(..) | Block::RawBlock(..) | Block::HorizontalRule => {}
+                    }
+                }
+            }
+            Node::Inlines(inlines) => {
+                for inline in inlines {
+                    match inline {
+                        Inline::LineBreak => return true,
+                        Inline::Emph(children)
+                        | Inline::Underline(children)
+                        | Inline::Strong(children)
+                        | Inline::Strikeout(children)
+                        | Inline::Superscript(children)
+                        | Inline::Subscript(children)
+                        | Inline::SmallCaps(children)
+                        | Inline::Quoted(_, children)
+                        | Inline::Cite(_, children)
+                        | Inline::Link(_, children, _)
+                        | Inline::Image(_, children, _)
+                        | Inline::Span(_, children) => pending.push(Node::Inlines(children)),
+                        Inline::Note(blocks) => pending.push(Node::Blocks(blocks)),
+                        Inline::Str(_)
+                        | Inline::Code(..)
+                        | Inline::Space
+                        | Inline::SoftBreak
+                        | Inline::Math(..)
+                        | Inline::RawInline(..) => {}
+                    }
+                }
+            }
+        }
+    }
+    false
 }
 
 /// A cell's effective alignment: its own when set, otherwise its starting column's.
@@ -644,50 +731,95 @@ fn multirow_prefix(align: &Alignment) -> &'static str {
     }
 }
 
-/// Render a table caption, or return `None` for an empty caption.
+/// Render a table caption, or return `None` for a table whose caption renders to nothing and that has
+/// no identifier (an identifier alone takes an empty caption to carry its label).
 fn table_caption(
     table: &Table,
     width: usize,
-    dialect: Dialect,
-    wrap: WrapMode,
-    smart: bool,
-    hl: Hl<'_>,
+    context: Context<'_>,
     nested: bool,
 ) -> Option<String> {
+    let context = context.caption();
     let caption = &table.caption;
-    if caption.long.is_empty() {
+    let text = inline_pieces(
+        &crate::common::caption_inlines(&caption.long),
+        width,
+        context,
+    );
+    if table.attr.id.is_empty() && text.flatten().is_empty() {
         return None;
     }
-    let short = caption
-        .short
-        .as_ref()
-        .map(|inlines| {
-            format!(
-                "[{}]",
-                inline_pieces(inlines, width, dialect, wrap, smart, hl).flatten()
-            )
-        })
-        .unwrap_or_default();
     // The enclosing longtable replaces \caption, so nested captions call the class handler.
     let command = if nested { NESTED_CAPTION } else { "\\caption" };
     let mut pieces = InlineLayout::default();
-    pieces.push(Piece::text(format!("{command}{short}{{")));
-    let mut first = true;
-    for inlines in crate::common::caption_runs(&caption.long) {
-        if !first {
-            pieces.push(Piece::text("\\\\"));
-            pieces.push(Piece::Hard);
-        }
-        first = false;
-        pieces.append(inline_pieces(inlines, width, dialect, wrap, smart, hl));
+    pieces.push(Piece::text(command));
+    if let Some(short) = short_caption(caption, width, context) {
+        pieces.push(Piece::text("["));
+        pieces.append(short);
+        pieces.push(Piece::text("]"));
     }
+    pieces.push(Piece::text("{"));
+    pieces.append(text);
     let mut close = String::from("}");
     if !table.attr.id.is_empty() {
-        let _ = write!(close, "\\label{{{}}}", to_label(&table.attr.id));
+        let _ = write!(
+            close,
+            "\\label{{{}}}",
+            super::escaping::cross_reference_label(&table.attr.id)
+        );
     }
     if !nested {
         close.push_str("\\tabularnewline");
     }
     pieces.push(Piece::text(close));
-    Some(pieces.render(width, wrap))
+    Some(pieces.render(width, context.wrap))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn word(text: &str) -> Token {
+        Token::Word(text.to_owned())
+    }
+
+    #[test]
+    fn kept_soft_breaks_end_only_lines_with_content() {
+        let tokens = [
+            Token::Soft,
+            word("h"),
+            Token::Space,
+            Token::Soft,
+            Token::Space,
+            word("&"),
+            Token::Space,
+            Token::Soft,
+            word("j"),
+            Token::Soft,
+            Token::Soft,
+            word(" \\\\"),
+        ];
+        assert_eq!(
+            layout_row(&tokens, usize::MAX, WrapMode::Preserve),
+            "h\n&\nj\n \\\\"
+        );
+    }
+
+    #[test]
+    fn piece_text_keeps_its_spaces_and_joins_adjacent_text() {
+        let pieces = [
+            Piece::text("\\hbox{\\strut "),
+            Piece::Space,
+            Piece::text("a  b"),
+            Piece::text("}"),
+            Piece::Soft,
+            Piece::text("c\n  d"),
+        ];
+        let mut tokens = Vec::new();
+        push_piece_tokens(&mut tokens, &pieces);
+        assert_eq!(
+            layout_row(&tokens, 4, WrapMode::Preserve),
+            "\\hbox{\\strut  a  b}\nc\n  d"
+        );
+    }
 }

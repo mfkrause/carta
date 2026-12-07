@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<div class="">
+
+x
+
+</div>
+
+<div class="a ">
+
+y
+
+</div>
+
+|     |
+|-----|
+| x   |
+
+w {}
+
+|     |
+|-----|
+| z   |
+
+v {.b}

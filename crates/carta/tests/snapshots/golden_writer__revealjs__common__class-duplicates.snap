@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level2">
+
+<p><a href="u" class="k">link</a> <span class="k d">span</span> <img
+data-src="pic.png" class="k" alt="image" /> <code class="x">plain</code>
+<code class="python x sourceCode">f(x)</code> <kbd
+class="a b">kbd</kbd></p>
+</section>
+<section id="h" class="slide level2 k K">
+<h2 class="k K">Heading</h2>
+<div class="k">
+<p>div</p>
+</div>
+<pre class="x"><code>plain block</code></pre>
+<pre class="python x sourceCode"><code>f(x)</code></pre>
+</section>

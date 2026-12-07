@@ -1,0 +1,66 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+.TS
+tab(@);
+l l.
+T{
+head
+T}@T{
+h
+T}
+_
+T{
+body
+T}@T{
+b
+T}
+T{
+A row whose first cell holds enough words to wrap well past the fill
+column.
+T}@T{
+w
+T}
+T{
+body
+T}@T{
+b
+T}
+T{
+foot
+T}@T{
+f
+T}
+.TE
+.PP
+.TS
+tab(@);
+l l.
+T{
+Sixty\-nine columns of text leave no room at all for one more cell so.
+T}@T{
+t
+T}
+T{
+body
+T}@T{
+b
+T}
+.TE
+.PP
+.TS
+tab(@);
+l l.
+T{
+body
+T}@T{
+b
+T}
+T{
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+T}@T{
+t
+T}
+.TE

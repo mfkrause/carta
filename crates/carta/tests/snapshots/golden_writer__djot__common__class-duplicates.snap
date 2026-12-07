@@ -1,0 +1,25 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[link](u){.k .k} [span]{.k .d .k} ![image](pic.png){.k .k} `plain`{.x
+.x} `f(x)`{.python .x .python .sourceCode .x} [kbd]{.kbd .a .b .a}
+
+{#h .k .K .k}
+## Heading
+
+{.k .k}
+:::
+div
+
+:::
+
+{.x .x}
+```
+plain block
+```
+
+{.python .x .python .sourceCode}
+```
+f(x)
+```

@@ -1,0 +1,32 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+# Introduction
+
+[]{#intro}
+
+See [\[intro\]](#intro){.ref} for context.
+
+::::
+![](plot.png)
+
+{.caption}
+:::
+A labelled figure.
+
+:::
+
+::::
+
+[]{#fig-plot}
+
+Reference to [\[fig-plot\]](#fig-plot){.ref} as well.
+
+A [](#intro){.ref} written as a call.
+
+A [link to a label](#intro) and a bare <#intro>.
+
+A [Chapter](#intro){.ref} with its own supplement.
+
+A [](#intro){.ref} built from a label call.

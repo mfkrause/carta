@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{quote}
+{quote}
+between
+
+{quote}
+quoted
+
+{quote}
+{quote}{quote}
+* item
+{quote}
+{quote}
+
+# {quote}
+{quote}

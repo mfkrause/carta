@@ -1,0 +1,33 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+- 
+
+- ::: {#i .section}
+  # h
+  :::
+
+::: {#h .section}
+# h
+
+- 
+
+<!-- -->
+
+- \[X\]
+
+  ::: {#j .section}
+  # g
+  :::
+
+[g](#j)
+
+: 
+
+: ::: {#k .section}
+  # d e
+  :::
+
+[d e](#k)
+:::

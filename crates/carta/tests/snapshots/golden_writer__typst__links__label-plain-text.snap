@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#link("‘u’")['u']
+
+#link("u")[#emph[u]] #link("u")[`u`] #link("u")[u]
+
+#link("x\"y") #link("a&b")
+
+#link("http://x/a%20b")[http:/\/x/a b] #link("http://x")[#emph[]]
+
+#box(image("i.png", alt: "“a ‘b’”"))
+
+#figure(image("f.png", alt: "“c”"),
+  caption: [
+    "c"
+  ]
+)
+
+== "h" x
+#label("“h”_x")

@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Top
+
+Slide
+
+lead
+
+Mid
+
+body
+
+Lifted
+
+tail
+
+  Quoted
+
+  Deep
+
+  inside

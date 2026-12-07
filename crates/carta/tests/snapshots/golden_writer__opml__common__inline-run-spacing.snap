@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<outline text="p&lt;span class=&quot;c&quot;&gt; &lt;/span&gt; [" _note="&quot;: &quot;x:y&quot; `a:b`&#10;: d&#10;&#10;[ a b ](https://example.org) `code`{.lang} `x&quot;y`{.a .b}">
+</outline>

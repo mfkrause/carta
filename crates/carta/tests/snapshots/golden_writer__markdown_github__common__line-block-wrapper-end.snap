@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+b <span class="c" data-wrapper="1"> </span>  
+d <span class="" data-wrapper="1"> </span>  
+e <span class="c" data-wrapper="1">
+</span><span data-wrapper="1"></span>  
+h

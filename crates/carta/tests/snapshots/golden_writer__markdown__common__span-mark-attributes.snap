@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[bare]{.mark} [classed]{.c .mark} [keyed]{.mark k=""} [`code`]{.mark}
+~~`struck`~~

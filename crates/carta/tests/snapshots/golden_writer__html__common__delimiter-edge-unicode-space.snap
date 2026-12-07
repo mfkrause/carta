@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<p>x<em> y</em>z <strong>y </strong> <sup>　</sup> ‘ ’ “a ”
+x<sub> n</sub>y <mark> a</mark> <em>	a</em> <strong>a </strong></p>

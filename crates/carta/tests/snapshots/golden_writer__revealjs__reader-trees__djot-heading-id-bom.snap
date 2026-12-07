@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section id="Mark" class="slide level1">
+<h1>Mark</h1>
+</section>
+<section id="Mark-1" class="slide level1">
+<h1>Mark</h1>
+<p><a href="#/Mark-1">Mark</a> and <a href="#/Mark-1">Mark</a> reach the
+second heading.</p>
+</section>
+<section id="sec" class="slide level1">
+<h1></h1>
+</section>
+<section id="sec-1" class="slide level1">
+<h1></h1>
+</section>
+<section id="sec-2" class="slide level1">
+<h1>!</h1>
+<p><a href="#/sec-1"></a> and <a href="#/sec-1"></a> reach an empty
+heading, <a href="#/sec-2">!</a> the last one.</p>
+</section>

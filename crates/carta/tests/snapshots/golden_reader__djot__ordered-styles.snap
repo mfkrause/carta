@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_reader.rs
+expression: json
+---
+{"pandoc-api-version":[1,23,1,2],"meta":{},"blocks":[{"t":"OrderedList","c":[[1,{"t":"Decimal"},{"t":"Period"}],[[{"t":"Plain","c":[{"t":"Str","c":"one"}]}],[{"t":"Plain","c":[{"t":"Str","c":"two"}]}]]]},{"t":"OrderedList","c":[[1,{"t":"LowerAlpha"},{"t":"OneParen"}],[[{"t":"Plain","c":[{"t":"Str","c":"alpha"}]}],[{"t":"Plain","c":[{"t":"Str","c":"beta"}]}]]]},{"t":"OrderedList","c":[[1,{"t":"UpperRoman"},{"t":"TwoParens"}],[[{"t":"Plain","c":[{"t":"Str","c":"upper"},{"t":"Space"},{"t":"Str","c":"roman"}]}],[{"t":"Plain","c":[{"t":"Str","c":"again"}]}]]]},{"t":"OrderedList","c":[[2,{"t":"UpperAlpha"},{"t":"Period"}],[[{"t":"Plain","c":[{"t":"Str","c":"upper"},{"t":"Space"},{"t":"Str","c":"alpha"}]}],[{"t":"Plain","c":[{"t":"Str","c":"next"}]}]]]}]}

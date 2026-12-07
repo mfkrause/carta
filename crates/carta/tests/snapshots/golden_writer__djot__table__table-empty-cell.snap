@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{.table}
+- - A
+
+  - B
+
+  - C
+
+  - D
+
+- + 
+
+  + 
+
+  + -
+    -
+
+  + ok

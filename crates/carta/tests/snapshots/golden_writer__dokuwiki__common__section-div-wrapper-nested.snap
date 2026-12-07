@@ -1,0 +1,35 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+====== Top ======
+
+t
+
+=== h ===
+
+> p
+
+
+
+
+> a
+
+==== g ====
+
+> f
+
+
+
+
+
+n((a
+
+==== g ====
+
+f
+
+
+
+
+))

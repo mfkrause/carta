@@ -1,0 +1,38 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+____
+`a
+b`
+____
+
+____
+x _a +
+b_ y
+____
+
+____
+a +
+b
+____
+
+____
+"`a +
+b`"
+____
+
+____
+[verse]
+--
+one
+--
+____
+
+____
+[verse]
+--
+one
+two
+--
+____

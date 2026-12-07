@@ -1,0 +1,24 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[a]{.c wrapper="1"}x[b]{.c wrapper="1"}
+
+[a]{.c wrapper="1"} [b]{.c wrapper="1"}
+
+[a]{.c wrapper="1"}x[y]{.c wrapper="1"}z[b]{.c wrapper="1"}
+
+[a]{k="v" wrapper="1"}x[b]{k="v" wrapper="1"}
+
+[a]{.c wrapper="1"}[@k][b]{.c wrapper="1"}
+
+[a]{.c wrapper="1"}x[b]{.c wrapper="1"} [a]{.c wrapper="1"}x y[b]{.c
+wrapper="1"} [a]{.c wrapper="1"}x[b]{.d wrapper="1"}
+
+[[a]{.c wrapper="1"}x[b]{.c wrapper="1"}]{.e wrapper="1"}
+
+[a]{.c wrapper="1"}[x]{wrapper="1"}[b]{.c wrapper="1"} [[a]{.c
+wrapper="1"}x]{wrapper="1"}[b]{.c wrapper="1"} [@k][b]{.c wrapper="1"}
+
+[a]{.c  wrapper="1"}[b]{.c wrapper="1"} [a]{.c .d wrapper="1"}[b]{.c d
+wrapper="1"}

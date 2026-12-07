@@ -1,0 +1,33 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  x<footnote>
+    <itemizedlist spacing="compact">
+      <listitem>
+        <para>
+          a
+        </para>
+      </listitem>
+    </itemizedlist>
+  </footnote>
+</para>
+<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <title>h<footnote>
+    <itemizedlist spacing="compact">
+      <listitem>
+        <para>
+          c
+        </para>
+      </listitem>
+    </itemizedlist>
+  </footnote></title>
+  <itemizedlist spacing="compact">
+    <listitem>
+      <para>
+        b
+      </para>
+    </listitem>
+  </itemizedlist>
+</section>

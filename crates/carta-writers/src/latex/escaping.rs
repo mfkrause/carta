@@ -1,9 +1,9 @@
 //! LaTeX escaping for literal text, URLs, and cross-reference labels.
 
-use crate::common::clean_prefix_len;
+use crate::common::{clean_prefix_len, is_space};
 use carta_ast::Text;
 
-use super::to_label;
+use super::{Dialect, to_label};
 
 /// Selects the escaping policy for a run of literal text.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -14,8 +14,11 @@ pub(super) enum EscapeMode {
     Code,
 }
 
-pub(super) fn is_latex_format(format: &str) -> bool {
-    format.eq_ignore_ascii_case("latex") || format.eq_ignore_ascii_case("tex")
+/// Whether raw content in `format` passes through verbatim: LaTeX always, and beamer in slides.
+pub(super) fn is_passthrough_format(format: &str, dialect: Dialect) -> bool {
+    format.eq_ignore_ascii_case("latex")
+        || format.eq_ignore_ascii_case("tex")
+        || (dialect.is_slide() && format.eq_ignore_ascii_case("beamer"))
 }
 
 /// Escape a run of literal text for the given context.
@@ -50,6 +53,7 @@ pub(super) fn escape_smart(text: &str, mode: EscapeMode, smart: bool) -> Text {
                 | b'\''
                 | b'-'
         ) || byte >= 0x80
+            || (smart && !code && matches!(byte, b'!' | b'?'))
             || (code && matches!(byte, b' ' | b'`'))
     };
     let mut rest = text;
@@ -85,9 +89,15 @@ pub(super) fn escape_smart(text: &str, mode: EscapeMode, smart: bool) -> Text {
             {
                 out.push_str("-\\/");
             }
+            // `!` and `?` before a backquote are the ligatures for inverted marks.
+            '!' | '?' if matches!(next, Some('`' | '\u{2018}' | '\u{201C}')) => {
+                out.push(ch);
+                out.push_str("{\\kern0pt}");
+            }
             ' ' if mode == EscapeMode::Code => out.push_str("\\ "),
             '`' if mode == EscapeMode::Code => out.push_str("\\textasciigrave{}"),
             '\u{a0}' => out.push('~'),
+            '\u{202f}' => out.push_str("\\,"),
             '\u{200b}' => out.push_str("\\hspace{0pt}"),
             '\u{2026}' if mode == EscapeMode::Text && smart => {
                 push_control_word(&mut out, "\\ldots", next, mode);
@@ -131,14 +141,16 @@ fn guard_quote_ligature(out: &mut Text, next: Option<char>) {
 
 /// Emit a control-word command and the separator that stops it from absorbing the following
 /// character. In code context the command always closes with an empty group; in text context the
-/// separator depends on what follows: a space before a letter, an empty group before whitespace or
-/// the end of the run, and nothing before other glyphs (which already terminate the command).
+/// separator depends on what follows: a space before a letter, an empty group before breakable
+/// whitespace or the end of the run, and nothing before other glyphs or a non-breaking space (whose
+/// `~` or `\,` already terminates the command).
 fn push_control_word(out: &mut Text, command: &str, next: Option<char>, mode: EscapeMode) {
     out.push_str(command);
     match mode {
         EscapeMode::Code => out.push_str("{}"),
         EscapeMode::Text => match next {
             Some(following) if following.is_alphabetic() => out.push(' '),
+            Some('\u{a0}' | '\u{202f}') => {}
             Some(following) if following.is_whitespace() => out.push_str("{}"),
             None => out.push_str("{}"),
             Some(_) => {}
@@ -146,49 +158,45 @@ fn push_control_word(out: &mut Text, command: &str, next: Option<char>, mode: Es
     }
 }
 
-/// Escape a URL for `\href`/`\url`/`\includegraphics`: percent-encode the bytes LaTeX cannot carry
-/// in a URL argument, map a backslash to a forward slash, and escape the surviving `#` and `%`.
-pub(super) fn escape_url(url: &str) -> String {
-    escape_uri(url, true)
-}
-
+/// Escape a link target for `\href` and `\url`: an image path's escaping, plus percent-encoding of
+/// whitespace and of the characters a URL may not carry literally.
 pub(super) fn escape_href(url: &str) -> String {
-    escape_uri(url, false)
-}
-
-fn escape_uri(url: &str, encode_unicode: bool) -> String {
     let mut out = String::with_capacity(url.len());
     for ch in url.chars() {
-        match ch {
-            '\\' => out.push('/'),
-            '#' => out.push_str("\\#"),
-            '%' => out.push_str("\\%"),
-            ' ' | '"' | '<' | '>' | '[' | ']' | '^' | '`' | '{' | '|' | '}' => {
-                percent_encode(ch, &mut out);
-            }
-            other if (encode_unicode && !other.is_ascii()) || (other as u32) < 0x20 => {
-                percent_encode(other, &mut out);
-            }
-            other => out.push(other),
+        if matches!(ch, ' ' | '"' | '<' | '>') || is_space(ch) {
+            percent_encode(ch, &mut out);
+        } else {
+            push_path_char(ch, &mut out);
         }
     }
     out
 }
 
-/// The label naming an internal cross-reference, derived from a link's fragment. The fragment is
-/// first escaped as a URL, then reduced to a single `\hyperref`-safe token by [`to_label`].
-pub(super) fn cross_reference_label(reference: &str) -> String {
-    let mut escaped = String::with_capacity(reference.len());
-    for ch in reference.chars() {
-        match ch {
-            '\\' => escaped.push('/'),
-            '#' => escaped.push_str("\\#"),
-            '%' => escaped.push_str("\\%"),
-            '[' | ']' | '^' | '`' | '{' | '|' | '}' => percent_encode(ch, &mut escaped),
-            other => escaped.push(other),
-        }
+/// Escape an image path for `\includegraphics`: map a backslash to a forward slash, escape `#` and
+/// `%`, and percent-encode the brackets, braces, and other characters TeX reads as markup. Every
+/// other character, spaces and non-ASCII included, stays as written.
+pub(super) fn escape_path(path: &str) -> String {
+    let mut out = String::with_capacity(path.len());
+    for ch in path.chars() {
+        push_path_char(ch, &mut out);
     }
-    to_label(&escaped)
+    out
+}
+
+fn push_path_char(ch: char, out: &mut String) {
+    match ch {
+        '\\' => out.push('/'),
+        '#' => out.push_str("\\#"),
+        '%' => out.push_str("\\%"),
+        '[' | ']' | '^' | '`' | '{' | '|' | '}' => percent_encode(ch, out),
+        other => out.push(other),
+    }
+}
+
+/// The label naming an internal cross-reference, derived from a link's fragment. The fragment is
+/// first escaped as an image path, then reduced to a single `\hyperref`-safe token by [`to_label`].
+pub(super) fn cross_reference_label(reference: &str) -> String {
+    to_label(&escape_path(reference))
 }
 
 fn percent_encode(ch: char, out: &mut String) {

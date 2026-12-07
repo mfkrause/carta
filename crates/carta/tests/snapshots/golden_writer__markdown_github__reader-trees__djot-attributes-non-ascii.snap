@@ -1,0 +1,18 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<span class="ö" data-wrapper="1">Word</span> and <span id="ж"
+data-wrapper="1">word</span>.
+
+Paragraph with a non-ASCII class.
+
+A [link](u){ü=v} and word{k=ü} keep their text.
+
+{ü=v}
+
+Paragraph after an attribute with a non-ASCII key.
+
+A quoted <span data-wrapper="1" data-k="ü">word</span> value is valid.
+
+# Größe

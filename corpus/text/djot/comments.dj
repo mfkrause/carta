@@ -1,0 +1,3 @@
+{% This whole block is a comment %}
+
+Visible text{% inline remark %} here.

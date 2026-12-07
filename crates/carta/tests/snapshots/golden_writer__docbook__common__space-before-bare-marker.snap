@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  .
+</para>
+<para>
+  ) b
+</para>
+<para>
+  x .
+</para>
+<para>
+  x ) y
+</para>
+<itemizedlist spacing="compact">
+  <listitem>
+    <para>
+      .
+    </para>
+  </listitem>
+  <listitem>
+    <para>
+      a )
+    </para>
+  </listitem>
+</itemizedlist>

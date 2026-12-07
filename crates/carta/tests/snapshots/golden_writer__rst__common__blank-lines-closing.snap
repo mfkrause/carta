@@ -1,0 +1,68 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a
+
+::
+
+   x
+
+
+b [1]_
+
+- c
+  ::
+
+     y
+
+- c
+
+..
+
+   ::
+
+      q
+
+
+t
+   d
+
+   ::
+
+      d
+
+
+   e
+
+.. container:: x
+
+   f
+
+   ::
+
+      v
+
+
+.. raw:: html
+
+   <p>
+
+   raw
+
+.. raw:: markdown
+
+   <i>md</i>
+
+
+g
+
+::
+
+   z
+
+
+.. [1]
+   ::
+
+      n

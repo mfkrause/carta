@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+x\footnote<\value{beamerpauses}->[frame]{\begin{itemize}
+  \tightlist
+  \item
+    a
+  \end{itemize}}
+\end{frame}
+
+\begin{frame}{h\footnote<\value{beamerpauses}->[frame]{\begin{itemize}
+  \tightlist
+  \item
+    c
+  \end{itemize}}}
+\begin{itemize}
+\tightlist
+\item
+  b
+\end{itemize}
+\end{frame}

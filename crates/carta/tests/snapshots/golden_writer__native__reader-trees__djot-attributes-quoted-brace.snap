@@ -1,0 +1,33 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Span
+        ( "" , [] , [ ( "wrapper" , "1" ) , ( "k" , "a}b" ) ] )
+        [ Str "Word" ]
+    , Space
+    , Str "and"
+    , Space
+    , Span
+        ( "" , [] , [ ( "wrapper" , "1" ) , ( "k" , "a}b" ) ] )
+        [ Str "word" ]
+    , Space
+    , Str "keep"
+    , Space
+    , Str "the"
+    , Space
+    , Str "brace."
+    ]
+, Para
+    [ Str "Spans"
+    , Space
+    , Span ( "" , [] , [ ( "k" , "a}b" ) ] ) [ Str "x" ]
+    , Space
+    , Str "and"
+    , Space
+    , Span ( "" , [] , [ ( "k" , "a}b" ) ] ) [ Str "y" ]
+    , Space
+    , Str "too."
+    ]
+]

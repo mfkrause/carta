@@ -1,0 +1,43 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ BulletList
+    [ [ Div
+          ( "listed" , [ "section" ] , [] )
+          [ Header 1 ( "" , [] , [] ) [ Str "Listed" ]
+          , Para [ Str "item" ]
+          ]
+      ]
+    , [ Div
+          ( "bare" , [ "section" ] , [] )
+          [ Header 1 ( "" , [] , [] ) [ Str "Bare" ] ]
+      ]
+    ]
+, BlockQuote
+    [ Div
+        ( "quoted" , [ "section" ] , [] )
+        [ Header 1 ( "" , [] , [] ) [ Str "Quoted" ]
+        , Para [ Str "inside" ]
+        ]
+    ]
+, DefinitionList
+    [ ( [ Str "term" ]
+      , [ [ Div
+              ( "defined" , [ "section" ] , [] )
+              [ Header 1 ( "" , [] , [] ) [ Str "Defined" ]
+              , Para [ Str "meaning" ]
+              ]
+          ]
+        ]
+      )
+    ]
+, Para
+    [ Str "noted"
+    , Note
+        [ Div
+            ( "noted" , [ "section" ] , [] )
+            [ Header 1 ( "" , [] , [] ) [ Str "Noted" ] ]
+        ]
+    ]
+]

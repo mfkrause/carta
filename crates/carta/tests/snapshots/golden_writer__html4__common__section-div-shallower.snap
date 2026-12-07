@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<h1 id="slides">Slides</h1>
+<p>intro</p>
+<div id="outer" class="section">
+<h3>Outer</h3>
+<h3>Sibling</h3>
+<p>x</p>
+</div>
+<h3 id="deeper">Deeper</h3>
+<h4>Child</h4>
+<p>y</p>

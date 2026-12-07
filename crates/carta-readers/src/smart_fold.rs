@@ -34,9 +34,8 @@ pub(crate) fn fold_dash_run_greedy(n: usize) -> String {
 /// length that is not a multiple of three takes one or two en dashes (whichever leaves a multiple of
 /// three) with the rest em dashes.
 ///
-/// The other smart readers fold dash runs greedily instead ([`fold_dash_run_greedy`]), so this
-/// minimal decomposition is `CommonMark`-only.
-#[cfg(feature = "commonmark")]
+/// Other smart readers fold dash runs greedily instead ([`fold_dash_run_greedy`]).
+#[cfg(any(feature = "commonmark", feature = "djot"))]
 pub(crate) fn fold_dash_run_thirds(len: usize) -> String {
     let (em, en) = if len.is_multiple_of(3) {
         (len / 3, 0)

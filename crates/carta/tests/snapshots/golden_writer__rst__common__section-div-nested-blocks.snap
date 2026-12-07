@@ -1,0 +1,45 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+- 
+
+  .. container:: section
+     :name: listed
+
+     .. rubric:: Listed
+
+     item
+
+- 
+
+  .. container:: section
+     :name: bare
+
+     .. rubric:: Bare
+
+..
+
+   .. container:: section
+      :name: quoted
+
+      .. rubric:: Quoted
+
+      inside
+
+term
+   .. container:: section
+      :name: defined
+
+      .. rubric:: Defined
+
+      meaning
+
+noted [1]_
+
+.. [1]
+
+   .. container:: section
+      :name: noted
+
+      .. rubric:: Noted

@@ -1,0 +1,86 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<itemizedlist>
+  <listitem>
+    <itemizedlist spacing="compact">
+      <listitem>
+        <para>
+          nested
+        </para>
+      </listitem>
+    </itemizedlist>
+  </listitem>
+  <listitem>
+    <para>
+      loose after an attribute block
+    </para>
+  </listitem>
+</itemizedlist>
+<para>
+  Rule.
+</para>
+<itemizedlist>
+  <listitem>
+    <itemizedlist spacing="compact">
+      <listitem>
+        <para>
+          nested
+        </para>
+      </listitem>
+    </itemizedlist>
+  </listitem>
+  <listitem>
+    <para>
+      loose after a comment block
+    </para>
+  </listitem>
+</itemizedlist>
+<para>
+  Rule.
+</para>
+<itemizedlist>
+  <listitem>
+    <section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="heading">
+      <title>heading</title>
+      <para>
+      </para>
+    </section>
+  </listitem>
+  <listitem>
+    <para>
+      tight after a heading section
+    </para>
+  </listitem>
+</itemizedlist>
+<para>
+  Rule.
+</para>
+<itemizedlist>
+  <listitem>
+  </listitem>
+  <listitem>
+    <itemizedlist spacing="compact">
+      <listitem>
+        <para>
+          first list
+        </para>
+      </listitem>
+    </itemizedlist>
+    <itemizedlist spacing="compact">
+      <listitem>
+        <para>
+          second list
+        </para>
+      </listitem>
+    </itemizedlist>
+    <itemizedlist spacing="compact">
+      <listitem>
+        <para>
+          third list
+        </para>
+      </listitem>
+    </itemizedlist>
+  </listitem>
+</itemizedlist>

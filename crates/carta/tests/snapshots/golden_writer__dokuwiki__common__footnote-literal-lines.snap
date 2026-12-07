@@ -1,0 +1,45 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Inline((''%%first
+second%%'' $m
+n$  ''%%gap
+
+after%%''
+))
+
+Quoted((lead
+
+> <code>
+quoted code
+</code>
+))
+
+Divided((para
+
+<code>
+closing
+</code>
+
+))
+
+Highlighted((> <code haskell>
+x = 1
+</code>
+))((<code haskell>
+y = 2
+</code>
+
+))
+
+Listed((  * item<code>
+listed
+code
+</code>
+
+  * tail<code>
+last
+</code>
+
+))

@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  x<emphasis> y</emphasis>z <emphasis role="strong">y </emphasis>
+  <superscript>　</superscript> <quote> </quote> <quote>a </quote>
+  x<subscript> n</subscript>y  a <emphasis>	a</emphasis>
+  <emphasis role="strong">a </emphasis>
+</para>

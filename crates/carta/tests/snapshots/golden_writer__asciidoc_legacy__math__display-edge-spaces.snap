@@ -1,0 +1,24 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[latexmath]
+++++
+\[ a + b \]
+++++
+
+x
+
+[latexmath]
+++++
+\[	c\]
+++++
+y
+
+[latexmath]
+++++
+\[d
+ 
+e
+  \]
+++++

@@ -1,10 +1,10 @@
 //! Generate heading identifiers from text and disambiguate repeated identifiers.
 
-use carta_ast::{Block, Inline, Table, to_plain_text};
+use carta_ast::{Attr, Block, Inline, Table, to_plain_text};
 use carta_core::{Extension, Extensions};
 
 use crate::heading_ids::{IdRegistry, IdScheme};
-use crate::transliterate::ascii_slug;
+use crate::transliterate::ascii_alias_slug;
 
 /// Fill in empty header identifiers across the document in reading order. `markdown` selects the
 /// broad Markdown dialect, where `auto_identifiers` is the master switch over numbering.
@@ -46,11 +46,13 @@ impl HeaderNumbering {
             return explicit_id.to_owned();
         };
         if explicit_id.is_empty() {
-            let plain = to_plain_text(inlines);
+            let gfm = matches!(scheme, IdScheme::Gfm);
             let text = if self.ascii {
-                ascii_slug(&plain, matches!(scheme, IdScheme::Gfm))
+                ascii_alias_slug(&alias_text(inlines, self.markdown), gfm)
+            } else if gfm {
+                alias_text(inlines, self.markdown)
             } else {
-                plain
+                to_plain_text(inlines)
             };
             if self.markdown {
                 self.registry.assign_markdown(scheme, &text)
@@ -65,6 +67,59 @@ impl HeaderNumbering {
             }
             explicit_id.to_owned()
         }
+    }
+}
+
+/// The plain text of `inlines` with emoji spelled as shortnames: an emoji span gives the name it
+/// was written with, any other emoji its last shortname. In the broad Markdown dialect only emoji in
+/// plain text are spelled out; code, math and span names stay as written.
+fn alias_text(inlines: &[Inline], markdown: bool) -> String {
+    let mut out = String::new();
+    let mut pending = vec![inlines.iter()];
+    while let Some(inlines) = pending.last_mut() {
+        let Some(inline) = inlines.next() else {
+            pending.pop();
+            continue;
+        };
+        match inline {
+            Inline::Str(text) if markdown => out.push_str(&crate::emoji::to_aliases(text)),
+            Inline::Str(text) | Inline::Code(_, text) | Inline::Math(_, text) => out.push_str(text),
+            Inline::Space | Inline::SoftBreak | Inline::LineBreak => out.push(' '),
+            Inline::Span(attr, xs) => match emoji_name(attr) {
+                Some(name) => out.push_str(name),
+                None => pending.push(xs.iter()),
+            },
+            Inline::Emph(xs)
+            | Inline::Underline(xs)
+            | Inline::Strong(xs)
+            | Inline::Strikeout(xs)
+            | Inline::Superscript(xs)
+            | Inline::Subscript(xs)
+            | Inline::SmallCaps(xs)
+            | Inline::Quoted(_, xs)
+            | Inline::Cite(_, xs)
+            | Inline::Link(_, xs, _)
+            | Inline::Image(_, xs, _) => pending.push(xs.iter()),
+            Inline::RawInline(..) | Inline::Note(_) => {}
+        }
+    }
+    if markdown {
+        out
+    } else {
+        crate::emoji::to_aliases(&out)
+    }
+}
+
+/// The shortname of a span shaped exactly like a written emoji: class `emoji` and a lone
+/// `data-emoji` attribute, with no id.
+fn emoji_name(attr: &Attr) -> Option<&str> {
+    match (attr.classes.as_slice(), attr.attributes.as_slice()) {
+        ([class], [(key, name)])
+            if attr.id.is_empty() && class == "emoji" && key == "data-emoji" =>
+        {
+            Some(name.as_str())
+        }
+        _ => None,
     }
 }
 

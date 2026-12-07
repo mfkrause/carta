@@ -1,0 +1,35 @@
+> - {.quote-outermost}
+* wrapped list
+
+Rule.
+
+- > {.item-outermost}
+* carried into the item
+
+Rule.
+
+[^note]: - {.note-outermost}
+* wrapped list
+
+Rule.
+
+- ::: d
+  {.div-in-item}
+a) carried into the item
+
+Rule.
+
+- > - {.quote-closed-last}
+  * wrapped list
+
+Rule.
+
+> - > {.item-closed-last}
+> * carried into the item
+
+Rule.
+
+- {.each-list-once}
+* 1. ordered
+  - bullet
+  + another

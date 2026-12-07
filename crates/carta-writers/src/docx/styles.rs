@@ -137,6 +137,11 @@ pub(super) const STYLES: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
     <w:pPr><w:spacing w:after="0"/></w:pPr>
     <w:rPr><w:sz w:val="20"/></w:rPr>
   </w:style>
+  <w:style w:type="paragraph" w:styleId="FootnoteBlockText">
+    <w:name w:val="Footnote Block Text"/>
+    <w:basedOn w:val="FootnoteText"/>
+    <w:pPr><w:ind w:left="720"/></w:pPr>
+  </w:style>
   <w:style w:type="character" w:styleId="VerbatimChar">
     <w:name w:val="Verbatim Char"/>
     <w:rPr><w:rFonts w:ascii="Consolas" w:hAnsi="Consolas" w:cs="Consolas"/></w:rPr>

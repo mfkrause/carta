@@ -1,0 +1,15 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+\hl{b}c\emph{x}
+
+a\emph{y}\textbf{z}
+
+ab\emph{x} a1\textbf{x} éb\emph{x}
+
+ab{x} ab\hl{x}
+
+a)\emph{x} \textbf{a}\$\emph{x}
+\end{frame}

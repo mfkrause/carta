@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\(m\)1 and \[m\]2 and /\(m\)12/ and \(m\)a and [[file:u][\(m\)3]]

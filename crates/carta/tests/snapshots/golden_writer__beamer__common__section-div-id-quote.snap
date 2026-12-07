@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}{"}
+\protect\phantomsection\label{ux22}
+\protect\phantomsection\label{aux26b}
+g
+\end{frame}

@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<ul>
+<li><ol style="list-style-type: decimal">
+<li>b</li>
+</ol></li>
+</ul>
+<p>separator</p>
+<ul>
+<li><ul>
+<li>a</li>
+</ul></li>
+<li>x</li>
+</ul>
+<p>separator</p>
+<ol>
+<li><ul>
+<li>c</li>
+</ul></li>
+<li>d</li>
+</ol>

@@ -2,13 +2,15 @@
 
 use super::parse::{self, Atom, Body, FracStyle, ScriptKind, Sibling, TextPiece};
 use super::symbols::{self, Class};
-use carta_core::container::xml::{escape_attribute, escape_text, escape_text_with_quotes};
+use carta_core::container::xml::{escape_attribute, is_xml_char};
+use std::fmt::Write as _;
+use unicode_general_category::{GeneralCategory, get_general_category};
 
 mod builders;
 
 use builders::{
-    big_delimiter, binomial, brace_atom, delimited, delimiter_glyph, ext_arrow, grid, matrix,
-    modulo, negated, negated_group, stack_over_under,
+    big_delimiter, binomial, brace_atom, delimited, delimiter_glyph, ext_arrow, fence_operator,
+    grid, matrix, modulo, negated, negated_group, stack_over_under,
 };
 
 /// Maximum structural nesting depth before the walk stops descending, rendering the offending
@@ -46,7 +48,7 @@ pub(crate) fn to_mathml(tex: &str, display: bool, annotate: bool) -> Option<Stri
         vec![group(body)]
     };
     let mut out = String::new();
-    root.render(&mut out, !annotate);
+    root.render(&mut out);
     Some(out)
 }
 
@@ -86,7 +88,7 @@ impl Element {
         self
     }
 
-    fn render(&self, out: &mut String, quote_text: bool) {
+    fn render(&self, out: &mut String) {
         out.push('<');
         out.push_str(self.name);
         for (key, value) in &self.attributes {
@@ -110,8 +112,7 @@ impl Element {
         out.push('>');
         for child in &self.children {
             match child {
-                Node::Element(element) => element.render(out, quote_text),
-                Node::Text(text) if quote_text => escape_text_with_quotes(text, out),
+                Node::Element(element) => element.render(out),
                 Node::Text(text) => escape_text(text, out),
             }
         }
@@ -119,6 +120,39 @@ impl Element {
         out.push_str(self.name);
         out.push('>');
     }
+}
+
+/// Escape MathML character data. Markup characters and both quote marks become references, and so
+/// does every character without a glyph of its own except the line feed: controls, format characters
+/// (such as the invisible operators U+2061 to U+2064), private-use and unassigned code points, and
+/// line and paragraph separators. Characters XML forbids are dropped.
+fn escape_text(text: &str, out: &mut String) {
+    for ch in text.chars() {
+        match ch {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '"' => out.push_str("&quot;"),
+            '\'' => out.push_str("&#39;"),
+            ' '..='~' | '\n' => out.push(ch),
+            _ if !is_xml_char(ch) => {}
+            _ if is_glyphless(ch) => {
+                let _ = write!(out, "&#{};", u32::from(ch));
+            }
+            _ => out.push(ch),
+        }
+    }
+}
+
+/// Whether a character has no glyph of its own (see [`escape_text`]).
+fn is_glyphless(ch: char) -> bool {
+    use GeneralCategory::{
+        Control, Format, LineSeparator, ParagraphSeparator, PrivateUse, Surrogate, Unassigned,
+    };
+    matches!(
+        get_general_category(ch),
+        Control | Format | Surrogate | PrivateUse | Unassigned | LineSeparator | ParagraphSeparator
+    )
 }
 
 /// A leaf element (`<mi>`, `<mo>`, …) carrying one text glyph.
@@ -337,10 +371,12 @@ pub(super) fn nucleus(body: &Body, display: bool, depth: usize) -> Vec<Node> {
         Body::Delimited(open, close, content) => {
             vec![delimited(*open, *close, content, display, depth)]
         }
-        Body::Middle(divider, open_side) => match divider {
-            Some(delimiter) => vec![leaf("mo", delimiter_glyph(*delimiter, *open_side))],
-            None => Vec::new(),
-        },
+        Body::Middle(divider, open_side) => {
+            let glyph = divider.map_or(String::new(), |delimiter| {
+                delimiter_glyph(delimiter, *open_side)
+            });
+            vec![fence_operator(&glyph, "infix")]
+        }
         Body::Big(scale, inner) => big_delimiter(*scale, inner, display, depth),
         Body::Mod(kind, argument) => modulo(*kind, argument.as_deref(), display, depth),
         Body::Negated(base) => vec![negated(base)],
@@ -777,12 +813,20 @@ fn text(name: &str, pieces: &[TextPiece], depth: usize) -> Node {
     } else {
         "mtext"
     };
-    let variant = name != "textit" && name != "emph";
+    let variant = match name {
+        "textbf" => "bold",
+        "textit" => "italic",
+        "texttt" => "monospace",
+        "textsf" => "sans-serif",
+        _ => "normal",
+    };
     let mut nodes = Vec::new();
     let mut run = String::new();
     for piece in pieces {
         match piece {
-            TextPiece::Run(literal) => run.push_str(literal),
+            TextPiece::Run(literal) => {
+                run.extend(literal.chars().map(|ch| text_glyph(variant, ch)));
+            }
             TextPiece::Space(space) => run.push(space.codepoint()),
             // An embedded `$…$` renders as math, splicing between the literal runs on either side.
             TextPiece::Math(atoms) => {
@@ -799,13 +843,40 @@ fn text(name: &str, pieces: &[TextPiece], depth: usize) -> Node {
     group(nodes)
 }
 
-/// A literal text run, marked upright unless the wrapper italicizes.
-fn text_run(tag: &'static str, content: String, variant: bool) -> Node {
-    let mut element = Element::new(tag).text(content);
-    if variant {
-        element = element.attr("mathvariant", "normal");
+/// A text character in a text wrapper's font variant, kept as is where the alphabet has no styled
+/// form.
+fn text_glyph(variant: &str, ch: char) -> char {
+    let styled = match variant {
+        "bold" => block_glyph(ch, 0x1D400, 0x1D41A, Some(0x1D7CE))
+            .or_else(|| greek_glyph(ch, 0x1D6A8, 0x1D6C2)),
+        "italic" => italic_glyph(ch),
+        "monospace" => block_glyph(ch, 0x1D670, 0x1D68A, Some(0x1D7F6)),
+        "sans-serif" => block_glyph(ch, 0x1D5A0, 0x1D5BA, Some(0x1D7E2)),
+        _ => None,
+    };
+    styled.and_then(|glyph| glyph.chars().next()).unwrap_or(ch)
+}
+
+/// A literal text run in the given font variant. An `mtext` run that starts or ends with a space is
+/// grouped with a fixed-width space on that side.
+fn text_run(tag: &'static str, content: String, variant: &'static str) -> Node {
+    // MathML trims edge whitespace from token content, so only an mspace keeps the gap.
+    let lead = tag == "mtext" && content.starts_with(' ');
+    let trail = tag == "mtext" && content.ends_with(' ');
+    let element = Element::new(tag).text(content).attr("mathvariant", variant);
+    if !lead && !trail {
+        return Node::Element(element);
     }
-    Node::Element(element)
+    let space = || Node::Element(Element::new("mspace").attr("width", "0.333em"));
+    let mut row = Element::new("mrow");
+    if lead {
+        row = row.node(space());
+    }
+    row = row.node(Node::Element(element));
+    if trail {
+        row = row.node(space());
+    }
+    Node::Element(row)
 }
 
 #[cfg(all(test, feature = "odt"))]

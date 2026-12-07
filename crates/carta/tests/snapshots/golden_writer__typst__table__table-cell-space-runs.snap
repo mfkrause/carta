@@ -1,0 +1,15 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#figure(
+  align(center)[#table(
+    columns: 2,
+    align: (auto,auto,),
+    table.header(,),
+    table.hline(),
+    [a #emph[ x]], [a b #super[ ]],
+    [#emph[ \\t] )], [#link("t  ps://x .y/a_b_{.c}_c")],
+  )]
+  , kind: table
+  )

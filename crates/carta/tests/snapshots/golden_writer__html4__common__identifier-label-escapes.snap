@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<h1 id="h|^`">Heading <a href="https://example.com" id="l|^`">link</a>
+<img src="pic.png" /></h1>
+<p><a href="#h%7C%5E%60">back</a></p>
+<table id="t|^`">
+<caption>caption</caption>
+<tbody>
+<tr>
+<td>cell</td>
+</tr>
+</tbody>
+</table>
+<div id="d|^`">
+<p>div</p>
+</div>
+<pre id="c|^`"><code>code</code></pre>

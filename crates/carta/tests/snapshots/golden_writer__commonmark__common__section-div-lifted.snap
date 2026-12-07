@@ -1,0 +1,51 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<div id="top" class="section">
+
+## Top
+
+<div id="slide" class="section">
+
+### Slide
+
+lead
+
+<div id="mid" class="section">
+
+#### Mid
+
+body
+
+<div class="box">
+
+<div id="lifted" class="section">
+
+#### Lifted
+
+</div>
+
+</div>
+
+tail
+
+</div>
+
+> <div id="quoted" class="section">
+>
+> ##### Quoted
+>
+> <div id="deep" class="section">
+>
+> ###### Deep
+>
+> inside
+>
+> </div>
+>
+> </div>
+
+</div>
+
+</div>

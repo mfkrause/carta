@@ -1,0 +1,34 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{itemize}
+\item
+\item
+  \section{h}\label{i}
+\end{itemize}
+
+\section{h}\label{h}
+
+\begin{itemize}
+\tightlist
+\item
+\end{itemize}
+
+\begin{itemize}
+\tightlist
+\item
+  {[}X{]}
+
+  \section{g}\label{j}
+\end{itemize}
+
+\hyperref[j]{g}
+
+\begin{description}
+\item[]
+\item[]
+\section{d e}\label{k}
+\end{description}
+
+\hyperref[k]{d e}

@@ -4,13 +4,15 @@ use std::fmt::Write as _;
 
 use carta_ast::{
     Alignment, Block, Caption, ColWidth, Document, Format, Inline, ListAttributes, MathType,
-    QuoteType, Row, Table, Target, to_plain_text,
+    QuoteType, Row, Table, Target,
 };
 use carta_core::{Result, WrapMode, Writer, WriterOptions};
 
+use crate::common::normalized_table;
 use crate::common::{
-    FILL_COLUMN, GridSlot, RowSpanGrid, clean_prefix_len, display_width, is_known_scheme,
-    label_matches_url, ordered_marker, simple_table_rows, word_line_metrics,
+    FILL_COLUMN, GridSlot, NoteOrder, RowSpanGrid, clean_prefix_len, display_width,
+    is_known_scheme, is_valid_uri, label_escapes_to, ordered_marker, simple_table_rows,
+    word_line_metrics,
 };
 
 /// Renders a document to roff man source (no trailing newline).
@@ -19,21 +21,29 @@ pub struct ManWriter;
 
 impl Writer for ManWriter {
     fn render_document(&self, document: &Document, options: &WriterOptions) -> Result<String> {
-        let mut state = State {
-            notes: Vec::new(),
-            width: options.columns.unwrap_or(FILL_COLUMN),
-            wrap: options.wrap,
-            options,
-            table_cell: false,
+        let render = |note_order| {
+            let mut state = State {
+                notes: Vec::new(),
+                note_order,
+                width: options.columns.unwrap_or(FILL_COLUMN),
+                wrap: options.wrap,
+                options,
+                table_cell: false,
+            };
+            let body = state.blocks(&document.blocks);
+            (state, body)
         };
-        let body = state.blocks(&document.blocks);
-        let mut out = body;
-        if !state.notes.is_empty() {
+        let (mut state, mut out) = render(NoteOrder::default());
+        if let Some(plan) = state.note_order.plan(state.notes.len()) {
+            (state, out) = render(plan);
+        }
+        let notes = state.note_order.arrange(state.notes);
+        if !notes.is_empty() {
             if !out.is_empty() {
                 out.push('\n');
             }
             out.push_str(".SH NOTES");
-            for (index, note) in state.notes.iter().enumerate() {
+            for (index, note) in notes.iter().enumerate() {
                 let _ = write!(out, "\n.SS [{}]", index + 1);
                 if !note.is_empty() {
                     out.push('\n');
@@ -59,6 +69,7 @@ impl Writer for ManWriter {
 #[derive(Debug)]
 struct State<'a> {
     notes: Vec<String>,
+    note_order: NoteOrder,
     width: usize,
     wrap: WrapMode,
     options: &'a WriterOptions,
@@ -100,10 +111,12 @@ impl Font {
 /// the visible column width used for wrapping, so multi-byte escapes and font selectors do not distort
 /// the fill. A `Control` fragment is a run of whole request lines (a link or a forced break) that
 /// interrupts the filled flow. A `Display` fragment is one display equation's rendered content, which
-/// is set off in its own relative-indent group on its own line.
+/// is set off in its own relative-indent group on its own line. A `Raw` fragment is passthrough roff,
+/// filled like text but never escaped.
 #[derive(Debug, Clone)]
 enum Fragment {
     Text { rendered: String, width: usize },
+    Raw(String),
     Space,
     Control(String),
     Display(String),
@@ -138,12 +151,13 @@ impl State<'_> {
                 let body = self.fill_inlines(items);
                 if suppress_para_marker {
                     body
-                } else if self.table_cell {
-                    format!(".sp\n{body}")
-                } else if body.is_empty() {
-                    ".PP".to_owned()
                 } else {
-                    format!(".PP\n{body}")
+                    let request = if self.table_cell { ".sp" } else { ".PP" };
+                    if body.is_empty() {
+                        request.to_owned()
+                    } else {
+                        format!("{request}\n{body}")
+                    }
                 }
             }
             Block::Header(level, _, items) => self.header(*level, items),
@@ -168,7 +182,7 @@ impl State<'_> {
     }
 
     fn header(&mut self, level: i64, items: &[Inline]) -> String {
-        let text = self.inline_run(items);
+        let text = self.inline_run(items, false);
         if level <= 1 {
             format!(".SH {text}")
         } else {
@@ -178,10 +192,15 @@ impl State<'_> {
 
     fn block_quote(&mut self, items: &[Block]) -> String {
         let body = self.blocks(items);
-        if self.table_cell {
-            format!(".br\n.in +7n\n{body}\n.br\n.in -7n")
+        let (open, close) = if self.table_cell {
+            (".br\n.in +7n", ".br\n.in -7n")
         } else {
-            format!(".RS\n{body}\n.RE")
+            (".RS", ".RE")
+        };
+        if body.is_empty() {
+            format!("{open}\n{close}")
+        } else {
+            format!("{open}\n{body}\n{close}")
         }
     }
 
@@ -227,8 +246,15 @@ impl State<'_> {
         out
     }
 
-    /// Renders a list marker and its body, quoting numbered markers.
-    fn list_item(&mut self, marker: &str, quote: bool, relative: usize, item: &[Block]) -> String {
+    /// Renders a list marker and its body. A numbered marker is quoted, and the first block of a
+    /// numbered item follows the marker line whatever its kind.
+    fn list_item(
+        &mut self,
+        marker: &str,
+        numbered: bool,
+        relative: usize,
+        item: &[Block],
+    ) -> String {
         let field = visible_width(marker) + 1;
         if self.table_cell {
             // Tagged paragraph macros end the text diversion used by a table cell.
@@ -243,12 +269,12 @@ impl State<'_> {
                 ".br\n.in +{field}n\n.ti -{field}n\n{marker}\\~{body}\n.br\n.in -{field}n"
             );
         }
-        let head = if quote {
+        let head = if numbered {
             format!(".IP \"{marker}\" {field}")
         } else {
             format!(".IP {marker} {field}")
         };
-        let body = self.list_body(item, Some(relative), false);
+        let body = self.list_body(item, Some(relative), numbered);
         if body.is_empty() {
             head
         } else {
@@ -256,8 +282,8 @@ impl State<'_> {
         }
     }
 
-    /// Renders an item's blocks. The first block joins the marker line when it is text or when
-    /// `leads` says there is no marker text for it to hang under.
+    /// Renders an item's blocks. The first block follows the marker line directly when it is text or
+    /// when `leads` says so; the blocks after it nest in a relative indent.
     fn list_body(&mut self, items: &[Block], relative: Option<usize>, leads: bool) -> String {
         let Some((first, rest)) = items.split_first() else {
             return String::new();
@@ -291,15 +317,13 @@ impl State<'_> {
             if !out.is_empty() {
                 out.push('\n');
             }
-            let term = self.inline_run(term);
-            // roff drops a plain space that opens a line.
-            let escape = if term.starts_with(' ') { "\\" } else { "" };
+            let term = self.inline_run(term, true);
             if self.table_cell {
-                let _ = write!(out, ".br\n{escape}{term}\n.br\n.in +7n");
+                let _ = write!(out, ".br\n{term}\n.br\n.in +7n");
             } else if term.is_empty() {
                 out.push_str(".TP");
             } else {
-                let _ = write!(out, ".TP\n{escape}{term}");
+                let _ = write!(out, ".TP\n{term}");
             }
             let blocks: Vec<Block> = definitions.iter().flatten().cloned().collect();
             let body = self.list_body(&blocks, None, term.is_empty());
@@ -326,6 +350,7 @@ impl State<'_> {
     }
 
     fn table(&mut self, table: &Table) -> String {
+        let table = &*normalized_table(table);
         let mut out = String::from(".PP\n");
         let caption = self.caption(&table.caption.long);
         if !caption.is_empty() {
@@ -370,14 +395,9 @@ impl State<'_> {
         format!("{}\n", blocks.join("@"))
     }
 
-    /// Render a table caption: each paragraph fills at the column, and consecutive paragraphs are
-    /// separated by the same zero-distance break used for a forced line break.
+    /// Render a table caption: its blocks flattened to one run of text, filled at the column.
     fn caption(&mut self, blocks: &[Block]) -> String {
-        let mut parts = Vec::new();
-        for items in crate::common::caption_runs(blocks) {
-            parts.push(self.fill_flowed(items));
-        }
-        parts.join("\n.PD 0\n.P\n.PD\n")
+        self.fill_flowed(&crate::common::caption_inlines(blocks))
     }
 
     /// Render inline content as paragraph text, breaking the line after a sentence-ending word. Under
@@ -395,32 +415,48 @@ impl State<'_> {
         fill(&fragments, self.width, false, self.wrap)
     }
 
-    /// Render inline content as an unwrapped run (heading, list term, caption fragment). Text and
-    /// spaces stay on one line; a control run (a forced break) takes its own lines.
-    fn inline_run(&mut self, items: &[Inline]) -> String {
+    /// Render inline content as an unwrapped run (heading, list term). Text and spaces stay on one
+    /// line; a control run (a forced break or a link) takes its own lines and the text after it opens
+    /// a fresh line. `own_line` says the run starts a line of its own rather than following a macro
+    /// name; a line opened by text then escapes a leading space or control character.
+    fn inline_run(&mut self, items: &[Inline], own_line: bool) -> String {
         let mut out = String::new();
+        let mut at_line_start = own_line;
         for fragment in self.fragments(items, Font::default()) {
             match fragment {
-                Fragment::Text { rendered, .. } => out.push_str(&rendered),
-                Fragment::Space => out.push(' '),
+                Fragment::Text { rendered, .. } => {
+                    if at_line_start && rendered.starts_with(['.', '\'']) {
+                        out.push_str("\\&");
+                    }
+                    out.push_str(&rendered);
+                    at_line_start = rendered.ends_with('\n');
+                }
+                Fragment::Raw(text) => {
+                    out.push_str(&text);
+                    at_line_start = text.ends_with('\n');
+                }
+                Fragment::Space => {
+                    out.push_str(if at_line_start { "\\ " } else { " " });
+                    at_line_start = false;
+                }
                 Fragment::Control(text) => {
-                    if !out.is_empty() && !out.ends_with('\n') && !text.starts_with("\\c") {
+                    if !at_line_start && !text.starts_with("\\c") {
                         out.push('\n');
                     }
                     out.push_str(&text);
-                    if !text.ends_with("\\c") {
-                        out.push('\n');
-                    }
+                    out.push('\n');
+                    at_line_start = true;
                 }
                 Fragment::Display(content) => {
-                    if !out.ends_with('\n') {
+                    if !at_line_start {
                         out.push('\n');
                     }
                     out.push_str(&display_group(&content));
+                    at_line_start = false;
                 }
             }
         }
-        escape_line_start(out.trim_end_matches('\n'))
+        out.trim_end_matches('\n').to_owned()
     }
 
     fn fragments(&mut self, items: &[Inline], font: Font) -> Vec<Fragment> {
@@ -474,8 +510,8 @@ impl State<'_> {
             Inline::Code(_, text) => Self::code(out, font, text),
             Inline::Math(kind, text) => self.math(out, font, kind, text),
             Inline::RawInline(format, text) => {
-                if format.0 == "man" {
-                    push_text(out, text);
+                if format.0.eq_ignore_ascii_case("man") && !text.is_empty() {
+                    out.push(Fragment::Raw(text.to_string()));
                 }
             }
             Inline::Link(_, items, target) => self.link(out, font, items, target),
@@ -513,18 +549,22 @@ impl State<'_> {
     }
 
     /// A hyperlink renders as a `.UR`/`.UE` (or `.MT`/`.ME` for `mailto:`) pair only when its target
-    /// carries a registered URI scheme; otherwise roff cannot address it, so the label text is filled
-    /// inline. An autolink (label equal to the bare target) and an empty label both drop the label line.
+    /// is a valid URI with a registered scheme; otherwise roff cannot address it, so the label text is
+    /// filled inline. An autolink (a single string whose escaped form is the address) and an empty
+    /// label both drop the label line.
     fn link(&mut self, out: &mut Vec<Fragment>, font: Font, items: &[Inline], target: &Target) {
         let Some((request, end, address)) = link_request(&target.url) else {
             out.extend(self.fragments(items, font));
             return;
         };
-        let label = to_plain_text(items);
+        let autolink = matches!(items, [Inline::Str(text)] if label_escapes_to(text, &address));
         let mut control = format!("\\c\n.{request} {}\n", escape_url(&address));
-        if !label.is_empty() && !label_matches_url(&label, &target.url) && label != address {
-            control.push_str(&self.fill_inlines(items));
-            control.push('\n');
+        if !autolink {
+            let label = self.fill_inlines(items);
+            if !label.is_empty() {
+                control.push_str(&label);
+                control.push('\n');
+            }
         }
         let _ = write!(control, ".{end} \\c");
         out.push(Fragment::Control(control));
@@ -573,18 +613,21 @@ impl State<'_> {
         }
     }
 
-    /// Record a footnote: reserve its slot before rendering so nested notes number after it, then fill
-    /// the slot with the rendered body and return the inline `[n]` reference marker.
+    /// Record a footnote: reserve its slot before rendering, then fill the slot with the rendered
+    /// body and return the inline `[n]` reference marker.
     fn record_note(&mut self, blocks: &[Block]) -> String {
         let index = self.notes.len();
         self.notes.push(String::new());
+        let number = self.note_order.reserve(index);
         let table_cell = std::mem::replace(&mut self.table_cell, false);
+        let outer = self.note_order.enter(index);
         let body = self.blocks(blocks);
+        self.note_order.leave(outer);
         self.table_cell = table_cell;
         if let Some(slot) = self.notes.get_mut(index) {
             *slot = body;
         }
-        format!("[{}]", index + 1)
+        format!("[{number}]")
     }
 }
 
@@ -595,15 +638,15 @@ fn escape_url(url: &str) -> String {
 }
 
 /// Split a link target into the roff macro pair and the address it carries, or `None` when the target
-/// has no registered URI scheme. A `mailto:` target maps to the mail macros with the scheme stripped.
+/// is not a valid URI with a registered scheme. A `mailto:` target maps to the mail macros with the
+/// scheme stripped.
 fn link_request(url: &str) -> Option<(&'static str, &'static str, String)> {
-    let scheme = url.split_once(':').map(|(scheme, _)| scheme)?;
-    if !is_known_scheme(scheme) {
+    let (scheme, rest) = url.split_once(':')?;
+    if !is_known_scheme(scheme) || !is_valid_uri(url, true) {
         return None;
     }
-    if scheme.eq_ignore_ascii_case("mailto") {
-        let address = url.split_once(':').map_or("", |(_, rest)| rest).to_owned();
-        return Some(("MT", "ME", address));
+    if scheme == "mailto" {
+        return Some(("MT", "ME", rest.to_owned()));
     }
     Some(("UR", "UE", url.to_owned()))
 }
@@ -644,7 +687,9 @@ fn flatten_fragments(fragments: &[Fragment]) -> String {
         match fragment {
             Fragment::Text { rendered, .. } => out.push_str(rendered),
             Fragment::Space => out.push(' '),
-            Fragment::Control(text) | Fragment::Display(text) => out.push_str(text),
+            Fragment::Raw(text) | Fragment::Control(text) | Fragment::Display(text) => {
+                out.push_str(text);
+            }
         }
     }
     out
@@ -709,19 +754,37 @@ fn visible_text(text: &str) -> String {
     out
 }
 
-/// A filled line is broken after a word ending a sentence so roff applies inter-sentence spacing. A
-/// word ends a sentence when its visible text closes with `.`, `!`, or `?`, except a lone capital
-/// letter followed by that mark (a name initial), which stays joined to what follows.
+/// A filled line is broken after a text run ending a sentence so roff applies inter-sentence
+/// spacing. A run ends a sentence when its visible text closes with `.`, `!`, or `?`, optionally
+/// followed by one `)` or `]`, except a lone capital letter followed by that mark (a name initial),
+/// which stays joined to what follows.
 fn ends_sentence(visible: &str) -> bool {
-    match visible.chars().next_back() {
-        Some('.' | '!' | '?') => {}
-        _ => return false,
+    let mut chars = visible.chars();
+    let last = chars.next_back();
+    let mark = if matches!(last, Some(')' | ']')) {
+        chars.next_back()
+    } else {
+        last
+    };
+    if !matches!(mark, Some('.' | '!' | '?')) {
+        return false;
     }
     let mut chars = visible.chars();
-    let first = chars.next();
-    let is_lone_initial =
-        visible.chars().count() == 2 && matches!(first, Some(ch) if ch.is_ascii_uppercase());
+    let is_lone_initial = matches!(
+        (chars.next(), chars.next(), chars.next()),
+        (Some(first), Some(_), None) if is_capital(first)
+    );
     !is_lone_initial
+}
+
+/// An uppercase or titlecase letter; other characters with an uppercase form, such as Roman
+/// numerals and circled letters, are not letters.
+fn is_capital(character: char) -> bool {
+    use unicode_general_category::{GeneralCategory, get_general_category};
+    matches!(
+        get_general_category(character),
+        GeneralCategory::UppercaseLetter | GeneralCategory::TitlecaseLetter
+    )
 }
 
 /// Greedily fill fragments to the fill column, measured on each word's rendered length. A `Control`
@@ -742,7 +805,13 @@ fn fill(fragments: &[Fragment], width: usize, sentence_breaks: bool, wrap: WrapM
     };
     for fragment in fragments {
         match fragment {
-            Fragment::Text { rendered, width } => filler.push_word(rendered, *width),
+            Fragment::Text { rendered, width } => filler.push_text(rendered, *width),
+            Fragment::Raw(text) => {
+                if filler.word.is_empty() {
+                    filler.word_opens_raw = true;
+                }
+                filler.push_word(text, display_width(text));
+            }
             Fragment::Space => filler.space(sentence_breaks),
             Fragment::Control(text) => filler.control(text),
             Fragment::Display(content) => filler.display(content),
@@ -765,12 +834,24 @@ struct Filler<'a> {
     pending_break: bool,
     word: Vec<&'a str>,
     word_width: usize,
+    word_opens_raw: bool,
 }
 
 impl<'a> Filler<'a> {
     fn push_word(&mut self, rendered: &'a str, width: usize) {
         self.word.push(rendered);
         self.word_width += width;
+    }
+
+    /// Push escaped text, guarding a leading control character that a newline earlier in the word
+    /// puts at the start of a line.
+    fn push_text(&mut self, rendered: &'a str, width: usize) {
+        if rendered.starts_with(['.', '\''])
+            && self.word.last().is_some_and(|part| part.ends_with('\n'))
+        {
+            self.word.push("\\&");
+        }
+        self.push_word(rendered, width);
     }
 
     /// A space separator. Consecutive spaces with no word between them (an empty inline collapsed to
@@ -789,7 +870,12 @@ impl<'a> Filler<'a> {
             self.pending_space = true;
             return;
         }
-        let closes_sentence = sentence_breaks && ends_sentence(&visible_text(&self.word.concat()));
+        // Only the last run counts: a font change or marker between the mark and the space hides it.
+        let closes_sentence = sentence_breaks
+            && self
+                .word
+                .last()
+                .is_some_and(|part| ends_sentence(&visible_text(part)));
         self.flush_word();
         self.pending_space = true;
         self.pending_break = closes_sentence;
@@ -849,10 +935,11 @@ impl<'a> Filler<'a> {
         }
         let (first_width, multiline, last_width) = word_line_metrics(&self.word, self.word_width);
         let starts_line = self.open_word_line(first_width);
-        let opens_request = matches!(
-            self.word.first().and_then(|part| part.chars().next()),
-            Some('.' | '\'')
-        );
+        let opens_request = !self.word_opens_raw
+            && matches!(
+                self.word.first().and_then(|part| part.chars().next()),
+                Some('.' | '\'')
+            );
         if starts_line && opens_request {
             self.out.push_str("\\&");
         }
@@ -869,6 +956,7 @@ impl<'a> Filler<'a> {
         }
         self.word.clear();
         self.word_width = 0;
+        self.word_opens_raw = false;
         self.pending_space = false;
         self.pending_break = false;
     }
@@ -876,11 +964,12 @@ impl<'a> Filler<'a> {
     /// Emit the separator that precedes the pending word and report whether the word opens a line.
     fn open_word_line(&mut self, first_width: usize) -> bool {
         if self.at_line_start {
-            if self.pending_space {
+            let escaped_space = self.pending_space;
+            if escaped_space {
                 self.open_space();
             }
             self.at_line_start = false;
-            true
+            !escaped_space
         } else if self.pending_break
             || (self.pending_space
                 && self.column.saturating_add(1).saturating_add(first_width) > self.fill_column)
@@ -918,12 +1007,7 @@ fn escape_line_start(line: &str) -> String {
 /// the delimiters align.
 fn ordered_markers(attrs: &ListAttributes, count: usize) -> Vec<String> {
     let raw: Vec<String> = (0..count)
-        .map(|offset| {
-            let number = attrs
-                .start
-                .saturating_add(i64::try_from(offset).unwrap_or(i64::MAX));
-            ordered_marker(number, attrs.style, attrs.delim)
-        })
+        .map(|offset| ordered_marker(attrs.start, offset, attrs.style, attrs.delim))
         .collect();
     let longest = raw
         .iter()
@@ -1033,7 +1117,7 @@ fn highlighted_code_block(
 }
 
 fn raw_passthrough(format: &Format, text: &str) -> String {
-    if format.0 == "man" {
+    if format.0.eq_ignore_ascii_case("man") {
         text.trim_end_matches('\n').to_owned()
     } else {
         String::new()
@@ -1041,13 +1125,13 @@ fn raw_passthrough(format: &Format, text: &str) -> String {
 }
 
 /// Escape literal text for roff: backslash and roff special characters become their `\(xx` forms or
-/// escaped equivalents; typographic punctuation maps to its roff special; everything else passes
-/// through as UTF-8.
+/// escaped equivalents; typographic punctuation maps to its roff special; a period after a newline is
+/// guarded so roff does not read the line as a request; everything else passes through as UTF-8.
 fn escape_text(text: &str) -> String {
     let is_trigger = |byte: u8| {
         matches!(
             byte,
-            b'\\' | b'-' | b'~' | b'^' | b'`' | b'\'' | b'"' | b'@'
+            b'\\' | b'-' | b'~' | b'^' | b'`' | b'\'' | b'"' | b'@' | b'\n'
         ) || byte >= 0x80
     };
     let mut out = String::with_capacity(text.len());
@@ -1070,6 +1154,7 @@ fn escape_text(text: &str) -> String {
             '\'' => out.push_str("\\(aq"),
             '"' => out.push_str("\\(dq"),
             '@' => out.push_str("\\(at"),
+            '\n' if chars.as_str().starts_with('.') => out.push_str("\n\\&"),
             '\u{2013}' => out.push_str("\\(en"),
             '\u{2014}' => out.push_str("\\(em"),
             '\u{2026}' => out.push_str("\\&..."),

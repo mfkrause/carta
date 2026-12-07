@@ -1,0 +1,26 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<p>a<a href="#fn1" class="footnote-ref" id="fnref1"><sup>1</sup></a>b<a
+href="#fn2" class="footnote-ref" id="fnref2"><sup>2</sup></a>.</p>
+<p><em>emph<a href="#fn3" class="footnote-ref"
+id="fnref3"><sup>3</sup></a></em>, <a href="http://e.com">link<a
+href="#fn4" class="footnote-ref" id="fnref4"><sup>4</sup></a></a>.</p>
+<ul>
+<li>i<a href="#fn5" class="footnote-ref"
+id="fnref5"><sup>5</sup></a></li>
+</ul>
+<p><a href="#fn6" class="footnote-ref" id="fnref6"><sup>6</sup></a></p>
+<div class="footnotes footnotes-end-of-document">
+<hr />
+<ol>
+<li id="fn1"></li>
+<li id="fn2"><hr />
+<a href="#fnref2" class="footnote-back">↩︎</a></li>
+<li id="fn3"><p>e<a href="#fnref3" class="footnote-back">↩︎</a></p></li>
+<li id="fn4"><p>l<a href="#fnref4" class="footnote-back">↩︎</a></p></li>
+<li id="fn5"><p>j<a href="#fnref5" class="footnote-back">↩︎</a></p></li>
+<li id="fn6"><p>q<a href="#fnref6" class="footnote-back">↩︎</a></p></li>
+</ol>
+</div>

@@ -1,0 +1,131 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ Str "a" ]
+    , Str "x"
+    , Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ Str "b" ]
+    ]
+, Para
+    [ Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ Str "a" ]
+    , Str "\160"
+    , Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ Str "b" ]
+    ]
+, Para
+    [ Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ Str "a" ]
+    , Str "x"
+    , Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ Str "y" ]
+    , Str "z"
+    , Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ Str "b" ]
+    ]
+, Para
+    [ Span
+        ( "" , [] , [ ( "k" , "v" ) , ( "wrapper" , "1" ) ] )
+        [ Str "a" ]
+    , Str "x"
+    , Span
+        ( "" , [] , [ ( "k" , "v" ) , ( "wrapper" , "1" ) ] )
+        [ Str "b" ]
+    ]
+, Para
+    [ Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ Str "a" ]
+    , Cite
+        [ Citation
+            { citationId = "k"
+            , citationPrefix = []
+            , citationSuffix = []
+            , citationMode = NormalCitation
+            , citationNoteNum = 1
+            , citationHash = 0
+            }
+        ]
+        [ Str "x" ]
+    , Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ Str "b" ]
+    ]
+, Para
+    [ Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ Str "a" ]
+    , Str "x"
+    , Str ""
+    , Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ Str "b" ]
+    , Space
+    , Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ Str "a" ]
+    , Str "x"
+    , Space
+    , Str "y"
+    , Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ Str "b" ]
+    , Space
+    , Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ Str "a" ]
+    , Str "x"
+    , Span
+        ( "" , [ "d" ] , [ ( "wrapper" , "1" ) ] ) [ Str "b" ]
+    ]
+, Para
+    [ Span
+        ( "" , [ "e" ] , [ ( "wrapper" , "1" ) ] )
+        [ Span
+            ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ Str "a" ]
+        , Str "x"
+        , Span
+            ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ Str "b" ]
+        ]
+    ]
+, Para
+    [ Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ Str "a" ]
+    , Span ( "" , [] , [ ( "wrapper" , "1" ) ] ) [ Str "x" ]
+    , Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ Str "b" ]
+    , Space
+    , Span
+        ( "" , [] , [ ( "wrapper" , "1" ) ] )
+        [ Span
+            ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ Str "a" ]
+        , Str "x"
+        ]
+    , Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ Str "b" ]
+    , Space
+    , Cite
+        [ Citation
+            { citationId = "k"
+            , citationPrefix = []
+            , citationSuffix = []
+            , citationMode = NormalCitation
+            , citationNoteNum = 1
+            , citationHash = 0
+            }
+        ]
+        [ Span
+            ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ Str "a" ]
+        , Str "x"
+        ]
+    , Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ Str "b" ]
+    ]
+, Para
+    [ Span
+        ( "" , [ "c " ] , [ ( "wrapper" , "1" ) ] ) [ Str "a" ]
+    , Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ Str "b" ]
+    , Space
+    , Span
+        ( "" , [ "c" , "d" ] , [ ( "wrapper" , "1" ) ] ) [ Str "a" ]
+    , Span
+        ( "" , [ "c d" ] , [ ( "wrapper" , "1" ) ] ) [ Str "b" ]
+    ]
+]

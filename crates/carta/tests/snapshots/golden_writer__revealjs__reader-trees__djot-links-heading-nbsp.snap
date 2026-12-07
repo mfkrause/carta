@@ -1,0 +1,15 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section id="nobreak" class="slide level1">
+<h1>no break</h1>
+<p>See <a href="#/nobreak">no break</a>, <img data-src="#nobreak"
+alt="no break" /> and <a
+href="#/nobreak"><strong>no break</strong></a>.</p>
+</section>
+<section id="x-nobreak" class="slide level1">
+<h1>x no break</h1>
+<p>Also <a href="#/x-nobreak">x no break</a>, but not <a
+href="">no break</a>.</p>
+</section>

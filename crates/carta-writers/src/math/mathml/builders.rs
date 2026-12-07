@@ -80,7 +80,7 @@ pub(super) fn grid(
             );
             Node::Element(
                 Element::new("mrow")
-                    .node(fence_operator("{", true))
+                    .node(fence_operator("{", "prefix"))
                     .node(table),
             )
         }
@@ -284,22 +284,23 @@ pub(super) fn ext_arrow(
 fn fenced(open: &str, close: &str, content: Vec<Node>) -> Node {
     let mut row = Element::new("mrow");
     if !open.is_empty() {
-        row = row.node(fence_operator(open, true));
+        row = row.node(fence_operator(open, "prefix"));
     }
     for node in content {
         row = row.node(node);
     }
     if !close.is_empty() {
-        row = row.node(fence_operator(close, false));
+        row = row.node(fence_operator(close, "postfix"));
     }
     Node::Element(row)
 }
 
-fn fence_operator(glyph: &str, opening: bool) -> Node {
+/// A stretchy `<mo>` fence glyph in the given operator form (`prefix`, `infix` or `postfix`).
+pub(super) fn fence_operator(glyph: &str, form: &'static str) -> Node {
     Node::Element(
         Element::new("mo")
             .attr("stretchy", "true")
-            .attr("form", if opening { "prefix" } else { "postfix" })
+            .attr("form", form)
             .text(glyph),
     )
 }

@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.IP "4000." 6
+a
+.IP "4001." 6
+b
+.IP "5000)" 6
+c

@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a <code></code> b
+
+<code></code> starts
+
+ends <code></code>
+
+line<br />
+<code></code> break
+
+raw html

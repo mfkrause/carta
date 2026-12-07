@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}{a\emph{ - c}}
+\protect\phantomsection\label{a}
+\begin{description}
+\tightlist
+\item[b\emph{ + c}]
+d
+\end{description}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lllll@{}}
+\toprule\noalign{}
+h & i & j & k & l \\
+\midrule\noalign{}
+\endhead
+- & + & = & 1. & / \\
+\bottomrule\noalign{}
+\end{longtable}
+}
+\end{frame}

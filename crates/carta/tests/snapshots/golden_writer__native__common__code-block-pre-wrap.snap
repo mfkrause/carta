@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ CodeBlock ( "" , [ "c" ] , [] ) "int x;"
+, CodeBlock ( "" , [ "y" ] , [] ) "%%"
+, CodeBlock ( "" , [ "cpp" ] , [] ) "int y;"
+, BulletList
+    [ [ Para [ Str "a" ]
+      , CodeBlock ( "" , [ "c" ] , [] ) "int z;\nz = 1;"
+      ]
+    , [ Para [ Str "b" ]
+      , CodeBlock
+          ( ""
+          , [ "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwx" ]
+          , []
+          )
+          "plain"
+      ]
+    ]
+]

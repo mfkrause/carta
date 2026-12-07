@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_reader.rs
+expression: json
+---
+{"pandoc-api-version":[1,23,1,2],"meta":{},"blocks":[{"t":"BulletList","c":[[{"t":"Plain","c":[{"t":"Str","c":"formula"},{"t":"Space"},{"t":"Math","c":[{"t":"InlineMath"},"a^2"]}]}],[{"t":"Plain","c":[{"t":"Str","c":"another"},{"t":"Space"},{"t":"Math","c":[{"t":"InlineMath"},"b_1"]}]}]]}]}

@@ -2,13 +2,24 @@
 
 use std::fmt::Write as _;
 
-use carta_ast::{Attr, Format, Inline, MathType, QuoteType, Target, to_plain_text};
+use carta_ast::{Attr, Format, Inline, MathType, QuoteType, Target};
 use carta_core::media::decode_data_uri;
 
 use crate::common::{
     Dimension, attribute_value, clean_prefix_len, dimension_inches, format_length_dimension,
-    format_percent_dimension, parse_dimension,
+    format_percent_dimension, parse_dimension, plain_text_with_quotes,
 };
+
+/// How literal text is escaped.
+#[derive(Debug, Default, Clone, Copy)]
+pub(super) struct TextStyle {
+    /// Typographic punctuation is spelled with its ASCII forms.
+    pub(super) smart: bool,
+    /// Colons are escaped, as a bare one would end a definition term.
+    pub(super) term: bool,
+    /// Code names no language, so the output applies no highlighting.
+    pub(super) plain_code: bool,
+}
 
 /// Render an `image(..)` call with its source, dimensions, and alt text.
 pub(super) fn image_call(attr: &Attr, alt: &[Inline], target: &Target) -> String {
@@ -19,7 +30,7 @@ pub(super) fn image_call(attr: &Attr, alt: &[Inline], target: &Target) -> String
     if let Some(width) = attribute_value(attr, "width").and_then(dimension) {
         args.push(format!("width: {width}"));
     }
-    let alt_text = to_plain_text(alt);
+    let alt_text = plain_text_with_quotes(alt);
     if !alt_text.is_empty() {
         args.push(format!("alt: \"{}\"", escape_string(&alt_text)));
     }
@@ -70,14 +81,14 @@ pub(super) fn trim_percent(value: f64) -> String {
 /// Render a math expression as Typst. The source is translated to Typst's native math markup when
 /// possible; an expression with no Typst equivalent is emitted verbatim, with its TeX delimiters
 /// reconstructed and the whole run escaped as ordinary markup text.
-pub(super) fn math(kind: &MathType, text: &str, smart: bool) -> String {
+pub(super) fn math(kind: &MathType, text: &str, style: TextStyle) -> String {
     let display = matches!(kind, MathType::DisplayMath);
     let Some(math) = crate::math::to_typst_labeled(text, display) else {
         let verbatim = match kind {
             MathType::InlineMath => format!("${text}$"),
             MathType::DisplayMath => format!("$${text}$$"),
         };
-        return escape_text(&verbatim, false, true, smart);
+        return escape_text(&verbatim, true, style);
     };
     let crate::math::TypstMath { body, label } = math;
     let label = label.as_deref().unwrap_or("");
@@ -87,13 +98,17 @@ pub(super) fn math(kind: &MathType, text: &str, smart: bool) -> String {
     }
 }
 
-/// Inline code: backtick-delimited raw markup, falling back to `#raw(..)` when the content contains a
-/// backtick that the delimiter could not contain.
-pub(super) fn inline_code(text: &str) -> String {
-    if text.contains('`') {
-        format!("#raw(\"{}\")", escape_string(text))
-    } else {
-        format!("`{text}`")
+/// Inline code: backtick-delimited raw markup, or a `#raw(..)` call when the code names a language
+/// (its first class) or contains a backtick that the delimiter could not contain.
+pub(super) fn inline_code(attr: &Attr, text: &str, style: TextStyle) -> String {
+    match attr.classes.first().filter(|_| !style.plain_code) {
+        Some(language) => format!(
+            "#raw(lang:\"{}\", \"{}\")",
+            escape_string(language),
+            escape_string(text)
+        ),
+        None if text.contains('`') => format!("#raw(\"{}\")", escape_string(text)),
+        None => format!("`{text}`"),
     }
 }
 
@@ -115,8 +130,8 @@ pub(super) fn raw_passthrough(format: &Format, text: &str) -> String {
     }
 }
 
-pub(super) fn quote_marks(kind: &QuoteType, smart: bool) -> (char, char) {
-    match (kind, smart) {
+pub(super) fn quote_marks(kind: &QuoteType, style: TextStyle) -> (char, char) {
+    match (kind, style.smart) {
         (QuoteType::SingleQuote, true) => ('\'', '\''),
         (QuoteType::DoubleQuote, true) => ('"', '"'),
         (QuoteType::SingleQuote, false) => ('\u{2018}', '\u{2019}'),
@@ -127,11 +142,11 @@ pub(super) fn quote_marks(kind: &QuoteType, smart: bool) -> (char, char) {
 /// Escape a literal-text token for markup mode.
 ///
 /// Always-escaped characters are markup-significant anywhere. The remaining cases key off position:
-/// `.` and `;` are escaped when they open a token that continues with more text; `(` is escaped when
-/// it opens a token that is not preceded by a space; a `-` or `/` directly following one of its own
-/// kind is escaped. En/em dashes are spelled `--`/`---`. The leading `- + = /` line markers are left
-/// for the fill pass, which escapes them only at a physical line start.
-pub(super) fn escape_text(text: &str, after_space: bool, first_text: bool, smart: bool) -> String {
+/// `;` is escaped when it opens the token, `.` when it opens a token that continues with more text,
+/// and `(` when it opens the token and `paren` is set; a `-` or `/` directly following one of its own
+/// kind is escaped. En/em dashes are spelled `--`/`---`. In a term every `:` is escaped. Leading line
+/// markers are left for the layout pass, which escapes them only where they open a line.
+pub(super) fn escape_text(text: &str, paren: bool, style: TextStyle) -> String {
     let is_trigger = |byte: u8| {
         matches!(
             byte,
@@ -154,6 +169,7 @@ pub(super) fn escape_text(text: &str, after_space: bool, first_text: bool, smart
                 | b'-'
                 | b'/'
         ) || byte >= 0x80
+            || (style.term && byte == b':')
     };
     let mut out = String::with_capacity(text.len());
     let mut previous: Option<char> = None;
@@ -177,15 +193,19 @@ pub(super) fn escape_text(text: &str, after_space: bool, first_text: bool, smart
             '*' | '_' | '`' | '\\' | '#' | '$' | '@' | '<' | '>' | '~' | '[' | ']' | '"' | '\'' => {
                 true
             }
-            '.' | ';' => first && has_more,
-            '(' => first && has_more && (!after_space || first_text),
+            '.' => first && has_more,
+            ';' => first,
+            '(' => first && paren,
             '-' | '/' => previous == Some(ch),
+            ':' => style.term,
             _ => false,
         };
         // The non-breaking space is Typst's structural `~` shortcut, independent of smart punctuation.
         if ch == '\u{00A0}' {
             out.push('~');
-        } else if smart && let Some(replacement) = smart_replacement(ch) {
+        } else if style.smart
+            && let Some(replacement) = smart_replacement(ch)
+        {
             out.push_str(replacement);
         } else {
             if escape {

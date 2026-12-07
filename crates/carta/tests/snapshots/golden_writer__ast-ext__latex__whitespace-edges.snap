@@ -1,0 +1,69 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\subsection{\texorpdfstring{ Leading}{ Leading}}\label{lead}
+
+\subsection{\texorpdfstring{Trailing }{Trailing  }}\label{trail}
+
+\subsection{\texorpdfstring{Soft }{Soft }}\label{soft}
+
+\subsection{\texorpdfstring{Break\\
+}{Break }}\label{break}
+
+\subsection{\texorpdfstring{{Spanned }}{Spanned }}\label{span}
+
+\begin{description}
+\tightlist
+\item[\texttt{code} ]
+trailing
+\item[ leading]
+x
+\item[broken\\
+]
+x
+\item[{\hyperref[lead]{internal} }]
+x
+\item[a rather long definition term that needs to wrap somewhere]
+x
+\end{description}
+
+\begin{itemize}
+\tightlist
+\item
+
+  after a blank
+\item
+  z
+\end{itemize}
+
+\begin{enumerate}
+\item
+
+  after a blank division
+\end{enumerate}
+
+\begin{quote}
+
+quoted
+
+\end{quote}
+
+\begin{description}
+\tightlist
+\item[term]
+
+first
+
+second
+
+\end{description}
+
+\protect\phantomsection\label{anchored}
+
+labelled
+
+Note\footnote{
+
+  after a blank} and\footnote{before a blank
+}

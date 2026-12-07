@@ -1,0 +1,48 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x
+
+- a
+
+..
+
+   q
+
+end
+
+::
+
+   c
+
+..
+
+   r
+
+last
+
+p
+
+- ..
+
+     q
+
+p
+
+- ..
+
+     r
+
+p
+
+1. ..
+
+      s
+
+p
+
+t
+   ..
+
+      u

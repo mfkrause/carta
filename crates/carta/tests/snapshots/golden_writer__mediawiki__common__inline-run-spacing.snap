@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+= p<span class="c"> </span> [ =
+
+; “<nowiki>:</nowiki> “x<nowiki>:</nowiki>y” <code>a:b</code>
+: d
+
+[https://example.org a b] <code>code</code> <code>x&quot;y</code>

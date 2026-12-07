@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<programlisting>
+x
+</programlisting>
+<programlisting>
+x
+</programlisting>
+<programlisting>
+x
+</programlisting>
+<programlisting>
+x
+</programlisting>
+<programlisting>
+x
+</programlisting>
+<programlisting>
+x
+</programlisting>

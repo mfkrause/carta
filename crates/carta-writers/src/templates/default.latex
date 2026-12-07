@@ -98,6 +98,9 @@ $endif$
 \author{$for(author)$$author$$sep$ \and $endfor$}
 \date{$date$}
 \begin{document}
+$if(book-class)$
+\frontmatter
+$endif$
 $for(include-before)$
 $include-before$
 $endfor$
@@ -127,7 +130,13 @@ $endif$
 $if(lot)$
 \listoftables
 $endif$
+$if(book-class)$
+\mainmatter
+$endif$
 $body$
+$if(book-class)$
+\backmatter
+$endif$
 $for(include-after)$
 $include-after$
 $endfor$

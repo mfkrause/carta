@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level6">
+
+<p>x （*a*） y</p>
+<p>「*b*」 a*） （*c</p>
+<p>（_w 「_v ）_u</p>
+</section>

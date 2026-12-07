@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  <link xlink:href="u" role="k k">link</link> span <inlinemediaobject>
+    <imageobject>
+      <imagedata fileref="pic.png" role="k k" />
+    </imageobject>
+    <textobject>
+      <phrase>image</phrase>
+    </textobject>
+  </inlinemediaobject> <literal>plain</literal> <literal>f(x)</literal>
+  kbd
+</para>
+<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="h">
+  <title>Heading</title>
+  <para>
+    div
+  </para>
+  <programlisting>
+plain block
+</programlisting>
+  <programlisting language="python">
+f(x)
+</programlisting>
+</section>

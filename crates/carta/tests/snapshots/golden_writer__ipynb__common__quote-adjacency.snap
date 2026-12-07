@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "“said ‘inner’” ‘“nested”’\n",
+    "\n",
+    "x\"‘a’\" “\\`tick” ‘it'’"
+   ],
+   "id": "b17fb0c4-cf61-49fc-8834-26f95a0d8908"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

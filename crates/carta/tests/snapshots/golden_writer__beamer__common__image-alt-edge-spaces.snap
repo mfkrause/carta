@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+Blank:
+\pandocbounded{\includegraphics[keepaspectratio,alt={ }]{blank.png}}
+
+Trailing:
+\pandocbounded{\includegraphics[keepaspectratio,alt={x }]{u.png}}
+
+Leading:
+\pandocbounded{\includegraphics[keepaspectratio,alt={ x}]{v.png}}
+
+Unnamed: \pandocbounded{\includegraphics[keepaspectratio]{dir/name.png}}
+
+Long:
+\pandocbounded{\includegraphics[keepaspectratio,alt={an alternative text long enough to pass the line width}]{long.png}}
+\end{frame}

@@ -431,7 +431,7 @@ impl<'a> InlineParser<'a> {
     /// Parse one or more consecutive non-empty attribute blocks at the cursor, merged into a single
     /// [`Attr`], with the position past the last block. An empty block (`{}`) alone is not consumed;
     /// a space between blocks ends the run.
-    fn scan_attr_block(&self) -> Option<(Attr, usize)> {
+    pub(super) fn scan_attr_block(&self) -> Option<(Attr, usize)> {
         let (mut merged, mut next) =
             attr::parse_attributes_bytes(self.text, self.pos, self.notes.markdown)?;
         while let Some((more, after)) =

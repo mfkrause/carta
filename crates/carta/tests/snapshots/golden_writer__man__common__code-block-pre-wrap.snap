@@ -1,0 +1,33 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.IP
+.EX
+int x;
+.EE
+.IP
+.EX
+%%
+.EE
+.IP
+.EX
+int y;
+.EE
+.IP \(bu 2
+a
+.RS 2
+.IP
+.EX
+int z;
+z = 1;
+.EE
+.RE
+.IP \(bu 2
+b
+.RS 2
+.IP
+.EX
+plain
+.EE
+.RE

@@ -1,0 +1,29 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+  - <WRAP>
+> quoted
+after
+</WRAP>
+  - <WRAP>
+<code>
+code
+</code>
+
+more
+</WRAP>
+  - <WRAP>
+
+----
+
+</WRAP>
+  - <WRAP>
+x
+y
+z
+</WRAP>
+  - <WRAP>
+text
+> nested
+</WRAP>

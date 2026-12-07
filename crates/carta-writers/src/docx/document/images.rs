@@ -55,7 +55,7 @@ pub(super) fn image_drawing_for(
         cx,
         cy,
         source,
-        &carta_ast::to_plain_text(alt),
+        &crate::common::plain_text_with_quotes(alt),
         target.title.as_str(),
     ))
 }

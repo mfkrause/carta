@@ -1,0 +1,33 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.. container:: section
+   :name: Mark
+
+   .. rubric:: Mark
+
+.. container:: section
+   :name: Mark-1
+
+   .. rubric:: Mark
+
+   `Mark <#Mark-1>`__ and `Mark <#Mark-1>`__ reach the second heading.
+
+.. container:: section
+   :name: sec
+
+   .. rubric:: 
+
+.. container:: section
+   :name: sec-1
+
+   .. rubric:: 
+
+.. container:: section
+   :name: sec-2
+
+   .. rubric:: !
+
+   ` <#sec-1>`__ and ` <#sec-1>`__ reach an empty heading,
+   `! <#sec-2>`__ the last one.

@@ -1,0 +1,38 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<table>
+<caption><p>second</p></caption>
+<tbody>
+<tr>
+<td><p>a</p></td>
+</tr>
+</tbody>
+</table>
+
+Text after the replaced caption.
+
+- <table>
+  <caption><p>second</p></caption>
+  <tbody>
+  <tr>
+  <td><p>b</p></td>
+  </tr>
+  </tbody>
+  </table>
+
+  item text
+
+- tight item
+
+> <table>
+> <caption><p>second</p></caption>
+> <tbody>
+> <tr>
+> <td><p>c</p></td>
+> </tr>
+> </tbody>
+> </table>
+>
+> quoted text

@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<p>One a.<em> b</em> c?<strong> d</strong> e!<em> </em>f.</p>
+<p><em>Two.</em> a <strong>b?</strong> <code>c.</code> d</p>
+<p><em>Three <strong>e.</strong> f.</em> g</p>
+<p>Four <span>a.</span> b<span> c.</span> <em><span>d.</span> e</em></p>
+<p>(a.) b [c?] d!) e.)) f.)] g." h</p>
+<p>A. B? Σ. ǅ. Ⅰ. Ⓐ. é. A.) C. z</p>

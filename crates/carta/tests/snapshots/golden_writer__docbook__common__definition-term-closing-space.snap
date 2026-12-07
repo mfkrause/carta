@@ -1,0 +1,58 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<variablelist>
+  <varlistentry>
+    <term>
+      term
+    </term>
+    <listitem>
+      <para>
+        plain
+      </para>
+    </listitem>
+  </varlistentry>
+  <varlistentry>
+    <term>
+      broken
+    </term>
+    <listitem>
+      <para>
+        para
+      </para>
+    </listitem>
+  </varlistentry>
+  <varlistentry>
+    <term>
+      empty <emphasis></emphasis>
+    </term>
+    <listitem>
+      <para>
+        leading
+      </para>
+    </listitem>
+  </varlistentry>
+  <varlistentry>
+    <term>
+    </term>
+    <listitem>
+      <para>
+        spaced
+      </para>
+    </listitem>
+  </varlistentry>
+  <varlistentry>
+    <term>
+      soft
+    </term>
+    <listitem>
+      <para>
+        two words
+      </para>
+      <para>
+        more
+      </para>
+    </listitem>
+  </varlistentry>
+</variablelist>

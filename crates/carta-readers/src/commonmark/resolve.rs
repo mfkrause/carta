@@ -246,6 +246,11 @@ fn gather_headers_nested(
     expanded: &mut VecDeque<Vec<Inline>>,
 ) {
     for block in ir {
+        // An attribute line's identifier outranks the heading's own.
+        let (block, line_id) = match block {
+            IrBlock::Attributed(attr, child) => (child.as_ref(), attr.id.as_str()),
+            block => (block, ""),
+        };
         match block {
             IrBlock::SourceDirectory(directory, child) => {
                 let notes = RefContext {
@@ -266,7 +271,12 @@ fn gather_headers_nested(
                 let (content, attr) = split_header_attr(text, ext);
                 let inlines = parse_inlines(content, refs, notes, ext);
                 let expanded_inlines = expanded.pop_front();
-                let id = numbering.id_for(&attr.id, expanded_inlines.as_ref().unwrap_or(&inlines));
+                let explicit = if line_id.is_empty() {
+                    &attr.id
+                } else {
+                    line_id
+                };
+                let id = numbering.id_for(explicit, expanded_inlines.as_ref().unwrap_or(&inlines));
                 refs.entry(normalize_label(content)).or_insert(LinkDef {
                     directory: None,
                     url: format!("#{id}"),
@@ -406,6 +416,10 @@ fn resolve_block_nested(
             }
         }
         IrBlock::ThematicBreak => out.push(Block::HorizontalRule),
+        IrBlock::Attributed(attr, child) => {
+            let blocks = resolve_blocks(std::slice::from_ref(child), refs, notes, ext, cache);
+            attach_block_attributes(attr.clone(), blocks, out);
+        }
         IrBlock::Div(attr, children) => {
             out.push(Block::Div(
                 Box::new(attr.clone()),
@@ -453,6 +467,31 @@ fn resolve_block_nested(
         IrBlock::GridTable(table) => out.push(resolve_grid_table(table, refs, notes, ext)),
         IrBlock::TextTable(table) => out.push(resolve_text_table(table, refs, notes, ext)),
     }
+}
+
+/// Push `blocks`, giving the first the attributes of the attribute line before it: a header, code
+/// block, table, or div takes them ahead of its own; any other block is wrapped in a div flagged
+/// `wrapper`. With no block, the attributes are dropped.
+fn attach_block_attributes(mut attr: Attr, blocks: Vec<Block>, out: &mut Vec<Block>) {
+    let mut blocks = blocks.into_iter();
+    let Some(mut block) = blocks.next() else {
+        return;
+    };
+    let own = match &mut block {
+        Block::Header(_, own, _) | Block::CodeBlock(own, _) | Block::Div(own, _) => {
+            Some(own.as_mut())
+        }
+        Block::Table(table) => Some(&mut table.attr),
+        _ => None,
+    };
+    if let Some(own) = own {
+        attr::merge(&mut attr, std::mem::take(own));
+        *own = attr;
+        out.push(block);
+    } else {
+        out.push(Block::Div(Box::new(attr::wrapper(attr)), vec![block]));
+    }
+    out.extend(blocks);
 }
 
 fn resolve_definition_list(
@@ -617,13 +656,14 @@ fn make_caption(
     }
 }
 
-/// Build one table cell. A non-empty cell's text parses into inlines wrapped in a `Plain`; an empty
-/// or whitespace-only cell carries an empty block list.
+/// Build one table cell: its text's inlines wrapped in a `Plain`, or an empty block list when the
+/// text parses to nothing (an empty or whitespace-only cell, or a lone attribute block).
 fn make_cell(text: &str, refs: &RefMap, notes: RefContext, ext: Extensions) -> TableCell {
-    let content = if text.is_empty() {
+    let inlines = resolve_inlines(text, refs, notes, ext);
+    let content = if inlines.is_empty() {
         Vec::new()
     } else {
-        vec![Block::Plain(resolve_inlines(text, refs, notes, ext))]
+        vec![Block::Plain(inlines)]
     };
     TableCell {
         attr: Attr::default(),

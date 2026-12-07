@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{enumerate}
+\def\labelenumi{\roman{enumi}.}
+\setcounter{enumi}{3999}
+\tightlist
+\item
+  a
+\item
+  b
+\end{enumerate}
+
+\begin{enumerate}
+\def\labelenumi{\Roman{enumi})}
+\setcounter{enumi}{4999}
+\tightlist
+\item
+  c
+\end{enumerate}

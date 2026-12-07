@@ -1,0 +1,35 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  <emphasis>a</emphasis> b
+</para>
+<para>
+  <emphasis>a</emphasis>-b x-<emphasis>y</emphasis>
+</para>
+<para>
+  <literal>a</literal> <literal>b</literal>
+</para>
+<para>
+  <emphasis>a</emphasis>cb <emphasis>d</emphasis>-
+</para>
+<para>
+  <emphasis>a</emphasis><footnote>
+    <para>
+      n
+    </para>
+  </footnote> <emphasis role="strong">s</emphasis>
+</para>
+<para>
+  -<emphasis><i>a</emphasis> <emphasis>b</i></emphasis>-
+</para>
+<para>
+  a’s “b” c—d… ef
+</para>
+<para>
+  a <emphasis role="strong">b</emphasis>’s <emphasis>c</emphasis> d’s xy
+</para>
+<para>
+  a–<literal>x</literal>–b <emphasis>y</emphasis>—<emphasis>z</emphasis>
+</para>

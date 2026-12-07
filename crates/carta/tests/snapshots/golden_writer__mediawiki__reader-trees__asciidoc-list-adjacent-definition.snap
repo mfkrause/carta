@@ -7,5 +7,6 @@ expression: output
 *: Definition
 * Separate
 
-* *; Separate
+*
+*; Separate
 *: Definition

@@ -56,8 +56,6 @@ fn main() {
             name: meta.name,
             short,
             extensions: meta.extensions,
-            hidden: meta.hidden,
-            priority: meta.priority,
         });
     }
 
@@ -69,8 +67,6 @@ fn main() {
     generated.push_str("    pub name: &'static str,\n");
     generated.push_str("    pub short: &'static str,\n");
     generated.push_str("    pub extensions: &'static [&'static str],\n");
-    generated.push_str("    pub hidden: bool,\n");
-    generated.push_str("    pub priority: i64,\n");
     generated.push_str("    pub data: &'static [u8],\n");
     generated.push_str("}\n\n");
     generated.push_str("pub(crate) static BUNDLED: &[Bundled] = &[\n");
@@ -83,13 +79,11 @@ fn main() {
             .join(", ");
         let _ = writeln!(
             generated,
-            "    Bundled {{ name: {}, short: {}, extensions: &[{}], hidden: {}, priority: {}, \
+            "    Bundled {{ name: {}, short: {}, extensions: &[{}], \
              data: include_bytes!(concat!(env!(\"OUT_DIR\"), \"/syntax/{}.deflate\")) }},",
             escape(&e.name),
             escape(&e.short),
             exts,
-            e.hidden,
-            e.priority,
             e.stem,
         );
     }
@@ -103,15 +97,11 @@ struct Entry {
     name: String,
     short: String,
     extensions: Vec<String>,
-    hidden: bool,
-    priority: i64,
 }
 
 struct Metadata {
     name: String,
     extensions: Vec<String>,
-    hidden: bool,
-    priority: i64,
 }
 
 /// The short name a definition resolves under: its file stem with word separators dropped and
@@ -136,18 +126,21 @@ fn extract_metadata(xml: &str) -> Metadata {
                 .collect()
         })
         .unwrap_or_default();
-    let hidden = attrs
-        .get("hidden")
-        .is_some_and(|v| matches!(v.as_str(), "1" | "true" | "True" | "TRUE"));
-    let priority = attrs
-        .get("priority")
-        .and_then(|p| p.parse().ok())
-        .unwrap_or(0);
-    Metadata {
-        name,
-        extensions,
-        hidden,
-        priority,
+    Metadata { name, extensions }
+}
+
+/// The offset of the `<language` element, past any comment that mentions it first.
+fn language_element(xml: &str) -> Option<usize> {
+    let mut offset = 0;
+    loop {
+        let rest = &xml[offset..];
+        let start = rest.find("<language")?;
+        match rest.find("<!--") {
+            Some(comment) if comment < start => {
+                offset += comment + rest[comment..].find("-->")? + "-->".len();
+            }
+            _ => return Some(offset + start),
+        }
     }
 }
 
@@ -155,7 +148,7 @@ fn extract_metadata(xml: &str) -> Metadata {
 /// build script does not pull in an XML crate for this.
 fn language_attrs(xml: &str) -> BTreeMap<String, String> {
     let mut attrs = BTreeMap::new();
-    let Some(start) = xml.find("<language") else {
+    let Some(start) = language_element(xml) else {
         return attrs;
     };
     let after = &xml[start + "<language".len()..];

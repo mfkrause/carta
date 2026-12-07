@@ -1,0 +1,52 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<span class=\"c\" data-wrapper=\"1\">a</span>x<span class=\"c\"\n",
+    "data-wrapper=\"1\">b</span>\n",
+    "\n",
+    "<span class=\"c\" data-wrapper=\"1\">a</span> <span class=\"c\"\n",
+    "data-wrapper=\"1\">b</span>\n",
+    "\n",
+    "<span class=\"c\" data-wrapper=\"1\">a</span>x<span class=\"c\"\n",
+    "data-wrapper=\"1\">y</span>z<span class=\"c\" data-wrapper=\"1\">b</span>\n",
+    "\n",
+    "<span data-k=\"v\" data-wrapper=\"1\">a</span>x<span data-k=\"v\"\n",
+    "data-wrapper=\"1\">b</span>\n",
+    "\n",
+    "<span class=\"c\" data-wrapper=\"1\">a</span>x<span class=\"c\"\n",
+    "data-wrapper=\"1\">b</span>\n",
+    "\n",
+    "<span class=\"c\" data-wrapper=\"1\">a</span>x<span class=\"c\"\n",
+    "data-wrapper=\"1\">b</span> <span class=\"c\" data-wrapper=\"1\">a</span>x\n",
+    "y<span class=\"c\" data-wrapper=\"1\">b</span> <span class=\"c\"\n",
+    "data-wrapper=\"1\">a</span>x<span class=\"d\" data-wrapper=\"1\">b</span>\n",
+    "\n",
+    "<span class=\"e\" data-wrapper=\"1\"><span class=\"c\"\n",
+    "data-wrapper=\"1\">a</span>x<span class=\"c\"\n",
+    "data-wrapper=\"1\">b</span></span>\n",
+    "\n",
+    "<span class=\"c\"\n",
+    "data-wrapper=\"1\">a</span><span data-wrapper=\"1\">x</span><span class=\"c\"\n",
+    "data-wrapper=\"1\">b</span> <span data-wrapper=\"1\"><span class=\"c\"\n",
+    "data-wrapper=\"1\">a</span>x</span><span class=\"c\"\n",
+    "data-wrapper=\"1\">b</span> <span class=\"c\"\n",
+    "data-wrapper=\"1\">a</span>x<span class=\"c\" data-wrapper=\"1\">b</span>\n",
+    "\n",
+    "<span class=\"c \" data-wrapper=\"1\">a</span><span class=\"c\"\n",
+    "data-wrapper=\"1\">b</span> <span class=\"c d\"\n",
+    "data-wrapper=\"1\">a</span><span class=\"c d\" data-wrapper=\"1\">b</span>"
+   ],
+   "id": "e86d0a9e-e632-4296-815b-f1780213375c"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

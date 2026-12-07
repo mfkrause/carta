@@ -1,0 +1,98 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+|  |
+||
+
+[1]{.counter name="unused-d"}
+
+{.table}
+- - ::::
+    {.title}
+    :::
+    [1]{.counter name="used-d"}
+
+    :::
+
+    [2]{.counter name="used-d"}
+
+    ::::
+
+[3]{.counter name="used-d"}
+
+|  |
+||
+
+[1]{.counter name="unused-e"}
+
+{.table}
+- - ::::
+    {.title}
+    :::
+    [1]{.counter name="used-e"}
+
+    :::
+
+    _[2]{.counter name="used-e"}_
+
+    ::::
+
+[3]{.counter name="used-e"}
+
+|  |
+||
+
+[1]{.counter name="unused-h"}
+
+{.table}
+- - ::::
+    {.title}
+    :::
+    [1]{.counter name="used-h"}
+
+    :::
+
+    [2]{.counter name="used-h"}
+
+    ::::
+
+[3]{.counter name="used-h"}
+
+|  |
+||
+
+[1]{.counter name="unused-m"}
+
+{.table}
+- - ::::
+    {.title}
+    :::
+    [1]{.counter name="used-m"}
+
+    :::
+
+    [`2`]{.counter name="used-m"}
+
+    ::::
+
+[3]{.counter name="used-m"}
+
+|  |
+||
+
+[1]{.counter name="unused-s"}
+
+{.table}
+- - ::::
+    {.title}
+    :::
+    [1]{.counter name="used-s"}
+
+    :::
+
+    *[2]{.counter name="used-s"}*
+
+    ::::
+
+[3]{.counter name="used-s"}

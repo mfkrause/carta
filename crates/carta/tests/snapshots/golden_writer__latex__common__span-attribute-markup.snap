@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\emph{emph}} {\textbf{strong}} {x\textsuperscript{sup}}
+{\textsubscript{sub}} {mark}
+{\pandocbounded{\includegraphics[keepaspectratio,alt={pic}]{pic.png}}}

@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  a<footnote>
+    <para>
+      x
+    </para>
+  </footnote>
+</para>
+b
+<literallayout>c
+</literallayout>
+<literallayout>d
+e</literallayout>
+<programlisting>
+code
+</programlisting>

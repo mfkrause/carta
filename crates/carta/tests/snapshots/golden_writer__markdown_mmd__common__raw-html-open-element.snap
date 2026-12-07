@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Before.
+
+<div markdown="1" class="note">
+
+Inside.
+
+<p title="a &amp; b">x &lt; y</p>
+</div>
+<section markdown="1" hidden>
+
+Section.
+
+<div><!-- comment -->
+
+Comment.
+
+<br/>
+After.

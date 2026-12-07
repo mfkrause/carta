@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\section{no~break}\label{nobreak}
+
+See \hyperref[nobreak]{no~break},
+\pandocbounded{\includegraphics[keepaspectratio,alt={no~break}]{\#nobreak}}
+and \hyperref[nobreak]{\textbf{no~break}}.
+
+\section{x no~break}\label{x-nobreak}
+
+Also \hyperref[x-nobreak]{x no~break}, but not \href{}{no~break}.

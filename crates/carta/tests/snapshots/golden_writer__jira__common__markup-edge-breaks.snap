@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x{_} a{_}
+
+x{*} a{*}
+
+x{_}a {_}y
+
+x\(_ a_
+
+x{^} a{^}
+
+x{~}a {~}y
+
+x{-} struck {-}y
+
+b _^
+a^_ c
+
+b _^a
+^_ c
+
+x ^
+a^ y
+
+w{^}  two  {^}v

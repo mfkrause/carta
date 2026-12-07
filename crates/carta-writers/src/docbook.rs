@@ -2,18 +2,21 @@
 //!
 //! Verbatim content preserves line structure at column zero. Output has no trailing newline.
 
+use std::borrow::Cow;
 use std::fmt::Write as _;
 
 use carta_ast::{
     Alignment, Attr, Block, Caption, Cell, ColSpec, ColWidth, Document, Format, Inline,
     ListAttributes, ListNumberStyle, MathType, MetaValue, Row, Table, Target, Text, to_plain_text,
 };
+use carta_core::sections::{merges_into_section, section_heading};
 use carta_core::template::Value;
 use carta_core::{Result, WrapMode, Writer, WriterOptions};
 
 use crate::common::{
     Dimension, FILL_COLUMN, Piece, attribute_value, display_width, escape_xml, fill, fill_offset,
-    format_length_dimension, format_percent_dimension, indent_block, parse_dimension, quote_marks,
+    format_length_dimension, format_percent_dimension, has_line_break, indent_block,
+    parse_dimension, quote_marks,
 };
 
 /// Stack headroom below which the block and inline walks reserve another segment.
@@ -39,6 +42,10 @@ const DEEPEST_SECTION: i64 = 5;
 /// The class on a heading that carries over as the section's role.
 const UNNUMBERED: &str = "unnumbered";
 
+/// Opens the placeholder a note's blocks are laid out after. Escaping drops the control character,
+/// so only raw text can carry it, and a line it ends is recognized only when the counts agree.
+const NOTE_OPENING: &str = "<footnote>\u{1}";
+
 /// Opens a line that must end up at column zero however deeply the surrounding layout is indented.
 /// Document text cannot carry it: XML admits no such character, so escaping drops it.
 const FLUSH: char = carta_core::FLUSH_LINE;
@@ -59,7 +66,11 @@ impl Writer for DocbookWriter {
                 .unwrap_or(FILL_COLUMN)
                 .saturating_sub(slot.indent),
             opening_offset: slot.column.saturating_sub(slot.indent),
-            wrap: options.wrap,
+            // DocBook output keeps no source line breaks; preserve lays text out unwrapped.
+            wrap: match options.wrap {
+                WrapMode::Preserve => WrapMode::None,
+                other => other,
+            },
             top_level: top_heading_level(&document.blocks),
             catalog: LanguageCatalog::new(options),
             outer_divisions: options.top_level_division.outer_divisions(),
@@ -185,9 +196,9 @@ impl LanguageCatalog {
         }
     }
 
-    /// The `language` a code listing declares for a class: the class as written when it already
-    /// names a language, the language's own name when the class is one of its file extensions, and
-    /// nothing when no language answers to it.
+    /// The `language` a code listing declares for a class: the class as written when it is a
+    /// language's display name, the lowercase display name of the language claiming the class as a
+    /// file extension, both in any case, and nothing otherwise (a short name alone does not count).
     fn language(&self, class: &str) -> Option<String> {
         let registry = self
             .supplied
@@ -216,13 +227,11 @@ impl LanguageCatalog {
 }
 
 fn language_in(registry: &carta_highlight::Registry, class: &str) -> Option<String> {
-    if let Some(language) = registry.resolve(class) {
-        let name = language.name.to_lowercase();
-        return Some(if name == class.to_lowercase() {
-            class.to_owned()
-        } else {
-            name
-        });
+    if registry.resolve_display_name(class).is_some() {
+        return Some(class.to_owned());
+    }
+    if let Some(language) = registry.resolve_extension(&class.to_lowercase()) {
+        return Some(language.name.to_lowercase());
     }
     fallback_language(class).map(str::to_owned)
 }
@@ -291,33 +300,71 @@ impl Renderer {
     /// Render a block sequence, one block per line, sectionizing on headings where its position
     /// admits sections. A block that produces no output contributes no separating line either.
     fn blocks(&self, blocks: &[Block], indent: usize, nesting: Nesting) -> String {
+        let mut out = String::new();
+        self.blocks_into(&mut out, blocks, indent, nesting);
+        out
+    }
+
+    /// Append a block sequence as [`Renderer::blocks`] renders it. Lists and quotes lay out in place,
+    /// so deep nesting copies no enclosing text.
+    fn blocks_into(&self, out: &mut String, blocks: &[Block], indent: usize, nesting: Nesting) {
         stacker::maybe_grow(STACK_RED_ZONE, STACK_SEGMENT, || {
-            let mut out = String::new();
+            let start = out.len();
             let mut index = 0;
             while index < blocks.len() {
-                let rendered = match blocks.get(index) {
+                let mark = out.len();
+                let first = mark == start;
+                if !first && !out.ends_with('\n') {
+                    out.push('\n');
+                }
+                let content = out.len();
+                match blocks.get(index) {
                     Some(Block::Header(level, attr, title)) if nesting.sections => {
                         let end = section_end(blocks, index, *level);
                         let inner = blocks.get(index + 1..end).unwrap_or_default();
                         index = end;
-                        self.section(*level, attr, title, inner, indent)
+                        let section =
+                            self.section(*level, attr, title, inner, indent, Nesting::SECTIONED);
+                        out.push_str(&section);
                     }
                     Some(block) => {
                         index += 1;
-                        self.block(block, indent, nesting, out.is_empty())
+                        self.block_into(out, block, indent, nesting, first);
                     }
                     None => break,
-                };
-                if rendered.is_empty() {
-                    continue;
                 }
-                if !out.is_empty() && !out.ends_with('\n') {
-                    out.push('\n');
+                // A block that produces no output contributes no separating line either.
+                if out.len() == content {
+                    out.truncate(mark);
                 }
-                out.push_str(&rendered);
             }
-            out
-        })
+        });
+    }
+
+    /// Append one block, laying lists and quotes out in place.
+    fn block_into(
+        &self,
+        out: &mut String,
+        block: &Block,
+        indent: usize,
+        nesting: Nesting,
+        first: bool,
+    ) {
+        match block {
+            Block::BlockQuote(blocks) => element_into(out, indent, "blockquote", "", |out| {
+                self.blocks_into(out, blocks, indent + STEP, Nesting::CONTAINED);
+            }),
+            Block::BulletList(items) => self.bullet_list(out, items, indent),
+            Block::OrderedList(attrs, items) => self.ordered_list(out, attrs, items, indent),
+            Block::Plain(inlines) if nesting.promote => {
+                self.paragraph_into(out, "", inlines, indent);
+            }
+            Block::Plain(inlines) => self.filled_into(out, inlines, indent, first),
+            Block::Para(inlines) => self.paragraph_into(out, "", inlines, indent),
+            Block::DefinitionList(entries) => self.definition_list(out, entries, indent),
+            Block::Table(table) => self.table(out, table, indent),
+            _ => out.push_str(&self.block(block, indent, nesting, first)),
+        }
     }
 
     /// Render one block. `first` says the block opens its sequence, and so opens the line it starts
@@ -330,26 +377,25 @@ impl Renderer {
             Block::LineBlock(lines) => self.line_block(lines, indent),
             Block::CodeBlock(attr, text) => self.code_block(attr, text, indent),
             Block::RawBlock(format, text) => raw_block(format, text, indent),
-            Block::BlockQuote(blocks) => element(
-                indent,
-                "blockquote",
-                "",
-                &self.blocks(blocks, indent + STEP, Nesting::CONTAINED),
-            ),
-            Block::OrderedList(attrs, items) => self.ordered_list(attrs, items, indent),
-            Block::BulletList(items) => self.bullet_list(items, indent),
-            Block::DefinitionList(entries) => self.definition_list(entries, indent),
+            Block::BlockQuote(_)
+            | Block::OrderedList(..)
+            | Block::BulletList(_)
+            | Block::DefinitionList(_)
+            | Block::Table(_) => {
+                let mut out = String::new();
+                self.block_into(&mut out, block, indent, nesting, first);
+                out
+            }
             // A heading where no section can open has nothing to divide, and no title of its own.
             Block::Header(_, _, _) | Block::HorizontalRule => String::new(),
-            Block::Table(table) => self.table(table, indent),
             Block::Figure(attr, caption, body) => self.figure(attr, caption, body, indent),
             Block::Div(attr, blocks) => self.division(attr, blocks, indent, nesting),
         }
     }
 
-    /// A heading and the blocks beneath it as a `<section>`, or a `<simplesect>` once the heading
-    /// sits deeper than sections nest. A heading with no blocks beneath it keeps an empty
-    /// paragraph, so the element stays valid.
+    /// A heading and the blocks beneath it, laid out under `nesting`, as a `<section>`, or a
+    /// `<simplesect>` once the heading sits deeper than sections nest. A heading with no blocks
+    /// beneath it keeps an empty paragraph, so the element stays valid.
     fn section(
         &self,
         level: i64,
@@ -357,9 +403,16 @@ impl Renderer {
         title: &[Inline],
         inner: &[Block],
         indent: usize,
+        nesting: Nesting,
     ) -> String {
         let mut attrs = String::new();
-        if self.namespaced && level <= self.top_level {
+        let (name, outermost) = if nesting.sections {
+            (self.division_name(level), level <= self.top_level)
+        } else {
+            let outer = i64::try_from(self.outer_divisions.len()).unwrap_or(i64::MAX);
+            (contained_division_name(level), level == 1 - outer)
+        };
+        if self.namespaced && outermost {
             attrs.push_str(NAMESPACES);
         }
         push_attribute(&mut attrs, "xml:id", &identifier(&attr.id));
@@ -370,13 +423,12 @@ impl Renderer {
         {
             push_attribute(&mut attrs, "role", UNNUMBERED);
         }
-        let name = self.division_name(level);
         let content_indent = indent + STEP;
         let mut content = self.title(title, content_indent);
         let body = if inner.is_empty() {
             element(content_indent, "para", "", "")
         } else {
-            self.blocks(inner, content_indent, Nesting::SECTIONED)
+            self.blocks(inner, content_indent, nesting)
         };
         if !body.is_empty() {
             content.push('\n');
@@ -404,32 +456,55 @@ impl Renderer {
     /// enclosing indent. The tags join the reflow, so a closing tag that would overrun the fill
     /// column moves down with the word it hangs off.
     fn enclosed(&self, open: &str, inlines: &[Inline], close: &str, indent: usize) -> String {
-        self.enclosed_pieces(open, self.pieces(inlines, indent), close, indent)
+        let mut out = String::new();
+        self.enclosed_into(&mut out, open, inlines, close, indent);
+        out
     }
 
-    fn enclosed_pieces(
+    /// Append the content [`Renderer::enclosed`] renders.
+    fn enclosed_into(
         &self,
+        out: &mut String,
         open: &str,
-        content: Vec<Piece>,
+        inlines: &[Inline],
         close: &str,
         indent: usize,
-    ) -> String {
+    ) {
+        let mut notes = Vec::new();
+        let pieces = self.enclosed_pieces(open, inlines, close, indent, Some(&mut notes));
+        self.lay_out_into(out, &pieces, notes, indent, false, || {
+            self.enclosed_pieces(open, inlines, close, indent, None)
+        });
+    }
+
+    fn enclosed_pieces<'a>(
+        &self,
+        open: &str,
+        inlines: &'a [Inline],
+        close: &str,
+        indent: usize,
+        deferred: Option<&mut Vec<&'a [Block]>>,
+    ) -> Vec<Piece> {
         let mut pieces = vec![Piece::text(open)];
-        pieces.extend(content);
+        self.push_inlines(&mut pieces, inlines, indent, deferred);
         pieces.push(Piece::text(close));
-        indented(&self.laid_out(&pieces, indent, false), indent)
+        pieces
     }
 
     /// Inline content reflowed to the fill column, one output line per hard break: a break says a
     /// line ends here, whether or not the line it ends says anything. `opening` says the content
     /// itself opens the line it starts on.
     fn laid_out(&self, pieces: &[Piece], indent: usize, opening: bool) -> String {
-        let lines: Vec<String> = pieces
+        let mut lines = pieces
             .split(|piece| matches!(piece, Piece::Hard))
             .enumerate()
-            .map(|(position, line)| self.fill_line(line, indent, opening && position == 0))
-            .collect();
-        lines.join("\n")
+            .map(|(position, line)| self.fill_line(line, indent, opening && position == 0));
+        let mut out = lines.next().unwrap_or_default();
+        for line in lines {
+            out.push('\n');
+            out.push_str(&line);
+        }
+        out
     }
 
     /// One reflowed line. Spacing opening a line is dropped, but where the content opens the line
@@ -467,18 +542,24 @@ impl Renderer {
     /// A paragraph. One carrying a hard break becomes a verbatim layout at the left margin, keeping
     /// the lines the breaks divide it into exactly as long as they are.
     fn paragraph(&self, attrs: &str, inlines: &[Inline], indent: usize) -> String {
+        let mut out = String::new();
+        self.paragraph_into(&mut out, attrs, inlines, indent);
+        out
+    }
+
+    /// Append the paragraph [`Renderer::paragraph`] renders.
+    fn paragraph_into(&self, out: &mut String, attrs: &str, inlines: &[Inline], indent: usize) {
         if has_line_break(inlines) {
-            return format!(
+            let _ = write!(
+                out,
                 "{FLUSH}<literallayout{attrs}>{}</literallayout>",
                 self.unwrapped(inlines)
             );
+            return;
         }
-        element(
-            indent,
-            "para",
-            attrs,
-            &self.filled(inlines, indent + STEP, true),
-        )
+        element_into(out, indent, "para", attrs, |out| {
+            self.filled_into(out, inlines, indent + STEP, true);
+        });
     }
 
     /// A line block as a verbatim layout: one output line per given sequence, reflowed where a line
@@ -521,11 +602,71 @@ impl Renderer {
     /// Inline content reflowed to the fill column and indented to `indent`, `opening` saying the
     /// content opens the line it starts on.
     fn filled(&self, inlines: &[Inline], indent: usize, opening: bool) -> String {
-        let body = self.laid_out(&self.pieces(inlines, indent), indent, opening);
-        if body.is_empty() {
-            return String::new();
+        let mut out = String::new();
+        self.filled_into(&mut out, inlines, indent, opening);
+        out
+    }
+
+    /// Append the content [`Renderer::filled`] renders.
+    fn filled_into(&self, out: &mut String, inlines: &[Inline], indent: usize, opening: bool) {
+        let mut notes = Vec::new();
+        let mut pieces = Vec::new();
+        self.push_inlines(&mut pieces, inlines, indent, Some(&mut notes));
+        self.lay_out_into(out, &pieces, notes, indent, opening, || {
+            self.pieces(inlines, indent)
+        });
+    }
+
+    /// Append `pieces` reflowed and indented to `indent`, laying each deferred note's blocks out
+    /// straight into `out` where its placeholder lands, so nested notes copy no enclosing text.
+    /// `eager` gives the same pieces with every note laid out within its piece, for raw text that
+    /// imitates a placeholder.
+    fn lay_out_into(
+        &self,
+        out: &mut String,
+        pieces: &[Piece],
+        mut notes: Vec<&[Block]>,
+        indent: usize,
+        opening: bool,
+        eager: impl FnOnce() -> Vec<Piece>,
+    ) {
+        let mut body = self.laid_out(pieces, indent, opening);
+        let placeholders = body
+            .split('\n')
+            .filter(|line| line.ends_with(NOTE_OPENING))
+            .count();
+        if placeholders != notes.len() {
+            body = self.laid_out(&eager(), indent, opening);
+            notes.clear();
         }
-        indented(&body, indent)
+        let pad = padding(indent);
+        let mut notes = notes.into_iter();
+        for (position, line) in body.split('\n').enumerate() {
+            if position > 0 {
+                out.push('\n');
+            }
+            if !line.is_empty() {
+                out.push_str(&pad);
+            }
+            match line.strip_suffix(NOTE_OPENING) {
+                Some(head) if notes.len() > 0 => {
+                    out.push_str(head);
+                    out.push_str("<footnote>\n");
+                    let content = out.len();
+                    if let Some(blocks) = notes.next() {
+                        self.blocks_into(out, blocks, indent + STEP, Nesting::CONTAINED);
+                    }
+                    if out.len() > content && out.ends_with('\n') {
+                        out.pop();
+                    }
+                    // The line break opening the closing tag's line comes next.
+                    if out.ends_with('\n') {
+                        out.pop();
+                    }
+                }
+                _ => out.push_str(line),
+            }
+        }
     }
 
     /// Inline content on the lines the source gave it: no reflowing, hard breaks kept, every other
@@ -574,17 +715,20 @@ impl Renderer {
         )
     }
 
-    fn bullet_list(&self, items: &[Vec<Block>], indent: usize) -> String {
+    fn bullet_list(&self, out: &mut String, items: &[Vec<Block>], indent: usize) {
         let attrs = spacing_attribute(items.iter().map(Vec::as_slice));
-        element(
-            indent,
-            "itemizedlist",
-            &attrs,
-            &self.list_items(items, indent + STEP),
-        )
+        element_into(out, indent, "itemizedlist", &attrs, |out| {
+            self.list_items(out, items, indent + STEP);
+        });
     }
 
-    fn ordered_list(&self, list: &ListAttributes, items: &[Vec<Block>], indent: usize) -> String {
+    fn ordered_list(
+        &self,
+        out: &mut String,
+        list: &ListAttributes,
+        items: &[Vec<Block>],
+        indent: usize,
+    ) {
         let mut attrs = String::new();
         if let Some(numeration) = numeration(list.style) {
             push_attribute(&mut attrs, "numeration", numeration);
@@ -593,30 +737,28 @@ impl Renderer {
         if list.start != 1 {
             push_attribute(&mut attrs, "startingnumber", &list.start.to_string());
         }
-        element(
-            indent,
-            "orderedlist",
-            &attrs,
-            &self.list_items(items, indent + STEP),
-        )
+        element_into(out, indent, "orderedlist", &attrs, |out| {
+            self.list_items(out, items, indent + STEP);
+        });
     }
 
-    fn list_items(&self, items: &[Vec<Block>], indent: usize) -> String {
-        let rendered: Vec<String> = items
-            .iter()
-            .map(|item| {
-                element(
-                    indent,
-                    "listitem",
-                    "",
-                    &self.blocks(item, indent + STEP, Nesting::ITEM),
-                )
-            })
-            .collect();
-        rendered.join("\n")
+    fn list_items(&self, out: &mut String, items: &[Vec<Block>], indent: usize) {
+        for (position, item) in items.iter().enumerate() {
+            if position > 0 {
+                out.push('\n');
+            }
+            element_into(out, indent, "listitem", "", |out| {
+                self.blocks_into(out, item, indent + STEP, Nesting::ITEM);
+            });
+        }
     }
 
-    fn definition_list(&self, entries: &[(Vec<Inline>, Vec<Vec<Block>>)], indent: usize) -> String {
+    fn definition_list(
+        &self,
+        out: &mut String,
+        entries: &[(Vec<Inline>, Vec<Vec<Block>>)],
+        indent: usize,
+    ) {
         let attrs = spacing_attribute(
             entries
                 .iter()
@@ -624,23 +766,23 @@ impl Renderer {
         );
         let entry_indent = indent + STEP;
         let inner = entry_indent + STEP;
-        let rendered: Vec<String> = entries
-            .iter()
-            .map(|(term, definitions)| {
-                let mut content =
-                    element(inner, "term", "", &self.filled(term, inner + STEP, true));
-                let owned: Vec<Block> = definitions.iter().flatten().cloned().collect();
-                content.push('\n');
-                content.push_str(&element(
-                    inner,
-                    "listitem",
-                    "",
-                    &self.blocks(&owned, inner + STEP, Nesting::ITEM),
-                ));
-                element(entry_indent, "varlistentry", "", &content)
-            })
-            .collect();
-        element(indent, "variablelist", &attrs, &rendered.join("\n"))
+        element_into(out, indent, "variablelist", &attrs, |out| {
+            for (position, (term, definitions)) in entries.iter().enumerate() {
+                if position > 0 {
+                    out.push('\n');
+                }
+                element_into(out, entry_indent, "varlistentry", "", |out| {
+                    element_into(out, inner, "term", "", |out| {
+                        self.filled_into(out, term, inner + STEP, true);
+                    });
+                    out.push('\n');
+                    let owned: Vec<Block> = definitions.iter().flatten().cloned().collect();
+                    element_into(out, inner, "listitem", "", |out| {
+                        self.blocks_into(out, &owned, inner + STEP, Nesting::ITEM);
+                    });
+                });
+            }
+        });
     }
 
     /// A division: the section its own leading heading opens, an admonition when its leading class
@@ -649,10 +791,21 @@ impl Renderer {
     fn division(&self, attr: &Attr, blocks: &[Block], indent: usize, nesting: Nesting) -> String {
         if nesting.sections
             && let Some(Block::Header(level, heading, title)) = blocks.first()
-            && (attr.id.is_empty() || heading.id.is_empty() || attr.id == heading.id)
+            && merges_into_section(attr, blocks)
             && section_end(blocks, 0, *level) == blocks.len()
         {
             return self.named_section(attr, *level, heading, title, blocks, indent);
+        }
+        // Where headings divide nothing, a section division still forms its own section.
+        if !nesting.sections
+            && let Some((level, heading, title)) = section_heading(attr, blocks)
+        {
+            let mut named = heading.clone();
+            if !attr.id.is_empty() {
+                named.id.clone_from(&attr.id);
+            }
+            let inner = blocks.get(1..).unwrap_or_default();
+            return self.section(level, &named, title, inner, indent, Nesting::CONTAINED);
         }
         if let Some(name) = attr
             .classes
@@ -714,7 +867,7 @@ impl Renderer {
             named.id.clone_from(&division.id);
         }
         let inner = blocks.get(1..).unwrap_or_default();
-        self.section(level, &named, title, inner, indent)
+        self.section(level, &named, title, inner, indent, Nesting::SECTIONED)
     }
 
     /// An admonition's heading. A single bare paragraph becomes the title text itself; anything
@@ -741,78 +894,73 @@ impl Renderer {
     /// header, and one whose cells are all empty is left out entirely, since a column heading that
     /// says nothing is no heading. Column and row spans are not carried over; a covered column
     /// contributes an empty entry so the grid stays rectangular.
-    fn table(&self, table: &Table, indent: usize) -> String {
+    fn table(&self, out: &mut String, table: &Table, indent: usize) {
         let columns = table.col_specs.len();
         let inner = indent + STEP;
         let group_inner = inner + STEP;
-        let mut group = String::new();
-        for spec in &table.col_specs {
-            group.push_str(&colspec(spec, group_inner));
-            group.push('\n');
-        }
-        let mut head = self.group_rows(&table.head.rows, columns, 0, group_inner + STEP);
+        let mut head = placed_rows(&table.head.rows, columns, 0);
         let mut body = if head.is_empty() {
             Vec::new()
         } else {
             head.split_off(1)
         };
-        // A leading row that came out saying nothing heads nothing, so it goes without a heading.
-        if let Some((true, row)) = head.first() {
-            group.push_str(&element(group_inner, "thead", "", row));
-            group.push('\n');
-        }
         for section in &table.bodies {
             let head_columns = usize::try_from(section.row_head_columns).unwrap_or(0);
-            body.extend(self.group_rows(&section.head, columns, 0, group_inner + STEP));
-            body.extend(self.group_rows(&section.body, columns, head_columns, group_inner + STEP));
+            body.extend(placed_rows(&section.head, columns, 0));
+            body.extend(placed_rows(&section.body, columns, head_columns));
         }
-        body.extend(self.group_rows(&table.foot.rows, columns, 0, group_inner + STEP));
-        let rows: Vec<String> = body.into_iter().map(|(_, row)| row).collect();
-        group.push_str(&element(group_inner, "tbody", "", &rows.join("\n")));
-        let tgroup = element(inner, "tgroup", &format!(" cols=\"{columns}\""), &group);
-        let caption = caption_inlines(&table.caption.long);
-        if caption.is_empty() {
-            return element(indent, "informaltable", "", &tgroup);
-        }
-        let title = self.title(&caption, inner);
-        element(indent, "table", "", &format!("{title}\n{tgroup}"))
+        body.extend(placed_rows(&table.foot.rows, columns, 0));
+        let caption = caption_content(&table.caption.long);
+        let name = if caption.is_empty() {
+            "informaltable"
+        } else {
+            "table"
+        };
+        element_into(out, indent, name, "", |out| {
+            if !caption.is_empty() {
+                self.enclosed_into(out, "<title>", &caption, "</title>", inner);
+                out.push('\n');
+            }
+            let cols = format!(" cols=\"{columns}\"");
+            element_into(out, inner, "tgroup", &cols, |out| {
+                for spec in &table.col_specs {
+                    out.push_str(&colspec(spec, group_inner));
+                    out.push('\n');
+                }
+                // A leading row saying nothing heads nothing, so it goes without a heading.
+                if let Some((true, row)) = head.first() {
+                    element_into(out, group_inner, "thead", "", |out| {
+                        self.row(out, row, group_inner + STEP);
+                    });
+                    out.push('\n');
+                }
+                element_into(out, group_inner, "tbody", "", |out| {
+                    for (position, (_, row)) in body.iter().enumerate() {
+                        if position > 0 {
+                            out.push('\n');
+                        }
+                        self.row(out, row, group_inner + STEP);
+                    }
+                });
+            });
+        });
     }
 
-    /// One group of rows, each laid out across exactly the table's declared columns: a column a
-    /// span covers and a column no cell reached both contribute an empty entry. Each row is paired
-    /// with whether any of its entries came out holding something.
-    fn group_rows(
-        &self,
-        rows: &[Row],
-        columns: usize,
-        head_columns: usize,
-        indent: usize,
-    ) -> Vec<(bool, String)> {
-        let mut grid = CellGrid::new(columns, head_columns);
+    /// A row of placed cells, a column a span covers or no cell reached taking an empty entry.
+    fn row(&self, out: &mut String, slots: &[Option<&Cell>], indent: usize) {
         let inner = indent + STEP;
-        let blank = element(inner, "entry", "", "");
-        rows.iter()
-            .map(|row| {
-                let mut carries = false;
-                let entries: Vec<String> = grid
-                    .place(&row.cells)
-                    .into_iter()
-                    .map(|slot| match slot {
-                        Some(cell) => {
-                            carries |= !cell.content.is_empty();
-                            element(
-                                inner,
-                                "entry",
-                                "",
-                                &self.blocks(&cell.content, inner + STEP, Nesting::CONTAINED),
-                            )
-                        }
-                        None => blank.clone(),
-                    })
-                    .collect();
-                (carries, element(indent, "row", "", &entries.join("\n")))
-            })
-            .collect()
+        element_into(out, indent, "row", "", |out| {
+            for (position, slot) in slots.iter().enumerate() {
+                if position > 0 {
+                    out.push('\n');
+                }
+                element_into(out, inner, "entry", "", |out| {
+                    if let Some(cell) = slot {
+                        self.blocks_into(out, &cell.content, inner + STEP, Nesting::CONTAINED);
+                    }
+                });
+            }
+        });
     }
 
     /// A figure. A body that is nothing but one image becomes a media object; any other body is
@@ -830,7 +978,7 @@ impl Renderer {
         if rendered.is_empty() {
             return String::new();
         }
-        let mut content = self.title(&caption_inlines(&caption.long), inner);
+        let mut content = self.title(&caption_content(&caption.long), inner);
         content.push('\n');
         content.push_str(&rendered);
         element(indent, "figure", "", &content)
@@ -929,25 +1077,60 @@ impl Renderer {
     /// Inline content as fillable pieces. `indent` is the column the content is laid out at, which a
     /// footnote's own blocks nest below.
     fn pieces(&self, inlines: &[Inline], indent: usize) -> Vec<Piece> {
-        stacker::maybe_grow(STACK_RED_ZONE, STACK_SEGMENT, || {
-            let mut pieces = Vec::new();
-            for inline in inlines {
-                self.push_inline(&mut pieces, inline, indent);
-            }
-            pieces
-        })
+        let mut pieces = Vec::new();
+        self.push_inlines(&mut pieces, inlines, indent, None);
+        pieces
     }
 
-    fn push_inline(&self, pieces: &mut Vec<Piece>, inline: &Inline, indent: usize) {
+    /// Append the pieces of `inlines`. With `deferred`, each note becomes a placeholder opening with
+    /// [`NOTE_OPENING`] and closing with the note's closing tag, and its blocks are collected in order
+    /// for the caller to lay out where the placeholder lands.
+    fn push_inlines<'a>(
+        &self,
+        pieces: &mut Vec<Piece>,
+        inlines: &'a [Inline],
+        indent: usize,
+        mut deferred: Option<&mut Vec<&'a [Block]>>,
+    ) {
+        stacker::maybe_grow(STACK_RED_ZONE, STACK_SEGMENT, || {
+            for inline in inlines {
+                self.push_inline(pieces, inline, indent, deferred.as_deref_mut());
+            }
+        });
+    }
+
+    fn push_inline<'a>(
+        &self,
+        pieces: &mut Vec<Piece>,
+        inline: &'a Inline,
+        indent: usize,
+        deferred: Option<&mut Vec<&'a [Block]>>,
+    ) {
         match inline {
             Inline::Str(text) if text.as_str().is_empty() => {}
             Inline::Str(text) => pieces.push(Piece::text(escaped(text.as_str()))),
-            Inline::Emph(content) => self.wrap_inline(pieces, "emphasis", "", content, indent),
+            Inline::Emph(content) => {
+                self.wrap_inline(pieces, "emphasis", "", content, indent, deferred);
+            }
             Inline::Underline(content) => {
-                self.wrap_inline(pieces, "emphasis", " role=\"underline\"", content, indent);
+                self.wrap_inline(
+                    pieces,
+                    "emphasis",
+                    " role=\"underline\"",
+                    content,
+                    indent,
+                    deferred,
+                );
             }
             Inline::Strong(content) => {
-                self.wrap_inline(pieces, "emphasis", " role=\"strong\"", content, indent);
+                self.wrap_inline(
+                    pieces,
+                    "emphasis",
+                    " role=\"strong\"",
+                    content,
+                    indent,
+                    deferred,
+                );
             }
             Inline::Strikeout(content) => {
                 self.wrap_inline(
@@ -956,21 +1139,29 @@ impl Renderer {
                     " role=\"strikethrough\"",
                     content,
                     indent,
+                    deferred,
                 );
             }
             Inline::Superscript(content) => {
-                self.wrap_inline(pieces, "superscript", "", content, indent);
+                self.wrap_inline(pieces, "superscript", "", content, indent, deferred);
             }
             Inline::Subscript(content) => {
-                self.wrap_inline(pieces, "subscript", "", content, indent);
+                self.wrap_inline(pieces, "subscript", "", content, indent, deferred);
             }
             Inline::SmallCaps(content) => {
-                self.wrap_inline(pieces, "emphasis", " role=\"smallcaps\"", content, indent);
+                self.wrap_inline(
+                    pieces,
+                    "emphasis",
+                    " role=\"smallcaps\"",
+                    content,
+                    indent,
+                    deferred,
+                );
             }
-            Inline::Quoted(_, content) => self.wrap_inline(pieces, "quote", "", content, indent),
-            Inline::Cite(_, content) => {
-                pieces.extend(self.pieces(content, indent));
+            Inline::Quoted(_, content) => {
+                self.wrap_inline(pieces, "quote", "", content, indent, deferred);
             }
+            Inline::Cite(_, content) => self.push_inlines(pieces, content, indent, deferred),
             Inline::Code(_, text) => pieces.push(Piece::text(format!(
                 "<literal>{}</literal>",
                 escaped(text.as_str())
@@ -988,7 +1179,7 @@ impl Renderer {
                 }
             }
             Inline::Link(attr, content, target) => {
-                self.push_link(pieces, attr, content, target, indent);
+                self.push_link(pieces, attr, content, target, indent, deferred);
             }
             Inline::Image(attr, alt, target) => {
                 pieces.push(Piece::text(dedent(
@@ -996,11 +1187,7 @@ impl Renderer {
                     indent,
                 )));
             }
-            Inline::Note(blocks) => {
-                let body = self.blocks(blocks, indent + STEP, Nesting::CONTAINED);
-                let note = opened_element("footnote", "", &body, &padding(indent));
-                pieces.push(Piece::text(dedent(&note, indent)));
-            }
+            Inline::Note(blocks) => self.push_note(pieces, blocks, indent, deferred),
             Inline::Span(attr, content) => {
                 if !attr.id.is_empty() {
                     pieces.push(Piece::text(format!(
@@ -1008,20 +1195,40 @@ impl Renderer {
                         escaped(&identifier(attr.id.as_str()))
                     )));
                 }
-                pieces.extend(self.pieces(content, indent));
+                self.push_inlines(pieces, content, indent, deferred);
             }
         }
     }
 
+    /// A note: its element with the blocks laid out inside, or with `deferred`, the placeholder
+    /// [`Renderer::push_inlines`] describes.
+    fn push_note<'a>(
+        &self,
+        pieces: &mut Vec<Piece>,
+        blocks: &'a [Block],
+        indent: usize,
+        deferred: Option<&mut Vec<&'a [Block]>>,
+    ) {
+        if let Some(notes) = deferred {
+            notes.push(blocks);
+            pieces.push(Piece::text(format!("{NOTE_OPENING}\n</footnote>")));
+            return;
+        }
+        let body = self.blocks(blocks, indent + STEP, Nesting::CONTAINED);
+        let note = opened_element("footnote", "", &body, &padding(indent));
+        pieces.push(Piece::text(dedent(&note, indent)));
+    }
+
     /// A link: an address to write to, a cross-reference to somewhere in the document, or a pointer
     /// out of it.
-    fn push_link(
+    fn push_link<'a>(
         &self,
         pieces: &mut Vec<Piece>,
         attr: &Attr,
-        content: &[Inline],
+        content: &'a [Inline],
         target: &Target,
         indent: usize,
+        deferred: Option<&mut Vec<&'a [Block]>>,
     ) {
         if let Some(address) = target.url.as_str().strip_prefix("mailto:") {
             let element = format!("<email>{}</email>", escaped(address));
@@ -1031,7 +1238,8 @@ impl Renderer {
                 pieces.push(Piece::text(element));
                 return;
             }
-            let shown = self.pieces(content, indent);
+            let mut shown = Vec::new();
+            self.push_inlines(&mut shown, content, indent, deferred);
             let beside = carries_text(&shown);
             pieces.extend(shown);
             if beside {
@@ -1047,26 +1255,27 @@ impl Renderer {
             None => push_pointer(&mut attrs, "xlink:href", target.url.as_str()),
         }
         push_attribute(&mut attrs, "id", &identifier(&attr.id));
-        push_attribute(&mut attrs, "role", &role(attr));
+        push_role(&mut attrs, attr);
         // An empty cross-reference label uses its destination.
         let name = if anchor.is_some() && content.is_empty() {
             "xref"
         } else {
             "link"
         };
-        self.wrap_inline(pieces, name, &attrs, content, indent);
+        self.wrap_inline(pieces, name, &attrs, content, indent, deferred);
     }
 
-    fn wrap_inline(
+    fn wrap_inline<'a>(
         &self,
         pieces: &mut Vec<Piece>,
         name: &str,
         attrs: &str,
-        content: &[Inline],
+        content: &'a [Inline],
         indent: usize,
+        deferred: Option<&mut Vec<&'a [Block]>>,
     ) {
         pieces.push(Piece::text(format!("<{name}{attrs}>")));
-        pieces.extend(self.pieces(content, indent));
+        self.push_inlines(pieces, content, indent, deferred);
         pieces.push(Piece::text(format!("</{name}>")));
     }
 
@@ -1090,6 +1299,23 @@ impl Renderer {
             escaped(text.as_str())
         )));
     }
+}
+
+/// One group of rows, each laid out across exactly the table's declared columns, paired with
+/// whether any of its cells holds something.
+fn placed_rows(
+    rows: &[Row],
+    columns: usize,
+    head_columns: usize,
+) -> Vec<(bool, Vec<Option<&Cell>>)> {
+    let mut grid = CellGrid::new(columns, head_columns);
+    rows.iter()
+        .map(|row| {
+            let slots = grid.place(&row.cells);
+            let carries = slots.iter().flatten().any(|cell| !cell.content.is_empty());
+            (carries, slots)
+        })
+        .collect()
 }
 
 /// Resolves where each cell of a row starts, over one group of rows a span can reach across. The
@@ -1137,6 +1363,13 @@ impl CellGrid {
             } else {
                 self.columns
             };
+            // A span also stops short of a column a row span from above still covers.
+            let edge = self
+                .pending
+                .iter()
+                .skip(column)
+                .position(|rows| *rows > 0)
+                .map_or(edge, |free| edge.min(column.saturating_add(free)));
             let span = usize::try_from(cell.col_span)
                 .unwrap_or(1)
                 .clamp(1, edge.saturating_sub(column).max(1));
@@ -1184,6 +1417,17 @@ fn leading_heading(blocks: &[Block]) -> Option<i64> {
             Some(Block::Div(_, inner)) => current = inner,
             _ => return None,
         }
+    }
+}
+
+/// The element a section inside another element opens. Its heading's own level names it, counted
+/// from level 1 whatever the document's shallowest heading: the outer divisions sit above level 1.
+fn contained_division_name(level: i64) -> &'static str {
+    match level {
+        -1 => "part",
+        0 => "chapter",
+        1..=DEEPEST_SECTION => "section",
+        _ => "simplesect",
     }
 }
 
@@ -1296,18 +1540,54 @@ fn visit_inlines(inlines: &[Inline], visit: &mut impl FnMut(&Block)) {
 /// on consecutive lines rather than wrapping a blank one.
 fn element(indent: usize, name: &str, attrs: &str, content: &str) -> String {
     let pad = padding(indent);
-    format!("{pad}{}", opened_element(name, attrs, content, &pad))
+    let mut out =
+        String::with_capacity(pad.len() * 2 + name.len() * 2 + attrs.len() + content.len() + 6);
+    out.push_str(&pad);
+    push_opened_element(&mut out, name, attrs, content, &pad);
+    out
+}
+
+/// Append the element [`element`] renders, with `content` appending its content in place.
+fn element_into(
+    out: &mut String,
+    indent: usize,
+    name: &str,
+    attrs: &str,
+    content: impl FnOnce(&mut String),
+) {
+    let pad = padding(indent);
+    let _ = writeln!(out, "{pad}<{name}{attrs}>");
+    let start = out.len();
+    content(out);
+    if out.len() > start && out.ends_with('\n') {
+        out.pop();
+    }
+    if out.len() > start && !out.ends_with('\n') {
+        out.push('\n');
+    }
+    let _ = write!(out, "{pad}</{name}>");
 }
 
 /// An element opening where the line already stands, its content on the lines below it and its
 /// closing tag back at `pad`.
 fn opened_element(name: &str, attrs: &str, content: &str, pad: &str) -> String {
+    let mut out =
+        String::with_capacity(pad.len() + name.len() * 2 + attrs.len() + content.len() + 6);
+    push_opened_element(&mut out, name, attrs, content, pad);
+    out
+}
+
+/// Append the element [`opened_element`] renders, copying `content` once.
+fn push_opened_element(out: &mut String, name: &str, attrs: &str, content: &str, pad: &str) {
     let content = closed_up(content);
-    if content.is_empty() {
-        return format!("<{name}{attrs}>\n{pad}</{name}>");
+    let _ = writeln!(out, "<{name}{attrs}>");
+    if !content.is_empty() {
+        out.push_str(content);
+        if !content.ends_with('\n') {
+            out.push('\n');
+        }
     }
-    let opener = if content.ends_with('\n') { "" } else { "\n" };
-    format!("<{name}{attrs}>\n{content}{opener}{pad}</{name}>")
+    let _ = write!(out, "{pad}</{name}>");
 }
 
 /// Content trimmed where it meets what closes it: the line the content's last break opened is the
@@ -1421,6 +1701,15 @@ fn push_attribute(attrs: &mut String, name: &str, value: &str) {
     attrs.push('"');
 }
 
+/// Append the `role` of a link or picture, kept even when its only classes are empty.
+fn push_role(attrs: &mut String, attr: &Attr) {
+    if !attr.classes.is_empty() {
+        attrs.push_str(" role=\"");
+        attrs.push_str(&escaped(&role(attr)));
+        attrs.push('"');
+    }
+}
+
 /// Whether a division is an admonition's heading rather than part of its body: it says it is a
 /// title and nothing else about itself.
 fn is_title_division(attr: &Attr) -> bool {
@@ -1500,36 +1789,21 @@ fn identifier(id: &str) -> String {
 /// Remove up to `indent` leading spaces from every line, so already-indented block content can be
 /// carried inside a filled line and re-indented as one unit.
 fn dedent(text: &str, indent: usize) -> String {
+    let pad = padding(indent);
     let mut out = String::with_capacity(text.len());
     for (position, line) in text.split('\n').enumerate() {
         if position > 0 {
             out.push('\n');
         }
-        let keep = line.len() - line.trim_start_matches(' ').len();
-        out.push_str(line.get(keep.min(indent)..).unwrap_or(line));
+        // Only the indent is scanned: nested content can be mostly leading spaces.
+        let strip = if line.starts_with(&pad) {
+            indent
+        } else {
+            line.bytes().take_while(|byte| *byte == b' ').count()
+        };
+        out.push_str(line.get(strip..).unwrap_or(line));
     }
     out
-}
-
-/// Whether a hard break occurs anywhere in the inline tree, which switches a paragraph to a verbatim
-/// layout.
-fn has_line_break(inlines: &[Inline]) -> bool {
-    inlines.iter().any(|inline| match inline {
-        Inline::LineBreak => true,
-        Inline::Emph(content)
-        | Inline::Underline(content)
-        | Inline::Strong(content)
-        | Inline::Strikeout(content)
-        | Inline::Superscript(content)
-        | Inline::Subscript(content)
-        | Inline::SmallCaps(content)
-        | Inline::Quoted(_, content)
-        | Inline::Cite(_, content)
-        | Inline::Link(_, content, _)
-        | Inline::Image(_, content, _)
-        | Inline::Span(_, content) => has_line_break(content),
-        _ => false,
-    })
 }
 
 /// Inline content as bare text, for a slot that admits no markup: styling, links and citations
@@ -1630,6 +1904,16 @@ fn alignment(align: &Alignment) -> &'static str {
         Alignment::AlignRight => "right",
         Alignment::AlignCenter => "center",
         Alignment::AlignLeft | Alignment::AlignDefault => "left",
+    }
+}
+
+/// The inline content [`caption_inlines`] gives, borrowed from a caption of one block of inlines.
+fn caption_content(blocks: &[Block]) -> Cow<'_, [Inline]> {
+    match blocks {
+        [Block::Plain(inlines) | Block::Para(inlines) | Block::Header(_, _, inlines)] => {
+            Cow::Borrowed(inlines)
+        }
+        _ => Cow::Owned(caption_inlines(blocks)),
     }
 }
 
@@ -1734,7 +2018,7 @@ fn image_data(attr: &Attr, target: &Target, indent: usize) -> String {
     let mut attrs = String::new();
     push_pointer(&mut attrs, "fileref", target.url.as_str());
     push_attribute(&mut attrs, "id", &identifier(&attr.id));
-    push_attribute(&mut attrs, "role", &role(attr));
+    push_role(&mut attrs, attr);
     if let Some(width) = dimension(attr, "width") {
         push_attribute(&mut attrs, "width", &width);
     }
@@ -1753,3 +2037,6 @@ fn dimension(attr: &Attr, key: &str) -> Option<String> {
         Dimension::Length(magnitude, unit) => Some(format_length_dimension(magnitude, unit)),
     }
 }
+
+#[cfg(test)]
+mod tests;

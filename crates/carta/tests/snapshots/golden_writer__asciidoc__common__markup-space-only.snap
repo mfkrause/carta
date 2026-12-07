@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x __ z
+
+x ****z
+
+x [line-through]#a# z

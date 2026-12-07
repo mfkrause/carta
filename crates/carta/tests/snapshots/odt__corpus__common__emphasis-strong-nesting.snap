@@ -1,0 +1,34 @@
+---
+source: crates/carta/tests/odt.rs
+expression: output
+---
+<?xml version="1.0" encoding="utf-8" ?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0" xmlns:number="urn:oasis:names:tc:opendocument:xmlns:datastyle:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:math="http://www.w3.org/1998/Math/MathML" office:version="1.3">
+<office:font-face-decls>
+<style:font-face style:name="Courier New" style:font-family-generic="modern" style:font-pitch="fixed" svg:font-family="'Courier New'" />
+</office:font-face-decls>
+<office:automatic-styles>
+<style:style style:name="T1" style:family="text">
+<style:text-properties fo:font-style="italic" fo:font-weight="bold" style:font-style-asian="italic" style:font-style-complex="italic" style:font-weight-asian="bold" style:font-weight-complex="bold" />
+</style:style>
+<style:style style:name="T2" style:family="text">
+<style:text-properties fo:font-weight="bold" style:font-weight-asian="bold" style:font-weight-complex="bold" style:text-line-through-style="solid" />
+</style:style>
+<style:style style:name="fr2" style:family="graphic" style:parent-style-name="Formula">
+<style:graphic-properties style:vertical-pos="middle" style:vertical-rel="text" style:horizontal-pos="center" style:horizontal-rel="paragraph-content" style:wrap="none" />
+</style:style>
+<style:style style:name="fr1" style:family="graphic" style:parent-style-name="Formula">
+<style:graphic-properties style:vertical-pos="middle" style:vertical-rel="text" />
+</style:style>
+</office:automatic-styles>
+<office:body>
+<office:text>
+<text:p text:style-name="Text_20_body">
+<text:span text:style-name="T1">both</text:span> x<text:span text:style-name="T1">inside</text:span>y <text:span text:style-name="T1">deep</text:span> <text:span text:style-name="T1">twice</text:span> <text:span text:style-name="T1">two words</text:span>
+</text:p>
+<text:p text:style-name="Text_20_body">x<text:span text:style-name="T1"> lead</text:span> x<text:span text:style-name="T1">trail </text:span>y</text:p>
+<text:p text:style-name="Text_20_body">x<text:span text:style-name="Superscript"> sup</text:span>y x<text:span text:style-name="Subscript">sub </text:span>y x<text:span text:style-name="T2">struck </text:span>y</text:p>
+<text:p text:style-name="Text_20_body">a-long-run-of-text-that-fills-most-of-the-line-before-the-sup <text:span text:style-name="Superscript">upper words</text:span> end</text:p>
+</office:text>
+</office:body>
+</office:document-content>

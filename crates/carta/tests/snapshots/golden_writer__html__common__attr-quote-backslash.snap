@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<p><code id="x\y" data-k="v&quot;w\">c</code></p>
+<pre id="q&quot;\"><code>z</code></pre>

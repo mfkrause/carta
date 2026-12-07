@@ -1,0 +1,26 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  intro
+</para>
+<blockquote>
+  <section xml:id="quoted">
+    <title>Quoted</title>
+    <para>
+      inside
+    </para>
+  </section>
+</blockquote>
+<itemizedlist>
+  <listitem>
+    <section xml:id="listed">
+      <title>Listed</title>
+      item
+    </section>
+  </listitem>
+</itemizedlist>
+<para>
+  after
+</para>

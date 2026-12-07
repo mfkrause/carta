@@ -1,0 +1,30 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}l@{}}
+\toprule\noalign{}
+head \\
+\midrule\noalign{}
+\endhead
+~ \\
+x  \\
+\bottomrule\noalign{}
+\end{longtable}
+}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lrc@{}}
+\toprule\noalign{}
+a & b & c \\
+\midrule\noalign{}
+\endhead
+x & wide & y  \\
+x & z & q  \\
+x & z & lit~ \\
+\bottomrule\noalign{}
+\end{longtable}
+}
+\end{frame}

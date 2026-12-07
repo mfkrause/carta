@@ -5,7 +5,41 @@
 use carta_ast::{Attr, Block, Format, Inline, Target};
 use carta_core::{Extension, Extensions};
 
-use crate::common::{Piece, is_uri, label_matches_url};
+use crate::common::{Piece, display_width, is_list_number, is_space, is_uri, label_escapes_to};
+use crate::entities::entity_value;
+
+/// What an emoji span (a bare `emoji` class around a single string) writes in place of a span.
+pub(crate) enum EmojiText<'a> {
+    /// The `:name:` shortcode, written verbatim.
+    Shortcode(String),
+    /// The emoji itself, written as running text.
+    Glyph(&'a Inline),
+}
+
+/// The text an emoji span renders as: its shortcode when `extensions` admit them and the span
+/// names one, otherwise its string. `None` for any other span.
+pub(crate) fn emoji_text<'a>(
+    attr: &Attr,
+    inlines: &'a [Inline],
+    extensions: Extensions,
+) -> Option<EmojiText<'a>> {
+    let [glyph @ Inline::Str(_)] = inlines else {
+        return None;
+    };
+    if !attr.id.is_empty() || attr.classes.len() != 1 || attr.classes.first()? != "emoji" {
+        return None;
+    }
+    let name = attr
+        .attributes
+        .iter()
+        .find_map(|(key, value)| (key == "data-emoji").then_some(value));
+    Some(match name {
+        Some(name) if extensions.contains(Extension::Emoji) => {
+            EmojiText::Shortcode(format!(":{name}:"))
+        }
+        _ => EmojiText::Glyph(glyph),
+    })
+}
 
 /// Render a wiki link only when its syntax can retain all link content and metadata.
 pub(crate) fn wiki_link(
@@ -53,17 +87,29 @@ pub(crate) fn wiki_link(
 }
 
 /// Whether an HTML comment must separate two consecutive blocks so the second is not absorbed into
-/// the first: two lists of the same kind would merge into one, and an indented code block following
-/// a list would read as a continuation of the final item.
+/// the first: two lists of the same kind (definition lists included) would merge into one, and an
+/// indented code block following a list would read as a continuation of the final item.
 pub(crate) fn needs_separator(previous: &Block, current: &Block) -> bool {
     match (previous, current) {
         (Block::BulletList(_), Block::BulletList(_))
-        | (Block::OrderedList(..), Block::OrderedList(..)) => true,
-        (Block::BulletList(_) | Block::OrderedList(..), Block::CodeBlock(attr, _)) => {
-            attr_is_empty(attr)
-        }
+        | (Block::OrderedList(..), Block::OrderedList(..))
+        | (Block::DefinitionList(_), Block::DefinitionList(_)) => true,
+        (
+            Block::BulletList(_) | Block::OrderedList(..) | Block::DefinitionList(_),
+            Block::CodeBlock(attr, _),
+        ) => attr_is_empty(attr),
         _ => false,
     }
+}
+
+/// The raw HTML comment written between a math node and a following text that opens with a digit.
+/// It keeps the dollar-math rule from reading the closing `$` as text; `None` when no comment is
+/// needed. Only ASCII digits count.
+pub(crate) fn math_digit_separator(inline: &Inline, next: Option<&Inline>) -> Option<Inline> {
+    let digit_follows =
+        matches!(next, Some(Inline::Str(text)) if text.starts_with(|ch: char| ch.is_ascii_digit()));
+    (matches!(inline, Inline::Math(..)) && digit_follows)
+        .then(|| Inline::RawInline(Format("html".into()), "<!-- -->".into()))
 }
 
 /// A list item whose first block is a horizontal rule cannot place the rule on the marker line,
@@ -71,11 +117,22 @@ pub(crate) fn needs_separator(previous: &Block, current: &Block) -> bool {
 /// marker line by prefixing the rendered body with a blank line.
 #[cfg_attr(not(feature = "commonmark"), allow(dead_code))]
 pub(crate) fn offset_horizontal_rule(item: &[Block], body: String) -> String {
-    if matches!(item.first(), Some(Block::HorizontalRule)) {
+    if opens_with_rule(item) {
         format!("\n\n{body}")
     } else {
         body
     }
+}
+
+/// Whether the first block a `CommonMark` writer keeps (one that is no raw block of a format other
+/// than HTML or markdown) is a horizontal rule.
+#[cfg_attr(not(feature = "commonmark"), allow(dead_code))]
+pub(crate) fn opens_with_rule(blocks: &[Block]) -> bool {
+    let first = blocks.iter().find(|block| {
+        !matches!(block, Block::RawBlock(format, _)
+            if !is_html_format(format) && !is_markdown_format(format, true))
+    });
+    matches!(first, Some(Block::HorizontalRule))
 }
 
 /// The deepest heading an ATX marker can express: `######`.
@@ -87,26 +144,124 @@ pub(crate) fn atx_heading_marker(level: i64) -> String {
     "#".repeat(usize::try_from(level.clamp(1, MAX_ATX_HEADING_LEVEL)).unwrap_or(1))
 }
 
-/// Whether a raw node targets HTML and should pass its content through verbatim.
-pub(crate) fn is_html_format(format: &Format) -> bool {
-    matches!(format.0.as_str(), "html" | "html4" | "html5")
+/// The escaped form of a word that opens a paragraph and would otherwise start a list, or `None`
+/// when the word is no list marker. A bullet (`-`/`+`) is escaped whatever follows it. An ordered
+/// marker is escaped only when `break_follows` reports a space or the paragraph end after it: a
+/// number (decimal, a single letter, a roman numeral, `#`, or an `@` example label) closed by `.`
+/// or `)` or enclosed in parentheses, at most ten characters long. Only a later line of the same
+/// paragraph is safe from being read as a list, so only the first word is at risk.
+pub(crate) fn escaped_leading_marker(text: &str, break_follows: bool) -> Option<String> {
+    if text == "-" || text == "+" {
+        return Some(format!("\\{text}"));
+    }
+    if !break_follows || text.chars().count() > 10 {
+        return None;
+    }
+    let (enclosed, body) = match text.strip_prefix('(') {
+        Some(rest) => (true, rest),
+        None => (false, text),
+    };
+    let delimiter = body.chars().last()?;
+    let number = body.strip_suffix(delimiter)?;
+    let closes = match delimiter {
+        ')' => true,
+        // A capital before a period reads as an initial ("B. Russell"), not as a marker.
+        '.' => !enclosed && !matches!(number.as_bytes(), [letter] if letter.is_ascii_uppercase()),
+        _ => false,
+    };
+    if !closes || !is_list_number(number) {
+        return None;
+    }
+    Some(if enclosed {
+        format!("\\({number}\\)")
+    } else {
+        format!("{number}\\{delimiter}")
+    })
 }
 
-/// An indented code block: every non-blank line is prefixed with four spaces, blank lines stay
-/// empty, and trailing blank lines are dropped. Empty content yields no output.
-pub(crate) fn indent_code(text: &str) -> String {
-    let body = text.trim_end_matches('\n');
+/// Lay out heading pieces without wrapping: spaces stay as written, and breaks in a row or at the
+/// end add no empty line. A leading break stays, since an ATX marker precedes the text.
+pub(crate) fn heading_lines(pieces: &[Piece]) -> String {
     let mut out = String::new();
-    for (index, line) in body.split('\n').enumerate() {
-        if index > 0 {
-            out.push('\n');
-        }
-        if !line.is_empty() {
-            out.push_str("    ");
-            out.push_str(line);
+    for piece in pieces {
+        match piece {
+            Piece::Text(text) => out.push_str(text),
+            Piece::Space | Piece::Soft => out.push(' '),
+            Piece::Hard if out.ends_with('\n') => {}
+            Piece::Hard => out.push('\n'),
         }
     }
+    out.truncate(out.trim_end_matches('\n').len());
     out
+}
+
+/// A setext heading: `text` (with `suffix` on its last line) over a rule of `=` (level one) or `-`
+/// as wide as the text's widest line.
+pub(crate) fn setext_heading(level: i64, text: &str, suffix: &str) -> String {
+    let text = text.trim_start_matches('\n');
+    let width = text.split('\n').map(display_width).max().unwrap_or(0);
+    let rule = if level <= 1 { "=" } else { "-" };
+    format!("{text}{suffix}\n{}", rule.repeat(width))
+}
+
+/// Whether a raw node's format names a dialect of this writer's family, so its content passes
+/// through verbatim: any `CommonMark` dialect (or `markdown`) for the `CommonMark` family when
+/// `cmark`, else a `markdown` dialect. Names match without regard to ASCII case.
+pub(crate) fn is_markdown_format(format: &Format, cmark: bool) -> bool {
+    let names: &[&str] = if cmark {
+        &["markdown", "gfm", "commonmark", "commonmark_x"]
+    } else {
+        &[
+            "markdown",
+            "markdown_strict",
+            "markdown_github",
+            "markdown_mmd",
+            "markdown_phpextra",
+        ]
+    };
+    names.iter().any(|name| format.0.eq_ignore_ascii_case(name))
+}
+
+/// A raw block in this writer's own format, written verbatim. Up to two final newlines drop: the
+/// blank line that separates it from the next block stands in for them.
+pub(crate) fn verbatim_raw_block(text: &str) -> String {
+    let mut body = text;
+    for _ in 0..2 {
+        body = body.strip_suffix('\n').unwrap_or(body);
+    }
+    body.to_owned()
+}
+
+/// Keep an embedded HTML block a single `CommonMark` block: the newline closing each blank
+/// (whitespace-only) line inside it becomes a `&#10;` character reference, which joins that line
+/// to the next, and a trailing newline is dropped.
+pub(crate) fn collapse_html_block(text: &str) -> String {
+    let mut collapsed = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(position) = rest.find('\n') {
+        let (line, after) = rest.split_at(position + 1);
+        collapsed.push_str(line);
+        rest = after;
+        let blank_end = rest.find(|ch| ch == '\n' || !is_space(ch));
+        let (spaces, tail) = rest.split_at(blank_end.unwrap_or(rest.len()));
+        if let Some(next) = tail.strip_prefix('\n') {
+            collapsed.push_str(spaces);
+            collapsed.push_str("&#10;");
+            rest = next;
+        }
+    }
+    collapsed.push_str(rest);
+    collapsed
+        .strip_suffix('\n')
+        .unwrap_or(&collapsed)
+        .to_owned()
+}
+
+/// Whether a raw node targets HTML (in any letter case) and should pass its content through verbatim.
+pub(crate) fn is_html_format(format: &Format) -> bool {
+    ["html", "html4", "html5"]
+        .iter()
+        .any(|name| format.0.eq_ignore_ascii_case(name))
 }
 
 pub(crate) fn longest_backtick_run(text: &str) -> usize {
@@ -158,23 +313,16 @@ pub(crate) fn destination(target: &Target) -> String {
     }
 }
 
-/// The angle-bracket autolink form when a link's single-`Str` text is the visible form of its URL
-/// (the URL itself or its percent-decoded form, for a genuine URI) or the address of a `mailto:`
-/// URL, else `None`. The angle-bracket form carries the encoded URL, not the decoded text.
+/// The angle-bracket autolink form of a link whose text shows its own URL, else `None`.
+/// The URL must be a genuine URI and the single-`Str` text the visible form (see
+/// [`label_escapes_to`]) of that URL, or of the address of a `mailto:` URL. The angle-bracket form
+/// carries the encoded URL (or address), not the text.
 pub(crate) fn autolink(inlines: &[Inline], target: &Target) -> Option<String> {
     let [Inline::Str(text)] = inlines else {
         return None;
     };
-    if !target.url.starts_with("mailto:")
-        && is_uri(&target.url)
-        && label_matches_url(text, &target.url)
-    {
-        return Some(format!("<{}>", target.url));
-    }
-    if target.url == format!("mailto:{text}") {
-        return Some(format!("<{text}>"));
-    }
-    None
+    let shown = target.url.strip_prefix("mailto:").unwrap_or(&target.url);
+    (is_uri(&target.url) && label_escapes_to(text, shown)).then(|| format!("<{shown}>"))
 }
 
 /// Append a raw-HTML run to the fill pieces. When `breakable`, the spaces separating a tag's
@@ -206,6 +354,11 @@ pub(crate) fn push_html(out: &mut Vec<Piece>, html: &str, breakable: bool) {
         }
     }
     for (index, part) in tokens.iter().enumerate() {
+        // A self-closing tag's `/>` stays on the line of its last attribute.
+        if index > 0 && part == "/>" {
+            out.push(Piece::text(" />"));
+            continue;
+        }
         if index > 0 {
             out.push(Piece::Space);
         }
@@ -271,11 +424,7 @@ pub(crate) fn begins_named_entity(text: &str) -> bool {
         return false;
     }
     let name = text.get(1..pos).unwrap_or_default();
-    entity_names::ENTITY_NAMES.binary_search(&name).is_ok()
-}
-
-mod entity_names {
-    include!(concat!(env!("OUT_DIR"), "/entity_names.rs"));
+    entity_value(name).is_some()
 }
 
 /// Whether an `_` with the given neighbors sits at a word boundary: at least one neighbor (treating
@@ -288,6 +437,17 @@ pub(crate) fn is_word_boundary(before: Option<char>, after: Option<char>) -> boo
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn collapse_html_block_joins_each_blank_line_to_the_next() {
+        assert_eq!(
+            collapse_html_block("<b>\n \n \n</b>\n"),
+            "<b>\n &#10; \n</b>"
+        );
+        assert_eq!(collapse_html_block("<b>\n\n\n</b>"), "<b>\n&#10;\n</b>");
+        assert_eq!(collapse_html_block("<b>\n\u{a0}\n"), "<b>\n\u{a0}&#10;");
+        assert_eq!(collapse_html_block(" \n\u{2028}\nx"), " \n\u{2028}\nx");
+    }
 
     fn str_inlines(text: &str) -> Vec<Inline> {
         vec![Inline::Str(text.to_owned().into())]
@@ -408,14 +568,71 @@ mod tests {
     }
 
     #[test]
-    fn autolink_accepts_percent_decoded_label() {
-        let target = Target {
-            url: "http://e.com/a%20b".into(),
+    fn autolink_accepts_label_that_escapes_to_url() {
+        let target = |url: &str| Target {
+            url: url.into(),
             title: String::new().into(),
         };
         assert_eq!(
-            autolink(&str_inlines("http://e.com/a b"), &target),
+            autolink(
+                &str_inlines("http://e.com/a b"),
+                &target("http://e.com/a%20b")
+            ),
             Some("<http://e.com/a%20b>".to_owned())
         );
+        assert_eq!(
+            autolink(&str_inlines("a b@c"), &target("mailto:a%20b@c")),
+            Some("<a%20b@c>".to_owned())
+        );
+        assert_eq!(
+            autolink(
+                &str_inlines("http://e.com/é"),
+                &target("http://e.com/%C3%A9")
+            ),
+            None
+        );
+        assert_eq!(
+            autolink(&str_inlines("a b@c"), &target("mailto:a b@c")),
+            None
+        );
+        assert_eq!(
+            autolink(&str_inlines("a##b@c"), &target("mailto:a##b@c")),
+            None
+        );
+    }
+
+    #[test]
+    fn heading_lines_drop_edge_and_repeated_breaks() {
+        let pieces = [
+            Piece::Hard,
+            Piece::text("a"),
+            Piece::Hard,
+            Piece::Hard,
+            Piece::Space,
+            Piece::text("b"),
+            Piece::Hard,
+        ];
+        assert_eq!(heading_lines(&pieces), "\na\n b");
+    }
+
+    #[test]
+    fn setext_rule_spans_the_widest_line_without_the_suffix() {
+        assert_eq!(
+            setext_heading(1, "\na\\\n\u{3042}\u{3042}", " {#x}"),
+            "a\\\n\u{3042}\u{3042} {#x}\n===="
+        );
+        assert_eq!(setext_heading(2, "ab", ""), "ab\n--");
+    }
+
+    #[test]
+    fn raw_formats_pass_through_only_within_their_family() {
+        let format = |name: &str| Format(name.into());
+        assert!(is_markdown_format(&format("Markdown_Strict"), false));
+        assert!(!is_markdown_format(&format("gfm"), false));
+        assert!(is_markdown_format(&format("GFM"), true));
+        assert!(!is_markdown_format(&format("markdown_strict"), true));
+        assert!(!is_markdown_format(&format("markdown+smart"), true));
+        assert_eq!(verbatim_raw_block("x\n\n\n\n"), "x\n\n");
+        assert_eq!(verbatim_raw_block("x\n"), "x");
     }
 }

@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{| class="wikitable"
+|+ c<ref>n</ref>
+|-
+| a
+|}
+
+{| class="wikitable"
+|+ e<ref>o</ref>
+|-
+| b
+
+f
+|}
+
+x<ref>m</ref>
+
+<references />

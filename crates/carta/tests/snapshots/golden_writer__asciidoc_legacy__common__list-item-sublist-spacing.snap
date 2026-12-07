@@ -1,0 +1,30 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+* a
++
+[arabic]
+. b
+* c
++
+d
+
+** e
+* f
++
+....
+g
+....
+
+. h
+* i
++
+[latexmath]
+++++
+\[j\]
+++++
+** k
+* l
+** m
+** n

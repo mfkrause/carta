@@ -1,0 +1,20 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Word and {anchor:ж}word.
+
+{panel:wrapper=1}
+Paragraph with a non-ASCII class.
+{panel}
+A [link|u]\{ü=v\} and word\{k=ü\} keep their text.
+
+\{ü=v\}
+
+Paragraph after an attribute with a non-ASCII key.
+
+A quoted word value is valid.
+
+{anchor:größe}
+
+h1. {anchor:}Größe

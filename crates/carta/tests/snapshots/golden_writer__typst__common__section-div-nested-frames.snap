@@ -1,0 +1,41 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+= Intro
+<intro>
+first
+
+#quote(block: true)[
+= Quoted
+<quoted>
+inside
+]
+
+#block[
+boxed
+
+= Boxed
+<boxed>
+held
+
+]
+#block[
+#block[
+= Left
+<left>
+west
+
+]
+#block[
+east
+
+]
+]
+#block[
+= Grouped
+<grouped>
+member
+
+]
+loose

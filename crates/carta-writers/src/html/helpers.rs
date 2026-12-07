@@ -1,15 +1,18 @@
 //! Element, attribute, and table helpers shared by the html serializer.
 
+use std::collections::BTreeSet;
 use std::fmt::Write as _;
 
 use carta_ast::{
     Alignment, Attr, Block, Caption, ColSpec, ColWidth, Inline, ListNumberStyle, Table, Target,
-    Text, to_plain_text,
+    Text,
 };
 
-use crate::common::{RowSpanGrid, is_known_attribute, normalize_image_attr, offset_as_i64};
+use crate::common::{
+    RowSpanGrid, is_known_attribute, normalize_image_attr, offset_as_i64, plain_text_with_quotes,
+};
 
-use super::{AttrOrder, BREAK, Flavor, escape_attr, escape_attr_into, protect};
+use super::{AttrOrder, BREAK, Flavor, escape_attr, escape_attr_into, escape_url_into, protect};
 
 pub(super) fn has_table_head(table: &Table) -> bool {
     let columns = table.col_specs.len();
@@ -30,7 +33,7 @@ pub(super) fn has_table_head(table: &Table) -> bool {
 }
 
 pub(super) fn image(attr: &Attr, inlines: &[Inline], target: &Target, flavor: Flavor) -> String {
-    let alt = to_plain_text(inlines);
+    let alt = plain_text_with_quotes(inlines);
     let extension = target.url.rsplit('.').next().unwrap_or_default();
     let media = match extension {
         "mp4" | "webm" | "ogv" | "mov" | "avi" => Some("video"),
@@ -41,17 +44,29 @@ pub(super) fn image(attr: &Attr, inlines: &[Inline], target: &Target, flavor: Fl
         Flavor::Slides => "data-src",
         Flavor::Html5 | Flavor::Html4 | Flavor::Epub3 | Flavor::Epub2 => "src",
     };
+    // HTML 4 and XHTML 1.1 have no media elements, so they keep the image.
     if let Some(tag) = media
         && flavor.is_html5_family()
     {
-        let url = escape_attr(&target.url);
+        let mut url = String::new();
+        escape_url_into(&mut url, &target.url, flavor);
         let mut out = format!(
-            "<{tag}{BREAK}{source}=\"{url}\"{} controls=\"\"",
+            "<{tag}{BREAK}{source}=\"{url}\"{}",
             title_attr(&target.title)
         );
-        render_attr_into(&mut out, attr, AttrOrder::Standard, flavor);
-        let _ = write!(out, "><a{BREAK}href=\"{url}\">");
-        super::escape_text_into(&mut out, &alt);
+        render_attr_into(
+            &mut out,
+            &normalize_image_attr(attr),
+            AttrOrder::Standard,
+            flavor,
+        );
+        let _ = write!(out, "{BREAK}controls=\"\"><a{BREAK}href=\"{url}\">");
+        let fallback = match (alt.is_empty(), tag) {
+            (false, _) => alt.as_str(),
+            (true, "video") => "Video",
+            (true, _) => "Audio",
+        };
+        super::escape_text_into(&mut out, fallback);
         let _ = write!(out, "</a></{tag}>");
         return out;
     }
@@ -64,7 +79,7 @@ pub(super) fn image(attr: &Attr, inlines: &[Inline], target: &Target, flavor: Fl
     let mut out = String::from("<img");
     out.push(BREAK);
     let _ = write!(out, "{source}=\"");
-    escape_attr_into(&mut out, &target.url);
+    escape_url_into(&mut out, &target.url, flavor);
     out.push('"');
     out.push_str(&title_attr(&target.title));
     render_attr_into(
@@ -94,7 +109,7 @@ pub(super) fn is_implicit_figure(caption: &Caption, blocks: &[Block]) -> bool {
     let [Block::Para(cap) | Block::Plain(cap)] = caption.long.as_slice() else {
         return false;
     };
-    carta_ast::to_plain_text(cap) == carta_ast::to_plain_text(alt)
+    plain_text_with_quotes(cap) == plain_text_with_quotes(alt)
 }
 
 fn has_explicit_widths(specs: &[ColSpec]) -> bool {
@@ -218,84 +233,30 @@ fn width_percent(fraction: f64) -> u32 {
 
 /// Emit a raw-passthrough payload when its format targets HTML, else drop it (other target formats
 /// produce no output in an HTML document). The payload is verbatim, except that an EPUB page is
-/// XML, so there the text around the payload's tags is escaped.
+/// XML, so there the payload is serialized afresh as well-formed markup.
 pub(super) fn raw_passthrough(format: &str, text: &str, flavor: Flavor) -> String {
-    if !matches!(format, "html" | "html5" | "html4") {
+    if !is_html_raw_format(format, flavor) {
         return String::new();
     }
     match flavor {
-        Flavor::Epub3 | Flavor::Epub2 => protect(&escape_markup_text(text)),
+        Flavor::Epub3 | Flavor::Epub2 => protect(&super::raw_markup::normalize(text)),
         Flavor::Html5 | Flavor::Html4 | Flavor::Slides => protect(text),
     }
 }
 
-/// Escape the text of a markup fragment and keep its tags, comments and character references.
-fn escape_markup_text(markup: &str) -> String {
-    let mut out = String::with_capacity(markup.len());
-    let mut rest = markup;
-    while let Some(index) = rest.find(['<', '>', '&']) {
-        let (text, tail) = rest.split_at(index);
-        out.push_str(text);
-        let kept = if tail.starts_with('<') {
-            tag_length(tail)
-        } else {
-            reference_length(tail)
-        };
-        if let Some((markup, after)) = kept.and_then(|length| tail.split_at_checked(length)) {
-            out.push_str(markup);
-            rest = after;
-        } else {
-            out.push_str(match tail.as_bytes().first() {
-                Some(b'<') => "&lt;",
-                Some(b'>') => "&gt;",
-                _ => "&amp;",
-            });
-            rest = tail.get(1..).unwrap_or_default();
-        }
-    }
-    out.push_str(rest);
-    out
-}
-
-/// The length of the tag, comment, declaration or processing instruction that opens `markup`.
-fn tag_length(markup: &str) -> Option<usize> {
-    if markup.starts_with("<!--") {
-        return markup.find("-->").map(|end| end + "-->".len());
-    }
-    let opens_tag = match markup.as_bytes() {
-        [b'<', b'/', first, ..] => first.is_ascii_alphabetic(),
-        [b'<', first, ..] => first.is_ascii_alphabetic() || matches!(first, b'!' | b'?'),
+/// Whether a raw format name (in any letter case) addresses this dialect: plain and html4 markup,
+/// the slide-deck formats, and html5 markup only in an html5-family dialect. An EPUB page also
+/// takes `epub` and its own version's name.
+pub(super) fn is_html_raw_format(format: &str, flavor: Flavor) -> bool {
+    let format = format.to_ascii_lowercase();
+    match format.as_str() {
+        "html" | "html4" | "revealjs" | "s5" | "slidy" | "slideous" | "dzslides" => true,
+        "html5" => flavor.is_html5_family(),
+        "epub" => matches!(flavor, Flavor::Epub2 | Flavor::Epub3),
+        "epub2" => flavor == Flavor::Epub2,
+        "epub3" => flavor == Flavor::Epub3,
         _ => false,
-    };
-    if !opens_tag {
-        return None;
     }
-    let mut quote = None;
-    for (index, byte) in markup.bytes().enumerate() {
-        match quote {
-            None if byte == b'>' => return Some(index + 1),
-            None if matches!(byte, b'"' | b'\'') => quote = Some(byte),
-            Some(open) if open == byte => quote = None,
-            _ => {}
-        }
-    }
-    None
-}
-
-/// The length of the character reference that opens `markup`.
-fn reference_length(markup: &str) -> Option<usize> {
-    let (name, _) = markup.strip_prefix('&')?.split_once(';')?;
-    let valid = match name.strip_prefix('#') {
-        Some(code) => match code.strip_prefix(['x', 'X']) {
-            Some(hex) => !hex.is_empty() && hex.bytes().all(|byte| byte.is_ascii_hexdigit()),
-            None => !code.is_empty() && code.bytes().all(|byte| byte.is_ascii_digit()),
-        },
-        None => {
-            name.starts_with(|first: char| first.is_ascii_alphabetic())
-                && name.bytes().all(|byte| byte.is_ascii_alphanumeric())
-        }
-    };
-    valid.then_some(name.len() + 2)
 }
 
 /// Renders an [`Attr`] to its HTML attribute string (with a leading space when non-empty). The
@@ -313,6 +274,23 @@ pub(super) fn render_attr_into(out: &mut String, attr: &Attr, order: AttrOrder, 
             render_keyvals_into(out, &attr.attributes, flavor);
             render_id_into(out, &attr.id, flavor);
         }
+    }
+}
+
+/// The identifier a section division hands to its opening heading when the division carries
+/// nothing else of its own: no class or key/value pair beyond the heading's, and no identifier that
+/// conflicts with the heading's. `None` keeps the division.
+pub(super) fn dissolved_section_id<'a>(section: &'a Attr, heading: &'a Attr) -> Option<&'a Text> {
+    let classes = section.classes.get(1..).unwrap_or_default();
+    if classes != heading.classes.as_slice() || section.attributes != heading.attributes {
+        return None;
+    }
+    if heading.id.is_empty() || heading.id == section.id {
+        Some(&section.id)
+    } else if section.id.is_empty() {
+        Some(&heading.id)
+    } else {
+        None
     }
 }
 
@@ -441,6 +419,8 @@ pub(crate) fn letter_prefix(id: &str) -> &'static str {
     }
 }
 
+/// Render a `class` attribute from the non-empty classes, each named once at its first position.
+/// Nothing is written when no class remains.
 pub(super) fn render_class_into(out: &mut String, classes: &[Text]) {
     if classes.iter().all(Text::is_empty) {
         return;
@@ -448,8 +428,9 @@ pub(super) fn render_class_into(out: &mut String, classes: &[Text]) {
     out.push(BREAK);
     out.push_str("class=\"");
     let mut first = true;
+    let mut seen = BTreeSet::new();
     for class in classes {
-        if class.is_empty() {
+        if class.is_empty() || !seen.insert(class.as_str()) {
             continue;
         }
         if !first {

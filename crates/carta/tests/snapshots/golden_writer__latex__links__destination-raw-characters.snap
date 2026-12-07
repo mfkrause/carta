@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\href{a\%20b}{space} \href{u\%7Cv}{pipe}
+\href{https://example.org/x\%3Cy\%3E\%5E\%60\%5Bz\%5D\%7Bw\%7D}{delimiters}
+\href{u\%22v}{quote}

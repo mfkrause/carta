@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level6">
+
+<ul>
+<li></li>
+</ul>
+<p>Between.</p>
+<ol type="1">
+<li>a</li>
+<li></li>
+<li>b</li>
+</ol>
+<p>Between.</p>
+<ul>
+<li>a</li>
+<li></li>
+<li>b</li>
+</ul>
+</section>

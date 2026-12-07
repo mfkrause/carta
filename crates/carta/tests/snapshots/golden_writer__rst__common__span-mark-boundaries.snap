@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x\ :mark:`a`\ y
+
+x :mark:`y` z
+
+x :mark:`y` z
+
+b\ :mark:`+`
+
+:mark:`x`\ b
+
+:mark:`d`\ =
+
+1\ :mark:`😀`
+
+x (:mark:`a`)

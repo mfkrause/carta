@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+`u'
+.PP
+\f[I]u\f[R] \f[CR]u\f[R] u
+.PP
+x\(dqy a&b
+.PP
+\c
+.UR http://x/a%20b
+.UE \c
+\ \c
+.UR http://x
+\f[I]\f[R]
+.UE \c
+.PP
+[IMAGE: \(lqa `b'\(rq]
+[IMAGE: \(lqc\(rq]
+\(lqc\(rq
+.SS \(lqh\(rq x

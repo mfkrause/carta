@@ -1,0 +1,48 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+# Top
+
+t
+
+> ::::: {}
+> :::: {.section wrapper="1"}
+> #### h
+>
+> ::: {}
+> p
+> :::
+> ::::
+> :::::
+
+> :::::: {.x}
+> a
+>
+> ::::: {.section .y wrapper="1"}
+> ### g
+>
+> :::: {}
+> ::: {}
+> f
+> :::
+> ::::
+> :::::
+> ::::::
+
+n[^1]
+
+[^1]:
+    :::::: {.x}
+    a
+
+    ::::: {.section .y wrapper="1"}
+    ### g
+
+    :::: {}
+    ::: {}
+    f
+    :::
+    ::::
+    :::::
+    ::::::

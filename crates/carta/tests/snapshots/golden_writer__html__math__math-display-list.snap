@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<ul>
+<li><span class="math display"><em>x</em><sup>2</sup></span></li>
+<li>b</li>
+</ul>
+lead <span class="math display"><em>z</em></span>
+next

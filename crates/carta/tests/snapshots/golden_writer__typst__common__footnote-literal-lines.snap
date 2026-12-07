@@ -1,0 +1,46 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Inline#footnote[`first
+second` $m n$ `gap
+
+after`]
+
+Quoted#footnote[lead
+
+#quote(block: true)[
+```
+quoted code
+```
+]]
+
+Divided#footnote[#block[
+para
+
+```
+closing
+```
+
+] <wrap>]
+
+Highlighted#footnote[#quote(block: true)[
+```haskell
+x = 1
+```
+]]#footnote[#block[
+```haskell
+y = 2
+```
+
+]]
+
+Listed#footnote[- item
+  ```
+  listed
+  code
+  ```
+- tail
+  ```
+  last
+  ```]

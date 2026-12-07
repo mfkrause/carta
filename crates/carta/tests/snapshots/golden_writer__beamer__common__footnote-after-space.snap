@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+\footnote<\value{beamerpauses}->[frame]{x}
+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+\footnote<\value{beamerpauses}->[frame]{y} b
+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+\footnote<\value{beamerpauses}->[frame]{z} c
+
+\begin{quote}
+\footnote<\value{beamerpauses}->[frame]{w}d
+\end{quote}
+\end{frame}

@@ -1,0 +1,9 @@
+``  `a`` and ``   `b`` drop one space before a backtick.
+
+``c`  `` and ``  `d`  `` drop one space on each side.
+
+``  e  `` and ``  `` keep their spaces.
+
+$``  `x`` and ``  `y``{=html} follow the same rule.
+
+An unclosed ``  ` keeps one space.

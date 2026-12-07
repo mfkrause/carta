@@ -102,6 +102,7 @@ format_dispatch! {
     "read-typst" => "typst" => text carta_readers::TypstReader;
     "read-asciidoc" => "asciidoc" => text carta_readers::AsciidocReader;
     "read-docbook" => "docbook" => text carta_readers::DocbookReader;
+    "read-djot" => "djot" => text carta_readers::DjotReader;
 }
 
 format_dispatch! {
@@ -145,6 +146,7 @@ format_dispatch! {
     "write-odt" => "odt" => bytes carta_writers::OdtWriter;
     "write-rtf" => "rtf" => text carta_writers::RtfWriter;
     "write-docbook" => "docbook" | "docbook5" => text carta_writers::DocbookWriter;
+    "write-djot" => "djot" => text carta_writers::DjotWriter;
 }
 
 /// Resolves a format name to its boxed [`Reader`], the text-only view of [`any_reader_for`].

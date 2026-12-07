@@ -1,0 +1,16 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<p><a href="‘u’">‘u’</a></p>
+<p><a href="u"><em>u</em></a> <a href="u"><code>u</code></a> <a
+href="u"><span>u</span></a></p>
+<p><a href="x&quot;y">x"y</a> <a href="a&amp;b">a&amp;b</a></p>
+<p><a href="http://x/a%20b">http://x/a b</a> <a
+href="http://x"><em></em></a></p>
+<p><img src="i.png" alt="“a ‘b’”" /></p>
+<figure>
+<img src="f.png" alt="“c”" />
+<figcaption aria-hidden="true">“c”</figcaption>
+</figure>
+<h2 id="“h”_x">“h” x</h2>

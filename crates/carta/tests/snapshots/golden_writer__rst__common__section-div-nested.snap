@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+intro
+
+   .. container:: section
+      :name: quoted
+
+      .. rubric:: Quoted
+
+      inside
+
+- 
+
+  .. container:: section
+     :name: listed
+
+     .. rubric:: Listed
+
+     item
+
+after

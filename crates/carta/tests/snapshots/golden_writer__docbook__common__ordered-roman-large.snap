@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<orderedlist numeration="lowerroman" spacing="compact" startingnumber="4000">
+  <listitem>
+    <para>
+      a
+    </para>
+  </listitem>
+  <listitem>
+    <para>
+      b
+    </para>
+  </listitem>
+</orderedlist>
+<orderedlist numeration="upperroman" spacing="compact" startingnumber="5000">
+  <listitem>
+    <para>
+      c
+    </para>
+  </listitem>
+</orderedlist>

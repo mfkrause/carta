@@ -1,0 +1,25 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+- a
+
+- b
+  ``` math
+  x
+  ```
+  c
+
+- d
+  ``` math
+  y
+  ```
+
+  e
+
+term  
+def
+``` math
+z
+```
+f

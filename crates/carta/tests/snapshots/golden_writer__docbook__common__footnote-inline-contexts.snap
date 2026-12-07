@@ -1,0 +1,39 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  a<footnote>
+  </footnote>b<footnote>
+  </footnote>.
+</para>
+<para>
+  <emphasis>emph<footnote>
+    <para>
+      e
+    </para>
+  </footnote></emphasis>, <link xlink:href="http://e.com">link<footnote>
+    <para>
+      l
+    </para>
+  </footnote></link>.
+</para>
+<itemizedlist spacing="compact">
+  <listitem>
+    <para>
+      i<footnote>
+        <para>
+          j
+        </para>
+      </footnote>
+    </para>
+  </listitem>
+</itemizedlist>
+<para>
+  <footnote>
+  </footnote><footnote>
+    <para>
+      q
+    </para>
+  </footnote>
+</para>

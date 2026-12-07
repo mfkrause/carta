@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_reader.rs
+expression: json
+---
+{"pandoc-api-version":[1,23,1,2],"meta":{},"blocks":[{"t":"BulletList","c":[[{"t":"Plain","c":[{"t":"Str","c":"[ ]"},{"t":"Space"},{"t":"Str","c":"wash"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"car"}]}],[{"t":"Plain","c":[{"t":"Str","c":"[X]"},{"t":"Space"},{"t":"Str","c":"buy"},{"t":"Space"},{"t":"Str","c":"bread"}]}],[{"t":"Plain","c":[{"t":"Str","c":"[X]"},{"t":"Space"},{"t":"Str","c":"call"},{"t":"Space"},{"t":"Str","c":"home"}]}]]},{"t":"Para","c":[{"t":"Str","c":"text"}]},{"t":"BulletList","c":[[{"t":"Plain","c":[{"t":"Str","c":"[X]"},{"t":"Space"},{"t":"Str","c":"star"}]}],[{"t":"Plain","c":[{"t":"Str","c":"[ ]"},{"t":"Space"},{"t":"Str","c":"dash"}]}],[{"t":"Plain","c":[{"t":"Str","c":"[X]"},{"t":"Space"},{"t":"Str","c":"plus"}]}]]},{"t":"BulletList","c":[[{"t":"Plain","c":[{"t":"Str","c":"plain"}]}]]},{"t":"Para","c":[{"t":"Str","c":"text"}]},{"t":"BulletList","c":[[{"t":"Plain","c":[{"t":"Str","c":"[X]"},{"t":"Space"}]}],[{"t":"Plain","c":[{"t":"Str","c":"[ ]"},{"t":"Space"}]}]]}]}

@@ -1,0 +1,15 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+- a
+
+- b $$`x` c
+
+- d $$`y`
+
+  e
+
+: term
+
+  def $$`z` f

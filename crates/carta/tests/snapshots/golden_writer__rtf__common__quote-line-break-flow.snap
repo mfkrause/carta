@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li720 \fi0 {\f1 a\line
+b}\par}
+{\pard \ql \f0 \sa180 \li720 \fi0 x {\i a\line b} y\par}
+{\pard \ql \f0 \sa180 \li720 \fi0 a\line b\par}
+{\pard \ql \f0 \sa180 \li720 \fi0 \u8220"a\line b\u8221"\par}
+{\pard \ql \f0 \sa180 \li720 \fi0 one\par}
+{\pard \ql \f0 \sa180 \li720 \fi0 one\line two\par}

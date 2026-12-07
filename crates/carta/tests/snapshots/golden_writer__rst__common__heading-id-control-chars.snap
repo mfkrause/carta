@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.. _quoted:
+
+“quoted” heading
+================
+
+see `“quoted” <#quoted>`__ abc

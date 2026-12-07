@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+= Mark
+<Mark>
+= Mark
+<Mark-1>
+#link(<Mark-1>)[Mark] and #link(<Mark-1>)[Mark] reach the second
+heading.
+
+= 
+<sec>
+= 
+<sec-1>
+= !
+<sec-2>
+#link(<sec-1>)[] and #link(<sec-1>)[] reach an empty heading,
+#link(<sec-2>)[!] the last one.

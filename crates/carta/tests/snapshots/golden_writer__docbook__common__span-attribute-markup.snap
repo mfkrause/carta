@@ -1,0 +1,16 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  <emphasis>emph</emphasis> <emphasis role="strong">strong</emphasis>
+  x<superscript>sup</superscript> <subscript>sub</subscript> mark
+  <inlinemediaobject>
+    <imageobject>
+      <imagedata fileref="pic.png" />
+    </imageobject>
+    <textobject>
+      <phrase>pic</phrase>
+    </textobject>
+  </inlinemediaobject>
+</para>

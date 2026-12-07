@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x[^1][^2][^3]
+
+: wwww wwww wwww wwww wwww wwww wwww wwww wwww wwww wwww wwww wwww eeeee
+  > ff gg
+
+: wwww wwww wwww wwww wwww wwww wwww wwww wwww wwww wwww wwww wwww eee
+  > > ff gg hh
+
+[^1]: : wwww wwww wwww wwww wwww wwww wwww wwww wwww wwww wwww wwww
+      eeeeee ff gg
+
+[^2]: : wwww wwww wwww wwww wwww wwww wwww wwww wwww wwww wwww wwww
+      eeeeee ff
+
+      wwww wwww wwww wwww wwww wwww wwww wwww wwww wwww wwww wwww eeeeee
+      ff gg
+
+[^3]: : wwww wwww wwww wwww wwww wwww wwww wwww wwww wwww wwww wwww
+      eeeeee ff gg

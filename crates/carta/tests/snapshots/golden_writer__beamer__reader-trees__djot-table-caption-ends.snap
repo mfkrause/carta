@@ -1,0 +1,58 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+\begin{longtable}[]{@{}l@{}}
+\caption{first}\tabularnewline
+\toprule\noalign{}
+ \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+ \\
+\midrule\noalign{}
+\endhead
+x \\
+\bottomrule\noalign{}
+\end{longtable}
+
+\begin{longtable}[]{@{}l@{}}
+\caption{second}\tabularnewline
+\toprule\noalign{}
+ \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+ \\
+\midrule\noalign{}
+\endhead
+y \\
+\bottomrule\noalign{}
+\end{longtable}
+
+\begin{longtable}[]{@{}ll@{}}
+\caption{third}\tabularnewline
+\toprule\noalign{}
+& \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+& \\
+\midrule\noalign{}
+\endhead
+a & b \\
+\bottomrule\noalign{}
+\end{longtable}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}l@{}}
+\toprule\noalign{}
+ \\
+\midrule\noalign{}
+\endhead
+z \\
+\bottomrule\noalign{}
+\end{longtable}
+}
+\end{frame}

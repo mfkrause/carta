@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a <x> b `*y*`{=gfm} c
+
+<y>
+*z*
+
+```{=commonmark}
+<w>
+```
+d
+<v>
+
+```{=foo}
+<u>
+```
+e

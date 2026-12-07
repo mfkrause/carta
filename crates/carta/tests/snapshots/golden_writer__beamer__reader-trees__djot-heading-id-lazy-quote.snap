@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+\begin{quote}
+\mbox{}%
+\section{Lazy}\label{Lazy}
+
+text continued lazily
+\end{quote}
+\end{frame}
+
+\section{Lazy}\label{Lazy-1}

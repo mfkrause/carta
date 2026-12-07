@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.. container:: section
+   :name: >c
+
+   y
+
+.. container:: a<b
+   :name: <d>
+
+   z
+
+.. code:: c<d
+
+   code

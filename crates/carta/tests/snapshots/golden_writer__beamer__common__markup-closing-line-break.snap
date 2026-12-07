@@ -1,0 +1,24 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+x \emph{a\\
+} y
+
+x \textbf{\emph{a\\
+}} y
+
+x \emph{a\\
+\strut \\
+} y
+
+x\st{a\\
+}y
+
+x \textsuperscript{a\\
+} y
+
+x \emph{\hfill\break
+a} y
+\end{frame}

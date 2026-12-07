@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a b[c]{.s wrapper="1"}
+
+a b[c]{.s k="v" wrapper="1"} e
+
+ c[]{.s wrapper="1"}
+
+a -[-b]{.c wrapper="1"}
+
+a \$[b]{.c wrapper="1"}
+
+a	b[x]{.c wrapper="1"}d
+
+[y z[b]{.d wrapper="1"}]{.c wrapper="1"}
+
+[y z[b]{.d k="v" wrapper="1"}]{.c wrapper="1"}
+
+y z[a[b]{.d wrapper="1"}]{.c wrapper="1"}

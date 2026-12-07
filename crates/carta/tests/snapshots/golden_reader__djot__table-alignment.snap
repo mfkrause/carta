@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_reader.rs
+expression: json
+---
+{"pandoc-api-version":[1,23,1,2],"meta":{},"blocks":[{"t":"Table","c":[["",[],[]],[null,[]],[[{"t":"AlignLeft"},{"t":"ColWidthDefault"}],[{"t":"AlignCenter"},{"t":"ColWidthDefault"}],[{"t":"AlignRight"},{"t":"ColWidthDefault"}],[{"t":"AlignDefault"},{"t":"ColWidthDefault"}]],[["",[],[]],[[["",[],[]],[[["",[],[]],{"t":"AlignLeft"},1,1,[{"t":"Para","c":[{"t":"Str","c":"left"}]}]],[["",[],[]],{"t":"AlignCenter"},1,1,[{"t":"Para","c":[{"t":"Str","c":"center"}]}]],[["",[],[]],{"t":"AlignRight"},1,1,[{"t":"Para","c":[{"t":"Str","c":"right"}]}]],[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Para","c":[{"t":"Str","c":"none"}]}]]]]]],[[["",[],[]],0,[],[[["",[],[]],[[["",[],[]],{"t":"AlignLeft"},1,1,[{"t":"Para","c":[{"t":"Str","c":"a"}]}]],[["",[],[]],{"t":"AlignCenter"},1,1,[{"t":"Para","c":[{"t":"Str","c":"b"}]}]],[["",[],[]],{"t":"AlignRight"},1,1,[{"t":"Para","c":[{"t":"Str","c":"c"}]}]],[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Para","c":[{"t":"Str","c":"d"}]}]]]]]]],[["",[],[]],[]]]}]}

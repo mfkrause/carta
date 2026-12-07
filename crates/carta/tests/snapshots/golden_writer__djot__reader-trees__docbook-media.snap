@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{#plot}
+::::
+![A plotted curve](plot.png){width="4in" height="2in"}
+
+{.caption}
+:::
+A captioned figure
+
+:::
+
+::::
+
+A standalone block image:
+
+![](standalone.png)
+
+An inline ![](icon.png) image.

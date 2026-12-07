@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level6">
+
+<p>after hollow</p>
+
+<p>after kept</p>
+<p>after foreign</p>
+
+<p>after attributed</p>
+
+<p>after inline</p>
+
+<p>after empty text</p>
+
+<p>after raw</p>
+</section>

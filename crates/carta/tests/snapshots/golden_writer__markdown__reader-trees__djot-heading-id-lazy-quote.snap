@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+> ::: {#Lazy .section}
+> # Lazy
+>
+> text continued lazily
+> :::
+
+::: {#Lazy-1 .section}
+# Lazy
+:::

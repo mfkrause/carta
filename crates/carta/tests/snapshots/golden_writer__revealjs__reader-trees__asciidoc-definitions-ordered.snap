@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level6">
+
+<ol>
+<li><dl>
+<dt>A</dt>
+<dd>
+<p>Alpha</p>
+</dd>
+</dl></li>
+<li><dl>
+<dt>B</dt>
+<dd>
+<p>Beta</p>
+</dd>
+</dl></li>
+</ol>
+</section>

@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{=marked=} [added]{.inserted} [removed]{.deleted} [😄]{.emoji
+data-emoji="smile"} [_both_]{#m .mark .x} non breaking

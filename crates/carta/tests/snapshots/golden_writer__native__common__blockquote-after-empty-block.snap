@@ -1,0 +1,30 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para [ Str "x" ]
+, BulletList [ [ Plain [ Str "a" ] ] ]
+, Para []
+, BlockQuote [ Para [ Str "q" ] ]
+, Para [ Str "end" ]
+, CodeBlock ( "" , [] , [] ) "c\n\n\n"
+, Plain []
+, BlockQuote [ Para [ Str "r" ] ]
+, Para [ Str "last" ]
+, Para [ Str "p" ]
+, BulletList
+    [ [ Plain [] , BlockQuote [ Para [ Str "q" ] ] ] ]
+, Para [ Str "p" ]
+, BulletList
+    [ [ Para [] , BlockQuote [ Para [ Str "r" ] ] ] ]
+, Para [ Str "p" ]
+, OrderedList
+    ( 1 , Decimal , Period )
+    [ [ Plain [] , BlockQuote [ Para [ Str "s" ] ] ] ]
+, Para [ Str "p" ]
+, DefinitionList
+    [ ( [ Str "t" ]
+      , [ [ Plain [] , BlockQuote [ Para [ Str "u" ] ] ] ]
+      )
+    ]
+]

@@ -1,25 +1,29 @@
 //! Inline rendering and running-text escaping for the markdown engine.
 
 use carta_ast::{Attr, Block, Citation, CitationMode, Format, Inline, MathType, Target};
-use carta_core::Extension;
+use carta_core::{Extension, WrapMode};
 
-use crate::common::{NotesHost, Piece, clean_prefix_len, quote_marks, render_html_attr};
+use crate::common::{
+    NotesHost, Piece, clean_prefix_len, hold_block_markers, is_space, push_enclosed, quote_marks,
+    render_html_attr,
+};
 use crate::markdown_common::{
-    attr_is_empty, autolink, begins_character_reference, begins_named_entity, code_span,
-    destination, is_autolink_class, is_html_format, is_word_boundary, longest_backtick_run,
-    push_open_tag, wiki_link,
+    EmojiText, attr_is_empty, autolink, begins_character_reference, begins_named_entity, code_span,
+    destination, emoji_text, escaped_leading_marker, heading_lines, is_autolink_class,
+    is_html_format, is_markdown_format, is_word_boundary, longest_backtick_run,
+    math_digit_separator, push_open_tag, wiki_link,
 };
 
-use super::{State, escaped_leading_marker, push_attr_braces};
+use super::{State, push_attr_braces};
 
 impl State {
     pub(super) fn inlines_oneline(&mut self, inlines: &[Inline]) -> String {
         oneline(&self.pieces(inlines))
     }
 
-    /// A paragraph's inlines on a single line, as a table cell holds them.
-    pub(super) fn paragraph_oneline(&mut self, inlines: &[Inline]) -> String {
-        oneline(&self.paragraph_pieces(inlines))
+    /// A heading's text, unwrapped: each break piece is a newline, and trailing newlines drop.
+    pub(super) fn heading_text(&mut self, inlines: &[Inline]) -> String {
+        heading_lines(&self.pieces(inlines))
     }
 
     /// The pieces of a paragraph's inlines. A first word that would read as a list marker is
@@ -31,28 +35,49 @@ impl State {
             if let Some(escaped) = escaped_leading_marker(text, break_follows) {
                 let mut pieces = vec![Piece::text(escaped)];
                 self.extend_pieces(rest, &mut pieces);
+                self.hold_markers(&mut pieces);
                 return pieces;
             }
         }
         self.pieces(inlines)
     }
 
+    /// The pieces of an inline sequence, with the spaces before list markers held.
     pub(super) fn pieces(&mut self, inlines: &[Inline]) -> Vec<Piece> {
         let mut out = Vec::new();
         self.extend_pieces(inlines, &mut out);
+        self.hold_markers(&mut out);
         out
     }
 
+    /// Apply [`hold_block_markers`] to a finished piece sequence.
+    pub(super) fn hold_markers(&self, pieces: &mut [Piece]) {
+        hold_block_markers(
+            pieces,
+            false,
+            self.in_list_content,
+            self.wrap == WrapMode::Preserve,
+        );
+    }
+
+    /// Append the inline sequence's pieces to `out`. A `Str` ending in `!` immediately before a link
+    /// or span is escaped so the pair is not re-read as an image marker.
     pub(super) fn extend_pieces(&mut self, inlines: &[Inline], out: &mut Vec<Piece>) {
         for (position, inline) in inlines.iter().enumerate() {
             if let Inline::Str(text) = inline
                 && let Some(prefix) = text.strip_suffix('!')
-                && matches!(inlines.get(position + 1), Some(Inline::Link(..)))
+                && matches!(
+                    inlines.get(position + 1),
+                    Some(Inline::Link(..) | Inline::Span(..))
+                )
             {
                 out.push(Piece::text(format!("{}\\!", self.escape_str(prefix))));
                 continue;
             }
             self.inline(inline, out);
+            if let Some(separator) = math_digit_separator(inline, inlines.get(position + 1)) {
+                self.inline(&separator, out);
+            }
         }
     }
 
@@ -92,19 +117,15 @@ impl State {
             Inline::Superscript(inlines) => {
                 if self.config.has(Extension::Superscript) {
                     self.wrap_native_script("^", inlines, out);
-                } else if self.config.has(Extension::RawHtml) {
-                    self.wrap_tag("sup", inlines, out);
                 } else {
-                    self.wrap_script("^", inlines, out);
+                    self.wrap_script("sup", "^", inlines, out);
                 }
             }
             Inline::Subscript(inlines) => {
                 if self.config.has(Extension::Subscript) {
                     self.wrap_native_script("~", inlines, out);
-                } else if self.config.has(Extension::RawHtml) {
-                    self.wrap_tag("sub", inlines, out);
                 } else {
-                    self.wrap_script("_", inlines, out);
+                    self.wrap_script("sub", "_", inlines, out);
                 }
             }
             Inline::SmallCaps(inlines) => {
@@ -138,8 +159,12 @@ impl State {
                 }
             }
             Inline::Space | Inline::SoftBreak if self.script => out.push(Piece::text("\\ ")),
+            Inline::LineBreak if self.breaks_as_spaces && self.script => {
+                out.push(Piece::text("\\ "));
+            }
             Inline::Space => out.push(Piece::Space),
             Inline::SoftBreak => out.push(Piece::Soft),
+            Inline::LineBreak if self.breaks_as_spaces => out.push(Piece::Space),
             Inline::LineBreak => {
                 out.push(Piece::text(self.config.hard_break()));
                 out.push(Piece::Hard);
@@ -157,17 +182,24 @@ impl State {
     }
 
     /// Record a footnote and write its marker. The note body is laid out apart from the running
-    /// text, so it starts outside any script the marker sits in.
+    /// text, so it starts outside any script or table cell the marker sits in.
     fn note(&mut self, blocks: &[Block], out: &mut Vec<Piece>) {
         let script = std::mem::take(&mut self.script);
+        let pipe_cell = std::mem::take(&mut self.pipe_cell);
         let marker = self.record_note(blocks);
         self.script = script;
+        self.pipe_cell = pipe_cell;
         out.push(Piece::text(marker));
     }
 
     fn span(&mut self, attr: &Attr, inlines: &[Inline], out: &mut Vec<Piece>) {
         if attr_is_empty(attr) {
             self.extend_pieces(inlines, out);
+        } else if let Some(emoji) = emoji_text(attr, inlines, self.config.extensions) {
+            match emoji {
+                EmojiText::Shortcode(code) => out.push(Piece::text(code)),
+                EmojiText::Glyph(glyph) => self.extend_pieces(std::slice::from_ref(glyph), out),
+            }
         } else if self.config.span_syntax() {
             self.wrap_span(attr, inlines, out);
         } else if self.config.has(Extension::RawHtml) {
@@ -179,19 +211,39 @@ impl State {
         }
     }
 
+    /// Whether display math sits on a line of its own: as a fenced block on the GitHub math
+    /// surface, or as linearized markup where the dialect has no math syntax.
+    pub(super) fn display_math_breaks(&self) -> bool {
+        self.config.has(Extension::TexMathGfm)
+            || !(self.config.has(Extension::TexMathDollars)
+                || self.config.has(Extension::TexMathSingleBackslash)
+                || self.config.has(Extension::TexMathDoubleBackslash))
+    }
+
     /// Render a math node. The GitHub math surface writes an inline `` $`…`$ `` span and a fenced
     /// ```` ```math ```` display block; the dollar surface writes `$…$`/`$$…$$`; the single- and
     /// double-backslash surfaces write `\(…\)`/`\[…\]` and `\\(…\\)`/`\\[…\\]`. With no math syntax
     /// at all the expression linearizes to inline markup, and a display expression then occupies its
     /// own source line, set off from the surrounding text by line breaks.
     fn math(&mut self, kind: &MathType, text: &str, out: &mut Vec<Piece>) {
+        // Edge whitespace in inline math would keep it from reading back as math.
+        let source = match kind {
+            MathType::InlineMath => text.trim_matches(is_space),
+            MathType::DisplayMath => text,
+        };
         if self.config.has(Extension::TexMathGfm) {
             match kind {
-                MathType::InlineMath => out.push(Piece::text(format!("$`{text}`$"))),
+                MathType::InlineMath => out.push(Piece::text(format!("$`{source}`$"))),
                 MathType::DisplayMath => {
+                    let body = source.trim_matches('\n');
+                    let fence = if body.is_empty() {
+                        "``` math\n```".to_owned()
+                    } else {
+                        format!("``` math\n{body}\n```")
+                    };
                     // A code fence only opens and closes on a line of its own.
                     out.push(Piece::Hard);
-                    out.push(Piece::text(format!("``` math\n{text}\n```")));
+                    out.push(Piece::text(fence));
                     out.push(Piece::Hard);
                 }
             }
@@ -199,36 +251,32 @@ impl State {
         }
         if self.config.has(Extension::TexMathDollars) {
             let rendered = match kind {
-                MathType::InlineMath => format!("${text}$"),
-                MathType::DisplayMath => format!("$${text}$$"),
+                MathType::InlineMath => format!("${source}$"),
+                MathType::DisplayMath => format!("$${source}$$"),
             };
             out.push(Piece::text(rendered));
             return;
         }
         if self.config.has(Extension::TexMathSingleBackslash) {
             let rendered = match kind {
-                MathType::InlineMath => format!("\\({text}\\)"),
-                MathType::DisplayMath => format!("\\[{text}\\]"),
+                MathType::InlineMath => format!("\\({source}\\)"),
+                MathType::DisplayMath => format!("\\[{source}\\]"),
             };
             out.push(Piece::text(rendered));
             return;
         }
         if self.config.has(Extension::TexMathDoubleBackslash) {
             let rendered = match kind {
-                MathType::InlineMath => format!("\\\\({text}\\\\)"),
-                MathType::DisplayMath => format!("\\\\[{text}\\\\]"),
+                MathType::InlineMath => format!("\\\\({source}\\\\)"),
+                MathType::DisplayMath => format!("\\\\[{source}\\\\]"),
             };
             out.push(Piece::text(rendered));
             return;
         }
         if matches!(kind, MathType::DisplayMath) {
-            let mut inner = Vec::new();
-            self.math_fallback(kind, text, &mut inner);
-            if !inner.is_empty() {
-                out.push(Piece::Hard);
-                out.append(&mut inner);
-                out.push(Piece::Hard);
-            }
+            out.push(Piece::Hard);
+            self.math_fallback(kind, text, out);
+            out.push(Piece::Hard);
             return;
         }
         self.math_fallback(kind, text, out);
@@ -259,6 +307,10 @@ impl State {
     }
 
     fn raw_inline(&mut self, format: &Format, text: &str, out: &mut Vec<Piece>) {
+        if is_markdown_format(format, self.config.cmark) {
+            out.push(Piece::text(text.to_owned()));
+            return;
+        }
         if !self.config.has(Extension::RawAttribute) {
             if is_html_format(format) && self.config.has(Extension::RawHtml) {
                 out.push(Piece::text(text.to_owned()));
@@ -333,39 +385,43 @@ impl State {
         self.inlines_oneline(inlines)
     }
 
-    /// Wrap inline content in a delimiter pair. Spaces at either edge of the content move outside
-    /// the pair, where they cannot stop a delimiter from flanking its text; content that holds
-    /// nothing else gets no delimiters.
+    /// Wrap `inlines` in `open` and `close`. Spaces and breaks at either edge move outside the
+    /// markers, which would not delimit anything beside them; content that is all space keeps
+    /// empty markers after its spaces.
     fn wrap_markup(&mut self, open: &str, close: &str, inlines: &[Inline], out: &mut Vec<Piece>) {
-        let body = self.pieces(inlines);
-        let is_space = |piece: &Piece| matches!(piece, Piece::Space | Piece::Soft);
-        let leading = body.iter().take_while(|piece| is_space(piece)).count();
-        let trailing = body
-            .iter()
-            .rev()
-            .take_while(|piece| is_space(piece))
-            .count();
-        let core = body.len().saturating_sub(leading + trailing);
-        let mut body = body.into_iter();
-        out.extend(body.by_ref().take(leading));
-        if core > 0 {
-            out.push(Piece::text(open.to_owned()));
-            out.extend(body.by_ref().take(core));
-            out.push(Piece::text(close.to_owned()));
+        if inlines.is_empty() {
+            return;
         }
-        out.extend(body);
+        let body = self.pieces(inlines);
+        push_enclosed(out, body, open, close);
     }
 
+    /// Wrap a super- or subscript in `marker`s. Outside the `CommonMark` family a break that ends
+    /// the content moves after the closing marker.
     fn wrap_native_script(&mut self, marker: &str, inlines: &[Inline], out: &mut Vec<Piece>) {
         if self.config.cmark {
             self.wrap_markup(marker, marker, inlines, out);
         } else if !inlines.is_empty() {
-            let outer = std::mem::replace(&mut self.script, true);
+            let mut body = self.script_pieces(inlines);
+            let breaks = body
+                .iter()
+                .rev()
+                .take_while(|piece| matches!(piece, Piece::Hard))
+                .count();
+            let trailing = body.split_off(body.len().saturating_sub(breaks));
             out.push(Piece::text(marker.to_owned()));
-            self.extend_pieces(inlines, out);
+            out.extend(body);
             out.push(Piece::text(marker.to_owned()));
-            self.script = outer;
+            out.extend(trailing);
         }
+    }
+
+    /// The pieces of super- or subscript content, where a bare space would end the script.
+    fn script_pieces(&mut self, inlines: &[Inline]) -> Vec<Piece> {
+        let outer = std::mem::replace(&mut self.script, true);
+        let pieces = self.pieces(inlines);
+        self.script = outer;
+        pieces
     }
 
     fn wrap_tag(&mut self, tag: &str, inlines: &[Inline], out: &mut Vec<Piece>) {
@@ -377,13 +433,26 @@ impl State {
         out.push(Piece::text(format!("</{tag}>")));
     }
 
-    fn wrap_script(&mut self, marker: &str, inlines: &[Inline], out: &mut Vec<Piece>) {
+    /// Wrap a super- or subscript in an HTML `tag`, or in `marker(…)` where the dialect has no
+    /// raw HTML. Outside the `CommonMark` family its spaces are written escaped, as in a script.
+    fn wrap_script(&mut self, tag: &str, marker: &str, inlines: &[Inline], out: &mut Vec<Piece>) {
         if inlines.is_empty() {
             return;
         }
-        out.push(Piece::text(format!("{marker}(")));
-        self.extend_pieces(inlines, out);
-        out.push(Piece::text(")"));
+        let body = if self.config.cmark {
+            self.pieces(inlines)
+        } else {
+            self.script_pieces(inlines)
+        };
+        if self.config.has(Extension::RawHtml) {
+            out.push(Piece::text(format!("<{tag}>")));
+            out.extend(body);
+            out.push(Piece::text(format!("</{tag}>")));
+        } else {
+            out.push(Piece::text(format!("{marker}(")));
+            out.extend(body);
+            out.push(Piece::text(")"));
+        }
     }
 
     fn wrap_span(&mut self, attr: &Attr, inlines: &[Inline], out: &mut Vec<Piece>) {
@@ -396,7 +465,7 @@ impl State {
     /// An inline rendered as an HTML fragment kept as one literal run: it wraps at the fill column
     /// on its own, wherever it lands in the surrounding line.
     fn html_inline(&self, inline: &Inline) -> String {
-        crate::html::render_fragment(&[Block::Plain(vec![inline.clone()])], self.wrap)
+        crate::html::render_fragment(&[Block::Plain(vec![inline.clone()])], self.wrap, self.width)
     }
 
     /// Whether a link or image must fall back to HTML: it carries attributes the dialect cannot
@@ -430,7 +499,7 @@ impl State {
         }
         out.push(Piece::text("["));
         self.extend_pieces(inlines, out);
-        out.push(Piece::text(format!("]({})", destination(target))));
+        out.push(Piece::text(format!("]({})", self.destination(target))));
         if !attr_is_empty(attr) && self.config.has(Extension::LinkAttributes) {
             push_attr_braces(out, attr);
         }
@@ -470,7 +539,7 @@ impl State {
         if !matches!(inlines, [Inline::Str(text)] if text == target.url) {
             self.extend_pieces(inlines, out);
         }
-        out.push(Piece::text(format!("]({})", destination(target))));
+        out.push(Piece::text(format!("]({})", self.destination(target))));
         if !attr_is_empty(attr) && self.config.has(Extension::LinkAttributes) {
             push_attr_braces(out, attr);
         }
@@ -484,13 +553,15 @@ impl State {
     /// after its marker (`space_in_atx_header`), only text made of `#` alone is at risk. An `_` is
     /// escaped at a word boundary, and everywhere in a `markdown` dialect without
     /// `intraword_underscores` (the `CommonMark` family never treats an intra-word `_` as emphasis,
-    /// so it is left literal there). A backslash is escaped per the raw-TeX extension.
+    /// so it is left literal there). A backslash is escaped as [`Self::escape_backslash`] describes.
+    /// A run of three or more colons, which could fence a div, is escaped when fenced divs exist.
     /// When the `smart` extension is active, smart-punctuation glyphs are rewritten to ASCII, and
     /// the ASCII spellings already in the text (quotes, `--`, `...`) are escaped so they are not
     /// read as those glyphs.
     pub(super) fn escape_str(&self, text: &str) -> String {
         let smart = self.config.has(Extension::Smart);
         let literate = self.config.has(Extension::LiterateHaskell);
+        let fenced_divs = self.config.has(Extension::FencedDivs);
         let is_trigger = |byte: u8| {
             matches!(
                 byte,
@@ -510,12 +581,12 @@ impl State {
                     | b'_'
                     | b'\\'
             ) || (literate && byte == b'=')
+                || (fenced_divs && byte == b':')
                 // 0xE2 leads the encoding of every smart-punctuation glyph.
                 || (smart && matches!(byte, b'"' | b'\'' | b'-' | b'.' | 0xE2))
         };
         let mut out = String::with_capacity(text.len());
         let mut prev: Option<char> = None;
-        let mut backslash_run = 0usize;
         let mut offset = 0usize;
         loop {
             let remaining = text.get(offset..).unwrap_or_default();
@@ -524,7 +595,6 @@ impl State {
                 let head = text.get(offset..offset + clean).unwrap_or_default();
                 out.push_str(head);
                 prev = head.chars().next_back();
-                backslash_run = 0;
                 offset += clean;
                 continue;
             }
@@ -537,11 +607,20 @@ impl State {
             let at_start = offset == 0;
             let word_start = at_start || prev.is_some_and(char::is_whitespace);
             let tail = || text.get(offset..).unwrap_or_default();
-            backslash_run = if ch == '\\' { backslash_run + 1 } else { 0 };
             match ch {
                 '=' if literate && word_start => out.push_str("&#61;"),
                 '#' if at_start && self.could_open_heading(text) => out.push_str("\\#"),
                 '!' if next == Some('[') => out.push_str("\\!"),
+                // The escaped `!` already keeps the pair from opening an image.
+                '[' if prev == Some('!') => out.push('['),
+                ':' if fenced_divs && tail().starts_with(":::") => {
+                    let run = tail().bytes().take_while(|&byte| byte == b':').count();
+                    out.push('\\');
+                    out.push_str(tail().get(..run).unwrap_or_default());
+                    prev = Some(ch);
+                    offset += run;
+                    continue;
+                }
                 '.' if smart && tail().starts_with("...") => {
                     out.push_str("\\...");
                     prev = Some(ch);
@@ -565,7 +644,7 @@ impl State {
                 {
                     out.push_str("\\_");
                 }
-                '\\' => self.escape_backslash(next, backslash_run, &mut out),
+                '\\' => self.escape_backslash(next, &mut out),
                 other => out.push(other),
             }
             prev = Some(ch);
@@ -579,7 +658,10 @@ impl State {
     fn takes_backslash(&self, ch: char, next: Option<char>) -> bool {
         match ch {
             '`' | '*' | '[' | ']' | '<' | '>' => true,
-            '|' => self.config.has(Extension::PipeTables),
+            '|' => {
+                self.config.has(Extension::PipeTables)
+                    && !(self.pipe_cell && self.config.cells_split_first())
+            }
             '$' => self.config.has(Extension::TexMathDollars),
             '~' => {
                 self.config.has(Extension::Subscript)
@@ -589,6 +671,17 @@ impl State {
             '"' | '\'' => self.config.has(Extension::Smart),
             '-' => self.config.has(Extension::Smart) && next == Some('-'),
             _ => false,
+        }
+    }
+
+    /// A link or image target. In a pipe-table cell whose reader leaves cell splitting to inline
+    /// markup, a `|` in it would still end the cell, so it is escaped here.
+    fn destination(&self, target: &Target) -> String {
+        let text = destination(target);
+        if self.pipe_cell && !self.config.cells_split_first() {
+            text.replace('|', "\\|")
+        } else {
+            text
         }
     }
 
@@ -604,17 +697,13 @@ impl State {
     }
 
     /// Escape a backslash. When raw TeX passes through verbatim every backslash is doubled so it is
-    /// not mistaken for an escape. Otherwise a backslash is emitted verbatim except where a run of
-    /// them ends the text with an odd length: the final one is then doubled so the run pads to an
-    /// even number of backslashes and its last character is part of an escaped pair rather than a
-    /// stray escape. `run_len` is the length of the backslash run ending at this character.
-    fn escape_backslash(&self, next: Option<char>, run_len: usize, out: &mut String) {
-        if self.config.has(Extension::RawTex) {
+    /// not mistaken for an escape. Otherwise a backslash before an alphanumeric character stays
+    /// single, since it escapes nothing there, and any other is doubled so it cannot escape the
+    /// character after it (which keeps its own escaping) or whatever follows the text.
+    fn escape_backslash(&self, next: Option<char>, out: &mut String) {
+        if self.config.has(Extension::RawTex) || !next.is_some_and(char::is_alphanumeric) {
             out.push_str("\\\\");
-            return;
-        }
-        out.push('\\');
-        if next.is_none() && run_len % 2 == 1 {
+        } else {
             out.push('\\');
         }
     }
@@ -636,7 +725,8 @@ fn smart_ascii(glyph: char, next: Option<char>, old_dashes: bool) -> &'static st
     }
 }
 
-fn oneline(pieces: &[Piece]) -> String {
+/// Pieces on one line, each space or break a single space.
+pub(super) fn oneline(pieces: &[Piece]) -> String {
     let mut out = String::new();
     for piece in pieces {
         match piece {
@@ -644,6 +734,35 @@ fn oneline(pieces: &[Piece]) -> String {
             Piece::Space | Piece::Soft | Piece::Hard => out.push(' '),
         }
     }
+    out
+}
+
+/// [`oneline`] laid out as a block: each run of inter-word spaces is one space, none opens a line
+/// after a line break in the text, and line breaks closing the text drop. An empty text piece
+/// between two spaces does not keep them apart.
+pub(super) fn oneline_collapsed(pieces: &[Piece]) -> String {
+    let mut out = String::new();
+    let mut after_space = false;
+    for piece in pieces {
+        match piece {
+            Piece::Text(text) if text.is_empty() => {}
+            Piece::Text(text) => {
+                out.push_str(text);
+                after_space = false;
+            }
+            Piece::Space | Piece::Soft => {
+                if !after_space && !out.ends_with('\n') {
+                    out.push(' ');
+                }
+                after_space = true;
+            }
+            Piece::Hard => {
+                out.push(' ');
+                after_space = false;
+            }
+        }
+    }
+    out.truncate(out.trim_end_matches('\n').len());
     out
 }
 

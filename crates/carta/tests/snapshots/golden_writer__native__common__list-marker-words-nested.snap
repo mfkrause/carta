@@ -1,0 +1,67 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Str "a" , Space , Space , Str "b)" , Space , Str "d" ]
+, BulletList
+    [ [ Plain
+          [ Emph [ Str "a" , Space ]
+          , Space
+          , Str "p)"
+          , Space
+          , Str "d"
+          ]
+      ]
+    , [ Para [ Str "a" ]
+      , Para [ Space , Str "c." , Space , Str "x" ]
+      ]
+    , [ Para
+          [ Str "a"
+          , Space
+          , Space
+          , Str "iv)"
+          , SoftBreak
+          , Str "x"
+          , Space
+          , Space
+          , Str "ab."
+          , Space
+          , Str "y"
+          ]
+      ]
+    , [ Para [ Str "q" ]
+      , BlockQuote
+          [ Para
+              [ Str "q" , Space , Space , Str "#." , Space , Str "z" ]
+          ]
+      ]
+    ]
+, DefinitionList
+    [ ( [ Str "t" ]
+      , [ [ Plain
+              [ Str "a" , Space , Space , Str "B." , Space , Str "x" ]
+          ]
+        ]
+      )
+    ]
+, BulletList
+    [ [ Plain
+          [ Str "x" , Subscript [ Space , Str "b)" , Space ] ]
+      ]
+    , [ Plain
+          [ Str "n"
+          , Note
+              [ Para
+                  [ Str "a"
+                  , Space
+                  , Space
+                  , Str "b)"
+                  , Space
+                  , Str "d"
+                  ]
+              ]
+          ]
+      ]
+    ]
+]

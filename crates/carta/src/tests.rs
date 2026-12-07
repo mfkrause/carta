@@ -1,8 +1,8 @@
 #![allow(clippy::indexing_slicing)]
 
 use super::{
-    Cli, cli_command, parse_metadata_into, parse_tab_stop, parse_toc_depth, parse_variables,
-    parse_wrap, template_dir,
+    Cli, cli_command, parse_metadata_into, parse_number_offset, parse_tab_stop, parse_toc_depth,
+    parse_variables, parse_wrap, template_dir,
 };
 use carta::WrapMode;
 use carta::ast::MetaValue;
@@ -196,6 +196,25 @@ fn tab_stop_rejects_nonpositive_and_out_of_range_values() {
         assert!(parse_tab_stop(value).is_err(), "{value:?}");
     }
     assert!(parse_tab_stop(&(isize::MAX as u128 + 1).to_string()).is_err());
+}
+
+#[test]
+fn number_offset_reads_a_comma_separated_integer_list() {
+    for (value, expected) in [
+        ("", &[][..]),
+        (" \t", &[]),
+        ("3", &[3]),
+        (" 1 , - 2,(0x3)", &[1, -2, 3]),
+    ] {
+        assert_eq!(
+            parse_number_offset(value).map(|offset| offset.0),
+            Ok(expected.to_vec()),
+            "{value:?}"
+        );
+    }
+    for value in ["1,,2", ",1", "1,2,", "1 2", "1;2", "+1"] {
+        assert!(parse_number_offset(value).is_err(), "{value:?}");
+    }
 }
 
 #[test]

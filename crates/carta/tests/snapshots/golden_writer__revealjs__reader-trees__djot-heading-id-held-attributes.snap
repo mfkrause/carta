@@ -1,0 +1,33 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level1">
+
+<ul>
+<li></li>
+<li><h1 id="i">h</h1></li>
+</ul>
+</section>
+<section id="h" class="slide level1">
+<h1>h</h1>
+<ul>
+<li></li>
+</ul>
+<ul>
+<li>[X]
+<h1 id="j">g</h1></li>
+</ul>
+<p><a href="#/j">g</a></p>
+<dl>
+<dt></dt>
+<dd>
+
+</dd>
+<dt></dt>
+<dd>
+<h1 id="k">d e</h1>
+</dd>
+</dl>
+<p><a href="#/k">d e</a></p>
+</section>

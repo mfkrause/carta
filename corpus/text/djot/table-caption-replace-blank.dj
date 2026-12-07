@@ -1,0 +1,18 @@
+| a |
+^ first
+^ second
+
+Text after the replaced caption.
+
+- | b |
+  ^ first
+  ^ second
+
+  item text
+- tight item
+
+> | c |
+> ^ first
+> ^ second
+>
+> quoted text

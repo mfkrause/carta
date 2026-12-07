@@ -1,0 +1,25 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.SH Heading \c
+.UR https://example.com
+link
+.UE \c
+\ [IMAGE: image]
+back
+.PP
+caption
+.TS
+tab(@);
+l.
+T{
+cell
+T}
+.TE
+.PP
+div
+.IP
+.EX
+code
+.EE

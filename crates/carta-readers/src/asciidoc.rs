@@ -302,20 +302,7 @@ fn class_attr(class: &str) -> carta_ast::Attr {
     }
 }
 
-pub(super) fn is_space(character: char) -> bool {
-    // Haskell excludes NEL and Unicode line and paragraph separators from this set.
-    matches!(
-        character,
-        '\t'..='\r'
-            | ' '
-            | '\u{00a0}'
-            | '\u{1680}'
-            | '\u{2000}'..='\u{200a}'
-            | '\u{202f}'
-            | '\u{205f}'
-            | '\u{3000}'
-    )
-}
+pub(super) use crate::char_class::is_space;
 
 pub(super) fn trim_space(source: &str) -> &str {
     source.trim_matches(is_space)

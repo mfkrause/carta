@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level6">
+
+<p>Hi!<span class="symbol">foo</span></p>
+<p>a!<span class="x" data-k="v">b</span></p>
+<p>c!<span data-k="v">d</span></p>
+</section>

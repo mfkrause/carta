@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<span data-k=\"v\">*emph*</span> <span class=\"c\"\n",
+    "data-wrapper=\"1\">**strong**</span>\n",
+    "<span data-wrapper=\"1\">x<sup>sup</sup></span>\n",
+    "<span data-k=\"v\"><sub>sub</sub></span> <span class=\"mark\"\n",
+    "data-k=\"v\">mark</span> <span data-k=\"v\">![pic](pic.png)</span>"
+   ],
+   "id": "1142583c-5c5d-49c8-9543-9ffa50813890"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

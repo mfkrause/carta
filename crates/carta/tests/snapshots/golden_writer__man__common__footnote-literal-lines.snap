@@ -1,0 +1,67 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+Inline[1]
+.PP
+Quoted[2]
+.PP
+Divided[3]
+.PP
+Highlighted[4][5]
+.PP
+Listed[6]
+.SH NOTES
+.SS [1]
+.PP
+\f[CR]first
+second\f[R] \f[I]m\f[R]\f[I]n\f[R]  \f[CR]gap
+
+after\f[R]
+.SS [2]
+.PP
+lead
+.RS
+.IP
+.EX
+quoted code
+.EE
+.RE
+.SS [3]
+.PP
+para
+.IP
+.EX
+closing
+.EE
+.SS [4]
+.RS
+.IP
+.EX
+x = 1
+.EE
+.RE
+.SS [5]
+.IP
+.EX
+y = 2
+.EE
+.SS [6]
+.IP \(bu 2
+item
+.RS 2
+.IP
+.EX
+listed
+code
+.EE
+.RE
+.IP \(bu 2
+tail
+.RS 2
+.IP
+.EX
+last
+.EE
+.RE

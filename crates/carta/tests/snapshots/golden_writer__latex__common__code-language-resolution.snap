@@ -1,0 +1,78 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{verbatim}
+x = 1 # c
+\end{verbatim}
+
+\begin{verbatim}
+x = 1 # c
+\end{verbatim}
+
+\begin{verbatim}
+x = 1 # c
+\end{verbatim}
+
+\begin{verbatim}
+x = 1 # c
+\end{verbatim}
+
+\begin{verbatim}
+x = 1 # c
+\end{verbatim}
+
+\begin{verbatim}
+x = 1 # c
+\end{verbatim}
+
+\begin{verbatim}
+x = 1 # c
+\end{verbatim}
+
+\begin{verbatim}
+x = 1 # c
+\end{verbatim}
+
+\begin{verbatim}
+x = 1 # c
+\end{verbatim}
+
+\begin{verbatim}
+x = 1 # c
+\end{verbatim}
+
+\begin{verbatim}
+x = 1 # c
+\end{verbatim}
+
+\begin{verbatim}
+x = 1 # c
+\end{verbatim}
+
+\begin{verbatim}
+x = 1 # c
+\end{verbatim}
+
+\begin{verbatim}
+x = 1 # c
+\end{verbatim}
+
+\begin{verbatim}
+x = 1 # c
+\end{verbatim}
+
+\begin{verbatim}
+x = 1 # c
+\end{verbatim}
+
+\begin{verbatim}
+x = 1 # c
+\end{verbatim}
+
+\begin{verbatim}
+x = 1 # c
+\end{verbatim}
+
+\texttt{x\ =\ 1} \texttt{x\ =\ 1} \texttt{x\ =\ 1} \texttt{x\ =\ 1}
+\texttt{x\ =\ 1}

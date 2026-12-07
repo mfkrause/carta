@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}[fragile]
+\href{u}{link} {span}
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{pic.png}}
+\texttt{plain} \texttt{f(x)} {kbd}
+\end{frame}
+
+\begin{frame}[fragile]{Heading}
+\protect\phantomsection\label{h}
+div
+
+\begin{verbatim}
+plain block
+\end{verbatim}
+
+\begin{verbatim}
+f(x)
+\end{verbatim}
+\end{frame}

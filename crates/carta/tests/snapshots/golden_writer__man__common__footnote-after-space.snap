@@ -1,0 +1,29 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+\ [1]
+.PP
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+[2] b
+.PP
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+[3] c
+.RS
+.PP
+\  [4]d
+.RE
+.SH NOTES
+.SS [1]
+.PP
+x
+.SS [2]
+.PP
+y
+.SS [3]
+.PP
+z
+.SS [4]
+.PP
+w

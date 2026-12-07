@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section>
+<section id="quoted" class="title-slide slide level1">
+<h1>“Q” a</h1>
+
+</section>
+<section id="nested" class="title-slide slide level2">
+<h2>‘“n”’</h2>
+
+</section>
+
+<section id="cited" class="title-slide slide level2">
+<h2><span class="citation" data-cites="key">@key</span></h2>
+
+</section>
+</section>

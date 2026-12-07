@@ -1,0 +1,252 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "BulletList",
+      "c": [
+        [
+          {
+            "t": "Plain",
+            "c": [
+              {
+                "t": "RawInline",
+                "c": [
+                  "html",
+                  "x"
+                ]
+              },
+              {
+                "t": "SoftBreak"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "Plain",
+            "c": [
+              {
+                "t": "Cite",
+                "c": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "t": "SoftBreak"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "Plain",
+            "c": [
+              {
+                "t": "Span",
+                "c": [
+                  [
+                    "",
+                    [],
+                    [
+                      [
+                        "wrapper",
+                        "1"
+                      ]
+                    ]
+                  ],
+                  []
+                ]
+              },
+              {
+                "t": "SoftBreak"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "Plain",
+            "c": [
+              {
+                "t": "Str",
+                "c": "b"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "t": "OrderedList",
+      "c": [
+        [
+          1,
+          {
+            "t": "Decimal"
+          },
+          {
+            "t": "Period"
+          }
+        ],
+        [
+          [
+            {
+              "t": "Plain",
+              "c": [
+                {
+                  "t": "RawInline",
+                  "c": [
+                    "latex",
+                    "x"
+                  ]
+                },
+                {
+                  "t": "SoftBreak"
+                },
+                {
+                  "t": "RawInline",
+                  "c": [
+                    "html",
+                    "y"
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "t": "Plain",
+              "c": [
+                {
+                  "t": "RawInline",
+                  "c": [
+                    "djot",
+                    ""
+                  ]
+                },
+                {
+                  "t": "SoftBreak"
+                }
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "DefinitionList",
+      "c": [
+        [
+          [
+            {
+              "t": "RawInline",
+              "c": [
+                "html",
+                "x"
+              ]
+            },
+            {
+              "t": "SoftBreak"
+            }
+          ],
+          []
+        ],
+        [
+          [
+            {
+              "t": "Cite",
+              "c": [
+                [],
+                []
+              ]
+            },
+            {
+              "t": "SoftBreak"
+            }
+          ],
+          [
+            [
+              {
+                "t": "Plain",
+                "c": []
+              }
+            ]
+          ]
+        ],
+        [
+          [
+            {
+              "t": "RawInline",
+              "c": [
+                "html",
+                "x"
+              ]
+            },
+            {
+              "t": "SoftBreak"
+            }
+          ],
+          [
+            [
+              {
+                "t": "Plain",
+                "c": [
+                  {
+                    "t": "Str",
+                    "c": "d"
+                  }
+                ]
+              }
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "BulletList",
+      "c": [
+        [
+          {
+            "t": "Plain",
+            "c": [
+              {
+                "t": "RawInline",
+                "c": [
+                  "html",
+                  "x"
+                ]
+              },
+              {
+                "t": "Space"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "Plain",
+            "c": [
+              {
+                "t": "RawInline",
+                "c": [
+                  "html",
+                  "x"
+                ]
+              },
+              {
+                "t": "LineBreak"
+              }
+            ]
+          }
+        ]
+      ]
+    }
+  ]
+}

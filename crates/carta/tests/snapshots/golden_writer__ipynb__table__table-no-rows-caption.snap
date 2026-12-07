@@ -1,0 +1,40 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "x\n",
+    "\n",
+    "|     |\n",
+    "|-----|\n",
+    "\n",
+    "cap one\n",
+    "\n",
+    "y\n",
+    "\n",
+    "|     |     |\n",
+    "|-----|-----|\n",
+    "\n",
+    "first  \n",
+    "second\n",
+    "\n",
+    "- d\n",
+    "  |     |\n",
+    "  |-----|\n",
+    "\n",
+    "  item cap\n",
+    "\n",
+    "z"
+   ],
+   "id": "10416327-d97e-48cc-b089-783ee0c3d938"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

@@ -1,0 +1,26 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<table>
+  <title>Captioned</title>
+  <tgroup cols="1">
+    <colspec align="left" />
+    <tbody>
+      <row>
+        <entry>
+          cell
+        </entry>
+      </row>
+    </tbody>
+  </tgroup>
+</table>
+<orderedlist numeration="arabic">
+  <listitem>
+    <section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="numbered">
+      <title>Numbered</title>
+      <para>
+      </para>
+    </section>
+  </listitem>
+</orderedlist>

@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+* {plus} a
+* -
+
+[arabic]
+. 1. a
+
+xfootnote:[{plus} a]
+
+link:u[{plus} a]
+
+[cols="",options="header",]
+|===
+|x
+|{plus} a
+|===

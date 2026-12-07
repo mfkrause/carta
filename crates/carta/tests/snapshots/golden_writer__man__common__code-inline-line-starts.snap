@@ -1,0 +1,24 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+\f[CR]a
+\&.b
+\(aqc\f[R]
+.PP
+Text \f[CR].q
+\&.r\f[R] after.
+.TP
+\f[CR]term
+\&.line\f[R]
+body
+.PP
+\f[I]\f[CI]s
+\&.t\f[I]\f[R]
+.PP
+raw
+.br
+\&.b
+.PP
+\ .lead

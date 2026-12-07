@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Header 1 ( "" , [] , [] ) []
+, Para [ Str "-\160a" ]
+, Para [ Str "(1)\160a" ]
+, Para [ Str "-" , Str "a" ]
+, Para [ Str "a." , Space , Str "b" ]
+]

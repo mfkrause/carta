@@ -1,0 +1,16 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  <emphasis>a</emphasis>b<emphasis role="strong">c</emphasis>
+</para>
+<para>
+  <emphasis role="strong">a</emphasis>b<emphasis>c</emphasis>
+</para>
+<para>
+  <superscript>a</superscript>b<emphasis role="strong">c</emphasis>
+</para>
+<para>
+  <emphasis>a</emphasis>b<emphasis role="strikethrough">c</emphasis>
+</para>

@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+/ s x: #block[
+d e
+]
+
+/ #emph[f g] h: #block[
+i
+
+- j
+]

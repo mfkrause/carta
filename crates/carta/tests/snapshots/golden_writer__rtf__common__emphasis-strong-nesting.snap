@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 {\i {\b both}} x{\i {\b inside}}y {\i {\b {\i deep}}} {\i {\b {\b twice}}} {\i {\b two words}}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 x{\b {\i  lead}} x{\i {\b trail }}y\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 x{\super  sup}y x{\sub sub }y x{\strike {\b struck }}y\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 a-long-run-of-text-that-fills-most-of-the-line-before-the-sup {\super upper words} end\par}

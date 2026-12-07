@@ -1,0 +1,46 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+# First chapter
+
+Text in the chapter.
+
+## A section
+
+An equation $$`e = 2` stands in the sentence around it.
+
+{.sidebar}
+::::
+{.title}
+:::
+Aside
+
+:::
+
+Set beside the text.
+
+::::
+
+{.informalequation role="numbered"}
+:::
+$$`y = x`
+
+:::
+
+## Deeper still
+
+The count restarts where the article stands.
+
+# Second chapter
+
+::::
+![Alternative words](plot.png){title="Stated by the object"}
+
+{.caption}
+:::
+A figure
+
+:::
+
+::::

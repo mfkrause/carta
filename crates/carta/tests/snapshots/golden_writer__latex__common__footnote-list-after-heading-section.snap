@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x\footnote{\begin{itemize}
+  \tightlist
+  \item
+    a
+  \end{itemize}}
+
+\section[h]{\texorpdfstring{h\footnote{\begin{itemize}
+  \tightlist
+  \item
+    c
+  \end{itemize}}}{h}}
+
+\begin{itemize}
+\tightlist
+\item
+  b
+\end{itemize}

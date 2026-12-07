@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <title>p [</title>
+  <variablelist spacing="compact">
+    <varlistentry>
+      <term>
+        “: <quote>x:y</quote> <literal>a:b</literal>
+      </term>
+      <listitem>
+        <para>
+          d
+        </para>
+      </listitem>
+    </varlistentry>
+  </variablelist>
+  <para>
+    <link xlink:href="https://example.org"> a b </link>
+    <literal>code</literal> <literal>x&quot;y</literal>
+  </para>
+</section>

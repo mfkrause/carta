@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+h1. {anchor:a}a{_} - c{_}
+* *b{_} + c{_}*
+d
+
+|| h || i || j || k || l ||
+| \- | \+ | = | 1. | / |

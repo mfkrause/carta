@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  x （*a*） y
+</para>
+<para>
+  「*b*」 a*） （*c
+</para>
+<para>
+  （_w 「_v ）_u
+</para>

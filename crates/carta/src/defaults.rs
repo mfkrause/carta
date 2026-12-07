@@ -130,6 +130,15 @@ fn parse_arguments(arguments: impl IntoIterator<Item = OsString>) -> Result<Cli,
     let matches = cli_command()
         .try_get_matches_from(std::iter::once(OsString::from("carta")).chain(defaults.arguments))?;
     let mut cli = Cli::from_arg_matches(&matches)?;
+    // `--number-offset` turns numbering on, unless a later `--number-sections` turns it off.
+    let given_at = |id: &str| {
+        matches
+            .index_of(id)
+            .filter(|_| matches.value_source(id) == Some(clap::parser::ValueSource::CommandLine))
+    };
+    if given_at("number_offset") > given_at("number_sections") {
+        cli.number_sections = true;
+    }
     cli.specified_options = matches
         .ids()
         .filter(|id| {

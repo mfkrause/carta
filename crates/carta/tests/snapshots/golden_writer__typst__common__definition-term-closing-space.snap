@@ -1,0 +1,25 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+/ term : #block[
+plain
+]
+
+/ broken \ : #block[
+para
+]
+
+/ empty #emph[]: #block[
+leading
+]
+
+/  : #block[
+spaced
+]
+
+/ soft : #block[
+two words
+
+more
+]

@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[source,]
+----
+plain text
+----
+
+[source,,python]
+----
+x = 1
+----

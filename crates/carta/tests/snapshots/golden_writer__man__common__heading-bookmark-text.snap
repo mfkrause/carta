@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.SH \(lqQ\(rq a
+.SS `\(lqn\(rq'
+.SS \(atkey

@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<div id="nobreak" class="section">
+= no break =
+
+See [[#nobreak|no break]], [[File:#nobreak|no break]] and [[#nobreak|'''no break''']].
+
+</div>
+
+<div id="x-nobreak" class="section">
+= x no break =
+
+Also [[#x-nobreak|x no break]], but not [[|no break]].
+
+</div>

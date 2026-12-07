@@ -1,0 +1,81 @@
+- # heading
+
+  ::: d
+  :::
+  after a closed div
+- tight item
+
+text
+
+- # heading
+
+  > quote
+  >
+  after a closed quote
+
+  | cell |
+  after a table
+- tight item
+
+text
+
+- ## deeper
+
+  # shallower ends the section
+- loose item
+
+text
+
+- # heading
+
+  ```
+  ```
+  # next section
+- loose item
+
+text
+
+- # heading
+
+  ```
+  ```
+- tight item
+
+text
+
+- # heading
+
+  > quote
+  {.k}
+  # attributes end the separation
+- tight item
+
+text
+
+A note[^n].
+
+[^n]:
+  - [r]: /u
+    after a reference
+  - loose item
+
+text
+
+- > | cell |
+  > a table closed inside a quote
+- tight item
+
+text
+
+- > > | cell |
+  > > ^ caption
+  > >
+  > > - a caption closed inside a quote
+- tight item
+
+text
+
+- ::: d
+  | cell |
+  a table closed inside a div
+- tight item

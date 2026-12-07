@@ -1,0 +1,43 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+\begin{itemize}
+\item
+\item
+  \begin{block}{h}
+  \protect\phantomsection\label{i}
+  \end{block}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{h}
+\protect\phantomsection\label{h}
+\begin{itemize}
+\tightlist
+\item
+\end{itemize}
+
+\begin{itemize}
+\tightlist
+\item
+  {[}X{]}
+
+  \begin{block}{g}
+  \protect\phantomsection\label{j}
+  \end{block}
+\end{itemize}
+
+\hyperlink{j}{g}
+
+\begin{description}
+\item[]
+\item[]
+\begin{block}{d e}
+\protect\phantomsection\label{k}
+\end{block}
+\end{description}
+
+\hyperlink{k}{d e}
+\end{frame}

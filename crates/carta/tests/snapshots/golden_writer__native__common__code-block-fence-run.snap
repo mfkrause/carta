@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ CodeBlock ( "" , [] , [] ) "a\n```\nb"
+, CodeBlock ( "" , [] , [] ) "a\n  ````\nb"
+, CodeBlock ( "" , [] , [] ) "\t```\n``"
+]

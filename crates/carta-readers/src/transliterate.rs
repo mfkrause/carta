@@ -258,11 +258,16 @@ pub(crate) fn transliterate_ascii(text: &str) -> String {
 /// Derive an ASCII heading identifier, retaining separators left by omitted characters.
 #[cfg(any(feature = "commonmark", feature = "html", feature = "latex"))]
 pub(crate) fn ascii_slug(text: &str, gfm: bool) -> String {
-    let text = crate::emoji::to_aliases(text);
+    ascii_alias_slug(&crate::emoji::to_aliases(text), gfm)
+}
+
+/// [`ascii_slug`] for text whose emoji are already spelled as shortnames.
+#[cfg(any(feature = "commonmark", feature = "html", feature = "latex"))]
+pub(crate) fn ascii_alias_slug(text: &str, gfm: bool) -> String {
     let base = if gfm {
-        carta_ast::slug_gfm(&text)
+        carta_ast::slug_gfm(text)
     } else {
-        carta_ast::slug(&text)
+        carta_ast::slug(text)
     };
     let folded = transliterate_ascii(&base);
     if gfm {

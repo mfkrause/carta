@@ -17,7 +17,7 @@ pub struct Grammar {
     pub name: String,
     /// File-name globs the definition claims, e.g. `*.c`.
     pub extensions: Vec<String>,
-    /// Selection priority when several definitions claim the same extension; higher wins.
+    /// The `priority` the definition declares, which lookup does not consult.
     pub priority: i64,
     /// Whether the definition is a helper not offered in language listings.
     pub hidden: bool,

@@ -1,0 +1,288 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Emph",
+          "c": [
+            {
+              "t": "Strong",
+              "c": [
+                {
+                  "t": "Str",
+                  "c": "both"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Str",
+          "c": "x"
+        },
+        {
+          "t": "Emph",
+          "c": [
+            {
+              "t": "Strong",
+              "c": [
+                {
+                  "t": "Str",
+                  "c": "inside"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "Str",
+          "c": "y"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Emph",
+          "c": [
+            {
+              "t": "Strong",
+              "c": [
+                {
+                  "t": "Emph",
+                  "c": [
+                    {
+                      "t": "Str",
+                      "c": "deep"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Emph",
+          "c": [
+            {
+              "t": "Strong",
+              "c": [
+                {
+                  "t": "Strong",
+                  "c": [
+                    {
+                      "t": "Str",
+                      "c": "twice"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Emph",
+          "c": [
+            {
+              "t": "Strong",
+              "c": [
+                {
+                  "t": "Str",
+                  "c": "two"
+                },
+                {
+                  "t": "Space"
+                },
+                {
+                  "t": "Str",
+                  "c": "words"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "x"
+        },
+        {
+          "t": "Strong",
+          "c": [
+            {
+              "t": "Emph",
+              "c": [
+                {
+                  "t": "Space"
+                },
+                {
+                  "t": "Str",
+                  "c": "lead"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Str",
+          "c": "x"
+        },
+        {
+          "t": "Emph",
+          "c": [
+            {
+              "t": "Strong",
+              "c": [
+                {
+                  "t": "Str",
+                  "c": "trail"
+                },
+                {
+                  "t": "Space"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "Str",
+          "c": "y"
+        }
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "x"
+        },
+        {
+          "t": "Superscript",
+          "c": [
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "sup"
+            }
+          ]
+        },
+        {
+          "t": "Str",
+          "c": "y"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Str",
+          "c": "x"
+        },
+        {
+          "t": "Subscript",
+          "c": [
+            {
+              "t": "Str",
+              "c": "sub"
+            },
+            {
+              "t": "Space"
+            }
+          ]
+        },
+        {
+          "t": "Str",
+          "c": "y"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Str",
+          "c": "x"
+        },
+        {
+          "t": "Strikeout",
+          "c": [
+            {
+              "t": "Strong",
+              "c": [
+                {
+                  "t": "Str",
+                  "c": "struck"
+                },
+                {
+                  "t": "Space"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "Str",
+          "c": "y"
+        }
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "a-long-run-of-text-that-fills-most-of-the-line-before-the-sup"
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Superscript",
+          "c": [
+            {
+              "t": "Str",
+              "c": "upper"
+            },
+            {
+              "t": "Space"
+            },
+            {
+              "t": "Str",
+              "c": "words"
+            }
+          ]
+        },
+        {
+          "t": "Space"
+        },
+        {
+          "t": "Str",
+          "c": "end"
+        }
+      ]
+    }
+  ]
+}

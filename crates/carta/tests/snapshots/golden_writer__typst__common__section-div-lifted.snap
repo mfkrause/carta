@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+== Top
+<top>
+=== Slide
+<slide>
+lead
+
+==== Mid
+<mid>
+body
+
+#block[
+==== Lifted
+<lifted>
+]
+tail
+
+#quote(block: true)[
+===== Quoted
+<quoted>
+====== Deep
+<deep>
+inside
+]

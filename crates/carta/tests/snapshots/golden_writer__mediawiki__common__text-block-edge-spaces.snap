@@ -1,0 +1,31 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<nowiki></nowiki> :
+
+<blockquote> a
+</blockquote>
+<blockquote> b
+c
+</blockquote>
+; t
+:  d
+
+<ul>
+<li><p>e </p>
+<p> f </p></li></ul>
+
+g<br />
+h
+
+<dl>
+<dt> term</dt>
+<dd><p> o</p>
+<p>p</p></dd></dl>
+
+{| class="wikitable"
+|+  cap
+|-
+| x
+|}

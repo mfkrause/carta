@@ -1,0 +1,16 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 {\i {\super  a }}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\b {\sub  a }} and {\i b {\super  a } c}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 x {\i {\super  }} y {\i b{\super a x}c}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\field{\*\fldinst{HYPERLINK "https://example.com"}}{\fldrslt{\ul
+{\super  a }
+}}}
+ {\field{\*\fldinst{HYPERLINK "https://example.org"}}{\fldrslt{\ul
+b{\super  a }c
+}}}
+\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 x{\scaps  small }y\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 x{\super {\super  n }}y {\i b{\scaps s}c} {\i b{\strike  s }c}\par}

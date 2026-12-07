@@ -1,0 +1,87 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ BulletList
+    [ [ Para [ Str "a" ]
+      , BlockQuote
+          [ Para [ Str "x" ]
+          , Table
+              ( "" , [] , [] )
+              (Caption Nothing [])
+              []
+              (TableHead ( "" , [] , [] ) [ Row ( "" , [] , [] ) [] ])
+              []
+              (TableFoot ( "" , [] , [] ) [])
+          ]
+      ]
+    , [ Para [ Str "y" ] ]
+    ]
+, OrderedList
+    ( 1 , Decimal , Period )
+    [ [ Para [ Str "b" ]
+      , BlockQuote
+          [ BlockQuote
+              [ Para [ Str "x" ]
+              , Table
+                  ( "" , [] , [] )
+                  (Caption Nothing [])
+                  []
+                  (TableHead
+                     ( "" , [] , [] ) [ Row ( "" , [] , [] ) [] ])
+                  []
+                  (TableFoot ( "" , [] , [] ) [])
+              ]
+          ]
+      ]
+    , [ Para [ Str "y" ] ]
+    ]
+, DefinitionList
+    [ ( [ Str "a" ]
+      , [ [ Para [ Str "c" ]
+          , BlockQuote
+              [ Para [ Str "x" ]
+              , Table
+                  ( "" , [] , [] )
+                  (Caption Nothing [])
+                  []
+                  (TableHead
+                     ( "" , [] , [] ) [ Row ( "" , [] , [] ) [] ])
+                  []
+                  (TableFoot ( "" , [] , [] ) [])
+              ]
+          ]
+        ]
+      )
+    , ( [ Str "b" ] , [ [ Para [ Str "y" ] ] ] )
+    ]
+, BlockQuote
+    [ BlockQuote
+        [ Para [ Str "x" ]
+        , Table
+            ( "" , [] , [] )
+            (Caption Nothing [])
+            []
+            (TableHead ( "" , [] , [] ) [ Row ( "" , [] , [] ) [] ])
+            []
+            (TableFoot ( "" , [] , [] ) [])
+        ]
+    ]
+, Para
+    [ Str "z"
+    , Note
+        [ BlockQuote
+            [ Para [ Str "x" ]
+            , Table
+                ( "" , [] , [] )
+                (Caption Nothing [])
+                []
+                (TableHead ( "" , [] , [] ) [ Row ( "" , [] , [] ) [] ])
+                []
+                (TableFoot ( "" , [] , [] ) [])
+            ]
+        , Para [ Str "w" ]
+        ]
+    , Note [ Para [ Str "y" ] ]
+    ]
+]

@@ -1,0 +1,30 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ BulletList
+    [ [ Para [ Str "a" ]
+      , Para []
+      , OrderedList
+          ( 1 , Decimal , Period ) [ [ Plain [ Str "b" ] ] ]
+      ]
+    , [ Plain [ Str "c" ]
+      , Para [ Str "d" ]
+      , BulletList [ [ Plain [ Str "e" ] ] ]
+      ]
+    , [ Plain [ Str "f" ]
+      , CodeBlock ( "" , [] , [] ) "g"
+      , OrderedList
+          ( 1 , DefaultStyle , DefaultDelim )
+          [ [ Plain [ Str "h" ] ] ]
+      ]
+    , [ Plain [ Str "i" ]
+      , Para [ Math DisplayMath "j" ]
+      , BulletList [ [ Plain [ Str "k" ] ] ]
+      ]
+    , [ Plain [ Str "l" ]
+      , BulletList [ [ Plain [ Str "m" ] ] ]
+      , BulletList [ [ Plain [ Str "n" ] ] ]
+      ]
+    ]
+]

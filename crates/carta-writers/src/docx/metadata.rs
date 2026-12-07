@@ -23,9 +23,9 @@ const CORE_KEYS: &[&str] = &[
 fn plain(value: &MetaValue) -> String {
     match value {
         MetaValue::MetaString(text) => text.to_string(),
-        MetaValue::MetaInlines(inlines) => carta_ast::to_plain_text(inlines),
+        MetaValue::MetaInlines(inlines) => crate::common::plain_text_with_quotes(inlines),
         MetaValue::MetaBlocks(blocks) => {
-            carta_ast::to_plain_text(carta_ast::single_block_inlines(blocks))
+            crate::common::plain_text_with_quotes(carta_ast::single_block_inlines(blocks))
         }
         MetaValue::MetaBool(true) => "True".to_owned(),
         MetaValue::MetaBool(false) => "False".to_owned(),

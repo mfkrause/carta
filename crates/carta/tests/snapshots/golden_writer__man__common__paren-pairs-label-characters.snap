@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.SH Half
+.SH Dot
+x  (a (b
+.PD 0
+.P
+.PD
+(c \f[I] (d\f[R]( ; half dot

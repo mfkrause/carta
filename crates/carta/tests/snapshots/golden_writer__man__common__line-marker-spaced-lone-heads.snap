@@ -1,0 +1,41 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.SH a\f[I] \- c\f[R]
+.TP
+b\f[I] + c\f[R]
+d
+.PP
+.TS
+tab(@);
+l l l l l.
+T{
+h
+T}@T{
+i
+T}@T{
+j
+T}@T{
+k
+T}@T{
+l
+T}
+_
+T{
+.sp
+\-
+T}@T{
+.sp
++
+T}@T{
+.sp
+=
+T}@T{
+.sp
+1.
+T}@T{
+.sp
+/
+T}
+.TE

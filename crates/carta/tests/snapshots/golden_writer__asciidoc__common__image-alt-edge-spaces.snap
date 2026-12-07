@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Blank: image:blank.png[ ]
+
+Trailing: image:u.png[x ]
+
+Leading: image:v.png[ x,title="Title"]
+
+Unnamed: image:dir/name.png[dir/name]
+
+Long: image:long.png[an alternative text long enough to pass the line
+width]

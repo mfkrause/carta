@@ -1,0 +1,46 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  x
+</para>
+<table>
+  <title>cap one</title>
+  <tgroup cols="1">
+    <colspec align="left" />
+    <tbody>
+    </tbody>
+  </tgroup>
+</table>
+<para>
+  y
+</para>
+<table>
+  <title>first
+  second</title>
+  <tgroup cols="2">
+    <colspec align="left" />
+    <colspec align="left" />
+    <tbody>
+    </tbody>
+  </tgroup>
+</table>
+<itemizedlist spacing="compact">
+  <listitem>
+    <para>
+      d
+    </para>
+    <table>
+      <title>item cap</title>
+      <tgroup cols="1">
+        <colspec align="left" />
+        <tbody>
+        </tbody>
+      </tgroup>
+    </table>
+  </listitem>
+</itemizedlist>
+<para>
+  z
+</para>

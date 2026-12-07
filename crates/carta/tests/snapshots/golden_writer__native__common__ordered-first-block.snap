@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ OrderedList
+    ( 1 , Decimal , Period )
+    [ [ BlockQuote [ Para [ Str "quoted" ] ]
+      , Para [ Str "after" ]
+      ]
+    , [ CodeBlock ( "" , [] , [] ) "code"
+      , Para [ Str "more" ]
+      ]
+    , [ HorizontalRule ]
+    , [ Div
+          ( "" , [] , [] ) [ Para [ Str "x" ] , Para [ Str "y" ] ]
+      , Para [ Str "z" ]
+      ]
+    , [ Para [ Str "text" ]
+      , BlockQuote [ Para [ Str "nested" ] ]
+      ]
+    ]
+]

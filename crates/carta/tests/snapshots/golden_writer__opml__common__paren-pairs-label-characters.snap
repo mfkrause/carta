@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<outline text="Half">
+</outline>
+<outline text="Dot" _note="x (a (b\&#10;(c *(d*( ; [half](#a½) [dot](#b·‿)">
+</outline>

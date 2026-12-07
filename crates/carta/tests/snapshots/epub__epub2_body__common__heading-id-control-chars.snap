@@ -1,0 +1,40 @@
+---
+source: crates/carta/tests/epub.rs
+expression: content
+---
+<!-- EPUB/nav.xhtml -->
+<div id="toc"><h1 id="toc-title">UNTITLED</h1><ol class="toc"><li id="toc-li-1"><a href="text/ch001.xhtml#id_quoted">“quoted” heading</a></li></ol></div>
+<!-- EPUB/text/ch001.xhtml -->
+<div id="id_quoted" class="section level1">
+<h1>“quoted” heading</h1>
+<p>see <a href="ch001.xhtml#id_quoted">“quoted”</a> abc</p>
+</div>
+<!-- EPUB/text/title_page.xhtml -->
+<div class="titlepage"></div>
+<!-- EPUB/toc.ncx -->
+<?xml version="1.0" encoding="UTF-8"?>
+<ncx version="2005-1" xmlns="http://www.daisy.org/z3986/2005/ncx/">
+  <head>
+    <meta name="dtb:uid" content="urn:uuid:d3ed9e1f-b4fd-ab44-8832-608a7f629399" />
+    <meta name="dtb:depth" content="1" />
+    <meta name="dtb:totalPageCount" content="0" />
+    <meta name="dtb:maxPageNumber" content="0" />
+  </head>
+  <docTitle>
+    <text>UNTITLED</text>
+  </docTitle>
+  <navMap>
+    <navPoint id="navPoint-0">
+      <navLabel>
+        <text></text>
+      </navLabel>
+      <content src="text/title_page.xhtml" />
+    </navPoint>
+    <navPoint id="navPoint-1">
+      <navLabel>
+        <text>“quoted” heading</text>
+      </navLabel>
+      <content src="text/ch001.xhtml#id_quoted" />
+    </navPoint>
+  </navMap>
+</ncx>

@@ -1,0 +1,47 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a
+
+#figure(
+  align(center)[#table(
+    columns: 0,
+    align: (),
+  )]
+  , kind: table
+  )
+
+b
+
+#quote(block: true)[
+#figure(
+  align(center)[#table(
+    columns: 0,
+    align: (),
+  )]
+  , kind: table
+  )
+
+c
+]
+
+- d
+  #figure(
+    align(center)[#table(
+      columns: 0,
+      align: (),
+    )]
+    , caption: [cap]
+    , kind: table
+    )
+
+e#footnote[#figure(
+  align(center)[#table(
+    columns: 0,
+    align: (),
+  )]
+  , kind: table
+  )
+
+n]

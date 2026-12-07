@@ -99,7 +99,7 @@ fn earlier_dialects(target: &str) -> impl Iterator<Item = &'static str> {
 /// images are first moved to `media/`, as the CLI does.
 fn render(target: &str, input: &str) -> carta::Result<String> {
     let reader = ReaderOptions::default();
-    let writer = WriterOptions::default();
+    let writer = writer_options(target);
     if !matches!(target, "latex" | "beamer") || !input.contains("\"data:") {
         return carta::convert_text("json", target, input, &reader, &writer);
     }
@@ -115,6 +115,22 @@ fn render(target: &str, input: &str) -> carta::Result<String> {
         carta::Output::Text(text) => Ok(text),
         carta::Output::Bytes(_) => panic!("{target} output is text"),
     }
+}
+
+/// Default writer options, with the whole grammar pack loaded for `docbook`. Its listings name their
+/// language from the grammar catalog, so without the pack its output would vary with the
+/// `embed-copyleft-grammars` feature.
+#[allow(clippy::arc_with_non_send_sync)]
+fn writer_options(target: &str) -> WriterOptions {
+    let mut options = WriterOptions::default();
+    if target == "docbook" {
+        let pack = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../carta-highlight/data/syntax-copyleft");
+        let mut highlighter = carta::Highlighter::new();
+        highlighter.registry_mut().add_directory(&pack).unwrap();
+        options.highlight.highlighter = Some(std::sync::Arc::new(highlighter));
+    }
+    options
 }
 
 /// Snapshots every `corpus/ast-ext/<spec>/*` case as rendered with its full target format spec (e.g.

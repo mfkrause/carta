@@ -4,8 +4,11 @@
 //! Input-format readers. Each module parses a source format's text into the document model
 //! ([`carta_ast::Document`]) via the [`carta_core::Reader`] trait.
 
+#[cfg(any(feature = "asciidoc", feature = "djot"))]
+mod char_class;
 #[cfg(any(
     feature = "commonmark",
+    feature = "djot",
     feature = "html",
     feature = "latex",
     feature = "mediawiki"
@@ -21,6 +24,7 @@ mod emoji;
 mod entities;
 #[cfg(any(
     feature = "commonmark",
+    feature = "djot",
     feature = "man",
     feature = "rst",
     feature = "latex",
@@ -59,6 +63,7 @@ mod numeric;
 mod roman;
 #[cfg(any(
     feature = "commonmark",
+    feature = "djot",
     feature = "html",
     feature = "rst",
     feature = "dokuwiki",
@@ -71,7 +76,8 @@ mod smart_fold;
     feature = "latex",
     feature = "mediawiki",
     feature = "rst",
-    feature = "asciidoc"
+    feature = "asciidoc",
+    feature = "djot"
 ))]
 mod tabs;
 #[cfg(any(feature = "commonmark", feature = "latex"))]
@@ -207,3 +213,8 @@ pub use typst::TypstReader;
 pub mod asciidoc;
 #[cfg(feature = "asciidoc")]
 pub use asciidoc::AsciidocReader;
+
+#[cfg(feature = "djot")]
+pub mod djot;
+#[cfg(feature = "djot")]
+pub use djot::DjotReader;

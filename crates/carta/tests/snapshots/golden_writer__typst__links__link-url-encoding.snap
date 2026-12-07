@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#link("u|v w")[pipe] #link("a[b]^{c}`d")[brackets]
+#link("café.html")[accent] #link("a%20b\\c#d")[kept]
+#link(label("x yé"))[fragment] #box(image("a b|c.png", alt: "photo"))
+
+#box(image("v|w.mp4", alt: "clip")) #box(image("s.ogg"))
+#box(image("f.webm"))

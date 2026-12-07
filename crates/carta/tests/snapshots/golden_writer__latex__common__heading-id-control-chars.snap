@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\section{``quoted'' heading}\label{ux1cquotedux1d}
+
+see \hyperref[ux1cquotedux1d]{``quoted''} abc

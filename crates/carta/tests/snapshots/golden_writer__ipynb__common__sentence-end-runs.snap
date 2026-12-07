@@ -1,0 +1,29 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "One a. *b* c? **d** e! **f.\n",
+    "\n",
+    "*Two.* a **b?** `c.` d\n",
+    "\n",
+    "*Three **e.** f.* g\n",
+    "\n",
+    "Four a. b c. *d. e*\n",
+    "\n",
+    "(a.) b \\[c?\\] d!) e.)) f.)\\] g.\" h\n",
+    "\n",
+    "A. B? Σ. ǅ. Ⅰ. Ⓐ. é. A.) C. z"
+   ],
+   "id": "ceb8fe5f-fb93-4ead-a98e-bcb64c309e62"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

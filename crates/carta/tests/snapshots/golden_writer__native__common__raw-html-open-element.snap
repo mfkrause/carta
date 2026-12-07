@@ -1,0 +1,16 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para [ Str "Before." ]
+, RawBlock (Format "html") "<div class=note>"
+, Para [ Str "Inside." ]
+, RawBlock
+    (Format "html")
+    "<p title='a &amp; b'>x &lt; y</p>\n</div>\n<section markdown=\"0\" hidden>"
+, Para [ Str "Section." ]
+, RawBlock (Format "html") "<div><!-- comment -->"
+, Para [ Str "Comment." ]
+, RawBlock (Format "html") "<br/>"
+, Plain [ Str "After." ]
+]

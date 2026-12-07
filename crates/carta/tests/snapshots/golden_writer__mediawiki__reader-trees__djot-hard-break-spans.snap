@@ -1,0 +1,34 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a <span class="c"><br />
+</span> b <span class="mark"><br />
+</span> c <span class="inserted"><br />
+</span> d <span class="deleted"><br />
+</span>
+
+e <span><br />
+</span>{.c f <span class="d"><br />
+b</span>
+
+x<span class="c" data-wrapper="1"><br />
+</span>y
+
+x <span class="c" data-wrapper="1"><br />
+</span>y
+
+x <span class="c" data-wrapper="1"><br />
+</span>y
+
+x<span class="c" data-wrapper="1"><br />
+</span>y
+
+x <span class="c" data-wrapper="1"><br />
+</span>y
+
+x <span class="c" data-wrapper="1"><br />
+</span>y
+
+<span class="d">x<span class="c" data-wrapper="1"><br />
+</span></span>

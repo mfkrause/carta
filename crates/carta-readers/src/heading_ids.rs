@@ -160,7 +160,12 @@ impl IdRegistry {
     /// regardless of the slug shape in use. The broad Markdown dialect reserves every explicit
     /// identifier this way, and the latex and org readers reserve identically so a later derived id
     /// avoids a heading's explicit id.
-    #[cfg(any(feature = "commonmark", feature = "latex", feature = "org"))]
+    #[cfg(any(
+        feature = "commonmark",
+        feature = "djot",
+        feature = "latex",
+        feature = "org"
+    ))]
     pub(crate) fn reserve_native(&mut self, id: &str) {
         self.seen.insert(id.to_owned());
     }

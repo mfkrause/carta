@@ -1,0 +1,44 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Div
+    ( "intro" , [ "section" ] , [] )
+    [ Header 1 ( "" , [] , [] ) [ Str "Intro" ]
+    , Para [ Str "first" ]
+    , BlockQuote
+        [ Div
+            ( "quoted" , [ "section" ] , [] )
+            [ Header 1 ( "" , [] , [] ) [ Str "Quoted" ]
+            , Para [ Str "inside" ]
+            ]
+        ]
+    , Div
+        ( "" , [ "box" ] , [] )
+        [ Para [ Str "boxed" ]
+        , Div
+            ( "boxed" , [ "section" ] , [] )
+            [ Header 1 ( "" , [] , [] ) [ Str "Boxed" ]
+            , Para [ Str "held" ]
+            ]
+        ]
+    , Div
+        ( "" , [ "columns" ] , [] )
+        [ Div
+            ( "" , [ "column" ] , [] )
+            [ Header 1 ( "left" , [] , [] ) [ Str "Left" ]
+            , Para [ Str "west" ]
+            ]
+        , Div ( "" , [ "column" ] , [] ) [ Para [ Str "east" ] ]
+        ]
+    ]
+, Div
+    ( "" , [ "group" ] , [] )
+    [ Div
+        ( "grouped" , [ "section" ] , [] )
+        [ Header 1 ( "" , [] , [] ) [ Str "Grouped" ]
+        , Para [ Str "member" ]
+        ]
+    ]
+, Para [ Str "loose" ]
+]

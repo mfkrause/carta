@@ -1,7 +1,9 @@
 //! Render the document model as nested `<outline>` elements.
 
 use carta_ast::{Attr, Block, Document, Inline, Text};
-use carta_core::sections::{SECTION_CLASS, section_heading, section_opening};
+use carta_core::container::xml::is_xml_char;
+use carta_core::sections::{SECTION_CLASS, opening_heading_level, section_opening};
+use carta_core::walk::for_each_block;
 use carta_core::{Result, WrapMode, Writer, WriterOptions, with_stack};
 
 use crate::common::FILL_COLUMN;
@@ -14,12 +16,16 @@ pub struct OpmlWriter;
 
 impl Writer for OpmlWriter {
     fn render_document(&self, document: &Document, options: &WriterOptions) -> Result<String> {
-        let width = options.columns.unwrap_or(FILL_COLUMN);
+        let layout = Layout {
+            width: options.columns.unwrap_or(FILL_COLUMN),
+            wrap: options.wrap,
+            lift: shallowest_heading(&document.blocks).saturating_sub(1),
+        };
         let blocks = carta_core::sections::merge_heading_divs(&document.blocks);
         let sections = sectionize(&blocks);
         let mut out = String::new();
         for section in &sections {
-            render_section(section, 0, width, options.wrap, &mut out);
+            render_section(section, 0, layout, &mut out);
         }
         Ok(out.trim_end_matches('\n').to_owned())
     }
@@ -45,6 +51,28 @@ impl Writer for OpmlWriter {
             options.wrap,
         ))
     }
+}
+
+/// How note text is laid out.
+#[derive(Clone, Copy)]
+struct Layout {
+    width: usize,
+    wrap: WrapMode,
+    /// Levels taken off each header a note re-makes into a section, so the document's shallowest
+    /// header level counts as level 1.
+    lift: i64,
+}
+
+/// The shallowest header level anywhere in the document, or 1 when it has none.
+fn shallowest_heading(blocks: &[Block]) -> i64 {
+    let mut owned = blocks.to_vec();
+    let mut shallowest: Option<i64> = None;
+    for_each_block(&mut owned, &mut |block| {
+        if let Block::Header(level, _, _) = block {
+            shallowest = Some(shallowest.map_or(*level, |current| current.min(*level)));
+        }
+    });
+    shallowest.unwrap_or(1)
 }
 
 /// One header and the document tree rooted at it: the blocks directly under the header (before any
@@ -96,16 +124,20 @@ fn sectionize(blocks: &[Block]) -> Vec<Section<'_>> {
     sections
 }
 
-fn render_section(section: &Section, depth: usize, width: usize, wrap: WrapMode, out: &mut String) {
+fn render_section(section: &Section, depth: usize, layout: Layout, out: &mut String) {
     let indent = "  ".repeat(depth);
     // An outline title is always filled to the default column, whatever the wrap setting.
-    let title = render_fragment(&[Block::Plain(section.heading.to_vec())], WrapMode::Auto);
+    let title = render_fragment(
+        &[Block::Plain(section.heading.to_vec())],
+        WrapMode::Auto,
+        FILL_COLUMN,
+    );
     let text = escape_outline(&title);
     let note = render_blocks(
-        &section_divisions(section.body),
+        &section_divisions(section.body, layout.lift),
         MarkdownConfig::extended(),
-        width,
-        wrap,
+        layout.width,
+        layout.wrap,
     );
     out.push_str(&indent);
     out.push_str("<outline text=\"");
@@ -118,16 +150,18 @@ fn render_section(section: &Section, depth: usize, width: usize, wrap: WrapMode,
     }
     out.push_str(">\n");
     for child in &section.children {
-        render_section(child, depth + 1, width, wrap, out);
+        render_section(child, depth + 1, layout, out);
     }
     out.push_str(&indent);
     out.push_str("</outline>\n");
 }
 
 /// Copy note blocks, wrapping each header that sits inside a division, with the blocks it governs,
-/// in a section division. The section takes the header's identifier and repeats its classes and
-/// attributes after the section class. Only divisions are searched for headers.
-fn section_divisions(blocks: &[Block]) -> Vec<Block> {
+/// in a section division. A header governs the blocks up to the next one that opens, directly or
+/// through leading divisions, with a header at its level or above. The section takes the header's
+/// identifier and repeats its classes and attributes after the section class. Only divisions are
+/// searched for headers, and each one found is `lift` levels shallower.
+fn section_divisions(blocks: &[Block], lift: i64) -> Vec<Block> {
     let mut out = Vec::with_capacity(blocks.len());
     let mut index = 0;
     while let Some(block) = blocks.get(index) {
@@ -136,7 +170,7 @@ fn section_divisions(blocks: &[Block]) -> Vec<Block> {
             Block::Header(level, attr, title) => {
                 let start = index;
                 while blocks.get(index).is_some_and(|next| {
-                    section_opening(next).is_none_or(|opening| opening.level > *level)
+                    opening_heading_level(next).is_none_or(|inner| inner > *level)
                 }) {
                     index += 1;
                 }
@@ -151,18 +185,33 @@ fn section_divisions(blocks: &[Block]) -> Vec<Block> {
                     id: Text::default(),
                     ..(**attr).clone()
                 };
-                let mut children = vec![Block::Header(*level, Box::new(heading), title.clone())];
+                let mut children = vec![Block::Header(
+                    level.saturating_sub(lift),
+                    Box::new(heading),
+                    title.clone(),
+                )];
                 children.extend(section_divisions(
                     blocks.get(start..index).unwrap_or_default(),
+                    lift,
                 ));
                 out.push(Block::Div(Box::new(section), children));
             }
             Block::Div(attr, inner) => {
                 // A division that already is a section keeps its own header.
-                let kept = usize::from(section_heading(attr, inner).is_some());
-                let mut children: Vec<Block> = inner.iter().take(kept).cloned().collect();
+                let opening = section_opening(block);
+                let mut children: Vec<Block> = opening
+                    .map(|opening| {
+                        Block::Header(
+                            opening.level.saturating_sub(lift),
+                            Box::new(opening.heading.clone()),
+                            opening.title.to_vec(),
+                        )
+                    })
+                    .into_iter()
+                    .collect();
+                let kept = children.len();
                 children.extend(with_stack(|| {
-                    section_divisions(inner.get(kept..).unwrap_or_default())
+                    section_divisions(inner.get(kept..).unwrap_or_default(), lift)
                 }));
                 out.push(Block::Div(attr.clone(), children));
             }
@@ -174,6 +223,7 @@ fn section_divisions(blocks: &[Block]) -> Vec<Block> {
 
 /// Escape a string for an XML attribute value: the metacharacters `& < > "` to their entities and a
 /// newline to its numeric reference, so a multi-line markdown note stays on one logical line.
+/// Characters XML forbids are dropped.
 fn escape_outline(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for ch in text.chars() {
@@ -183,7 +233,8 @@ fn escape_outline(text: &str) -> String {
             '>' => out.push_str("&gt;"),
             '"' => out.push_str("&quot;"),
             '\n' => out.push_str("&#10;"),
-            other => out.push(other),
+            other if is_xml_char(other) => out.push(other),
+            _ => {}
         }
     }
     out

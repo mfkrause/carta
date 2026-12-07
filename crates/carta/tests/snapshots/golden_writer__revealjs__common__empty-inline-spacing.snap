@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level6">
+
+<p>a <code></code> b</p>
+<p><code></code> starts</p>
+<p>ends <code></code></p>
+<p>line<br />
+<code></code> break</p>
+<p>raw html</p>
+</section>

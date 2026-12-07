@@ -1,0 +1,49 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+:
+
+\begin{quote}
+a
+\end{quote}
+
+\begin{quote}
+b
+
+c
+\end{quote}
+
+\begin{description}
+\tightlist
+\item[t]
+d
+\end{description}
+
+\begin{itemize}
+\item
+  e
+
+  f
+\end{itemize}
+
+g\\
+h
+
+\begin{description}
+\item[ term ]
+o
+
+p
+\end{description}
+
+\begin{longtable}[]{@{}l@{}}
+\caption{ cap}\tabularnewline
+\toprule\noalign{}
+\endfirsthead
+\endhead
+x \\
+\bottomrule\noalign{}
+\end{longtable}
+\end{frame}

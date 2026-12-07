@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+link:‘u’[`u']
+
+link:u[_u_] link:u[`u`] link:u[u]
+
+link:x"y[x"y] a&b
+
+http://x/a%20b http://x[__]
+
+image:i.png[``a `b''']
+
+.``c''
+image::f.png[“c”]
+
+[[“h”_x]]
+=== ``h'' x

@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[x[a](v)y](u)
+
+[x[a](v)[b](w)y](u)
+
+[x [a](v)y [b](w) z](u)
+
+[[a:b](a:b)x](u)
+
+[x`c`[a](v)`d`y](u)

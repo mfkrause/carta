@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 p  [\par}
+{\pard \ql \f0 \sa0 \li0 \fi0 \u8220": \u8220"x:y\u8221" {\f1 a:b}\par}
+{\pard \ql \f0 \sa0 \li360 \fi0 d\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\field{\*\fldinst{HYPERLINK "https://example.org"}}{\fldrslt{\ul
+ a  b 
+}}}
+ {\f1 code} {\f1 x"y}\par}

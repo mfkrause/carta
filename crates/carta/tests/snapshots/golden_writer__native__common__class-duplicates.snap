@@ -1,0 +1,35 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Link
+        ( "" , [ "k" , "k" ] , [] ) [ Str "link" ] ( "u" , "" )
+    , Space
+    , Span ( "" , [ "k" , "d" , "k" ] , [] ) [ Str "span" ]
+    , Space
+    , Image
+        ( "" , [ "k" , "k" ] , [] )
+        [ Str "image" ]
+        ( "pic.png" , "" )
+    , Space
+    , Code ( "" , [ "x" , "x" ] , [] ) "plain"
+    , Space
+    , Code
+        ( ""
+        , [ "python" , "x" , "python" , "sourceCode" , "x" ]
+        , []
+        )
+        "f(x)"
+    , Space
+    , Span
+        ( "" , [ "kbd" , "a" , "b" , "a" ] , [] ) [ Str "kbd" ]
+    ]
+, Header
+    2 ( "h" , [ "k" , "K" , "k" ] , [] ) [ Str "Heading" ]
+, Div ( "" , [ "k" , "k" ] , [] ) [ Para [ Str "div" ] ]
+, CodeBlock ( "" , [ "x" , "x" ] , [] ) "plain block"
+, CodeBlock
+    ( "" , [ "python" , "x" , "python" , "sourceCode" ] , [] )
+    "f(x)"
+]

@@ -1,0 +1,20 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "😀**a** <span class=\"c\">\\]</span>€ ·*punct*\n",
+    "<span class=\"symbol\">1</span>\\<❌ x\\$**dollar** *one**two**three*"
+   ],
+   "id": "5e0cb840-f98e-4d1c-9fe6-ddc0ea7aea88"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

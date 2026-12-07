@@ -1,0 +1,42 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+before#footnote[A]
+
+#figure(
+  align(center)[#table(
+    columns: 2,
+    align: (auto,auto,),
+    table.header(,),
+    table.hline(),
+    [x#footnote[B]
+
+    ], [y
+
+    ],
+    [z#footnote[C]
+
+    ], [w
+
+    ],
+  )]
+  , kind: table
+  )
+
+#figure(
+  align(center)[#table(
+    columns: 1,
+    align: (auto,),
+    table.header([h#footnote[D]
+
+      ],),
+    table.hline(),
+    [b#footnote[E]
+
+    ],
+  )]
+  , kind: table
+  )
+
+after#footnote[F]

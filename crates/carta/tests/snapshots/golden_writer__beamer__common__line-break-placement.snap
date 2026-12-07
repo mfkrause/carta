@@ -1,0 +1,32 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}[fragile]
+one\\
+\strut \\
+two
+
+open {\hfill\break
+inner}
+
+close\\
+{inner\\
+}\strut \\
+after
+
+text\\
+\texttt{code}\strut \\
+after
+
+before\\
+\strut ~indented
+
+note\footnote<\value{beamerpauses}->[frame]{body
+
+\begin{Verbatim}
+code
+\end{Verbatim}
+}\strut \\
+next
+\end{frame}

@@ -1,0 +1,30 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<informaltable>
+  <tgroup cols="2">
+    <colspec align="left" />
+    <colspec align="left" />
+    <thead>
+      <row>
+        <entry>
+          <literal>a|b</literal>
+        </entry>
+        <entry>
+          c | d
+        </entry>
+      </row>
+    </thead>
+    <tbody>
+      <row>
+        <entry>
+          <emphasis role="strong">*|_</emphasis>
+        </entry>
+        <entry>
+          <literal>x\|y</literal>
+        </entry>
+      </row>
+    </tbody>
+  </tgroup>
+</informaltable>

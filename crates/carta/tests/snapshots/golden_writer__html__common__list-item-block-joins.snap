@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<ul>
+<li><p>p</p>
+<table>
+<tbody>
+<tr>
+<td>c</td>
+</tr>
+</tbody>
+</table>
+<p>a</p></li>
+<li><p>p</p>
+<div>
+<p>b</p>
+</div>
+<p>c</p></li>
+<li><p>b</p>
+<div class="line-block">l<br />
+m</div></li>
+</ul>

@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+{Word} and \protect\phantomsection\label{ux436}{word}.
+
+Paragraph with a non-ASCII class.
+
+A \href{u}{link}\{ü=v\} and word\{k=ü\} keep their text.
+
+\{ü=v\}
+
+Paragraph after an attribute with a non-ASCII key.
+
+A quoted {word} value is valid.
+\end{frame}
+
+\section{Größe}\label{gruxf6uxdfe}

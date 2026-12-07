@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+First block.
+
+Second block.
+
+a-{-b c} end
+\end{frame}

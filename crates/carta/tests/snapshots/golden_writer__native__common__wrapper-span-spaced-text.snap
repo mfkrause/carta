@@ -1,0 +1,64 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Str "a b"
+    , Span
+        ( "" , [ "s" ] , [ ( "wrapper" , "1" ) ] ) [ Str "c" ]
+    ]
+, Para
+    [ Str "a b"
+    , Span
+        ( "" , [ "s" ] , [ ( "k" , "v" ) , ( "wrapper" , "1" ) ] )
+        [ Str "c" ]
+    , Space
+    , Str "e"
+    ]
+, Para
+    [ Str " c"
+    , Span ( "" , [ "s" ] , [ ( "wrapper" , "1" ) ] ) [ Str "" ]
+    ]
+, Plain
+    [ Str "a -"
+    , Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ Str "-b" ]
+    ]
+, Plain
+    [ Str "a $"
+    , Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ Str "b" ]
+    ]
+, Plain
+    [ Str "a\tb"
+    , Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] ) [ Str "x" ]
+    , Str "d"
+    ]
+, Para
+    [ Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] )
+        [ Str "y z"
+        , Span
+            ( "" , [ "d" ] , [ ( "wrapper" , "1" ) ] ) [ Str "b" ]
+        ]
+    ]
+, Para
+    [ Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] )
+        [ Str "y z"
+        , Span
+            ( "" , [ "d" ] , [ ( "k" , "v" ) , ( "wrapper" , "1" ) ] )
+            [ Str "b" ]
+        ]
+    ]
+, Para
+    [ Str "y z"
+    , Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] )
+        [ Str "a"
+        , Span
+            ( "" , [ "d" ] , [ ( "wrapper" , "1" ) ] ) [ Str "b" ]
+        ]
+    ]
+]

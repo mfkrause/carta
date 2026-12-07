@@ -1,17 +1,18 @@
 //! Free helper functions for the `AsciiDoc` writer: escaping, image and table markup, and small predicates.
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
 use carta_ast::{
     Alignment, Attr, Block, Cell, ColWidth, Inline, ListAttributes, ListNumberStyle, MathType,
-    QuoteType, Table, Target, Text,
+    QuoteType, Table, Target, Text, slug,
 };
 
 use carta_core::WrapMode;
 
 use crate::common::{
     Dimension, Piece, attribute_value, clean_prefix_len, dimension_pixels,
-    format_percent_dimension, is_uri_scheme, parse_dimension,
+    format_percent_dimension, is_roman_numeral, is_uri_scheme, parse_dimension,
 };
 
 /// The URI scheme of a URL: the lowercase run before the first `:`, when that run is a valid scheme
@@ -24,20 +25,50 @@ pub(super) fn url_scheme(url: &str) -> Option<&str> {
 
 /// Whether a scheme is one the format auto-recognizes as a link, so its URL needs no `link:` prefix.
 pub(super) fn is_autolink_scheme(scheme: &str) -> bool {
-    ["http", "https", "ftp", "irc", "mailto"]
-        .iter()
-        .any(|known| scheme.eq_ignore_ascii_case(known))
+    ["http", "https", "ftp", "irc", "mailto"].contains(&scheme)
 }
 
-/// The `image:`/`image::` argument list: the alt text (the URL without its file extension when no
-/// alt is given), the title, and the width and height.
-pub(super) fn image_args(attr: &Attr, target: &Target, alt: &str) -> String {
-    let alt = if alt.is_empty() {
-        escape_text(without_extension(&target.url))
-    } else {
-        alt.to_owned()
-    };
-    let mut parts = vec![alt];
+/// The default identifiers of the headings written so far, which later headings with the same text
+/// must step past.
+#[derive(Debug, Default)]
+pub(super) struct HeadingIds {
+    taken: BTreeSet<String>,
+    /// Per base, the next suffix to try, so repeated texts take no rescan of earlier suffixes.
+    next_suffix: BTreeMap<String, usize>,
+}
+
+impl HeadingIds {
+    /// Take the default identifier of a heading with `text`: its slug (`section` when that is
+    /// empty), or the first of `-1`, `-2`, ... appended to it that no earlier heading took.
+    pub(super) fn claim(&mut self, text: &str) -> String {
+        let base = slug(text);
+        let base = if base.is_empty() {
+            "section".to_owned()
+        } else {
+            base
+        };
+        if self.taken.insert(base.clone()) {
+            return base;
+        }
+        let suffix = self.next_suffix.entry(base.clone()).or_insert(1);
+        loop {
+            let candidate = format!("{base}-{suffix}");
+            *suffix = suffix.saturating_add(1);
+            if self.taken.insert(candidate.clone()) {
+                return candidate;
+            }
+        }
+    }
+}
+
+/// The name an image without alt text shows: its URL without the file extension, escaped.
+pub(super) fn image_fallback_name(target: &Target) -> String {
+    escape_text(without_extension(&target.url), false)
+}
+
+/// The `image:`/`image::` arguments after the alt text: the title, and the width and height.
+pub(super) fn image_options(attr: &Attr, target: &Target) -> Vec<String> {
+    let mut parts = Vec::new();
     if !target.title.is_empty() {
         parts.push(format!("title=\"{}\"", target.title));
     }
@@ -57,7 +88,7 @@ pub(super) fn image_args(attr: &Attr, target: &Target, alt: &str) -> String {
     if let Some(pixels) = height.as_ref().and_then(dimension_pixels) {
         parts.push(format!("height={pixels}"));
     }
-    parts.join(",")
+    parts
 }
 
 /// A URL without the extension of its last path segment.
@@ -105,37 +136,81 @@ pub(super) fn labeled_block(attr: &Attr) -> Option<(&'static str, &'static str)>
     Some((label, "===="))
 }
 
-/// Whether a formatted inline between these neighbors needs the unconstrained (doubled) marker: a
-/// constrained marker is only recognized at a word boundary.
-pub(super) fn joins_word(before: Option<&Inline>, after: Option<&Inline>) -> bool {
-    let ends_word = match before {
-        None
-        | Some(
-            Inline::Space
-            | Inline::SoftBreak
-            | Inline::LineBreak
-            | Inline::Link(..)
-            | Inline::Image(..),
-        ) => false,
-        Some(Inline::Str(text)) => text.chars().next_back().is_none_or(is_word_character),
-        Some(_) => true,
-    };
-    ends_word
-        || match after {
-            None | Some(Inline::Space | Inline::SoftBreak | Inline::LineBreak) => false,
-            Some(Inline::Str(text)) => text.chars().next().is_none_or(is_word_character),
-            Some(_) => true,
-        }
+/// Whether an inline ends in a word, so that formatting right after it needs the unconstrained
+/// (doubled) marker: a constrained marker is only recognized at a word boundary.
+pub(super) fn ends_word(inline: &Inline) -> bool {
+    match inline {
+        Inline::Space
+        | Inline::SoftBreak
+        | Inline::LineBreak
+        | Inline::Link(..)
+        | Inline::Image(..) => false,
+        Inline::Str(text) => text.chars().next_back().is_none_or(is_word_character),
+        _ => true,
+    }
 }
 
-/// Whether a character continues a word: anything but whitespace and punctuation. ASCII symbols
-/// such as `+` and `$` count as word characters.
+/// Whether an inline starts a word, so that formatting right before it needs the unconstrained
+/// marker.
+pub(super) fn starts_word(inline: Option<&Inline>) -> bool {
+    match inline {
+        None | Some(Inline::Space | Inline::SoftBreak | Inline::LineBreak) => false,
+        Some(Inline::Str(text)) => text.chars().next().is_none_or(is_word_character),
+        Some(_) => true,
+    }
+}
+
+/// Whether a character continues a word: anything but whitespace and punctuation. Symbols such as
+/// `+`, `$` and emoji count as word characters.
 fn is_word_character(ch: char) -> bool {
+    use unicode_general_category::{GeneralCategory, get_general_category};
     if ch.is_ascii() {
         !ch.is_ascii_whitespace() && !"!\"#%&'()*,-./:;?@[\\]_{}".contains(ch)
     } else {
-        ch.is_alphanumeric()
+        !matches!(
+            get_general_category(ch),
+            GeneralCategory::SpaceSeparator
+                | GeneralCategory::ConnectorPunctuation
+                | GeneralCategory::DashPunctuation
+                | GeneralCategory::OpenPunctuation
+                | GeneralCategory::ClosePunctuation
+                | GeneralCategory::InitialPunctuation
+                | GeneralCategory::FinalPunctuation
+                | GeneralCategory::OtherPunctuation
+        )
     }
+}
+
+/// Whether a constrained marker for `next` fails to open right after `previous`, whose written
+/// text ends in `last`: a letter, mark, digit or the `}` of an attribute reference blocks it. So
+/// does the closing `_` of emphasis before strong text, whose markers are read first, and the
+/// closing `#` of a line-through, underline or small-caps phrase before a span's attribute list.
+pub(super) fn blocks_constrained(previous: &Inline, last: char, next: &Inline) -> bool {
+    use unicode_general_category::{GeneralCategory, get_general_category};
+    let strong = match next {
+        Inline::Strong(_) => true,
+        Inline::Emph(inlines) => matches!(inlines.as_slice(), [Inline::Strong(_)]),
+        _ => false,
+    };
+    let hash_phrase = matches!(
+        previous,
+        Inline::Strikeout(_) | Inline::Underline(_) | Inline::SmallCaps(_)
+    );
+    let span = matches!(
+        next,
+        Inline::Span(attr, _) if span_role(attr).is_some_and(|role| !role.is_empty())
+    );
+    last == '}'
+        || (last == '_' && strong)
+        || (last == '#' && hash_phrase && span)
+        || last.is_alphabetic()
+        || matches!(
+            get_general_category(last),
+            GeneralCategory::NonspacingMark
+                | GeneralCategory::SpacingMark
+                | GeneralCategory::EnclosingMark
+                | GeneralCategory::DecimalNumber
+        )
 }
 
 /// The smart-quote glyphs wrapped in the format's typographic-quote backticks.
@@ -255,7 +330,13 @@ pub(super) fn display_math_block(math: &str, legacy: bool) -> String {
     } else {
         math.to_owned()
     };
-    format!("[latexmath]\n++++\n{body}\n++++")
+    // A body that is empty or ends its own line needs no break before the closing fence.
+    let gap = if body.is_empty() || body.ends_with('\n') {
+        ""
+    } else {
+        "\n"
+    };
+    format!("[latexmath]\n++++\n{body}{gap}++++")
 }
 
 /// Whether a run holds display math, directly or inside spans that carry no id or class.
@@ -279,23 +360,6 @@ pub(super) fn lift_display_math(inlines: &[Inline], out: &mut Vec<Inline>) {
             }
             other => out.push(other.clone()),
         }
-    }
-}
-
-/// Drop leading and trailing whitespace inlines from a run, since a block boundary already supplies
-/// the separation.
-pub(super) fn trim_surrounding_space(inlines: &[Inline]) -> &[Inline] {
-    let is_space = |inline: &Inline| matches!(inline, Inline::Space | Inline::SoftBreak);
-    let start = inlines.iter().position(|inline| !is_space(inline));
-    match start {
-        Some(start) => {
-            let end = inlines
-                .iter()
-                .rposition(|inline| !is_space(inline))
-                .unwrap_or(start);
-            inlines.get(start..=end).unwrap_or(&[])
-        }
-        None => &[],
     }
 }
 
@@ -326,18 +390,16 @@ pub(super) fn alignment_operator(align: &Alignment) -> Option<char> {
     }
 }
 
-/// Whether a cell's content is a single text block, so it renders on the marker line rather than as
-/// a block cell.
-pub(super) fn is_simple_cell(blocks: &[Block]) -> bool {
-    matches!(blocks, [] | [Block::Plain(_) | Block::Para(_)])
-}
-
 /// Render a code block: a `[source,…]` delimited block when the block carries classes (with a
 /// `%linesnum` flag for `numberLines`), otherwise a literal `....` block.
 pub(super) fn code_block(attr: &Attr, text: &str) -> String {
-    let body = text.strip_suffix('\n').unwrap_or(text);
+    let lines = if text.is_empty() || text.ends_with('\n') {
+        text.to_owned()
+    } else {
+        format!("{text}\n")
+    };
     if attr.classes.is_empty() {
-        return format!("....\n{body}\n....");
+        return format!("....\n{lines}....");
     }
     let numbered = attr.classes.iter().any(|class| class == "numberLines");
     let languages: Vec<&str> = attr
@@ -354,13 +416,14 @@ pub(super) fn code_block(attr: &Attr, text: &str) -> String {
         let _ = write!(header, ",{}", languages.join(","));
     }
     header.push(']');
-    format!("{header}\n----\n{body}\n----")
+    format!("{header}\n----\n{lines}----")
 }
 
 /// Escape a run of plain text. A maximal run of formatting characters is wrapped together in a
 /// single passthrough span (`++…++`); `+` is always replaced by its attribute reference since it
-/// would otherwise begin a passthrough span itself.
-pub(super) fn escape_text(text: &str) -> String {
+/// would otherwise begin a passthrough span itself. In a table cell (`in_cell`) a `|` is written as
+/// its attribute reference too, since cells are split before any passthrough is read.
+pub(super) fn escape_text(text: &str, in_cell: bool) -> String {
     let mut out = String::new();
     let mut run = String::new();
     let flush = |run: &mut String, out: &mut String| {
@@ -390,7 +453,10 @@ pub(super) fn escape_text(text: &str) -> String {
         }
         let mut chars = rest.chars();
         let Some(ch) = chars.next() else { break };
-        if is_formatting_char(ch) {
+        if ch == '|' && in_cell {
+            flush(&mut run, &mut out);
+            out.push_str("{vbar}");
+        } else if is_formatting_char(ch) {
             run.push(ch);
         } else {
             flush(&mut run, &mut out);
@@ -474,26 +540,6 @@ fn is_list_marker(word: &str) -> bool {
         }
         _ => number.bytes().all(|byte| byte.is_ascii_digit()) || is_roman_numeral(number),
     }
-}
-
-/// Whether a word is a roman numeral written in one letter case.
-fn is_roman_numeral(word: &str) -> bool {
-    let lower = word.to_ascii_lowercase();
-    if word != lower && word != word.to_ascii_uppercase() {
-        return false;
-    }
-    let mut rest = lower.trim_start_matches('m');
-    for (subtractive, repeated) in [
-        (["cm", "d", "cd"], 'c'),
-        (["xc", "l", "xl"], 'x'),
-        (["ix", "v", "iv"], 'i'),
-    ] {
-        for part in subtractive {
-            rest = rest.strip_prefix(part).unwrap_or(rest);
-        }
-        rest = rest.trim_start_matches(repeated);
-    }
-    !word.is_empty() && rest.is_empty()
 }
 
 /// Opens a line that stays at column zero when the body around it is indented.

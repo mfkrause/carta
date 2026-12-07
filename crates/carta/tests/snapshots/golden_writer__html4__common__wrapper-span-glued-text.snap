@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<p><span class="c" wrapper="1">a</span>x<span class="c"
+wrapper="1">b</span></p>
+<p><span class="c" wrapper="1">a</span> <span class="c"
+wrapper="1">b</span></p>
+<p><span class="c" wrapper="1">a</span>x<span class="c"
+wrapper="1">y</span>z<span class="c" wrapper="1">b</span></p>
+<p><span k="v" wrapper="1">a</span>x<span k="v" wrapper="1">b</span></p>
+<p><span class="c" wrapper="1">a</span><span
+class="citation">x</span><span class="c" wrapper="1">b</span></p>
+<p><span class="c" wrapper="1">a</span>x<span class="c"
+wrapper="1">b</span> <span class="c" wrapper="1">a</span>x y<span
+class="c" wrapper="1">b</span> <span class="c"
+wrapper="1">a</span>x<span class="d" wrapper="1">b</span></p>
+<p><span class="e" wrapper="1"><span class="c"
+wrapper="1">a</span>x<span class="c" wrapper="1">b</span></span></p>
+<p><span class="c" wrapper="1">a</span><span wrapper="1">x</span><span
+class="c" wrapper="1">b</span> <span wrapper="1"><span class="c"
+wrapper="1">a</span>x</span><span class="c" wrapper="1">b</span> <span
+class="citation"><span class="c" wrapper="1">a</span>x</span><span
+class="c" wrapper="1">b</span></p>
+<p><span class="c " wrapper="1">a</span><span class="c"
+wrapper="1">b</span> <span class="c d" wrapper="1">a</span><span
+class="c d" wrapper="1">b</span></p>

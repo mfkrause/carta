@@ -1,0 +1,18 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Str "Use"
+    , Space
+    , Span
+        ( ""
+        , [ "abbr" ]
+        , [ ( "title" , "Cascading Style Sheets" ) ]
+        )
+        [ Str "CSS" ]
+    , Space
+    , Span
+        ( "" , [ "other" , "abbr" , "more" ] , [] ) [ Str "HTML" ]
+    ]
+]

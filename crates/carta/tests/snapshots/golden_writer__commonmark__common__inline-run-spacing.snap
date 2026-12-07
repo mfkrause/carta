@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+# p<span class="c"> </span> \[
+
+“: “x:y” `a:b`  
+d
+
+[ a b ](https://example.org) `code` `x"y`

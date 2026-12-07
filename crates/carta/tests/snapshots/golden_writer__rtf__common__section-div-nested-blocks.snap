@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li360 \fi-360 \bullet \tx360\tab \outlinelevel0 \b \fs36 Listed\par}
+{\pard \ql \f0 \sa180 \li360 \fi0 item\par}
+{\pard \ql \f0 \sa180 \li360 \fi-360 \bullet \tx360\tab \outlinelevel0 \b \fs36 Bare\sa180\par}
+{\pard \ql \f0 \sa180 \li720 \fi0 \outlinelevel0 \b \fs36 Quoted\par}
+{\pard \ql \f0 \sa180 \li720 \fi0 inside\par}
+{\pard \ql \f0 \sa0 \li0 \fi0 term\par}
+{\pard \ql \f0 \sa180 \li360 \fi0 \outlinelevel0 \b \fs36 Defined\par}
+{\pard \ql \f0 \sa180 \li360 \fi0 meaning\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 noted{\super\chftn}{\*\footnote\chftn\~\plain\pard {\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 Noted\par}
+}\par}

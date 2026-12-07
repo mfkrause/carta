@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+before[1]
+
+  ------ ---
+  x[2]   y
+  z[3]   w
+  ------ ---
+
+  h[4]
+  ------
+  b[5]
+
+after[6]
+
+[1] A
+
+[2] B
+
+[3] C
+
+[4] D
+
+[5] E
+
+[6] F

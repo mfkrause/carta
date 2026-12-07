@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+\begin{itemize}
+\item
+  a
+\item
+  b \[x\] c
+\item
+  d \[y\]
+
+  e
+\end{itemize}
+
+\begin{description}
+\item[term]
+def \[z\] f
+\end{description}
+\end{frame}

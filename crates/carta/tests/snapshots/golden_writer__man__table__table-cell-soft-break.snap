@@ -1,0 +1,20 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+.TS
+tab(@);
+l l.
+T{
+h k
+T}@T{
+j
+T}
+_
+T{
+a x
+T}@T{
+z
+T}
+.TE

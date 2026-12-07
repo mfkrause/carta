@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[verse]
+--
+b [.c]# #
+d [.]# #
+e [.c]## ##
+h
+--

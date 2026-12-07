@@ -1,77 +1,130 @@
 //! Heading level shifts, section numbering, and table-of-contents construction.
 
-use crate::walk;
-use carta_ast::{Attr, Block, Document, Inline, MetaValue, Target, Text};
+use std::fmt::Write as _;
 
-/// Headings range over levels 1 through 6.
-const MAX_LEVEL: usize = 6;
+use crate::{Error, Result, budget, walk};
+use carta_ast::{Attr, Block, Document, Inline, MetaValue, Target, Text};
 
 /// A heading carrying this class keeps the counters unchanged and receives no number.
 const UNNUMBERED: &str = "unnumbered";
 
 /// Per-level section counters, advanced one heading at a time in document order. Numbers are joined
-/// from `base`, the document's shallowest heading level.
+/// from `base`.
 struct Counters {
-    levels: [u32; MAX_LEVEL],
-    /// The shallowest heading level in the document (1-indexed), the level a number's first segment
-    /// counts. Levels between this and a deeper heading that precedes its first appearance read as
-    /// zero.
-    base: usize,
+    /// The counters that may be nonzero, by level in increasing order; every other level reads zero.
+    counts: Vec<(i64, i64)>,
+    /// The level a number's first segment counts: the document's shallowest heading level, or 1
+    /// under a nonzero offset. Levels between this and a deeper heading that precedes its first
+    /// appearance read as zero.
+    base: i64,
+    /// Bytes of numbers still allowed before the numbering is out of all proportion to the blocks.
+    allowance: usize,
 }
 
 impl Counters {
-    fn new(base: usize) -> Self {
+    /// Counters for numbering `blocks`, starting from `offset` (one value per level from level 1).
+    fn new(blocks: &[Block], offset: &[i64]) -> Self {
+        let counts = (1..)
+            .zip(offset.iter().copied())
+            .filter(|(_, start)| *start != 0)
+            .collect::<Vec<_>>();
+        let base = if counts.is_empty() {
+            min_heading_level(blocks)
+        } else {
+            1
+        };
         Self {
-            levels: [0; MAX_LEVEL],
-            base: base.clamp(1, MAX_LEVEL),
+            counts,
+            base,
+            allowance: budget::blocks_ceiling(blocks),
         }
     }
 
-    /// Advance the counters for a heading of `level` (clamped to 1..=6) and return its dotted
-    /// number, or `None` when the heading is unnumbered (the counters are then left unchanged). A
-    /// level's counter increments and every deeper level resets; the number joins the counters from
-    /// the document's shallowest heading level up to this one. A document whose shallowest heading is
-    /// level 2 still numbers from `1`; a skipped level reads as a zero (`1` then a level-3 heading is
-    /// `1.0.1`); and a heading deeper than the base level appearing before any heading reaches that
-    /// base reads with leading zeros (a level-2 heading before the first level-1 heading is `0.1`).
-    fn advance(&mut self, level: i64, classes: &[Text]) -> Option<Text> {
+    /// Advance the counters for a heading of `level`, returning whether it is numbered (an
+    /// unnumbered heading leaves the counters unchanged). The level's counter increments and every
+    /// deeper level resets.
+    fn advance(&mut self, level: i64, classes: &[Text]) -> bool {
         if classes.iter().any(|class| class == UNNUMBERED) {
-            return None;
+            return false;
         }
-        let level = usize::try_from(level).unwrap_or(1).clamp(1, MAX_LEVEL);
-        if let Some(slot) = self.levels.get_mut(level - 1) {
-            *slot += 1;
+        let kept = self.counts.partition_point(|(at, _)| *at <= level);
+        self.counts.truncate(kept);
+        match self.counts.last_mut() {
+            Some((at, count)) if *at == level => *count = count.wrapping_add(1),
+            _ => self.counts.push((level, 1)),
         }
-        for slot in self.levels.iter_mut().skip(level) {
-            *slot = 0;
-        }
-        let start = self.base.saturating_sub(1).min(level.saturating_sub(1));
-        let number = self
-            .levels
-            .get(start..level)
-            .unwrap_or(&[])
-            .iter()
-            .map(u32::to_string)
-            .collect::<Vec<_>>()
-            .join(".");
-        Some(number.into())
+        true
     }
+
+    /// The dotted number of a heading of `level` that the counters just advanced past: the counters
+    /// from `base` up to this level. A document whose shallowest heading is level 2 still numbers
+    /// from `1`; a skipped level reads as a zero (`1` then a level-3 heading is `1.0.1`); and a
+    /// heading deeper than the base level appearing before any heading reaches that base reads with
+    /// leading zeros (a level-2 heading before the first level-1 heading is `0.1`).
+    ///
+    /// # Errors
+    /// [`Error::OutputTooLarge`] when the numbers built so far outgrow the allowance.
+    fn number(&mut self, level: i64) -> Result<Text> {
+        let start = self.base.min(level);
+        let listed = self
+            .counts
+            .iter()
+            .filter(|(at, _)| (start..=level).contains(at));
+        let length = usize::try_from(level.abs_diff(start))
+            .ok()
+            .and_then(|gaps| {
+                // each segment past the first takes a dot; an unlisted one is a lone zero
+                let zeros = gaps
+                    .saturating_add(1)
+                    .saturating_sub(listed.clone().count());
+                listed
+                    .clone()
+                    .try_fold(gaps.checked_add(zeros)?, |length, (_, count)| {
+                        length.checked_add(decimal_length(*count))
+                    })
+            })
+            .filter(|length| *length <= self.allowance)
+            .ok_or(Error::OutputTooLarge)?;
+        self.allowance -= length;
+        let mut number = String::with_capacity(length);
+        let mut listed = listed.peekable();
+        for at in start..=level {
+            if at != start {
+                number.push('.');
+            }
+            match listed.next_if(|(listed_at, _)| *listed_at == at) {
+                Some((_, count)) => {
+                    let _ = write!(number, "{count}");
+                }
+                None => number.push('0'),
+            }
+        }
+        Ok(number.into())
+    }
+}
+
+/// The number of characters `value` takes in decimal, sign included.
+fn decimal_length(value: i64) -> usize {
+    let digits = value
+        .unsigned_abs()
+        .checked_ilog10()
+        .map_or(1, |exponent| exponent as usize + 1);
+    digits + usize::from(value < 0)
 }
 
 /// The shallowest heading level anywhere in `blocks` (recursing through divisions), or 1 when the
 /// document has no headings. This anchors section numbering: it is the level a number's first segment
 /// counts from.
-fn min_heading_level(blocks: &[Block]) -> usize {
-    fn walk(blocks: &[Block], min: &mut Option<usize>) {
+fn min_heading_level(blocks: &[Block]) -> i64 {
+    fn walk(blocks: &[Block], min: &mut Option<i64>) {
         crate::with_stack(|| walk_nested(blocks, min));
     }
 
-    fn walk_nested(blocks: &[Block], min: &mut Option<usize>) {
+    fn walk_nested(blocks: &[Block], min: &mut Option<i64>) {
         for block in blocks {
             match block {
                 Block::Header(level, _, _) => {
-                    let level = usize::try_from(*level).unwrap_or(1).clamp(1, MAX_LEVEL);
-                    *min = Some(min.map_or(level, |current| current.min(level)));
+                    *min = Some(min.map_or(*level, |current| current.min(*level)));
                 }
                 Block::Div(_, inner) => walk(inner, min),
                 _ => {}
@@ -86,23 +139,24 @@ fn min_heading_level(blocks: &[Block]) -> usize {
 /// Shift every heading in `document` by `by` levels, everywhere it appears. A heading the shift would
 /// carry above level 1 becomes a paragraph, except that the document's opening run of headings landing
 /// exactly at level 0 is lifted out entirely: the last of them supplies the document's title, replacing
-/// whatever title the metadata held. Anything other than such a heading ends that opening run.
+/// whatever title the metadata held. Anything other than such a heading ends that opening run, but
+/// when it is a division whose first class is `section`, the run continues into that division's
+/// opening blocks.
 pub fn shift_heading_levels(document: &mut Document, by: i64) {
     if by == 0 {
         return;
     }
     if by < 0 {
-        let promoted = document
-            .blocks
-            .iter()
-            .take_while(|block| matches!(block, Block::Header(level, _, _) if level.saturating_add(by) == 0))
-            .count();
-        let mut lifted: Vec<_> = document.blocks.drain(..promoted).collect();
-        if let Some(Block::Header(_, _, inlines)) = lifted.pop().as_mut() {
-            document.meta.insert(
-                Text::from("title"),
-                MetaValue::MetaInlines(std::mem::take(inlines)),
-            );
+        let mut title = lift_titles(&mut document.blocks, by);
+        if let Some(Block::Div(attr, blocks)) = document.blocks.first_mut()
+            && attr.classes.first().is_some_and(|class| class == "section")
+        {
+            title = lift_titles(blocks, by).or(title);
+        }
+        if let Some(inlines) = title {
+            document
+                .meta
+                .insert(Text::from("title"), MetaValue::MetaInlines(inlines));
         }
     }
     walk::for_each_block(&mut document.blocks, &mut |block| {
@@ -115,29 +169,55 @@ pub fn shift_heading_levels(document: &mut Document, by: i64) {
     });
 }
 
+/// Remove the opening run of headings that a shift by `by` lands at level 0, returning the text of the
+/// last one.
+fn lift_titles(blocks: &mut Vec<Block>, by: i64) -> Option<Vec<Inline>> {
+    let count = blocks
+        .iter()
+        .take_while(
+            |block| matches!(block, Block::Header(level, _, _) if level.saturating_add(by) == 0),
+        )
+        .count();
+    let mut lifted: Vec<Block> = blocks.drain(..count).collect();
+    match lifted.last_mut() {
+        Some(Block::Header(_, _, inlines)) => Some(std::mem::take(inlines)),
+        _ => None,
+    }
+}
+
 /// Splice section numbers into the headings of `blocks`, walking nested sections in document order. A
 /// numbered heading gains a leading `header-section-number` span holding its number, a following
 /// space, and a `number` key/value attribute; an unnumbered heading is left untouched.
-pub fn number_sections(blocks: &mut [Block]) {
-    let mut counters = Counters::new(min_heading_level(blocks));
-    number_in(blocks, &mut counters);
+///
+/// Each level's counter starts at `offset` (one value per level from level 1; missing levels start
+/// at zero), so the first level-1 heading under offset `[3]` is `4`. A level's offset applies only
+/// until a shallower heading resets it. Any nonzero offset makes every number count from level 1,
+/// even in a document whose shallowest heading is deeper.
+///
+/// # Errors
+/// [`Error::OutputTooLarge`] when the numbers are out of all proportion to the blocks, as headings
+/// many levels below the shallowest one make them.
+pub fn number_sections(blocks: &mut [Block], offset: &[i64]) -> Result<()> {
+    let mut counters = Counters::new(blocks, offset);
+    number_in(blocks, &mut counters)
 }
 
-fn number_in(blocks: &mut [Block], counters: &mut Counters) {
-    crate::with_stack(|| number_in_nested(blocks, counters));
+fn number_in(blocks: &mut [Block], counters: &mut Counters) -> Result<()> {
+    crate::with_stack(|| number_in_nested(blocks, counters))
 }
 
-fn number_in_nested(blocks: &mut [Block], counters: &mut Counters) {
+fn number_in_nested(blocks: &mut [Block], counters: &mut Counters) -> Result<()> {
     for block in blocks {
         match block {
             Block::Header(level, attr, inlines) => {
-                if let Some(computed) = counters.advance(*level, &attr.classes) {
+                if counters.advance(*level, &attr.classes) {
                     // An authored number overrides the display but still advances counters.
                     let number = if let Some((_, value)) =
                         attr.attributes.iter().find(|(key, _)| key == "number")
                     {
                         value.clone()
                     } else {
+                        let computed = counters.number(*level)?;
                         attr.attributes
                             .insert(0, (Text::from("number"), computed.clone()));
                         computed
@@ -149,10 +229,11 @@ fn number_in_nested(blocks: &mut [Block], counters: &mut Counters) {
                     inlines.splice(0..0, [span, Inline::Space]);
                 }
             }
-            Block::Div(_, inner) => number_in(inner, counters),
+            Block::Div(_, inner) => number_in(inner, counters)?,
             _ => {}
         }
     }
+    Ok(())
 }
 
 /// Build a nested bullet list linking to the document's headings down to `depth`, or `None` when no
@@ -161,24 +242,31 @@ fn number_in_nested(blocks: &mut [Block], counters: &mut Counters) {
 /// only the heading text. With `anchors`, each entry's link carries its own `toc-`-prefixed id so it
 /// can be linked back to; formats that cannot represent an inline identifier pass `false` to omit it.
 /// Footnotes are dropped and links unwrapped, so an entry never nests an anchor or a note marker.
-#[must_use]
-pub fn build_toc(blocks: &[Block], depth: usize, numbered: bool, anchors: bool) -> Option<Block> {
-    let mut counters = Counters::new(min_heading_level(blocks));
-    let mut entries = Vec::new();
-    collect_entries(
-        blocks,
+/// Numbers start from `offset` as for [`number_sections`].
+///
+/// # Errors
+/// [`Error::OutputTooLarge`] as for [`number_sections`].
+pub fn build_toc(
+    blocks: &[Block],
+    depth: usize,
+    numbered: bool,
+    anchors: bool,
+    offset: &[i64],
+) -> Result<Option<Block>> {
+    let mut walk = EntryWalk {
         depth,
         numbered,
         anchors,
-        &mut counters,
-        &mut entries,
-    );
-    let items = nest(&entries);
-    if items.is_empty() {
+        counters: Counters::new(blocks, offset),
+        entries: Vec::new(),
+    };
+    walk.collect(blocks)?;
+    let items = nest(&walk.entries);
+    Ok(if items.is_empty() {
         None
     } else {
         Some(Block::BulletList(items))
-    }
+    })
 }
 
 /// One contents entry: the heading's level (for nesting) and the prepared inlines (a link to the
@@ -191,58 +279,77 @@ struct Entry {
     max_children: usize,
 }
 
-fn collect_entries(
-    blocks: &[Block],
+/// The walk gathering contents entries in document order, as [`build_toc`] describes.
+struct EntryWalk {
     depth: usize,
     numbered: bool,
     anchors: bool,
-    counters: &mut Counters,
-    entries: &mut Vec<Entry>,
-) {
-    crate::with_stack(|| {
-        collect_entries_nested(blocks, depth, numbered, anchors, counters, entries);
-    });
+    counters: Counters,
+    entries: Vec<Entry>,
 }
 
-fn collect_entries_nested(
-    blocks: &[Block],
-    depth: usize,
-    numbered: bool,
-    anchors: bool,
-    counters: &mut Counters,
-    entries: &mut Vec<Entry>,
-) {
-    for block in blocks {
-        match block {
-            Block::Header(level, attr, inlines) => {
-                // every heading advances the counters, even those deeper than `depth` the list omits
-                let computed = counters.advance(*level, &attr.classes);
-                let number = attr
-                    .attributes
-                    .iter()
-                    .find(|(key, _)| key == "number")
-                    .map(|(_, value)| value.as_str())
-                    .or(computed.as_deref().filter(|_| numbered));
-                if (1..=depth).contains(&usize::try_from(*level).unwrap_or(0)) {
-                    entries.push(Entry {
-                        level: *level,
-                        content: toc_entry(attr, inlines, numbered, number, anchors),
-                        unlisted: number.is_none()
-                            && attr.classes.iter().any(|class| class == "unlisted"),
-                        max_children: usize::MAX,
-                    });
+impl EntryWalk {
+    fn collect(&mut self, blocks: &[Block]) -> Result<()> {
+        crate::with_stack(|| self.collect_nested(blocks))
+    }
+
+    fn collect_nested(&mut self, blocks: &[Block]) -> Result<()> {
+        for block in blocks {
+            match block {
+                Block::Header(level, attr, inlines) => {
+                    self.heading(*level, attr, &attr.id, inlines)?;
                 }
-            }
-            Block::Div(_, inner) => {
-                let start = entries.len();
-                collect_entries(inner, depth, numbered, anchors, counters, entries);
-                let count = entries.len() - start;
-                for (index, entry) in entries.iter_mut().skip(start).enumerate() {
-                    entry.max_children = entry.max_children.min(count - index - 1);
+                Block::Div(division, inner) => {
+                    let start = self.entries.len();
+                    // A division's identifier is the target of the heading that opens it without one.
+                    if let Some((Block::Header(level, heading, title), rest)) = inner.split_first()
+                        && heading.id.is_empty()
+                        && !division.id.is_empty()
+                    {
+                        self.heading(*level, heading, &division.id, title)?;
+                        self.collect(rest)?;
+                    } else {
+                        self.collect(inner)?;
+                    }
+                    // headings outside a section keep their numbers but stay out of the contents
+                    if !holds_one_section(inner) {
+                        self.entries.truncate(start);
+                    }
+                    let count = self.entries.len() - start;
+                    for (index, entry) in self.entries.iter_mut().skip(start).enumerate() {
+                        entry.max_children = entry.max_children.min(count - index - 1);
+                    }
                 }
+                _ => {}
             }
-            _ => {}
         }
+        Ok(())
+    }
+
+    /// Count a heading and list it, targeting `id`, when its level is within the depth.
+    fn heading(&mut self, level: i64, attr: &Attr, id: &str, inlines: &[Inline]) -> Result<()> {
+        // every heading advances the counters, even those deeper than `depth` the list omits
+        let counted = self.counters.advance(level, &attr.classes);
+        if (1..=self.depth).contains(&usize::try_from(level).unwrap_or(0)) {
+            let authored = attr
+                .attributes
+                .iter()
+                .find(|(key, _)| key == "number")
+                .map(|(_, value)| value.as_str());
+            let computed = if counted && self.numbered && authored.is_none() {
+                Some(self.counters.number(level)?)
+            } else {
+                None
+            };
+            let number = authored.or(computed.as_deref());
+            self.entries.push(Entry {
+                level,
+                content: toc_entry(id, inlines, self.numbered, number, self.anchors),
+                unlisted: number.is_none() && attr.classes.iter().any(|class| class == "unlisted"),
+                max_children: usize::MAX,
+            });
+        }
+        Ok(())
     }
 }
 
@@ -282,7 +389,7 @@ fn nest_nested(entries: &[Entry]) -> Vec<Vec<Block>> {
 /// link also carries its own id (the heading id prefixed with `toc-`) so it can be linked back to.
 /// When the heading has no id there is nothing to target, so the entry is plain text.
 fn toc_entry(
-    attr: &Attr,
+    id: &str,
     inlines: &[Inline],
     numbered: bool,
     number: Option<&str>,
@@ -297,12 +404,12 @@ fn toc_entry(
         content.push(Inline::Space);
     }
     content.extend(clean_toc_inlines(inlines));
-    if attr.id.is_empty() {
+    if id.is_empty() {
         return content;
     }
     let link_attr = Attr {
         id: if anchors {
-            format!("toc-{}", attr.id).into()
+            format!("toc-{id}").into()
         } else {
             Text::default()
         },
@@ -313,7 +420,7 @@ fn toc_entry(
         Box::new(link_attr),
         content,
         Box::new(Target {
-            url: format!("#{}", attr.id).into(),
+            url: format!("#{id}").into(),
             title: Text::default(),
         }),
     )]
@@ -372,6 +479,94 @@ pub fn merge_heading_divs(blocks: &[Block]) -> std::borrow::Cow<'_, [Block]> {
     }
 }
 
+/// Wrap each heading and the blocks of its section in a section division.
+/// The headings are those reached from the top level through divisions, and a section runs up to
+/// the next heading that opens a section at its level or above. The division's classes are
+/// [`SECTION_CLASS`] then the heading's, and it carries the heading's identifier and key/value
+/// pairs. The heading keeps all but its identifier. A division that already is its heading's
+/// section (see [`merges_into_section`]) has only the blocks after its heading wrapped. Run after
+/// [`merge_heading_divs`].
+#[must_use]
+pub fn wrap_sections(blocks: Vec<Block>) -> Vec<Block> {
+    let ends = section_ends(&blocks);
+    let stop = blocks.len();
+    wrap_section_range(&mut blocks.into_iter().enumerate().peekable(), &ends, stop)
+}
+
+/// For each block, the index of the first later block opening a section at the level of the
+/// heading it is, or above; the length for a block that is no heading or whose section runs on.
+fn section_ends(blocks: &[Block]) -> Vec<usize> {
+    let mut ends = vec![blocks.len(); blocks.len()];
+    let mut open: Vec<(usize, i64)> = Vec::new();
+    for (index, block) in blocks.iter().enumerate() {
+        let Some(level) = opening_heading_level(block) else {
+            continue;
+        };
+        while let Some(&(start, open_level)) = open.last()
+            && open_level >= level
+        {
+            if let Some(end) = ends.get_mut(start) {
+                *end = index;
+            }
+            open.pop();
+        }
+        if matches!(block, Block::Header(..)) {
+            open.push((index, level));
+        }
+    }
+    ends
+}
+
+/// Blocks numbered by their position in the sequence [`wrap_sections`] takes.
+type NumberedBlocks = std::iter::Peekable<std::iter::Enumerate<std::vec::IntoIter<Block>>>;
+
+/// [`wrap_sections`] over the blocks before position `stop`, a range no section in `ends` runs past.
+fn wrap_section_range(blocks: &mut NumberedBlocks, ends: &[usize], stop: usize) -> Vec<Block> {
+    crate::with_stack(|| {
+        let mut out = Vec::new();
+        while let Some((index, mut block)) = blocks.next_if(|(index, _)| *index < stop) {
+            match &mut block {
+                Block::Header(level, attr, inlines) => {
+                    let end = ends.get(index).map_or(stop, |end| (*end).min(stop));
+                    let section = Attr {
+                        id: std::mem::take(&mut attr.id),
+                        classes: std::iter::once(Text::from(SECTION_CLASS))
+                            .chain(attr.classes.iter().cloned())
+                            .collect(),
+                        attributes: attr.attributes.clone(),
+                    };
+                    let heading =
+                        Block::Header(*level, std::mem::take(attr), std::mem::take(inlines));
+                    let mut children = vec![heading];
+                    children.extend(wrap_section_range(blocks, ends, end));
+                    out.push(Block::Div(Box::new(section), children));
+                }
+                Block::Div(attr, children) => {
+                    let children = std::mem::take(children);
+                    let wrapped = if merges_into_section(attr, &children) {
+                        let mut children = children.into_iter();
+                        let mut wrapped: Vec<Block> = children.next().into_iter().collect();
+                        wrapped.extend(wrap_sections(children.collect()));
+                        wrapped
+                    } else {
+                        wrap_sections(children)
+                    };
+                    out.push(Block::Div(std::mem::take(attr), wrapped));
+                }
+                _ => out.push(block),
+            }
+        }
+        out
+    })
+}
+
+/// Whether [`merge_heading_divs`] turns this division into its opening heading's section. The answer
+/// is the same for the merged division it leaves.
+#[must_use]
+pub fn merges_into_section(attr: &Attr, blocks: &[Block]) -> bool {
+    merged_heading(attr, blocks).is_some()
+}
+
 /// The opening heading of a section division, as [`merge_heading_divs`] leaves it.
 #[must_use]
 pub fn section_heading<'a>(
@@ -406,7 +601,8 @@ pub struct SectionOpening<'a> {
     pub body: Option<&'a [Block]>,
 }
 
-/// The section a block opens, if it opens one.
+/// The section a block opens, if it opens one. A section division whose heading would not head its
+/// section (see [`merges_into_section`]) opens none.
 #[must_use]
 pub fn section_opening(block: &Block) -> Option<SectionOpening<'_>> {
     match block {
@@ -417,17 +613,28 @@ pub fn section_opening(block: &Block) -> Option<SectionOpening<'_>> {
             title,
             body: None,
         }),
-        Block::Div(section, children) => {
-            section_heading(section, children).map(|(level, heading, title)| SectionOpening {
-                level,
-                heading,
-                section,
-                title,
-                body: Some(children.get(1..).unwrap_or_default()),
-            })
-        }
+        Block::Div(section, children) => division_opening(section, children),
         _ => None,
     }
+}
+
+/// The section a division with attributes `section` and blocks `children` opens, as
+/// [`section_opening`] finds it for that division.
+#[must_use]
+pub fn division_opening<'a>(
+    section: &'a Attr,
+    children: &'a [Block],
+) -> Option<SectionOpening<'a>> {
+    if !merges_into_section(section, children) {
+        return None;
+    }
+    section_heading(section, children).map(|(level, heading, title)| SectionOpening {
+        level,
+        heading,
+        section,
+        title,
+        body: Some(children.get(1..).unwrap_or_default()),
+    })
 }
 
 /// The classes of `attr` without the [`SECTION_CLASS`] marker.
@@ -464,18 +671,43 @@ fn merge_heading_div(block: &Block) -> Block {
 
 /// The opening heading's attributes when the division qualifies to become its section.
 fn merged_heading<'a>(attr: &Attr, blocks: &'a [Block]) -> Option<&'a Attr> {
-    let (Block::Header(level, heading, _), rest) = blocks.split_first()? else {
+    let Some(Block::Header(_, heading, _)) = blocks.first() else {
         return None;
     };
     let column = attr
         .classes
         .iter()
         .any(|class| class == "column" || class == "columns");
-    let shallower = rest
-        .iter()
-        .any(|block| matches!(block, Block::Header(inner, ..) if inner <= level));
     let conflict = !attr.id.is_empty() && !heading.id.is_empty() && attr.id != heading.id;
-    (!column && !shallower && !conflict).then_some(&**heading)
+    (!column && !conflict && holds_one_section(blocks)).then_some(&**heading)
+}
+
+/// Whether `blocks` open with a heading (looking through divisions) and hold no later heading at its
+/// level or above.
+fn holds_one_section(blocks: &[Block]) -> bool {
+    let Some((first, rest)) = blocks.split_first() else {
+        return false;
+    };
+    let Some(level) = opening_heading_level(first) else {
+        return false;
+    };
+    !rest
+        .iter()
+        .any(|block| opening_heading_level(block).is_some_and(|inner| inner <= level))
+}
+
+/// The level of the heading a block opens with: the block itself, or the first block of a division,
+/// looking through nested divisions.
+#[must_use]
+pub fn opening_heading_level(block: &Block) -> Option<i64> {
+    let mut current = block;
+    loop {
+        match current {
+            Block::Header(level, ..) => return Some(*level),
+            Block::Div(_, children) => current = children.first()?,
+            _ => return None,
+        }
+    }
 }
 
 fn merged_section_attr(attr: &Attr, blocks: &[Block]) -> Option<Attr> {
@@ -522,6 +754,10 @@ mod tests {
     use super::*;
     use carta_ast::Inline;
 
+    fn build_toc(blocks: &[Block], depth: usize, numbered: bool, anchors: bool) -> Option<Block> {
+        super::build_toc(blocks, depth, numbered, anchors, &[]).unwrap()
+    }
+
     fn header(level: i64, classes: &[&str], text: &str) -> Block {
         Block::Header(
             level,
@@ -532,6 +768,60 @@ mod tests {
             }),
             vec![Inline::Str(text.into())],
         )
+    }
+
+    #[test]
+    fn division_opening_a_shallower_heading_keeps_a_section_division_unmerged() {
+        let division = |blocks: Vec<Block>| Block::Div(Box::default(), blocks);
+        let paragraph = Block::Para(vec![Inline::Str("x".into())]);
+        let blocks = |rest: Block| vec![header(2, &[], "A"), rest];
+        let attr = Attr::default();
+        assert!(!merges_into_section(
+            &attr,
+            &blocks(division(vec![division(vec![header(2, &[], "B")])]))
+        ));
+        assert!(merges_into_section(
+            &attr,
+            &blocks(division(vec![header(3, &[], "B"), header(1, &[], "C")]))
+        ));
+        assert!(merges_into_section(
+            &attr,
+            &blocks(division(vec![paragraph, header(1, &[], "C")]))
+        ));
+    }
+
+    #[test]
+    fn title_lifts_from_the_opening_section_division_only() {
+        let section = |id: &str, blocks: Vec<Block>| {
+            Block::Div(
+                Box::new(Attr {
+                    id: id.into(),
+                    classes: vec!["section".into()],
+                    attributes: Vec::new(),
+                }),
+                blocks,
+            )
+        };
+        let mut document = Document {
+            blocks: vec![
+                header(1, &[], "Top"),
+                section("a", vec![header(1, &[], "A"), header(1, &[], "B")]),
+                section("c", vec![header(1, &[], "C")]),
+            ],
+            ..Document::default()
+        };
+        shift_heading_levels(&mut document, -1);
+        assert_eq!(
+            document.meta.get("title"),
+            Some(&MetaValue::MetaInlines(vec![Inline::Str("B".into())]))
+        );
+        assert_eq!(
+            document.blocks,
+            [
+                section("a", Vec::new()),
+                section("c", vec![Block::Para(vec![Inline::Str("C".into())])]),
+            ]
+        );
     }
 
     fn number_of(block: &Block) -> Option<String> {
@@ -558,7 +848,7 @@ mod tests {
             header(3, &[], "Deep"),
             header(1, &[], "Two"),
         ];
-        number_sections(&mut blocks);
+        number_sections(&mut blocks, &[]).unwrap();
         let numbers: Vec<_> = blocks.iter().map(number_of).collect();
         assert_eq!(
             numbers,
@@ -575,16 +865,95 @@ mod tests {
     #[test]
     fn document_opening_at_level_two_numbers_from_one() {
         let mut blocks = vec![header(2, &[], "Start"), header(3, &[], "Child")];
-        number_sections(&mut blocks);
+        number_sections(&mut blocks, &[]).unwrap();
         assert_eq!(number_at(&blocks, 0), Some("1".to_owned()));
         assert_eq!(number_at(&blocks, 1), Some("1.1".to_owned()));
     }
 
     #[test]
+    fn offset_starts_each_level_until_a_shallower_heading_resets_it() {
+        let numbers = |levels: &[i64], offset: &[i64]| {
+            let mut blocks: Vec<_> = levels
+                .iter()
+                .enumerate()
+                .map(|(index, level)| header(*level, &[], &index.to_string()))
+                .collect();
+            number_sections(&mut blocks, offset).unwrap();
+            blocks.iter().filter_map(number_of).collect::<Vec<_>>()
+        };
+        assert_eq!(
+            numbers(&[2, 3, 1, 2], &[1, 4]),
+            ["1.5", "1.5.1", "2", "2.1"]
+        );
+        // A nonzero offset at any level, even one no heading reaches, numbers from level 1.
+        assert_eq!(numbers(&[2, 3, 2], &[0, 0, 0, 1]), ["0.1", "0.1.1", "0.2"]);
+        assert_eq!(numbers(&[2, 3, 2], &[0, 0]), ["1", "1.1", "2"]);
+        assert_eq!(numbers(&[1, 1], &[-2]), ["-1", "0"]);
+        assert_eq!(
+            numbers(&[1, 1], &[i64::MAX]),
+            [i64::MIN.to_string(), (i64::MIN + 1).to_string()]
+        );
+    }
+
+    #[test]
     fn skipped_level_reads_as_zero() {
         let mut blocks = vec![header(1, &[], "One"), header(3, &[], "Jump")];
-        number_sections(&mut blocks);
+        number_sections(&mut blocks, &[]).unwrap();
         assert_eq!(number_at(&blocks, 1), Some("1.0.1".to_owned()));
+    }
+
+    fn numbers_of_levels(levels: &[i64]) -> Result<Vec<String>> {
+        let mut blocks: Vec<_> = levels
+            .iter()
+            .enumerate()
+            .map(|(index, level)| header(*level, &[], &index.to_string()))
+            .collect();
+        number_sections(&mut blocks, &[])?;
+        Ok(blocks.iter().filter_map(number_of).collect())
+    }
+
+    #[test]
+    fn every_level_keeps_its_own_counter_past_six_and_below_one() {
+        assert_eq!(
+            numbers_of_levels(&[1, 7, 9, 2, 8]).unwrap(),
+            [
+                "1",
+                "1.0.0.0.0.0.1",
+                "1.0.0.0.0.0.1.0.1",
+                "1.1",
+                "1.1.0.0.0.0.0.1"
+            ]
+        );
+        assert_eq!(
+            numbers_of_levels(&[7, 7, 6, 7]).unwrap(),
+            ["0.1", "0.2", "1", "1.1"]
+        );
+        assert_eq!(
+            numbers_of_levels(&[2, 0, 3]).unwrap(),
+            ["0.0.1", "1", "1.0.0.1"]
+        );
+    }
+
+    #[test]
+    fn numbers_out_of_proportion_to_the_document_are_refused() {
+        assert!(matches!(
+            numbers_of_levels(&[1, 1_000_000_000]),
+            Err(Error::OutputTooLarge)
+        ));
+        assert!(matches!(
+            numbers_of_levels(&[i64::MIN, i64::MAX]),
+            Err(Error::OutputTooLarge)
+        ));
+        assert!(matches!(
+            super::build_toc(
+                &[header(i64::MIN, &[], "a"), header(1, &[], "b")],
+                3,
+                true,
+                true,
+                &[]
+            ),
+            Err(Error::OutputTooLarge)
+        ));
     }
 
     #[test]
@@ -594,7 +963,7 @@ mod tests {
             header(3, &[], "Deeper"),
             header(1, &[], "Top"),
         ];
-        number_sections(&mut blocks);
+        number_sections(&mut blocks, &[]).unwrap();
         assert_eq!(number_at(&blocks, 0), Some("0.1".to_owned()));
         assert_eq!(number_at(&blocks, 1), Some("0.1.1".to_owned()));
         assert_eq!(number_at(&blocks, 2), Some("1".to_owned()));
@@ -603,7 +972,7 @@ mod tests {
     #[test]
     fn shallowest_level_anchors_numbering_even_when_levels_only_deepen() {
         let mut blocks = vec![header(6, &[], "Six"), header(5, &[], "Five")];
-        number_sections(&mut blocks);
+        number_sections(&mut blocks, &[]).unwrap();
         assert_eq!(number_at(&blocks, 0), Some("0.1".to_owned()));
         assert_eq!(number_at(&blocks, 1), Some("1".to_owned()));
     }
@@ -615,7 +984,7 @@ mod tests {
             header(2, &["unnumbered"], "Hidden"),
             header(2, &[], "Listed"),
         ];
-        number_sections(&mut blocks);
+        number_sections(&mut blocks, &[]).unwrap();
         assert_eq!(number_at(&blocks, 1), None);
         assert_eq!(number_at(&blocks, 2), Some("1.1".to_owned()));
     }
@@ -623,7 +992,7 @@ mod tests {
     #[test]
     fn numbered_heading_leads_with_a_span() {
         let mut blocks = vec![header(1, &[], "One")];
-        number_sections(&mut blocks);
+        number_sections(&mut blocks, &[]).unwrap();
         let Some(Block::Header(_, _, inlines)) = blocks.first() else {
             panic!("expected a header");
         };
@@ -651,7 +1020,7 @@ mod tests {
             explicit,
             header(2, &[], "D"),
         ];
-        number_sections(&mut blocks);
+        number_sections(&mut blocks, &[]).unwrap();
         assert_eq!(number_at(&blocks, 2), Some("7.3".to_owned()));
         assert_eq!(number_at(&blocks, 3), Some("1.3".to_owned()));
         let Some(Block::Header(_, attr, inlines)) = blocks.get(2) else {
@@ -771,6 +1140,62 @@ mod tests {
     }
 
     #[test]
+    fn toc_entry_of_an_unnamed_opening_heading_targets_its_division() {
+        let unnamed = Block::Header(1, Box::default(), vec![Inline::Str("One".into())]);
+        let division = Block::Div(
+            Box::new(Attr {
+                id: "part".into(),
+                classes: vec![SECTION_CLASS.into()],
+                attributes: Vec::new(),
+            }),
+            vec![unnamed],
+        );
+        let Some(Block::BulletList(items)) = &build_toc(&[division], 3, false, true) else {
+            panic!("expected a contents list");
+        };
+        let Some(Block::Plain(inlines)) = items.first().and_then(|item| item.first()) else {
+            panic!("expected a plain item");
+        };
+        assert!(matches!(
+            inlines.first(),
+            Some(Inline::Link(attr, _, target)) if attr.id == "toc-part" && target.url == "#part"
+        ));
+    }
+
+    #[test]
+    fn toc_leaves_out_a_division_holding_two_sections_but_counts_its_headings() {
+        let heading = |id: &str| {
+            Block::Header(
+                1,
+                Box::new(Attr {
+                    id: id.into(),
+                    ..Attr::default()
+                }),
+                vec![Inline::Str(id.into())],
+            )
+        };
+        let group = Block::Div(Box::default(), vec![heading("x"), heading("y")]);
+        let blocks = [heading("a"), group, heading("z")];
+        let Some(Block::BulletList(items)) = &build_toc(&blocks, 3, true, false) else {
+            panic!("expected a contents list");
+        };
+        let numbers: Vec<_> = items
+            .iter()
+            .filter_map(|item| match item.first() {
+                Some(Block::Plain(inlines)) => match inlines.first() {
+                    Some(Inline::Link(_, content, _)) => match content.first() {
+                        Some(Inline::Span(_, number)) => number.first().cloned(),
+                        _ => None,
+                    },
+                    _ => None,
+                },
+                _ => None,
+            })
+            .collect();
+        assert_eq!(numbers, [Inline::Str("1".into()), Inline::Str("4".into())]);
+    }
+
+    #[test]
     fn toc_drops_notes_and_unwraps_links() {
         let heading = Block::Header(
             1,
@@ -828,5 +1253,60 @@ mod tests {
             panic!("expected a plain item");
         };
         assert_eq!(inlines, &vec![Inline::Str("Untitled".into())]);
+    }
+
+    /// The section tree of `blocks` as (identifier, children) pairs, headings as `#id`.
+    fn outline(blocks: &[Block]) -> Vec<String> {
+        blocks
+            .iter()
+            .map(|block| match block {
+                Block::Div(attr, children) => {
+                    format!("{}[{}]", attr.id, outline(children).join(" "))
+                }
+                Block::Header(level, attr, _) => format!("h{level}{}", attr.id),
+                _ => "p".to_owned(),
+            })
+            .collect()
+    }
+
+    #[test]
+    fn wrap_sections_ends_a_section_at_a_division_opening_with_a_shallower_heading() {
+        let division = |blocks: Vec<Block>| Block::Div(Box::default(), blocks);
+        let paragraph = Block::Para(Vec::new());
+        let blocks = vec![
+            header(1, &[], "a"),
+            header(3, &[], "c"),
+            paragraph.clone(),
+            division(vec![division(vec![header(1, &[], "b")])]),
+            division(vec![paragraph, header(1, &[], "d")]),
+        ];
+        assert_eq!(
+            outline(&wrap_sections(merge_heading_divs(&blocks).into_owned())),
+            ["a[h1 c[h3 p]]", "[b[h1]]", "[p d[h1]]"]
+        );
+    }
+
+    #[test]
+    fn wrap_sections_keeps_a_merged_division_as_its_heading_section() {
+        let section = Block::Div(
+            Box::new(Attr {
+                id: "s".into(),
+                classes: vec![SECTION_CLASS.into(), "x".into()],
+                attributes: Vec::new(),
+            }),
+            vec![
+                Block::Header(2, Box::default(), Vec::new()),
+                header(3, &["y"], "t"),
+            ],
+        );
+        let wrapped = wrap_sections(vec![section]);
+        assert_eq!(outline(&wrapped), ["s[h2 t[h3]]"]);
+        let Some(Block::Div(_, children)) = wrapped.first() else {
+            panic!("expected the section");
+        };
+        let Some(Block::Div(attr, _)) = children.get(1) else {
+            panic!("expected the nested section");
+        };
+        assert_eq!(attr.classes, vec![Text::from(SECTION_CLASS), "y".into()]);
     }
 }

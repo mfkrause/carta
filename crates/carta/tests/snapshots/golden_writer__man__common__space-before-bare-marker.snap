@@ -1,0 +1,16 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+\ .
+.PP
+\ ) b
+.PP
+x  .
+.PP
+x  ) y
+.IP \(bu 2
+\ .
+.IP \(bu 2
+a  )

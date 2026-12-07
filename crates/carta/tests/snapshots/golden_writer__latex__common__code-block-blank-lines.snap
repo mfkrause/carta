@@ -1,0 +1,64 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{verbatim}
+
+\end{verbatim}
+
+a
+
+\begin{verbatim}
+
+
+leading
+\end{verbatim}
+
+\section{h}\label{h}
+
+\begin{verbatim}
+
+after heading
+\end{verbatim}
+
+\begin{verbatim}
+
+in div
+\end{verbatim}
+
+\begin{itemize}
+\tightlist
+\item
+  item
+\end{itemize}
+
+\begin{verbatim}
+
+after list
+\end{verbatim}
+
+\begin{itemize}
+\tightlist
+\item
+  tight
+
+\begin{verbatim}
+
+
+in item
+\end{verbatim}
+\end{itemize}
+
+\begin{verbatim}
+inner
+
+blank
+
+\end{verbatim}
+
+\begin{verbatim}
+trailing
+
+\end{verbatim}
+
+end

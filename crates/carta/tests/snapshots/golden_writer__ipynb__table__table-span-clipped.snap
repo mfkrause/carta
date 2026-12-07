@@ -1,0 +1,55 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<table>\n",
+    "<tbody>\n",
+    "<tr>\n",
+    "<td>x</td>\n",
+    "<td>y</td>\n",
+    "<td rowspan=\"2\">z</td>\n",
+    "</tr>\n",
+    "<tr>\n",
+    "<td>p</td>\n",
+    "<td rowspan=\"2\">q</td>\n",
+    "</tr>\n",
+    "<tr>\n",
+    "<td>r</td>\n",
+    "<td>s</td>\n",
+    "</tr>\n",
+    "</tbody>\n",
+    "</table>\n",
+    "\n",
+    "<table>\n",
+    "<tbody>\n",
+    "<tr>\n",
+    "<td>a</td>\n",
+    "<td rowspan=\"2\">b</td>\n",
+    "<td>c</td>\n",
+    "<td rowspan=\"2\">d</td>\n",
+    "</tr>\n",
+    "<tr>\n",
+    "<td rowspan=\"2\">e</td>\n",
+    "<td>f</td>\n",
+    "</tr>\n",
+    "<tr>\n",
+    "<td>h</td>\n",
+    "<td>i</td>\n",
+    "<td>j</td>\n",
+    "</tr>\n",
+    "</tbody>\n",
+    "</table>"
+   ],
+   "id": "c535e550-86db-4a0f-a182-6c81aa3908dc"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

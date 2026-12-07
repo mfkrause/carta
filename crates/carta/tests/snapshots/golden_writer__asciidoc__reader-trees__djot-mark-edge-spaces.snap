@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x##s ##y
+
+x## s##y and x## s ##y

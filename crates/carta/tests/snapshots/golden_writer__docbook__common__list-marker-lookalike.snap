@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <title></title>
+  <para>
+    - a
+  </para>
+  <para>
+    (1) a
+  </para>
+  <para>
+    -a
+  </para>
+  <para>
+    a. b
+  </para>
+</section>

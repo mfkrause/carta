@@ -3,6 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::{Token, skip_spaces};
+use crate::common::is_space;
 
 /// Whether the character one position past the current peek is a digit. Used to decide whether a
 /// leading `.` begins a decimal number (`.5`) or is an ordinary punctuation character.
@@ -76,16 +77,12 @@ pub(super) fn tokenize(src: &str) -> Vec<Token> {
                 chars.next();
                 tokens.push(Token::GroupClose);
             }
-            c if c.is_whitespace() => {
-                chars.next();
-                while let Some(&w) = chars.peek() {
-                    if w.is_whitespace() {
-                        chars.next();
-                    } else {
-                        break;
-                    }
+            c if is_space(c) => {
+                let mut run = String::new();
+                while let Some(w) = chars.next_if(|&w| is_space(w)) {
+                    run.push(w);
                 }
-                tokens.push(Token::Space);
+                tokens.push(Token::Space(run));
             }
             c if c.is_ascii_digit() || (c == '.' && peek_is_digit(&chars)) => {
                 let number = lex_number(&mut chars);
@@ -269,7 +266,7 @@ fn read_macro_arguments(
     let mut arguments = Vec::with_capacity(params);
     for _ in 0..params {
         let mut token = next_token(frames, active)?;
-        while token == Token::Space {
+        while matches!(token, Token::Space(_)) {
             token = next_token(frames, active)?;
         }
         if token != Token::GroupOpen {

@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 a{\super\chftn}{\*\footnote\chftn\~\plain\pard {\pard \ql \f0 \sa180 \li0 \fi0 x\par}
+}\par}
+{\pard \ql \f0 \sa0 \li0 \fi0 b\line \par}
+{\pard \ql \f0 \sa180 \li0 \fi0 c\line \par}
+{\pard \ql \f0 \sa180 \li0 \fi0 d\line e\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 code\par}

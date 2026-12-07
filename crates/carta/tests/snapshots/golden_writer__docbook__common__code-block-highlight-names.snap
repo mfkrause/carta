@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<programlisting>
+plain
+</programlisting>
+<programlisting language="python">
+x = 1
+</programlisting>

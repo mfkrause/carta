@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+x `a
+.PD 0
+.P
+.PD
+\&' y
+.PP
+`
+.PD 0
+.P
+.PD
+\&'
+.PP
+`\f[I]a\f[R]
+.PD 0
+.P
+.PD
+\&'
+.PP
+a`
+.PD 0
+.P
+.PD
+\&'

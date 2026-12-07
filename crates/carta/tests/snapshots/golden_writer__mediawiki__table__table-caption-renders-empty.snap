@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{| id="a" class="wikitable"
+|+ <code></code>
+|-
+| x
+|}
+
+{| id="b" class="wikitable c"
+|+ <pre></pre>
+|-
+| x
+|}
+
+{| id="d" class="wikitable"
+|+ ''''
+|-
+| x
+|}
+
+{| class="wikitable"
+|+ <code></code>
+|-
+| x
+|}

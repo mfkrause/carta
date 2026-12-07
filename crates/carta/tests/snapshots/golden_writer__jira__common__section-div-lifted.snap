@@ -1,0 +1,31 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{anchor:top}
+
+h2. {anchor:}Top
+{anchor:slide}
+
+h3. {anchor:}Slide
+lead
+
+{anchor:mid}
+
+h4. {anchor:}Mid
+body
+
+{anchor:lifted}
+
+h4. {anchor:}Lifted
+tail
+
+{quote}
+{anchor:quoted}
+
+h5. {anchor:}Quoted
+{anchor:deep}
+
+h6. {anchor:}Deep
+inside
+{quote}

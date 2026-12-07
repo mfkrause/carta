@@ -1,0 +1,70 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+# Top {#top}
+
+t
+
+> <div data-markdown="1">
+>
+> <div class="section" data-markdown="1" data-wrapper="1">
+>
+> #### h
+>
+> <div data-markdown="1">
+>
+> p
+>
+> </div>
+>
+> </div>
+>
+> </div>
+
+> <div class="x" data-markdown="1">
+>
+> a
+>
+> <div class="section y" data-markdown="1" data-wrapper="1">
+>
+> ### g
+>
+> <div data-markdown="1">
+>
+> <div data-markdown="1">
+>
+> f
+>
+> </div>
+>
+> </div>
+>
+> </div>
+>
+> </div>
+
+n[^1]
+
+[^1]:
+    <div class="x" data-markdown="1">
+
+    a
+
+    <div class="section y" data-markdown="1" data-wrapper="1">
+
+    ### g
+
+    <div data-markdown="1">
+
+    <div data-markdown="1">
+
+    f
+
+    </div>
+
+    </div>
+
+    </div>
+
+    </div>

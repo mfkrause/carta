@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  <link xlink:href="a b">space</link> <link xlink:href="u|v">pipe</link>
+  <link xlink:href="https://example.org/x&lt;y&gt;^`[z]{w}">delimiters</link>
+  <link xlink:href="u&quot;v">quote</link>
+</para>

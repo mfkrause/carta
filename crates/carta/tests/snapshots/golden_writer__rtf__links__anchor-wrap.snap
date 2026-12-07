@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 See {\field{\*\fldinst{HYPERLINK "http://a b c d e f g h i j k l m n o p q r s t u v w x y z"}}{\fldrslt{\ul
+http://a b c d e f g h i j k l m n o p q r s t u v w x y z
+}}}
+ and {\field{\*\fldinst{HYPERLINK "https://example.com/x"}}{\fldrslt{\ul
+wide  gap  text  that  runs  past  the  fill  column  of  the  page
+}}}
+ {\field{\*\fldinst{HYPERLINK "https://example.com/y"}}{\fldrslt{\ul
+with bold markup
+}}}
+ {\cf1 [image: https://example.com/image-with-a-long-name.png]\cf0}\par}

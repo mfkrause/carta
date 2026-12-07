@@ -1,0 +1,24 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level6">
+
+<ol start="25" type="a">
+<li>y</li>
+<li>z</li>
+<li>past</li>
+<li>b</li>
+</ol>
+<ol start="52" type="A">
+<li>Z</li>
+<li>A</li>
+</ol>
+<ol start="0" type="a">
+<li>zero</li>
+<li>next</li>
+</ol>
+<ol start="-2" type="A">
+<li>negative</li>
+</ol>
+</section>

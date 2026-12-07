@@ -1,0 +1,40 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#figure(
+  align(center)[#table(
+    columns: 2,
+    align: (auto,auto,),
+    table.header([head], [h],),
+    table.hline(),
+    [body], [b],
+    [A row whose first cell holds enough words to wrap well past the
+    fill column.], [w],
+    [body], [b],
+    table.hline(),
+    table.footer([foot], [f],),
+  )]
+  , kind: table
+  )
+
+#figure(
+  align(center)[#table(
+    columns: 2,
+    align: (auto,auto,),
+    [Sixty-nine columns of text leave no room at all for one more cell
+    so.], [t],
+    [body], [b],
+  )]
+  , kind: table
+  )
+
+#figure(
+  align(center)[#table(
+    columns: 2,
+    align: (auto,auto,),
+    [body], [b],
+    [xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx], [t],
+  )]
+  , kind: table
+  )

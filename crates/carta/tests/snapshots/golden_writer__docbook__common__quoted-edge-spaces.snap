@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  <quote>q </quote> x <quote> s</quote> y
+</para>
+<para>
+  a<quote> both </quote>b <quote><emphasis>e </emphasis></quote>
+  <emphasis role="strong">s</emphasis><quote> after</quote>
+</para>
+<literallayout>c<quote> soft </quote>d <quote>
+hard</quote>e</literallayout>

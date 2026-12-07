@@ -1,0 +1,29 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+- - nested
+
+- loose after an attribute block
+
+Rule.
+
+- - nested
+
+- loose after a comment block
+
+Rule.
+
+- # heading
+
+- tight after a heading section
+
+Rule.
+
+- 
+
+- - first list
+
+  - second list
+
+  - third list

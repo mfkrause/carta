@@ -1,0 +1,36 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 {\field{\*\fldinst{HYPERLINK "\u8216'u\u8217'"}}{\fldrslt{\ul
+\u8216'u\u8217'
+}}}
+\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\field{\*\fldinst{HYPERLINK "u"}}{\fldrslt{\ul
+{\i u}
+}}}
+ {\field{\*\fldinst{HYPERLINK "u"}}{\fldrslt{\ul
+{\f1 u}
+}}}
+ {\field{\*\fldinst{HYPERLINK "u"}}{\fldrslt{\ul
+u
+}}}
+\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\field{\*\fldinst{HYPERLINK "x"y"}}{\fldrslt{\ul
+x"y
+}}}
+ {\field{\*\fldinst{HYPERLINK "a&b"}}{\fldrslt{\ul
+a&b
+}}}
+\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\field{\*\fldinst{HYPERLINK "http://x/a%20b"}}{\fldrslt{\ul
+http://x/a b
+}}}
+ {\field{\*\fldinst{HYPERLINK "http://x"}}{\fldrslt{\ul
+{\i }
+}}}
+\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\cf1 [image: i.png]\cf0}\par}
+{\pard \ql \f0 \sa0 \li0 \fi0 {\cf1 [image: f.png]\cf0}\par}
+{\pard \ql \f0 \sa0 \li0 \fi0 \u8220"c\u8221"\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel1 \b \fs32 \u8220"h\u8221" x\par}

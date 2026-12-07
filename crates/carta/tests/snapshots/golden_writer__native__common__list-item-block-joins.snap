@@ -1,0 +1,38 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ BulletList
+    [ [ Para [ Str "p" ]
+      , Table
+          ( "" , [] , [] )
+          (Caption Nothing [])
+          [ ( AlignDefault , ColWidthDefault ) ]
+          (TableHead ( "" , [] , [] ) [])
+          [ TableBody
+              ( "" , [] , [] )
+              (RowHeadColumns 0)
+              []
+              [ Row
+                  ( "" , [] , [] )
+                  [ Cell
+                      ( "" , [] , [] )
+                      AlignDefault
+                      (RowSpan 1)
+                      (ColSpan 1)
+                      [ Plain [ Str "c" ] ]
+                  ]
+              ]
+          ]
+          (TableFoot ( "" , [] , [] ) [])
+      , Para [ Str "a" ]
+      ]
+    , [ Para [ Str "p" ]
+      , Div ( "" , [] , [] ) [ Para [ Str "b" ] ]
+      , Para [ Str "c" ]
+      ]
+    , [ Para [ Str "b" ]
+      , LineBlock [ [ Str "l" ] , [ Str "m" ] ]
+      ]
+    ]
+]

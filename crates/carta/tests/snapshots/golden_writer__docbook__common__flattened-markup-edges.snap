@@ -1,0 +1,29 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  <emphasis><superscript> a </superscript></emphasis>
+</para>
+<para>
+  <emphasis role="strong"><subscript> a </subscript></emphasis> and
+  <emphasis>b <superscript> a </superscript> c</emphasis>
+</para>
+<para>
+  x <emphasis><superscript> </superscript></emphasis> y
+  <emphasis>b<superscript>a x</superscript>c</emphasis>
+</para>
+<para>
+  <link xlink:href="https://example.com"><superscript> a
+  </superscript></link>
+  <link xlink:href="https://example.org">b<superscript> a
+  </superscript>c</link>
+</para>
+<para>
+  x<emphasis role="smallcaps"> small </emphasis>y
+</para>
+<para>
+  x<superscript><superscript> n </superscript></superscript>y
+  <emphasis>b<emphasis role="smallcaps">s</emphasis>c</emphasis>
+  <emphasis>b<emphasis role="strikethrough"> s </emphasis>c</emphasis>
+</para>

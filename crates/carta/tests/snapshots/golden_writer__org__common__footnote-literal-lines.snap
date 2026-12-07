@@ -1,0 +1,63 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Inline[fn:1]
+
+Quoted[fn:2]
+
+Divided[fn:3]
+
+Highlighted[fn:4][fn:5]
+
+Listed[fn:6]
+
+[fn:1] =first
+       second= \(m
+       n\) \relax
+       \relax =gap
+
+       after=
+
+[fn:2] lead
+
+       #+begin_quote
+       #+begin_example
+       quoted code
+       #+end_example
+       #+end_quote
+
+[fn:3] 
+
+       <<wrap>>
+       para
+
+       #+begin_example
+       closing
+       #+end_example
+
+[fn:4] 
+
+       #+begin_quote
+       #+begin_src haskell
+       x = 1
+       #+end_src
+       #+end_quote
+
+[fn:5] 
+
+       #+begin_src haskell
+       y = 2
+       #+end_src
+
+[fn:6] - item
+         #+begin_example
+         listed
+         code
+         #+end_example
+
+       - tail
+         #+name: anchored
+         #+begin_example
+         last
+         #+end_example

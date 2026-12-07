@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Before.
+
+h7. {anchor:deep}Deep
+After.

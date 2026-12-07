@@ -1,0 +1,54 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.Lead text +
+onetwo +
+Heading `x|y` +
+`block` +
+term: defbare: +
+ +
+h1h2 +
+c1 +
+c1bc2 +
+d1d2 +
+figure +
+l1 +
+l2 +
+ +
+quoted +
+o1 +
+o2 +
+tail
+[cols="",]
+|===
+|a
+|===
+
+.
+[cols="",]
+|===
+|a
+|===
+
+[cols="",]
+|===
+|a
+|===
+
+[cols="",]
+|===
+|a
+|===
+
+.Labelled
+[cols="",]
+|===
+|a
+|===
+
+.only:
+[cols="",]
+|===
+|a
+|===

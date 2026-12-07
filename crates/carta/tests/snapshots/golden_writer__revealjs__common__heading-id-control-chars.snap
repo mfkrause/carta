@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section id="quoted" class="slide level1">
+<h1>“quoted” heading</h1>
+<p>see <a href="#/quoted">“quoted”</a> abc</p>
+</section>

@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Blank: !blank.png|alt= !
+
+Trailing: !u.png|alt=x !
+
+Leading: !v.png|title=Title, alt= x!
+
+Unnamed: !dir/name.png!
+
+Long: !long.png|alt=an alternative text long enough to pass the line width!

@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<span class="mark">b</span>c*x*
+
+a*y***z**
+
+ab*x* a1**x** éb*x*
+
+ab<span class="c">x</span> ab<span class="mark">x</span>
+
+a)*x* **a**$*x*

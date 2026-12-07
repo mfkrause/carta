@@ -1,0 +1,24 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  Symbols and escapes:
+  <emphasis>x</emphasis> ≤ <emphasis>y</emphasis> ∈ ℝ50%#1.
+</para>
+<para>
+  Fences and scripts:
+  $\left( {a,b} \right)\left\lbrack {c;d} \right\rbrack\mathfrak{p}^{2}a_{1}^{2}\sqrt{b + c}\sqrt[3]{d}$.
+</para>
+<para>
+  Accents and limits: $\hat{v}\sum\limits_{i = 1}^{n}i_{2}$.
+</para>
+<para>
+  $$\left( \frac{p}{q} \right) = \begin{bmatrix}
+  1 &amp; 0 \\
+  0 &amp; 1
+  \end{bmatrix}$$
+</para>
+<para>
+  <subscript>3</subscript><superscript>4</superscript><emphasis>F</emphasis><subscript>1</subscript><superscript>2</superscript>
+</para>

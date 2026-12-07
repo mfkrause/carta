@@ -1,0 +1,29 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+* * * *
+
+* * * *
+
+* * * *
+
+{.page-break}
+* * * *
+
+{.page-break options="always"}
+* * * *
+
+A hard\
+break.
+
+{options="hardbreaks"}
+a\
+b
+
+third\
+fourth
+
+first\
+\
+second

@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[[http://x/a|b|pipe]] [[http://x/a|b]] [[https://e.org/h"x|quote]]
+
+[[https://e.org/h x|space]] [http://x/a#b c fragment] [http://x/a#b#c http://x/a#b#c] [[http://x:ab/|port]]
+
+http://x/é [http://x/é accent] [http://[::1]/a http://[::1]/a] [http://x/a http://x/a]
+
+[[File:http://x/a|b|pipe]] [[File:http://x/a#b c|fragment]] <nowiki></nowiki>http://x/a b<nowiki></nowiki>

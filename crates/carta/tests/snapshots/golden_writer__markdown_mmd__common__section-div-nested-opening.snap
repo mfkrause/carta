@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<div id="outer" class="section" data-markdown="1">
+
+<div id="inner" class="section" data-markdown="1">
+
+# Inner
+
+body
+
+</div>
+
+</div>
+
+<div id="next" class="section" data-markdown="1">
+
+# Next
+
+more
+
+</div>

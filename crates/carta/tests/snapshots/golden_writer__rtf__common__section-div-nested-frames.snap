@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 Intro\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 first\par}
+{\pard \ql \f0 \sa180 \li720 \fi0 \outlinelevel0 \b \fs36 Quoted\par}
+{\pard \ql \f0 \sa180 \li720 \fi0 inside\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 boxed\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 Boxed\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 held\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 Left\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 west\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 east\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 Grouped\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 member\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 loose\par}

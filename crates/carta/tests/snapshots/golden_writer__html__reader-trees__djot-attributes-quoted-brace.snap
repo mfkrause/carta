@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<p><span data-wrapper="1" data-k="a}b">Word</span> and <span
+data-wrapper="1" data-k="a}b">word</span> keep the brace.</p>
+<p>Spans <span data-k="a}b">x</span> and <span data-k="a}b">y</span>
+too.</p>

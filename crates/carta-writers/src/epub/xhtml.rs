@@ -1,6 +1,8 @@
 //! Preserve rich content within the XHTML 1.1 content model.
 
-use carta_ast::{Alignment, Attr, Block, Cell, Document, Inline, Row, TableBody};
+use carta_ast::{
+    Alignment, Attr, Block, Cell, ColSpec, ColWidth, Document, Inline, Row, TableBody,
+};
 use carta_core::walk;
 
 pub(super) fn prepare_inlines(document: &mut Document) {
@@ -48,16 +50,23 @@ pub(super) fn prepare_tables(blocks: &mut [Block]) {
         let Block::Table(table) = block else {
             return;
         };
-        // XHTML 1.1 tables need at least one row.
-        if table.head.rows.is_empty()
+        // XHTML 1.1 tables need at least one row; a head row without cells is never written.
+        if table.head.rows.iter().all(|row| row.cells.is_empty())
             && table.foot.rows.is_empty()
             && table
                 .bodies
                 .iter()
                 .all(|body| body.head.is_empty() && body.body.is_empty())
         {
+            // The padding cell needs a column, or table layout drops it.
+            if table.col_specs.is_empty() {
+                table.col_specs.push(ColSpec {
+                    align: Alignment::AlignDefault,
+                    width: ColWidth::ColWidthDefault,
+                });
+            }
             let row = Row {
-                cells: (0..table.col_specs.len().max(1))
+                cells: (0..table.col_specs.len())
                     .map(|_| Cell {
                         attr: Attr::default(),
                         align: Alignment::AlignDefault,

@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}[fragile]
+\texttt{c}
+
+\protect\phantomsection\label{qux22ux2f}%
+\begin{verbatim}
+z
+\end{verbatim}
+\end{frame}

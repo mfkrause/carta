@@ -5,7 +5,8 @@ use std::fmt::Write;
 use carta_ast::{Block, Document, Inline};
 use carta_core::{MetaVarStyle, Result, Writer, WriterOptions};
 
-use crate::html::{SlideRenderer, fill_slides, fill_width, render_slide_metadata};
+use crate::common::NoteOrder;
+use crate::html::{Placement, SlideRenderer, fill_slides, fill_width, render_slide_metadata};
 use crate::slides::{FrameTitle, MAX_LEVEL, Slide, segment, slide_level};
 
 /// Renders a document to a nested-`<section>` slide deck.
@@ -17,25 +18,21 @@ impl Writer for RevealjsWriter {
         let blocks = carta_core::sections::merge_heading_divs(&document.blocks);
         let level = slide_level(&blocks);
         let slides = segment(&blocks, level);
-        let mut renderer = SlideRenderer::new(options);
-        let mut deck = Deck::new(level);
-        if slides.is_empty() {
-            deck.empty_frame();
-        } else {
-            // Without sectioning headers, every slide is a standalone frame.
-            let top = slides
-                .iter()
-                .filter_map(section_level)
-                .min()
-                .unwrap_or(MAX_LEVEL);
-            for (index, slide) in slides.iter().enumerate() {
-                let has_children = matches!(section_level(slide), Some(lvl) if lvl == top)
-                    && opens_outer(&slides, index, top);
-                deck.push(&mut renderer, slide, top, has_children);
+        let render = |note_order| {
+            let mut renderer = SlideRenderer::new(options, note_order);
+            let mut deck = Deck::new(level);
+            if slides.is_empty() {
+                deck.empty_frame();
+            } else {
+                deck.push_all(&mut renderer, &slides);
+                deck.close_outer();
             }
-            deck.close_outer();
+            (renderer, deck.finish())
+        };
+        let (mut renderer, mut body) = render(NoteOrder::default());
+        if let Some(plan) = renderer.note_plan() {
+            (renderer, body) = render(plan);
         }
-        let body = deck.finish();
         let footnotes = renderer.footnote_section();
         let assembled = match footnotes {
             Some(section) if !body.is_empty() => format!("{body}\n{section}"),
@@ -58,11 +55,12 @@ impl Writer for RevealjsWriter {
     }
 
     fn render_meta_inlines(&self, inlines: &[Inline], options: &WriterOptions) -> Result<String> {
-        render_slide_metadata(vec![Block::Plain(inlines.to_vec())], options)
+        let blocks = vec![Block::Plain(inlines.to_vec())];
+        render_slide_metadata(blocks, Placement::Inline, options)
     }
 
     fn render_meta_blocks(&self, blocks: &[Block], options: &WriterOptions) -> Result<String> {
-        render_slide_metadata(blocks.to_vec(), options)
+        render_slide_metadata(blocks.to_vec(), Placement::Blocks, options)
     }
 
     fn render_toc(&self, block: &Block, options: &WriterOptions) -> Result<String> {
@@ -80,25 +78,31 @@ impl Writer for RevealjsWriter {
                 attr.id = format!("/{}", attr.id).into();
             }
         });
-        render_slide_metadata(document.blocks, options)
+        render_slide_metadata(document.blocks, Placement::Body, options)
     }
 }
 
-/// The sectioning-marker level of a slide, or `None` for a frame.
+/// The sectioning-marker level of a slide, or `None` for a frame or division.
 fn section_level(slide: &Slide) -> Option<i64> {
     match slide {
         Slide::Section { level, .. } => Some(*level),
-        Slide::Frame { .. } => None,
+        Slide::Frame { .. } | Slide::Division { .. } => None,
+    }
+}
+
+/// Whether a slide ends the group of a top-level sectioning marker at level `top`: another such
+/// marker, or a division opening at or above that level.
+fn ends_group(slide: &Slide, top: i64) -> bool {
+    match slide {
+        Slide::Section { level, .. } | Slide::Division { level, .. } => *level <= top,
+        Slide::Frame { .. } => false,
     }
 }
 
 /// Whether the top-level sectioning marker at `index` is followed by at least one nested slide
 /// before the next top-level marker, the condition that wraps its group in an outer `<section>`.
 fn opens_outer(slides: &[Slide], index: usize, top: i64) -> bool {
-    matches!(
-        slides.get(index + 1),
-        Some(next) if section_level(next) != Some(top)
-    )
+    matches!(slides.get(index + 1), Some(next) if !ends_group(next, top))
 }
 
 /// Assembles the break-laden deck body. Tracks the stack of open sectioning levels so the whitespace
@@ -119,6 +123,20 @@ impl Deck {
             open_levels: Vec::new(),
             outer_open: false,
             first: true,
+        }
+    }
+
+    /// Push a run of sibling slides. Without sectioning headers, every slide is a standalone frame.
+    fn push_all(&mut self, renderer: &mut SlideRenderer<'_>, slides: &[Slide]) {
+        let top = slides
+            .iter()
+            .filter_map(section_level)
+            .min()
+            .unwrap_or(MAX_LEVEL);
+        for (index, slide) in slides.iter().enumerate() {
+            let has_children = matches!(section_level(slide), Some(lvl) if lvl == top)
+                && opens_outer(slides, index, top);
+            self.push(renderer, slide, top, has_children);
         }
     }
 
@@ -143,6 +161,7 @@ impl Deck {
                 attr,
                 section,
                 title,
+                body,
             } if *level == top => {
                 if self.outer_open {
                     self.append_outer_close(top);
@@ -152,7 +171,7 @@ impl Deck {
                     self.separate(popped + 1);
                 }
                 self.open_levels.push(top);
-                let marker = Self::section_marker(renderer, *level, attr, section, title);
+                let marker = Self::section_marker(renderer, *level, attr, section, title, body);
                 if has_children {
                     self.out.push_str("<section>\n");
                     self.out.push_str(&marker);
@@ -167,12 +186,13 @@ impl Deck {
                 attr,
                 section,
                 title,
+                body,
             } => {
                 let popped = self.pop_to(*level);
                 if !self.first {
                     self.separate(popped + 1);
                 }
-                let marker = Self::section_marker(renderer, *level, attr, section, title);
+                let marker = Self::section_marker(renderer, *level, attr, section, title, body);
                 self.out.push_str(&marker);
                 self.open_levels.push(*level);
                 self.first = false;
@@ -185,6 +205,35 @@ impl Deck {
                     .push_str(&self.frame(renderer, title.as_ref(), body));
                 self.first = false;
             }
+            Slide::Division {
+                attr,
+                level,
+                slides,
+            } => {
+                if *level <= top && self.outer_open {
+                    self.append_outer_close(top);
+                }
+                let popped = self.pop_to(*level);
+                if !self.first {
+                    self.separate(popped + 1);
+                }
+                let mut inner = Deck::new(self.level);
+                carta_core::with_stack(|| inner.push_all(renderer, slides));
+                inner.close_division();
+                let (open, tag) = SlideRenderer::division_open(attr);
+                let _ = write!(self.out, "{open}\n{}\n</{tag}>", inner.out);
+                self.first = false;
+            }
+        }
+    }
+
+    /// Close what a division's slides left open before the division's own end tag: the outer
+    /// `<section>`, or else one line per open sectioning level.
+    fn close_division(&mut self) {
+        if self.outer_open {
+            self.close_outer();
+        } else {
+            self.separate(self.open_levels.len());
         }
     }
 
@@ -221,17 +270,24 @@ impl Deck {
         self.open_levels.clear();
     }
 
+    /// A section's title slide: its heading, then the section's own blocks when it has any.
     fn section_marker(
         renderer: &mut SlideRenderer<'_>,
         level: i64,
         attr: &carta_ast::Attr,
         section: &carta_ast::Attr,
         title: &[Inline],
+        body: &[Block],
     ) -> String {
         let open =
             SlideRenderer::section_open(section, &["title-slide", "slide", &level_class(level)]);
         let heading = renderer.title(level, attr, title);
-        format!("{open}\n{heading}\n\n</section>")
+        let rendered_body = renderer.body(body);
+        if body.is_empty() {
+            format!("{open}\n{heading}\n\n</section>")
+        } else {
+            format!("{open}\n{heading}\n{rendered_body}\n</section>")
+        }
     }
 
     /// A frame holds an optional title heading and a body slot. An empty body block list collapses
@@ -302,6 +358,46 @@ mod tests {
 
     fn para(text: &str) -> Block {
         Block::Para(vec![Inline::Str(text.to_owned().into())])
+    }
+
+    #[test]
+    fn quoted_list_and_incremental_division_toggle_fragments() {
+        let list = |text: &str| {
+            Block::BulletList(vec![vec![Block::Plain(vec![Inline::Str(text.into())])]])
+        };
+        let region = |class: &str, blocks| {
+            Block::Div(
+                Box::new(Attr {
+                    classes: vec![class.into()],
+                    ..Attr::default()
+                }),
+                blocks,
+            )
+        };
+        let out = render(vec![
+            Block::BlockQuote(vec![list("a")]),
+            region(
+                "incremental",
+                vec![list("b"), Block::BlockQuote(vec![list("c")])],
+            ),
+            region("other", vec![list("d")]),
+        ]);
+        assert!(
+            out.contains("<ul>\n<li class=\"fragment\">a</li>\n</ul>"),
+            "{out}"
+        );
+        assert!(
+            out.contains("<ul>\n<li class=\"fragment\">b</li>\n</ul>\n<ul>\n<li>c</li>"),
+            "{out}"
+        );
+        assert!(
+            out.contains("<div class=\"other\">\n<ul>\n<li>d</li>"),
+            "{out}"
+        );
+        assert!(
+            !out.contains("blockquote") && !out.contains("\"incremental\""),
+            "{out}"
+        );
     }
 
     #[test]

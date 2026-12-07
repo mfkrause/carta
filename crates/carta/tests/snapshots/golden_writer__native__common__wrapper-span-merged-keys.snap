@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Span
+        ( "" , [] , [ ( "wrapper" , "1" ) ] )
+        [ Span
+            ( "" , [] , [ ( "wrapper" , "" ) , ( "wrapper" , "1" ) ] )
+            [ Str "a" ]
+        ]
+    , Space
+    , Span
+        ( "" , [ "c" ] , [ ( "wrapper" , "1" ) ] )
+        [ Span
+            ( "" , [] , [ ( "wrapper" , "x" ) , ( "wrapper" , "1" ) ] )
+            [ Str "b" ]
+        , Str "c"
+        ]
+    , Space
+    , Span
+        ( "" , [] , [ ( "wrapper" , "1" ) , ( "k" , "v" ) ] )
+        [ Span
+            ( "" , [] , [ ( "wrapper" , "2" ) , ( "wrapper" , "1" ) ] )
+            [ Str "d" ]
+        ]
+    ]
+]

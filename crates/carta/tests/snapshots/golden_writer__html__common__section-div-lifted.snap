@@ -1,0 +1,20 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<h2 id="top">Top</h2>
+<h3 id="slide">Slide</h3>
+<p>lead</p>
+<section id="mid">
+<h4>Mid</h4>
+<p>body</p>
+<div class="box">
+<h4 id="lifted">Lifted</h4>
+</div>
+<p>tail</p>
+</section>
+<blockquote>
+<h5 id="quoted">Quoted</h5>
+<h6 id="deep">Deep</h6>
+<p>inside</p>
+</blockquote>

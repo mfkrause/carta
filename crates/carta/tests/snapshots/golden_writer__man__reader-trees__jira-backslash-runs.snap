@@ -1,0 +1,20 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+Run of two: a
+.PD 0
+.P
+.PD
+b
+.PP
+Run of three: a\(rs\(rsb
+.PP
+Run of four: a\(rs
+.PD 0
+.P
+.PD
+b
+.PP
+Run of five: a\(rs\(rs\(rsb

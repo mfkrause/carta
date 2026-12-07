@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 x \u8216'a\line \u8217' y\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \u8216'\line \u8217'\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \u8216'{\i a}\line \u8217'\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 a\u8216'\line \u8217'\par}

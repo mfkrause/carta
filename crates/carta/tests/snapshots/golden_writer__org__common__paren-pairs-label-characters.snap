@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+* Half
+:PROPERTIES:
+:CUSTOM_ID: a½
+:END:
+* Dot
+:PROPERTIES:
+:CUSTOM_ID: b·‿
+:END:
+x (a (b\\
+(c / (d/( ; [[#a½][half]] [[#b·‿][dot]]

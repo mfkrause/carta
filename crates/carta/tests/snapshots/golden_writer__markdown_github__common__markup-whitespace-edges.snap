@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+******
+
+a ****** b
+
+a **b
+
+x *<span class="deleted"> a </span>* y
+
+x **a** y
+
+x <sup>\ s\ </sup> y
+
+a<sub>\ </sub>b
+
+b *  *
+c
+
+b <span class="mark">  
+</span> c
+
+b<span class="mark"> </span>c
+
+b <span role="x"> </span> c

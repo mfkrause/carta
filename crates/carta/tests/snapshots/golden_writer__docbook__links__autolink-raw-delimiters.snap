@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  <link xlink:href="http://a|b">http://a|b</link>
+  <link xlink:href="http://a^b">http://a^b</link>
+  <link xlink:href="http://a{b}">http://a{b}</link>
+  <link xlink:href="http://a\b">http://a\b</link>
+</para>
+<para>
+  <link xlink:href="u">[<email>a@b</email></link>
+</para>

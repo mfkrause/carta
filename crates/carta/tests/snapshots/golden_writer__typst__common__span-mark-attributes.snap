@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#highlight[bare] #highlight[classed] #highlight[keyed]
+#highlight[`code`] #strike[`struck`]

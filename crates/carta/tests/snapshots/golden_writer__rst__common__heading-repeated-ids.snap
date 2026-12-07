@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.. container:: section
+   :name: intro-1
+
+   .. rubric:: Intro
+
+   .. container:: section
+      :name: intro
+
+      .. rubric:: Intro
+
+Notes
+=====
+
+.. container:: section
+   :name: notes-1
+
+   .. rubric:: Notes
+
+   Text.
+
+.. container:: section
+   :name: section
+
+   .. rubric:: 1

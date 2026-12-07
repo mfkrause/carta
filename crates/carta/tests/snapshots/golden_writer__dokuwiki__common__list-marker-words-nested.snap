@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a  b) d
+
+  * //a // p) d
+  * <WRAP>
+a
+ c. x
+</WRAP>
+  * a  iv) x  ab. y
+  * <WRAP>
+q
+> q  #. z
+</WRAP>
+
+  * **t** a  B. x
+
+  * x<sub> b) </sub>
+  * n((a  b) d))

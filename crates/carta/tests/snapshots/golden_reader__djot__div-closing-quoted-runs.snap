@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_reader.rs
+expression: json
+---
+{"pandoc-api-version":[1,23,1,2],"meta":{},"blocks":[{"t":"Div","c":[["",["outer"],[]],[{"t":"Div","c":[["",["middle"],[]],[{"t":"Div","c":[["",[],[]],[{"t":"Para","c":[{"t":"Str","c":"inner"},{"t":"Space"},{"t":"Str","c":"paragraph"}]},{"t":"BlockQuote","c":[{"t":"Div","c":[["",["quoted"],[]],[{"t":"Para","c":[{"t":"Str","c":"quoted"},{"t":"Space"},{"t":"Str","c":"text"}]}]]},{"t":"Para","c":[{"t":"Str","c":"still"},{"t":"Space"},{"t":"Str","c":"quoted"}]}]}]]}]]},{"t":"Para","c":[{"t":"Str","c":"middle"},{"t":"Space"},{"t":"Str","c":"closed"},{"t":"Space"},{"t":"Str","c":"by"},{"t":"Space"},{"t":"Str","c":"an"},{"t":"Space"},{"t":"Str","c":"indented"},{"t":"Space"},{"t":"Str","c":"run"}]},{"t":"BlockQuote","c":[{"t":"Div","c":[["",["second"],[]],[{"t":"BlockQuote","c":[{"t":"Div","c":[["",[],[]],[{"t":"Para","c":[{"t":"Str","c":"deep"}]}]]}]},{"t":"Para","c":[{"t":"Str","c":"after"},{"t":"Space"},{"t":"Str","c":"deep"}]}]]}]}]]},{"t":"Para","c":[{"t":"Str","c":"after"},{"t":"Space"},{"t":"Str","c":"all"}]}]}

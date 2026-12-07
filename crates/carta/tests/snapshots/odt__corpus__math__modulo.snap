@@ -42,7 +42,7 @@ expression: output
 <mo stretchy="false" form="prefix">(</mo>
 <mrow>
 <mi mathvariant="normal">mod</mi>
-<mo>⁡</mo>
+<mo>&#8289;</mo>
 </mrow>
 <mspace width="0.222em">
 </mspace>
@@ -62,7 +62,7 @@ expression: output
 </mspace>
 <mrow>
 <mi mathvariant="normal">mod</mi>
-<mo>⁡</mo>
+<mo>&#8289;</mo>
 </mrow>
 <mspace width="0.222em">
 </mspace>
@@ -81,7 +81,7 @@ expression: output
 </mspace>
 <mrow>
 <mi mathvariant="normal">mod</mi>
-<mo>⁡</mo>
+<mo>&#8289;</mo>
 </mrow>
 <mspace width="0.222em">
 </mspace>

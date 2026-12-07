@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a{.c}[b]{.d} x{.w}{=m=} e{.c}[f]{} {=g=}{.c} {==} h [i]{wrapper="2"
+wrapper="1"} j{k="v"}
+
+k
+
+{wrapper="2" wrapper="1"}
+:::
+l
+
+:::
+
+{k="v"}
+# m

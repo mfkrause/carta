@@ -1,0 +1,24 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<span id="a"></span>
+= a'' - c'' =
+
+; b'' + c''
+: d
+
+{| class="wikitable"
+|-
+! h
+! i
+! j
+! k
+! l
+|-
+| -
+| +
+| =
+| 1.
+| /
+|}

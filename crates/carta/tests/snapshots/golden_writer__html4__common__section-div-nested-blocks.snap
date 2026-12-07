@@ -1,0 +1,29 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<ul>
+<li><h1 id="listed">Listed</h1>
+<p>item</p></li>
+<li><h1 id="bare">Bare</h1></li>
+</ul>
+<blockquote>
+<h1 id="quoted">Quoted</h1>
+<p>inside</p>
+</blockquote>
+<dl>
+<dt>term</dt>
+<dd>
+<h1 id="defined">Defined</h1>
+<p>meaning</p>
+</dd>
+</dl>
+<p>noted<a href="#fn1" class="footnote-ref"
+id="fnref1"><sup>1</sup></a></p>
+<div class="footnotes footnotes-end-of-document">
+<hr />
+<ol>
+<li id="fn1"><h1 id="noted">Noted</h1>
+<a href="#fnref1" class="footnote-back">↩︎</a></li>
+</ol>
+</div>

@@ -1,0 +1,18 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}[fragile]
+a\footnote<\value{beamerpauses}->[frame]{x}
+
+b\\
+
+c\\
+
+d\\
+e
+
+\begin{verbatim}
+code
+\end{verbatim}
+\end{frame}

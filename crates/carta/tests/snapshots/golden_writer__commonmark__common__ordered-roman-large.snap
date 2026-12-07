@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+4000. a
+4001. b
+
+<!-- -->
+
+5000) c

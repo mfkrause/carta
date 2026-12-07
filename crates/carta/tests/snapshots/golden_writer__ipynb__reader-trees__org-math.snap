@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Inline math $a^2 + b^2 = c^2$ appears mid-sentence.\n",
+    "\n",
+    "Dollar-delimited math $E = mc^2$ also renders inline.\n",
+    "\n",
+    "Display math is set apart:\n",
+    "\n",
+    "$$\n",
+    "\\int_0^1 x^2 \\, dx = \\frac{1}{3}\n",
+    "$$"
+   ],
+   "id": "1275d4c5-ae5a-4bf1-aa47-577c01e23528"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

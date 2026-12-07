@@ -454,7 +454,7 @@ mod escaping {
     }
 
     #[test]
-    fn a_trailing_backslash_run_pads_to_an_even_length() {
+    fn every_backslash_of_a_trailing_run_is_doubled() {
         let exts = without(Extension::RawTex);
         assert_eq!(
             render_with(vec![Block::Para(vec![s("a\\")])], exts),
@@ -462,11 +462,11 @@ mod escaping {
         );
         assert_eq!(
             render_with(vec![Block::Para(vec![s("a\\\\")])], exts),
-            "a\\\\"
+            "a\\\\\\\\"
         );
         assert_eq!(
             render_with(vec![Block::Para(vec![s("a\\\\\\")])], exts),
-            "a\\\\\\\\"
+            "a\\\\\\\\\\\\"
         );
         assert_eq!(
             render_with(vec![Block::Para(vec![s("a\\b")])], exts),
@@ -536,4 +536,426 @@ mod escaping {
             "before\n*x*^2^\nafter"
         );
     }
+}
+
+#[test]
+fn pipe_cells_escape_each_pipe_once_by_dialect() {
+    use super::{GfmWriter, MarkdownPhpextraWriter};
+    use carta_ast::{
+        Alignment, Attr, Block, Cell, ColSpec, ColWidth, Document, Inline, Row, Table, TableBody,
+        Target,
+    };
+    use carta_core::{Writer, WriterOptions};
+    let content = vec![Block::Plain(vec![
+        Inline::Link(
+            Box::default(),
+            vec![Inline::Str("l".into())],
+            Box::new(Target {
+                url: "u|v".into(),
+                title: "".into(),
+            }),
+        ),
+        Inline::Space,
+        Inline::Code(Box::default(), "a|b".into()),
+        Inline::Space,
+        Inline::Str("|".into()),
+    ])];
+    let row = Row {
+        attr: Attr::default(),
+        cells: vec![Cell {
+            attr: Attr::default(),
+            align: Alignment::AlignDefault,
+            row_span: 1,
+            col_span: 1,
+            content,
+        }],
+    };
+    let document = Document {
+        blocks: vec![Block::Table(Box::new(Table {
+            col_specs: vec![ColSpec {
+                align: Alignment::AlignDefault,
+                width: ColWidth::ColWidthDefault,
+            }],
+            bodies: vec![TableBody {
+                body: vec![row],
+                ..TableBody::default()
+            }],
+            ..Table::default()
+        }))],
+        ..Document::default()
+    };
+    let options = WriterOptions::default();
+    let gfm = GfmWriter.write(&document, &options).unwrap();
+    assert!(gfm.contains("| [l](u\\|v) `a\\|b` \\| |"), "{gfm}");
+    // A code span keeps its pipe whole where cells are split after inline markup.
+    let extra = MarkdownPhpextraWriter.write(&document, &options).unwrap();
+    assert!(extra.contains("| [l](u\\|v) `a|b` \\| |"), "{extra}");
+}
+
+#[test]
+fn raw_blocks_run_on_except_in_definitions_without_native_syntax() {
+    use super::{MarkdownPhpextraWriter, MarkdownStrictWriter};
+    use carta_ast::{Block, Document, Format, Inline};
+    use carta_core::{Writer, WriterOptions};
+    fn render(writer: &impl Writer, blocks: Vec<Block>) -> String {
+        let document = Document {
+            blocks,
+            ..Document::default()
+        };
+        writer.write(&document, &WriterOptions::default()).unwrap()
+    }
+    let raw = |text: &str| Block::RawBlock(Format("html".into()), text.into());
+    assert_eq!(
+        render(
+            &MarkdownPhpextraWriter,
+            vec![
+                raw("<p>x</p>"),
+                raw("<div>"),
+                Block::Plain(vec![Inline::Str("y".into())]),
+            ],
+        ),
+        "<p>x</p>\n<div markdown=\"1\">\ny"
+    );
+    let definition = Block::DefinitionList(vec![(
+        vec![Inline::Str("t".into())],
+        vec![vec![
+            Block::Plain(vec![Inline::Str("x".into())]),
+            raw("<p>y</p>"),
+        ]],
+    )]);
+    assert_eq!(
+        render(&MarkdownStrictWriter, vec![definition]),
+        "t  \nx\n\n<p>y</p>"
+    );
+}
+
+#[test]
+fn separators_keep_lists_apart_in_notes_and_before_indented_code() {
+    use super::{MarkdownStrictWriter, MarkdownWriter};
+    use carta_ast::{Attr, Block, Document, Inline};
+    use carta_core::{Writer, WriterOptions};
+    fn render(writer: &impl Writer, blocks: Vec<Block>) -> String {
+        let document = Document {
+            blocks,
+            ..Document::default()
+        };
+        writer.write(&document, &WriterOptions::default()).unwrap()
+    }
+    let list =
+        |text: &str| Block::BulletList(vec![vec![Block::Plain(vec![Inline::Str(text.into())])]]);
+    let note = Inline::Note(vec![list("a"), list("b")]);
+    assert_eq!(
+        render(
+            &MarkdownWriter,
+            vec![Block::Para(vec![Inline::Str("x".into()), note])]
+        ),
+        "x[^1]\n\n[^1]:\n    - a\n\n    <!-- -->\n\n    - b"
+    );
+    let code = Block::CodeBlock(
+        Box::new(Attr {
+            classes: vec!["c".into()],
+            ..Attr::default()
+        }),
+        "c".into(),
+    );
+    assert_eq!(
+        render(&MarkdownStrictWriter, vec![list("a"), code]),
+        "- a\n\n<!-- -->\n\n    c"
+    );
+}
+
+#[test]
+fn simple_table_header_needs_a_cell_with_a_block() {
+    use super::MarkdownWriter;
+    use carta_ast::{
+        Alignment, Attr, Block, Cell, ColSpec, ColWidth, Document, Inline, Row, Table, TableBody,
+        TableHead,
+    };
+    use carta_core::{Writer, WriterOptions};
+    let render = |blocks: Vec<Block>| {
+        let document = Document {
+            blocks,
+            ..Document::default()
+        };
+        MarkdownWriter
+            .write(&document, &WriterOptions::default())
+            .unwrap()
+    };
+    let cell = |content: Vec<Block>| Cell {
+        attr: Attr::default(),
+        align: Alignment::AlignDefault,
+        row_span: 1,
+        col_span: 1,
+        content,
+    };
+    let row = |content: Vec<Block>| Row {
+        attr: Attr::default(),
+        cells: vec![cell(content)],
+    };
+    let table = |head: Vec<Block>| {
+        Block::Table(Box::new(Table {
+            col_specs: vec![ColSpec {
+                align: Alignment::AlignDefault,
+                width: ColWidth::ColWidthDefault,
+            }],
+            head: TableHead {
+                attr: Attr::default(),
+                rows: vec![row(head)],
+            },
+            bodies: vec![TableBody {
+                body: vec![
+                    row(vec![]),
+                    row(vec![Block::Plain(vec![Inline::Str("y".into())])]),
+                ],
+                ..TableBody::default()
+            }],
+            ..Table::default()
+        }))
+    };
+    // An empty header line and an empty single-cell row both leave no line behind.
+    assert_eq!(
+        render(vec![table(vec![Block::Plain(vec![])])]),
+        "  ---\n  y"
+    );
+    assert_eq!(render(vec![table(vec![])]), "  ---\n  y\n  ---");
+}
+
+#[test]
+fn a_preserved_soft_break_in_a_term_follows_the_term_syntax() {
+    use super::{
+        CommonmarkXWriter, MarkdownMmdWriter, MarkdownPhpextraWriter, MarkdownStrictWriter,
+        MarkdownWriter,
+    };
+    use carta_ast::{Block, Document, Inline};
+    use carta_core::{WrapMode, Writer, WriterOptions};
+    let word = |text: &str| Inline::Str(text.into());
+    let document = Document {
+        blocks: vec![Block::DefinitionList(vec![(
+            vec![word("s"), Inline::SoftBreak, word("x")],
+            vec![vec![Block::Plain(vec![
+                word("d"),
+                Inline::SoftBreak,
+                word("g"),
+            ])]],
+        )])],
+        ..Document::default()
+    };
+    let mut options = WriterOptions::default();
+    options.wrap = WrapMode::Preserve;
+    assert_eq!(
+        MarkdownWriter.write(&document, &options).unwrap(),
+        "s x\n: d\n  g"
+    );
+    assert_eq!(
+        MarkdownMmdWriter.write(&document, &options).unwrap(),
+        "s x\n: d\n  g"
+    );
+    assert_eq!(
+        MarkdownPhpextraWriter.write(&document, &options).unwrap(),
+        "s x\n: d\n  g"
+    );
+    // A CommonMark term may span lines.
+    assert_eq!(
+        CommonmarkXWriter.write(&document, &options).unwrap(),
+        "s\nx\n: d\n  g"
+    );
+    // Without definition syntax the term is a paragraph line, where the break may stay.
+    assert_eq!(
+        MarkdownStrictWriter.write(&document, &options).unwrap(),
+        "s\nx  \nd\ng"
+    );
+}
+
+#[test]
+fn closing_quote_lines_count_as_the_blank_line_after_an_item_or_quote() {
+    use super::MarkdownWriter;
+    use carta_ast::{Block, Document, Inline};
+    use carta_core::{Writer, WriterOptions};
+    let quote = || {
+        Block::BlockQuote(vec![
+            Block::Para(vec![Inline::Str("x".into())]),
+            Block::Table(Box::default()),
+        ])
+    };
+    let document = Document {
+        blocks: vec![
+            Block::BulletList(vec![
+                vec![quote()],
+                vec![Block::Plain(vec![Inline::Str("y".into())])],
+            ]),
+            Block::BlockQuote(vec![quote()]),
+            Block::Para(vec![Inline::Str("z".into())]),
+        ],
+        ..Document::default()
+    };
+    assert_eq!(
+        MarkdownWriter
+            .write(&document, &WriterOptions::default())
+            .unwrap(),
+        "- > x\n  >\n- y\n\n> > x\n> >\nz"
+    );
+}
+
+#[test]
+fn math_before_a_digit_takes_a_comment_separator() {
+    use super::{GfmWriter, MarkdownWriter};
+    use carta_ast::{Block, Document, Inline, MathType};
+    use carta_core::{Writer, WriterOptions};
+    let math = |kind| Inline::Math(kind, "m".into());
+    let document = Document {
+        blocks: vec![Block::Para(vec![
+            math(MathType::InlineMath),
+            Inline::Str("1".into()),
+            Inline::Space,
+            math(MathType::DisplayMath),
+            Inline::Str("2".into()),
+            Inline::Space,
+            math(MathType::InlineMath),
+            Inline::Str("a".into()),
+        ])],
+        ..Document::default()
+    };
+    let options = WriterOptions::default();
+    assert_eq!(
+        MarkdownWriter.write(&document, &options).unwrap(),
+        "$m$`<!-- -->`{=html}1 $$m$$`<!-- -->`{=html}2 $m$a"
+    );
+    assert!(
+        GfmWriter
+            .write(&document, &options)
+            .unwrap()
+            .starts_with("$`m`$<!-- -->1")
+    );
+}
+
+#[test]
+fn padded_pipe_cells_lay_out_as_blocks() {
+    use super::GfmWriter;
+    use carta_ast::{
+        Alignment, Attr, Block, Cell, ColSpec, ColWidth, Document, Format, Inline, Row, Table,
+        TableBody,
+    };
+    use carta_core::{Writer, WriterOptions};
+    let cell = |inlines: Vec<Inline>| Cell {
+        attr: Attr::default(),
+        align: Alignment::AlignDefault,
+        row_span: 1,
+        col_span: 1,
+        content: vec![Block::Plain(inlines)],
+    };
+    let spec = |align| ColSpec {
+        align,
+        width: ColWidth::ColWidthDefault,
+    };
+    let row = |cells| Row {
+        attr: Attr::default(),
+        cells,
+    };
+    let document = Document {
+        blocks: vec![Block::Table(Box::new(Table {
+            col_specs: vec![spec(Alignment::AlignDefault), spec(Alignment::AlignRight)],
+            bodies: vec![TableBody {
+                body: vec![
+                    row(vec![
+                        cell(vec![
+                            Inline::Str("a".into()),
+                            Inline::Space,
+                            Inline::Emph(vec![Inline::Space, Inline::Str("x".into())]),
+                        ]),
+                        cell(vec![Inline::RawInline(
+                            Format("html".into()),
+                            "<b>aaa\nbbbbbbb</b>\n".into(),
+                        )]),
+                    ]),
+                    row(vec![cell(vec![Inline::Str("b".into())])]),
+                ],
+                ..TableBody::default()
+            }],
+            ..Table::default()
+        }))],
+        ..Document::default()
+    };
+    // The column is as wide as the cell's widest line with every space it holds.
+    assert_eq!(
+        GfmWriter
+            .write(&document, &WriterOptions::default())
+            .unwrap(),
+        "|        |             |\n\
+         |--------|------------:|\n\
+         | a *x*  |       <b>aaa\n          \u{20}bbbbbbb</b> |\n\
+         | b      |             |"
+    );
+}
+
+#[test]
+fn tab_stop_sets_ordered_fields_and_note_indents() {
+    use carta_ast::{Block, Document, Inline, ListAttributes, ListNumberDelim, ListNumberStyle};
+    use carta_core::{Writer, WriterOptions};
+    let para = |text: &str| Block::Para(vec![Inline::Str(text.into())]);
+    let document = Document {
+        blocks: vec![Block::OrderedList(
+            ListAttributes {
+                start: 1,
+                style: ListNumberStyle::Decimal,
+                delim: ListNumberDelim::Period,
+            },
+            vec![vec![
+                Block::Para(vec![
+                    Inline::Str("a".into()),
+                    Inline::Note(vec![para("n"), para("m")]),
+                ]),
+                para("b"),
+            ]],
+        )],
+        ..Document::default()
+    };
+    let mut options = WriterOptions::default();
+    options.tab_stop = Some(8);
+    assert_eq!(
+        super::MarkdownWriter.write(&document, &options).unwrap(),
+        "1.      a[^1]\n\n        b\n\n[^1]:   n\n\n        m"
+    );
+}
+
+#[test]
+fn yaml_block_leaves_out_empty_values_and_hangs_nested_items() {
+    use carta_ast::{Block, Document, Inline, MetaValue};
+    use carta_core::{Writer, WriterOptions};
+
+    let text = |value: &str| MetaValue::MetaInlines(vec![Inline::Str(value.into())]);
+    let empty = MetaValue::MetaInlines(Vec::new());
+    let blocks = MetaValue::MetaBlocks(vec![
+        Block::Para(vec![Inline::Str("p".into())]),
+        Block::Para(vec![Inline::Str("q".into())]),
+    ]);
+    let meta = [
+        ("a", empty.clone()),
+        (
+            "b",
+            MetaValue::MetaMap(std::collections::BTreeMap::default()),
+        ),
+        (
+            "c",
+            MetaValue::MetaList(vec![
+                empty,
+                MetaValue::MetaList(vec![text("x"), text("y")]),
+                blocks,
+            ]),
+        ),
+        ("d", MetaValue::MetaList(Vec::new())),
+    ];
+    let document = Document {
+        meta: meta
+            .into_iter()
+            .map(|(key, value)| (key.into(), value))
+            .collect(),
+        ..Document::default()
+    };
+    let block = super::MarkdownWriter
+        .title_block(&document, &WriterOptions::default())
+        .unwrap();
+    assert_eq!(
+        block.as_deref(),
+        Some("---\nb: {}\nc:\n- \n- - x\n  - y\n- |\n  p\n\n  q\n---")
+    );
 }

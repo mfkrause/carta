@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+before
+
+{panel:wrapper=1}
+{anchor:rule}
+{panel}
+{panel:wrapper=1|k=v}
+{anchor:page}
+{panel}
+after

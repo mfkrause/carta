@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 a {\f1 } b\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\f1 } starts\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 ends {\f1 }\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 line\line {\f1 } break\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 raw  html\par}

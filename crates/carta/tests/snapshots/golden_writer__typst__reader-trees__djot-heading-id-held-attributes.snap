@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+-
+
+- = h
+  <i>
+
+= h
+<h>
+-
+
+- \[X\]
+  = g
+  <j>
+
+#link(<j>)[g]
+
+/ : #block[
+]
+
+/ : #block[
+= d e
+<k>
+]
+
+#link(<k>)[d e]

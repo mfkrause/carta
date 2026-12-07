@@ -32,8 +32,9 @@ pub(super) enum Token {
     Sup,
     GroupOpen,
     GroupClose,
-    /// A run of one or more source spaces, which TeX collapses.
-    Space,
+    /// A run of one or more source whitespace characters, as written. Math mode collapses it; text
+    /// mode keeps some of it (see `push_text_space`).
+    Space(String),
 }
 
 /// The body of an atom: what it actually is.
@@ -576,7 +577,7 @@ fn parse_atoms(
                 }
                 return None;
             }
-            Token::Space => {
+            Token::Space(_) => {
                 *pos += 1;
             }
             Token::Sub | Token::Sup => {
@@ -747,7 +748,7 @@ fn parse_script(tokens: &[Token], pos: &mut usize, depth: usize) -> Option<Vec<A
             }
             Some(inner)
         }
-        Token::Space => {
+        Token::Space(_) => {
             *pos += 1;
             parse_script(tokens, pos, depth)
         }
@@ -816,7 +817,7 @@ fn parse_atom(
             *pos += 1;
             parse_command(&name, tokens, pos, depth, tail)
         }
-        Token::Sub | Token::Sup | Token::GroupClose | Token::Space => None,
+        Token::Sub | Token::Sup | Token::GroupClose | Token::Space(_) => None,
     }
 }
 
@@ -874,7 +875,7 @@ fn parse_mod_argument(
 }
 
 fn skip_spaces(tokens: &[Token], pos: &mut usize) {
-    while matches!(tokens.get(*pos), Some(Token::Space)) {
+    while matches!(tokens.get(*pos), Some(Token::Space(_))) {
         *pos += 1;
     }
 }
@@ -913,7 +914,7 @@ fn read_label_arg(tokens: &[Token], pos: &mut usize) -> Option<Option<String>> {
             Token::Number(d) => name.push_str(d),
             Token::Sub => name.push('_'),
             Token::Sup => name.push('^'),
-            Token::Space => name.push(' '),
+            Token::Space(_) => name.push(' '),
         }
         probe += 1;
     }

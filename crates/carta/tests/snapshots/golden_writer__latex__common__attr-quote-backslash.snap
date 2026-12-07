@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\texttt{c}
+
+\protect\phantomsection\label{qux22ux2f}%
+\begin{verbatim}
+z
+\end{verbatim}

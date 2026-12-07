@@ -1,0 +1,39 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  Use <literal>C:\</literal> and <literal>D:\</literal> drives.
+</para>
+<informaltable>
+  <tgroup cols="2">
+    <colspec align="left" />
+    <colspec align="left" />
+    <tbody>
+      <row>
+        <entry>
+          <para>
+            <literal>C:\</literal>
+          </para>
+        </entry>
+        <entry>
+          <para>
+            <literal>D:\</literal>
+          </para>
+        </entry>
+      </row>
+    </tbody>
+  </tgroup>
+</informaltable>
+<para>
+  <literal>a\</literal>b<literal> c</literal>
+</para>
+<para>
+  Path <literal>C:\</literal>
+</para>
+<para>
+  Open <literal>a\</literal>b and <literal>\</literal>
+</para>
+<para>
+  End <literal>a\</literal>b
+</para>

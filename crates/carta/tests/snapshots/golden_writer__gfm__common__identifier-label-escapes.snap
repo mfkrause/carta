@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+# Heading <a href="https://example.com" id="l|^`">link</a> ![](pic.png)
+
+[back](#h|^`)
+
+|      |
+|------|
+| cell |
+
+caption {#t|^`}
+
+<div id="d|^`">
+
+div
+
+</div>
+
+```
+code
+```

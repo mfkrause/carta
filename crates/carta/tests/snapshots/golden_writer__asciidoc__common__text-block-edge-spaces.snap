@@ -1,0 +1,36 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+:
+
+____
+a
+____
+
+____
+b
+
+c
+____
+
+t::
+  d
+
+* e
++
+f
+
+g +
+h
+
+term ::
+  o
+  +
+  p
+
+. cap
+[cols="",]
+|===
+|x
+|===

@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a<ref>x</ref>
+
+b<br />
+c<br />
+
+d<br />
+e
+
+<pre>code</pre>
+<references />

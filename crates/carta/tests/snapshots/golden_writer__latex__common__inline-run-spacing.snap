@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\section{\texorpdfstring{p{ } {[}}{p  {[}}}
+
+\begin{description}
+\tightlist
+\item[``: ``x:y'' \texttt{a:b}]
+d
+\end{description}
+
+\href{https://example.org}{ a b } \texttt{code} \texttt{x"y}

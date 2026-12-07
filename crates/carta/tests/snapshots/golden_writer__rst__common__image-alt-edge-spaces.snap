@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Blank: |image1|
+
+Trailing: |x|
+
+Leading: |image2|
+
+Unnamed: |image3|
+
+Long: |an alternative text long enough to pass the line width|
+
+.. |image1| image:: blank.png
+.. |x| image:: u.png
+.. |image2| image:: v.png
+.. |image3| image:: dir/name.png
+.. |an alternative text long enough to pass the line width| image:: long.png

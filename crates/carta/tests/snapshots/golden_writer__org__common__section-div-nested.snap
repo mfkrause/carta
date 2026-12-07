@@ -1,0 +1,20 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+intro
+
+#+begin_quote
+
+<<quoted>>
+** Quoted
+inside
+#+end_quote
+
+- 
+
+  <<listed>>
+  *** Listed
+  item
+
+after

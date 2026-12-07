@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Str "x" , Note [ BulletList [ [ Plain [ Str "a" ] ] ] ] ]
+, Header
+    1
+    ( "" , [] , [] )
+    [ Str "h" , Note [ BulletList [ [ Plain [ Str "c" ] ] ] ] ]
+, BulletList [ [ Plain [ Str "b" ] ] ]
+]

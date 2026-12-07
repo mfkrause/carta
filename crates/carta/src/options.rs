@@ -93,11 +93,6 @@ pub(super) fn validate(cli: &Cli, target: &str) -> std::result::Result<(), clap:
         html,
         "use HTML output",
     )?;
-    require(
-        &["top_level_division"],
-        matches!(target, "docbook" | "docbook5"),
-        "use DocBook output",
-    )?;
     #[cfg(feature = "highlight")]
     {
         let color = html || epub || matches!(target, "latex" | "beamer" | "docx" | "odt");

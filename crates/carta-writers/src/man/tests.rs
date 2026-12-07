@@ -699,3 +699,100 @@ fn distinct_label_link_keeps_the_label() {
         ".PP\n\\c\n.UR http://e.com/a%20b\nclick\n.UE \\c"
     );
 }
+
+#[test]
+fn heading_opening_with_a_break_keeps_the_request_on_its_own_line() {
+    assert_eq!(
+        render(vec![Block::Header(
+            1,
+            Box::default(),
+            vec![Inline::LineBreak, s(".x")]
+        )]),
+        ".SH \n.PD 0\n.P\n.PD\n\\&.x"
+    );
+}
+
+#[test]
+fn term_text_after_a_link_opens_an_escaped_line() {
+    let term = vec![
+        link(vec![s("home")], "https://example.org"),
+        Inline::Space,
+        s("after"),
+    ];
+    assert_eq!(
+        render(vec![Block::DefinitionList(vec![(term, vec![vec![]])])]),
+        ".TP\n\\c\n.UR https://example.org\nhome\n.UE \\c\n\\ after"
+    );
+}
+
+#[test]
+fn raw_roff_opening_a_line_stays_unescaped() {
+    assert_eq!(
+        render(vec![para(vec![
+            Inline::RawInline(Format("man".into()), ".B".into()),
+            s("x"),
+        ])]),
+        ".PP\n.Bx"
+    );
+}
+
+#[test]
+fn period_after_a_newline_opens_a_guarded_line() {
+    assert_eq!(
+        render(vec![
+            para(vec![s("a\n"), s(".b"), s("\n.c")]),
+            Block::Header(1, Box::default(), vec![s("d\n"), s(".e")]),
+        ]),
+        ".PP\na\n\\&.b\n\\&.c\n.SH d\n\\&.e"
+    );
+}
+
+#[test]
+fn escaped_opening_space_needs_no_guard() {
+    assert_eq!(
+        render(vec![
+            para(vec![Inline::Space, s(".a")]),
+            Block::Header(1, Box::default(), vec![s("b\n"), Inline::Space, s(".c")]),
+        ]),
+        ".PP\n\\ .a\n.SH b\n\\ .c"
+    );
+}
+
+#[test]
+fn sentence_ends_allow_one_closing_bracket_and_skip_initials() {
+    for text in [
+        "a.",
+        "e.g.",
+        ".)",
+        "(a.)",
+        "[c?]",
+        "A.)",
+        "\u{e9}.",
+        "\u{2160}.",
+        "\u{24b6}.",
+    ] {
+        assert!(ends_sentence(text), "{text}");
+    }
+    for text in [
+        "a", "a.))", "a.)]", "a.\"", "A.", "B?", "\u{3a3}.", "\u{1c5}.", ")",
+    ] {
+        assert!(!ends_sentence(text), "{text}");
+    }
+}
+
+#[test]
+fn a_font_change_after_a_sentence_end_keeps_the_line() {
+    assert_eq!(
+        render(vec![para(vec![
+            s("a."),
+            Inline::Emph(vec![Inline::Space, s("b")]),
+            Inline::Space,
+            Inline::Strong(vec![s("c.")]),
+            Inline::Space,
+            s("d."),
+            Inline::Space,
+            s("e"),
+        ])]),
+        ".PP\na.\\f[I] b\\f[R] \\f[B]c.\\f[R] d.\ne"
+    );
+}

@@ -1,0 +1,453 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Div
+    ( "" , [ "one" ] , [] )
+    [ Table
+        ( "" , [] , [] )
+        (Caption
+           Nothing
+           [ Para
+               [ Str "second,"
+               , Space
+               , Str "which"
+               , Space
+               , Str "replaces"
+               , Space
+               , Str "the"
+               , Space
+               , Str "first"
+               ]
+           ])
+        [ ( AlignDefault , ColWidthDefault ) ]
+        (TableHead ( "" , [] , [] ) [ Row ( "" , [] , [] ) [] ])
+        [ TableBody
+            ( "" , [] , [] )
+            (RowHeadColumns 0)
+            []
+            [ Row
+                ( "" , [] , [] )
+                [ Cell
+                    ( "" , [] , [] )
+                    AlignDefault
+                    (RowSpan 1)
+                    (ColSpan 1)
+                    [ Para [ Str "a" ] ]
+                ]
+            ]
+        ]
+        (TableFoot ( "" , [] , [] ) [])
+    ]
+, Div
+    ( "" , [ "two" ] , [] )
+    [ Table
+        ( "" , [] , [] )
+        (Caption
+           Nothing
+           [ Para
+               [ Str "replaces"
+               , Space
+               , Str "both"
+               , Space
+               , Str "lines"
+               ]
+           ])
+        [ ( AlignDefault , ColWidthDefault ) ]
+        (TableHead ( "" , [] , [] ) [ Row ( "" , [] , [] ) [] ])
+        [ TableBody
+            ( "" , [] , [] )
+            (RowHeadColumns 0)
+            []
+            [ Row
+                ( "" , [] , [] )
+                [ Cell
+                    ( "" , [] , [] )
+                    AlignDefault
+                    (RowSpan 1)
+                    (ColSpan 1)
+                    [ Para [ Str "b" ] ]
+                ]
+            ]
+        ]
+        (TableFoot ( "" , [] , [] ) [])
+    ]
+, Div
+    ( "" , [ "three" ] , [] )
+    [ Table
+        ( "" , [] , [] )
+        (Caption
+           Nothing
+           [ Para
+               [ Str "second"
+               , SoftBreak
+               , Str "{indented}"
+               , Space
+               , Str "continues"
+               , Space
+               , Str "it"
+               , SoftBreak
+               , Str "-"
+               , Space
+               , Str "and"
+               , Space
+               , Str "an"
+               , Space
+               , Str "indented"
+               , Space
+               , Str "marker"
+               ]
+           , Para
+               [ Str "even"
+               , Space
+               , Str "after"
+               , Space
+               , Str "a"
+               , Space
+               , Str "blank"
+               , Space
+               , Str "line"
+               ]
+           ])
+        [ ( AlignDefault , ColWidthDefault ) ]
+        (TableHead ( "" , [] , [] ) [ Row ( "" , [] , [] ) [] ])
+        [ TableBody
+            ( "" , [] , [] )
+            (RowHeadColumns 0)
+            []
+            [ Row
+                ( "" , [] , [] )
+                [ Cell
+                    ( "" , [] , [] )
+                    AlignDefault
+                    (RowSpan 1)
+                    (ColSpan 1)
+                    [ Para [ Str "j" ] ]
+                ]
+            ]
+        ]
+        (TableFoot ( "" , [] , [] ) [])
+    ]
+, BulletList
+    [ [ Table
+          ( "" , [] , [] )
+          (Caption Nothing [ Para [ Str "second" ] ])
+          [ ( AlignDefault , ColWidthDefault ) ]
+          (TableHead ( "" , [] , [] ) [ Row ( "" , [] , [] ) [] ])
+          [ TableBody
+              ( "" , [] , [] )
+              (RowHeadColumns 0)
+              []
+              [ Row
+                  ( "" , [] , [] )
+                  [ Cell
+                      ( "" , [] , [] )
+                      AlignDefault
+                      (RowSpan 1)
+                      (ColSpan 1)
+                      [ Para [ Str "k" ] ]
+                  ]
+              ]
+          ]
+          (TableFoot ( "" , [] , [] ) [])
+      , BlockQuote
+          [ Para
+              [ Str "a"
+              , Space
+              , Str "block"
+              , Space
+              , Str "at"
+              , Space
+              , Str "the"
+              , Space
+              , Str "caption\8217s"
+              , Space
+              , Str "column"
+              , Space
+              , Str "ends"
+              , Space
+              , Str "it"
+              ]
+          ]
+      ]
+    , [ Plain [ Str "tight" , Space , Str "item" ] ]
+    , [ Table
+          ( "" , [] , [] )
+          (Caption Nothing [ Para [ Str "second" ] ])
+          [ ( AlignDefault , ColWidthDefault ) ]
+          (TableHead ( "" , [] , [] ) [ Row ( "" , [] , [] ) [] ])
+          [ TableBody
+              ( "" , [] , [] )
+              (RowHeadColumns 0)
+              []
+              [ Row
+                  ( "" , [] , [] )
+                  [ Cell
+                      ( "" , [] , [] )
+                      AlignDefault
+                      (RowSpan 1)
+                      (ColSpan 1)
+                      [ Para [ Str "l" ] ]
+                  ]
+              ]
+          ]
+          (TableFoot ( "" , [] , [] ) [])
+      , Div
+          ( "a-heading-too" , [ "section" ] , [] )
+          [ Header
+              1
+              ( "" , [] , [] )
+              [ Str "a" , Space , Str "heading" , Space , Str "too" ]
+          ]
+      ]
+    , [ Plain [ Str "tight" , Space , Str "item" ] ]
+    ]
+, Table
+    ( "" , [] , [] )
+    (Caption
+       Nothing
+       [ Para
+           [ Str "kept"
+           , SoftBreak
+           , Str "^"
+           , Space
+           , Str "indented"
+           , Space
+           , Str "past"
+           , Space
+           , Str "the"
+           , Space
+           , Str "mark,"
+           , Space
+           , Str "stays"
+           , Space
+           , Str "text"
+           ]
+       ])
+    [ ( AlignDefault , ColWidthDefault ) ]
+    (TableHead ( "" , [] , [] ) [ Row ( "" , [] , [] ) [] ])
+    [ TableBody
+        ( "" , [] , [] )
+        (RowHeadColumns 0)
+        []
+        [ Row
+            ( "" , [] , [] )
+            [ Cell
+                ( "" , [] , [] )
+                AlignDefault
+                (RowSpan 1)
+                (ColSpan 1)
+                [ Para [ Str "c" ] ]
+            ]
+        ]
+    ]
+    (TableFoot ( "" , [] , [] ) [])
+, Para [ Str "Text." ]
+, BulletList
+    [ [ Table
+          ( "" , [] , [] )
+          (Caption
+             Nothing
+             [ Para
+                 [ Str "replaces"
+                 , Space
+                 , Str "it"
+                 , Space
+                 , Str "from"
+                 , Space
+                 , Str "the"
+                 , Space
+                 , Str "left"
+                 ]
+             ])
+          [ ( AlignDefault , ColWidthDefault ) ]
+          (TableHead ( "" , [] , [] ) [ Row ( "" , [] , [] ) [] ])
+          [ TableBody
+              ( "" , [] , [] )
+              (RowHeadColumns 0)
+              []
+              [ Row
+                  ( "" , [] , [] )
+                  [ Cell
+                      ( "" , [] , [] )
+                      AlignDefault
+                      (RowSpan 1)
+                      (ColSpan 1)
+                      [ Para [ Str "d" ] ]
+                  ]
+              ]
+          ]
+          (TableFoot ( "" , [] , [] ) [])
+      ]
+    , [ Table
+          ( "" , [] , [] )
+          (Caption
+             Nothing
+             [ Para
+                 [ Str "kept"
+                 , SoftBreak
+                 , Str "^"
+                 , Space
+                 , Str "indented"
+                 , Space
+                 , Str "past"
+                 , Space
+                 , Str "the"
+                 , Space
+                 , Str "mark"
+                 ]
+             ])
+          [ ( AlignDefault , ColWidthDefault ) ]
+          (TableHead ( "" , [] , [] ) [ Row ( "" , [] , [] ) [] ])
+          [ TableBody
+              ( "" , [] , [] )
+              (RowHeadColumns 0)
+              []
+              [ Row
+                  ( "" , [] , [] )
+                  [ Cell
+                      ( "" , [] , [] )
+                      AlignDefault
+                      (RowSpan 1)
+                      (ColSpan 1)
+                      [ Para [ Str "e" ] ]
+                  ]
+              ]
+          ]
+          (TableFoot ( "" , [] , [] ) [])
+      ]
+    ]
+, BlockQuote
+    [ Table
+        ( "" , [] , [] )
+        (Caption
+           Nothing
+           [ Para
+               [ Str "replaces"
+               , Space
+               , Str "the"
+               , Space
+               , Str "quote"
+               ]
+           ])
+        [ ( AlignDefault , ColWidthDefault ) ]
+        (TableHead ( "" , [] , [] ) [ Row ( "" , [] , [] ) [] ])
+        [ TableBody
+            ( "" , [] , [] )
+            (RowHeadColumns 0)
+            []
+            [ Row
+                ( "" , [] , [] )
+                [ Cell
+                    ( "" , [] , [] )
+                    AlignDefault
+                    (RowSpan 1)
+                    (ColSpan 1)
+                    [ Para [ Str "f" ] ]
+                ]
+            ]
+        ]
+        (TableFoot ( "" , [] , [] ) [])
+    ]
+, Table
+    ( "" , [] , [] )
+    (Caption
+       Nothing
+       [ BulletList [ [ Plain [ Str "item" ] ] ]
+       , Para
+           [ Str "^"
+           , Space
+           , Str "a"
+           , Space
+           , Str "new"
+           , Space
+           , Str "paragraph"
+           , Space
+           , Str "in"
+           , Space
+           , Str "the"
+           , Space
+           , Str "caption"
+           ]
+       ])
+    [ ( AlignDefault , ColWidthDefault ) ]
+    (TableHead ( "" , [] , [] ) [ Row ( "" , [] , [] ) [] ])
+    [ TableBody
+        ( "" , [] , [] )
+        (RowHeadColumns 0)
+        []
+        [ Row
+            ( "" , [] , [] )
+            [ Cell
+                ( "" , [] , [] )
+                AlignDefault
+                (RowSpan 1)
+                (ColSpan 1)
+                [ Para [ Str "g" ] ]
+            ]
+        ]
+    ]
+    (TableFoot ( "" , [] , [] ) [])
+, CodeBlock ( "" , [ "" ] , [] ) "code\n"
+, BlockQuote
+    [ Table
+        ( "" , [] , [] )
+        (Caption
+           Nothing
+           [ Para
+               [ Str "first"
+               , SoftBreak
+               , Str "^"
+               , Space
+               , Str "lazy"
+               , Space
+               , Str "text"
+               , Space
+               , Str "of"
+               , Space
+               , Str "the"
+               , Space
+               , Str "quote"
+               ]
+           ])
+        [ ( AlignDefault , ColWidthDefault ) ]
+        (TableHead ( "" , [] , [] ) [ Row ( "" , [] , [] ) [] ])
+        [ TableBody
+            ( "" , [] , [] )
+            (RowHeadColumns 0)
+            []
+            [ Row
+                ( "" , [] , [] )
+                [ Cell
+                    ( "" , [] , [] )
+                    AlignDefault
+                    (RowSpan 1)
+                    (ColSpan 1)
+                    [ Para [ Str "h" ] ]
+                ]
+            ]
+        ]
+        (TableFoot ( "" , [] , [] ) [])
+    ]
+, Table
+    ( "" , [] , [] )
+    (Caption Nothing [ Para [ Str "last" ] ])
+    [ ( AlignDefault , ColWidthDefault ) ]
+    (TableHead ( "" , [] , [] ) [ Row ( "" , [] , [] ) [] ])
+    [ TableBody
+        ( "" , [] , [] )
+        (RowHeadColumns 0)
+        []
+        [ Row
+            ( "" , [] , [] )
+            [ Cell
+                ( "" , [] , [] )
+                AlignDefault
+                (RowSpan 1)
+                (ColSpan 1)
+                [ Para [ Str "i" ] ]
+            ]
+        ]
+    ]
+    (TableFoot ( "" , [] , [] ) [])
+]

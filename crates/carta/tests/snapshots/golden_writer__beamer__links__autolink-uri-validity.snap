@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+\href{mailto:x@y}{\nolinkurl{x@y}}
+\href{mailto:a\#\#b@c}{\nolinkurl{a\#\#b@c}} \url{mailto:x@y}
+\href{MAILTO:x@y}{x@y} \href{HTTP://h/}{label}
+\end{frame}

@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x#emph[~y]z #strong[y ] #super[　] '~' "a " x#sub[~n]y #highlight[~a]
+#emph[	a] #strong[a ]

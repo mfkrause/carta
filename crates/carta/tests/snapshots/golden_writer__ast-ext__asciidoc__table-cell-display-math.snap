@@ -1,0 +1,38 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[cols=",",]
+|===
+|before
+
+[latexmath]
+++++
+x^2
+++++
+after |
+
+[latexmath]
+++++
+y
+++++
+|s |t
+|===
+
+* {blank}
++
+[cols=",",]
+|===
+|before
++
+[latexmath]
+++++
+x^2
+++++
+after |
++
+[latexmath]
+++++
+y
+++++
+|===

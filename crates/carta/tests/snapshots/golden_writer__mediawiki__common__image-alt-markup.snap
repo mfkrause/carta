@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[[File:one.png|a ''b'' '''c'''<sup>2</sup>]]

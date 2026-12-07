@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 one\line \line two\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 open \line inner\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 close\line inner\line \line after\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 text\line {\f1 code}\line after\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 before\line \u160 ?indented\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 note{\super\chftn}{\*\footnote\chftn\~\plain\pard {\pard \ql \f0 \sa180 \li0 \fi0 body\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 code\par}
+}\line next\par}

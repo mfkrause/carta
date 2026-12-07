@@ -1,0 +1,51 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section xml:id="intro">
+  <title>Intro</title>
+  <para>
+    first
+  </para>
+</section>
+<anchor xml:id="outer" />
+<section>
+  <title>Outer</title>
+  <para>
+  </para>
+</section>
+<section xml:id="inner">
+  <title>Inner</title>
+  <para>
+    boxed
+  </para>
+</section>
+<note xml:id="group">
+  <section>
+    <title>One</title>
+    <para>
+      x
+    </para>
+    <para>
+      y
+    </para>
+  </section>
+  <section xml:id="two">
+    <title>Two</title>
+    <para>
+      z
+    </para>
+  </section>
+</note>
+<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="part">
+  <title>Part</title>
+  <para>
+    lead
+  </para>
+  <section xml:id="sub">
+    <title>Sub</title>
+    <para>
+      body
+    </para>
+  </section>
+</section>

@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level6">
+
+<p>x<em> a</em></p>
+<p>x<strong> a</strong></p>
+<p>x<em>a </em>y</p>
+<p>x(<em> a</em></p>
+<p>x<sup> a</sup></p>
+<p>x<sub>a </sub>y</p>
+<p>x<del> struck </del>y</p>
+<p>b <em><sup><br />
+a</sup></em> c</p>
+<p>b <em><sup>a<br />
+</sup></em> c</p>
+<p>x <sup><br />
+a</sup> y</p>
+<p>w<sup> two </sup>v</p>
+</section>

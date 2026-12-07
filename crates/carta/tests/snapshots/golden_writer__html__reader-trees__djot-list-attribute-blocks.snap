@@ -1,0 +1,35 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<ul>
+<li><ul>
+<li>nested</li>
+</ul></li>
+<li><p>loose after an attribute block</p></li>
+</ul>
+<p>Rule.</p>
+<ul>
+<li><ul>
+<li>nested</li>
+</ul></li>
+<li><p>loose after a comment block</p></li>
+</ul>
+<p>Rule.</p>
+<ul>
+<li><h1 id="heading">heading</h1></li>
+<li>tight after a heading section</li>
+</ul>
+<p>Rule.</p>
+<ul>
+<li></li>
+<li><ul class="held">
+<li>first list</li>
+</ul>
+<ul class="held">
+<li>second list</li>
+</ul>
+<ul class="newer held">
+<li>third list</li>
+</ul></li>
+</ul>

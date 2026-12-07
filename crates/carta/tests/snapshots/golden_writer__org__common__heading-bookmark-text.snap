@@ -1,0 +1,16 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+* “Q” a
+:PROPERTIES:
+:CUSTOM_ID: quoted
+:END:
+** ‘“n”’
+:PROPERTIES:
+:CUSTOM_ID: nested
+:END:
+** [cite/t:@key]
+:PROPERTIES:
+:CUSTOM_ID: cited
+:END:

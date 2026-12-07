@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{description}
+\item[term ]
+plain
+\item[broken\\
+]
+para
+\item[empty \emph{}]
+leading
+\item[ ]
+spaced
+\item[soft ]
+two words
+
+more
+\end{description}

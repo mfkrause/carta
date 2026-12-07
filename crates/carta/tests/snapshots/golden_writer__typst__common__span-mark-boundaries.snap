@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x#highlight[a]y
+
+x #highlight[ y ] z
+
+x#highlight[ y ]z
+
+b#highlight[+]
+
+#highlight[x]b
+
+#highlight[d]=
+
+1#highlight[😀]
+
+x (#highlight[a])

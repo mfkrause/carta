@@ -1,0 +1,163 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+second, which replaces the first
+.TS
+tab(@);
+l.
+T{
+.sp
+a
+T}
+.TE
+.PP
+replaces both lines
+.TS
+tab(@);
+l.
+T{
+.sp
+b
+T}
+.TE
+.PP
+second {indented} continues it \- and an indented marker
+.PD 0
+.P
+.PD
+even after a blank line
+.TS
+tab(@);
+l.
+T{
+.sp
+j
+T}
+.TE
+.IP \(bu 2
+.RS 2
+.PP
+second
+.TS
+tab(@);
+l.
+T{
+.sp
+k
+T}
+.TE
+.RS
+.PP
+a block at the caption\(cqs column ends it
+.RE
+.RE
+.IP \(bu 2
+tight item
+.IP \(bu 2
+.RS 2
+.PP
+second
+.TS
+tab(@);
+l.
+T{
+.sp
+l
+T}
+.TE
+.SH a heading too
+.RE
+.IP \(bu 2
+tight item
+.PP
+kept \(ha indented past the mark, stays text
+.TS
+tab(@);
+l.
+T{
+.sp
+c
+T}
+.TE
+.PP
+Text.
+.IP \(bu 2
+.RS 2
+.PP
+replaces it from the left
+.TS
+tab(@);
+l.
+T{
+.sp
+d
+T}
+.TE
+.RE
+.IP \(bu 2
+.RS 2
+.PP
+kept \(ha indented past the mark
+.TS
+tab(@);
+l.
+T{
+.sp
+e
+T}
+.TE
+.RE
+.RS
+.PP
+replaces the quote
+.TS
+tab(@);
+l.
+T{
+.sp
+f
+T}
+.TE
+.RE
+.PP
+item
+.PD 0
+.P
+.PD
+\(ha a new paragraph in the caption
+.TS
+tab(@);
+l.
+T{
+.sp
+g
+T}
+.TE
+.IP
+.EX
+code
+.EE
+.RS
+.PP
+first \(ha lazy text of the quote
+.TS
+tab(@);
+l.
+T{
+.sp
+h
+T}
+.TE
+.RE
+.PP
+last
+.TS
+tab(@);
+l.
+T{
+.sp
+i
+T}
+.TE

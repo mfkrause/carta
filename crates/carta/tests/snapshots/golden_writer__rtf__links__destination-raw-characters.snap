@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 {\field{\*\fldinst{HYPERLINK "a b"}}{\fldrslt{\ul
+space
+}}}
+ {\field{\*\fldinst{HYPERLINK "u|v"}}{\fldrslt{\ul
+pipe
+}}}
+ {\field{\*\fldinst{HYPERLINK "https://example.org/x<y>^`[z]\{w\}"}}{\fldrslt{\ul
+delimiters
+}}}
+ {\field{\*\fldinst{HYPERLINK "u"v"}}{\fldrslt{\ul
+quote
+}}}
+\par}

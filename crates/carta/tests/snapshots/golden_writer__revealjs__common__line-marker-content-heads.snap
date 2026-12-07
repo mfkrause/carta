@@ -1,0 +1,37 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<section class="slide level6">
+
+<ul>
+<li>+ a</li>
+<li>-</li>
+</ul>
+<ol type="1">
+<li>1. a</li>
+</ol>
+<p>x<a href="#/fn1" class="footnote-ref" id="fnref1"
+role="doc-noteref"><sup>1</sup></a></p>
+<p><a href="u">+ a</a></p>
+<table>
+<thead>
+<tr>
+<th><p>x</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>+ a</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>+ a<a href="#/fnref1" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>

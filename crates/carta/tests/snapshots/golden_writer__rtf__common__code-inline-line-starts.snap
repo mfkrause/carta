@@ -1,0 +1,16 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 {\f1 a\line
+.b\line
+'c}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Text {\f1 .q\line
+.r} after.\par}
+{\pard \ql \f0 \sa0 \li0 \fi0 {\f1 term\line
+.line}\par}
+{\pard \ql \f0 \sa0 \li360 \fi0 body\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\i {\f1 s\line
+.t}}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 raw.b\par}
+{\pard \ql \f0 \sa180 \li0 \fi0  .lead\par}

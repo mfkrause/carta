@@ -1,0 +1,32 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<span class=\"ö\" data-wrapper=\"1\">Word</span> and <span id=\"ж\"\n",
+    "data-wrapper=\"1\">word</span>.\n",
+    "\n",
+    "Paragraph with a non-ASCII class.\n",
+    "\n",
+    "A [link](u){ü=v} and word{k=ü} keep their text.\n",
+    "\n",
+    "{ü=v}\n",
+    "\n",
+    "Paragraph after an attribute with a non-ASCII key.\n",
+    "\n",
+    "A quoted <span data-wrapper=\"1\" data-k=\"ü\">word</span> value is valid.\n",
+    "\n",
+    "# Größe"
+   ],
+   "id": "116390ef-694f-47d4-b02e-fa772f4b4428"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

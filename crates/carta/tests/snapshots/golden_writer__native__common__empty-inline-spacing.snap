@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Str "a"
+    , Space
+    , Code ( "" , [] , [] ) ""
+    , Space
+    , Str "b"
+    ]
+, Para [ Code ( "" , [] , [] ) "" , Space , Str "starts" ]
+, Para [ Str "ends" , SoftBreak , Code ( "" , [] , [] ) "" ]
+, Para
+    [ Str "line"
+    , LineBreak
+    , Code ( "" , [] , [] ) ""
+    , Space
+    , Str "break"
+    ]
+, Para
+    [ Str "raw"
+    , Space
+    , RawInline (Format "html") ""
+    , Space
+    , Str "html"
+    ]
+]

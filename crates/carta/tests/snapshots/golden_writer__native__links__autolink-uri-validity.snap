@@ -1,0 +1,23 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Link
+        ( "" , [ "email" ] , [] )
+        [ Str "x@y" ]
+        ( "mailto:x@y" , "" )
+    , Space
+    , Link
+        ( "" , [ "email" ] , [] )
+        [ Str "a##b@c" ]
+        ( "mailto:a##b@c" , "" )
+    , Space
+    , Link
+        ( "" , [] , [] ) [ Str "mailto:x@y" ] ( "mailto:x@y" , "" )
+    , Space
+    , Link ( "" , [] , [] ) [ Str "x@y" ] ( "MAILTO:x@y" , "" )
+    , Space
+    , Link ( "" , [] , [] ) [ Str "label" ] ( "HTTP://h/" , "" )
+    ]
+]

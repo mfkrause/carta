@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}{Intro}
+\protect\phantomsection\label{intro-1}
+\begin{block}{Intro}
+\protect\phantomsection\label{intro}
+\end{block}
+\end{frame}
+
+\begin{frame}{Notes}
+\end{frame}
+
+\begin{frame}{Notes}
+\protect\phantomsection\label{notes-1}
+Text.
+\end{frame}
+
+\begin{frame}{1}
+\protect\phantomsection\label{section}
+\end{frame}

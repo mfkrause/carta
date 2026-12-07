@@ -1,0 +1,31 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para [ Str "a\160_b" ]
+, Para [ Str "a_\160" ]
+, Para [ Str "a" , Space , Str "_\160b" ]
+, Para [ Str "y\160_" , Space , Str "z" ]
+, Para [ Str "A" , Space , Str "*\8195star" ]
+, Para [ Str "b*\160*" ]
+, Para
+    [ Str "c\t+d"
+    , Space
+    , Str "+\12288e"
+    , Space
+    , Str "f\160[g"
+    ]
+, Para [ Str "h\n" , Emph [ Str "i" ] ]
+, Para
+    [ Str "Wow!"
+    , Note [ Para [ Str "x" ] ]
+    , Space
+    , Str "a_"
+    , Note [ Para [ Str "y" ] ]
+    , Str "b"
+    , Space
+    , Str "_"
+    , Note [ Para [ Str "z" ] ]
+    , Emph [ Str "c" ]
+    ]
+]

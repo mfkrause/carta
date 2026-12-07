@@ -56,10 +56,33 @@ pub(crate) fn escape_attr(text: &str) -> String {
     escape_xml(text, true)
 }
 
+/// Escape the `id` or `class` value of a wrapper tag: only `&` and `"`, since `<` and `>` are
+/// literal inside a quoted attribute value.
+#[cfg_attr(
+    not(any(
+        feature = "commonmark",
+        feature = "gfm",
+        feature = "markdown",
+        feature = "mediawiki"
+    )),
+    allow(dead_code)
+)]
+pub(crate) fn escape_identity(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for ch in text.chars() {
+        match ch {
+            '&' => out.push_str("&amp;"),
+            '"' => out.push_str("&quot;"),
+            other => out.push(other),
+        }
+    }
+    out
+}
+
 /// Escape an HTML attribute value where both quote characters are entity-encoded: `&`, `<`, `>`,
 /// and `"` to their named entities and `'` to `&#39;`. Link and image attribute values take this
 /// form; `<div>` and `<span>` wrapper attributes keep the single quote literal via [`escape_attr`].
-#[cfg_attr(not(feature = "commonmark"), allow(dead_code))]
+#[cfg_attr(not(feature = "html"), allow(dead_code))]
 pub(crate) fn escape_html_attr(text: &str) -> String {
     let is_trigger = |byte: u8| matches!(byte, b'&' | b'<' | b'>' | b'"' | b'\'');
     let mut out = String::with_capacity(text.len());
@@ -86,6 +109,12 @@ pub(crate) fn escape_html_attr(text: &str) -> String {
     out
 }
 
+/// Whether a character is whitespace inside an HTML tag.
+#[cfg_attr(not(feature = "html"), allow(dead_code))]
+pub(crate) fn is_tag_space(ch: char) -> bool {
+    matches!(ch, ' ' | '\t' | '\n' | '\r' | '\u{c}')
+}
+
 /// Render an [`Attr`] to an HTML attribute string (a leading space per attribute, empty when blank):
 /// `id`, then `class`, then key/value pairs, with unrecognized keys `data-` prefixed.
 #[cfg_attr(
@@ -98,19 +127,34 @@ pub(crate) fn escape_html_attr(text: &str) -> String {
     allow(dead_code)
 )]
 pub(crate) fn render_html_attr(attr: &Attr) -> String {
-    render_attr_tokens(attr, escape_attr)
+    render_attr_tokens(attr, escape_identity, escape_attr)
 }
 
-/// As [`render_html_attr`], but entity-encoding both quote characters in each value: the escaping
-/// a link or image tag's attributes take in HTML fragments embedded in text output.
+/// As [`render_html_attr`], but entity-encoding both quote characters in each value and naming each
+/// non-empty class once, at its first position: the form a link or image tag's attributes take in
+/// HTML fragments embedded in text output.
 #[cfg_attr(not(feature = "commonmark"), allow(dead_code))]
 pub(crate) fn render_html_fragment_attr(attr: &Attr) -> String {
-    render_attr_tokens(attr, escape_html_attr)
+    let mut seen = std::collections::BTreeSet::new();
+    let attr = Attr {
+        classes: attr
+            .classes
+            .iter()
+            .filter(|class| !class.is_empty() && seen.insert(class.as_str()))
+            .cloned()
+            .collect(),
+        ..attr.clone()
+    };
+    render_attr_tokens(&attr, escape_html_attr, escape_html_attr)
 }
 
-fn render_attr_tokens(attr: &Attr, escaper: fn(&str) -> String) -> String {
+fn render_attr_tokens(
+    attr: &Attr,
+    identity_escaper: fn(&str) -> String,
+    value_escaper: fn(&str) -> String,
+) -> String {
     let mut out = String::new();
-    for token in html_attr_tokens(attr, escaper) {
+    for token in html_attr_tokens(attr, identity_escaper, value_escaper) {
         out.push(' ');
         out.push_str(&token);
     }
@@ -118,15 +162,23 @@ fn render_attr_tokens(attr: &Attr, escaper: fn(&str) -> String) -> String {
 }
 
 /// The HTML attribute string as individual `name="value"` tokens, in the order [`render_html_attr`]
-/// emits them, with each value run through `escaper`. Each token is one unbreakable unit, which
-/// lets a caller fill an opening tag to a column width without splitting inside an attribute.
-fn html_attr_tokens(attr: &Attr, escaper: fn(&str) -> String) -> Vec<String> {
+/// emits them, with the id and class run through `identity_escaper` and every other value through
+/// `value_escaper`. Each token is one unbreakable unit, which lets a caller fill an opening tag to a
+/// column width without splitting inside an attribute.
+fn html_attr_tokens(
+    attr: &Attr,
+    identity_escaper: fn(&str) -> String,
+    value_escaper: fn(&str) -> String,
+) -> Vec<String> {
     let mut tokens = Vec::new();
     if !attr.id.is_empty() {
-        tokens.push(format!("id=\"{}\"", escaper(&attr.id)));
+        tokens.push(format!("id=\"{}\"", identity_escaper(&attr.id)));
     }
     if !attr.classes.is_empty() {
-        tokens.push(format!("class=\"{}\"", escaper(&attr.classes.join(" "))));
+        tokens.push(format!(
+            "class=\"{}\"",
+            identity_escaper(&attr.classes.join(" "))
+        ));
     }
     for (key, value) in &attr.attributes {
         let name = if is_known_attribute(key) {
@@ -134,7 +186,7 @@ fn html_attr_tokens(attr: &Attr, escaper: fn(&str) -> String) -> Vec<String> {
         } else {
             format!("data-{key}")
         };
-        tokens.push(format!("{name}=\"{}\"", escaper(value)));
+        tokens.push(format!("{name}=\"{}\"", value_escaper(value)));
     }
     tokens
 }
@@ -417,7 +469,7 @@ mod tests {
         };
         assert_eq!(
             render_html_attr(&attr),
-            " id=\"x&lt;\" class=\"a b\" href=\"/p?q=1&amp;r=2\" data-wibble=\"v\""
+            " id=\"x<\" class=\"a b\" href=\"/p?q=1&amp;r=2\" data-wibble=\"v\""
         );
         assert_eq!(render_html_attr(&Attr::default()), "");
     }
@@ -438,5 +490,11 @@ mod tests {
             " id=\"a&#39;b\" class=\"c&#39;d\" data-k=\"v&#39;w\""
         );
         assert_eq!(render_html_fragment_attr(&Attr::default()), "");
+    }
+
+    #[cfg(feature = "commonmark")]
+    #[test]
+    fn identity_escape_keeps_angle_brackets() {
+        assert_eq!(escape_identity("<a&\"b>"), "<a&amp;&quot;b>");
     }
 }

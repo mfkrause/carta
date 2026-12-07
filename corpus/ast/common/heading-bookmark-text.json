@@ -1,0 +1,118 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "Header",
+      "c": [
+        1,
+        [
+          "quoted",
+          [],
+          []
+        ],
+        [
+          {
+            "t": "Quoted",
+            "c": [
+              {
+                "t": "DoubleQuote"
+              },
+              [
+                {
+                  "t": "Str",
+                  "c": "Q"
+                }
+              ]
+            ]
+          },
+          {
+            "t": "Space"
+          },
+          {
+            "t": "Str",
+            "c": "a"
+          }
+        ]
+      ]
+    },
+    {
+      "t": "Header",
+      "c": [
+        2,
+        [
+          "nested",
+          [],
+          []
+        ],
+        [
+          {
+            "t": "Quoted",
+            "c": [
+              {
+                "t": "SingleQuote"
+              },
+              [
+                {
+                  "t": "Quoted",
+                  "c": [
+                    {
+                      "t": "DoubleQuote"
+                    },
+                    [
+                      {
+                        "t": "Str",
+                        "c": "n"
+                      }
+                    ]
+                  ]
+                }
+              ]
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "t": "Header",
+      "c": [
+        2,
+        [
+          "cited",
+          [],
+          []
+        ],
+        [
+          {
+            "t": "Cite",
+            "c": [
+              [
+                {
+                  "citationId": "key",
+                  "citationPrefix": [],
+                  "citationSuffix": [],
+                  "citationMode": {
+                    "t": "AuthorInText"
+                  },
+                  "citationNoteNum": 1,
+                  "citationHash": 0
+                }
+              ],
+              [
+                {
+                  "t": "Str",
+                  "c": "@key"
+                }
+              ]
+            ]
+          }
+        ]
+      ]
+    }
+  ]
+}

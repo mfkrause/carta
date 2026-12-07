@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 Word and word.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Paragraph with a non-ASCII class.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 A {\field{\*\fldinst{HYPERLINK "u"}}{\fldrslt{\ul
+link
+}}}
+\{\u252 ?=v\} and word\{k=\u252 ?\} keep their text.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \{\u252 ?=v\}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Paragraph after an attribute with a non-ASCII key.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 A quoted word value is valid.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 Gr\u246 ?\u223 ?e\par}

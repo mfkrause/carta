@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Str "x"
+    , Emph [ Str "\160y" ]
+    , Str "z"
+    , Space
+    , Strong [ Str "y\8195" ]
+    , Space
+    , Superscript [ Str "\12288" ]
+    , Space
+    , Quoted SingleQuote [ Str "\160" ]
+    , Space
+    , Quoted DoubleQuote [ Str "a\8239" ]
+    , Space
+    , Str "x"
+    , Subscript [ Str "\160n" ]
+    , Str "y"
+    , Space
+    , Span ( "" , [ "mark" ] , [] ) [ Str "\160a" ]
+    , Space
+    , Emph [ Str "\ta" ]
+    , Space
+    , Strong [ Str "a " ]
+    ]
+]

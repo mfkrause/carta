@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_wrap.rs
+expression: output
+---
+= =
+h j
+k 
+= =
+a z
+x 
+= =

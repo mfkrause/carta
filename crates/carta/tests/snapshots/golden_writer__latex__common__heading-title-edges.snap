@@ -1,0 +1,16 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+para
+
+\section{\texorpdfstring{a\\
+b}{a b}}
+
+text
+
+\section{\texorpdfstring{ Alpha}{ Alpha}}
+
+more
+
+\subsection{\texorpdfstring{ Beta}{ Beta}}

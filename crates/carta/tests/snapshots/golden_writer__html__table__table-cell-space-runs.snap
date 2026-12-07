@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<table>
+<tbody>
+<tr>
+<td>a <em> x</em></td>
+<td>a b <sup> </sup></td>
+</tr>
+<tr>
+<td><em> \t</em> )</td>
+<td><a href="t  ps://x .y/a_b_{.c}_c" class="uri">t  ps://x
+.y/a_b_{.c}_c</a></td>
+</tr>
+</tbody>
+</table>

@@ -1,0 +1,32 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[source,c]
+----
+int x;
+----
+
+[source,y]
+----
+%%
+----
+
+[source,cpp]
+----
+int y;
+----
+
+* a
++
+[source,c]
+----
+int z;
+z = 1;
+----
+* b
++
+[source,abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwx]
+----
+plain
+----

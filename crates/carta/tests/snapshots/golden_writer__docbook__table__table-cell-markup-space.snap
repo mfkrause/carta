@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<informaltable>
+  <tgroup cols="2">
+    <colspec align="left" />
+    <colspec align="left" />
+    <tbody>
+      <row>
+        <entry>
+          <emphasis> s</emphasis>
+        </entry>
+        <entry>
+          a
+        </entry>
+      </row>
+      <row>
+        <entry>
+          t
+        </entry>
+        <entry>
+          <emphasis role="strong">u </emphasis>v
+        </entry>
+      </row>
+    </tbody>
+  </tgroup>
+</informaltable>

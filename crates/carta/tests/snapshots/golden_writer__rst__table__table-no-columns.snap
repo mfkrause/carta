@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a
+
+b
+
+   c
+
+- d
+
+  .. table:: cap
+
+e [1]_
+
+.. [1]
+
+   n

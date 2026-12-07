@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}{``quoted'' heading}
+\protect\phantomsection\label{ux1cquotedux1d}
+see \hyperlink{ux1cquotedux1d}{``quoted''} abc
+\end{frame}

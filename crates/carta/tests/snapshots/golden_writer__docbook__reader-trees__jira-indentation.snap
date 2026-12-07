@@ -1,0 +1,42 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  leading space starts this paragraph.
+</para>
+<para>
+  more deeply indented text keeps one leading space.
+</para>
+<itemizedlist>
+  <listitem>
+    <itemizedlist>
+      <listitem>
+        <itemizedlist>
+          <listitem>
+            <para>
+              thrice nested bullet item
+            </para>
+          </listitem>
+        </itemizedlist>
+      </listitem>
+    </itemizedlist>
+  </listitem>
+</itemizedlist>
+<itemizedlist>
+  <listitem>
+    <para>
+      indented marker is still a bullet
+    </para>
+  </listitem>
+</itemizedlist>
+<para>
+  ----
+</para>
+<itemizedlist>
+  <listitem>
+    <para>
+      bullet with extra leading space in its text
+    </para>
+  </listitem>
+</itemizedlist>

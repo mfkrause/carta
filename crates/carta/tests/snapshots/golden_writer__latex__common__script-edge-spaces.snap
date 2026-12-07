@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x \textsuperscript{ y } z
+
+x \textsubscript{ 1 } z
+
+x \textsuperscript{ } z
+
+x \textsuperscript{ a b c} z

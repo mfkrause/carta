@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+before
+
+.. container::
+   :name: rule
+
+   .. raw:: html
+
+      <hr>
+
+.. container:: break
+   :name: page
+
+   .. raw:: latex
+
+      \newpage
+
+after

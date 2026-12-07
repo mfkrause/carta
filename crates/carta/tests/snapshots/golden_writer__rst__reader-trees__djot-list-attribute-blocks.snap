@@ -1,0 +1,46 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+- 
+
+  - nested
+
+- loose after an attribute block
+
+Rule.
+
+- 
+
+  - nested
+
+- loose after a comment block
+
+Rule.
+
+- 
+
+  .. container:: section
+     :name: heading
+
+     .. rubric:: heading
+
+- tight after a heading section
+
+Rule.
+
+- 
+
+- 
+
+  .. container:: held
+
+     - first list
+
+  .. container:: held
+
+     - second list
+
+  .. container:: newer held
+
+     - third list

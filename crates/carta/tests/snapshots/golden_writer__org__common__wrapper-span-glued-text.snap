@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+axb
+
+a b
+
+axyzb
+
+axb
+
+a[cite:@k]b
+
+axb ax yb axb
+
+axb
+
+axb axb [cite:@k]b
+
+ab ab

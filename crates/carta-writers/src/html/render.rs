@@ -1,44 +1,53 @@
 //! Block and inline serialization: the `State` walker that renders the document tree.
 
 use std::borrow::Cow;
-
+use std::collections::BTreeSet;
 use std::fmt::Write as _;
 
 use carta_ast::{
     Alignment, Attr, Block, Caption, Cell, Inline, ListAttributes, ListNumberStyle, MathType, Row,
     Table, TableBody, Target, Text,
 };
-use carta_core::sections::{SECTION_CLASS, section_heading, without_section_class};
+use carta_core::sections::{
+    SECTION_CLASS, merges_into_section, section_heading, without_section_class,
+};
 #[cfg(feature = "highlight")]
 use carta_highlight::{SourceLine, Token};
 
-use crate::common::{RowSpanGrid, checkbox_state, offset_as_i64, ordered_marker, quote_marks};
+use crate::common::normalized_table;
+use crate::common::{RowSpanGrid, checkbox_state, ordered_marker, quote_marks};
 #[cfg(feature = "highlight")]
 use crate::highlight::{is_number_lines_class, plain_source_lines, start_line};
 
 use super::helpers::{
     alignment_style, anchor_prefix, append_trailing_newline, cell_attr, cell_attr_html4, colgroup,
-    has_table_head, header_tag, heading_attr_html4, image, is_implicit_figure, list_style_type,
-    ordered_list_type, raw_passthrough, render_attr_into, table_width_style, title_attr,
+    dissolved_section_id, has_table_head, header_tag, heading_attr_html4, image,
+    is_html_raw_format, is_implicit_figure, list_style_type, ordered_list_type, raw_passthrough,
+    render_attr_into, table_width_style, title_attr,
 };
 #[cfg(feature = "highlight")]
 use super::helpers::{render_id_into, render_keyvals_into};
 use super::{
-    AttrOrder, BREAK, FLUSH, Flavor, MathOutput, SEMANTIC_SPAN_TAGS, SOFT, STACK_RED_ZONE,
-    STACK_SEGMENT, State, escape_attr, escape_attr_into, escape_text_into, fill_math,
-    fragment_prefix, protect, webtex_image,
+    AttrOrder, BREAK, Flavor, MathOutput, OPAQUE, OPAQUE_END, SOFT, STACK_RED_ZONE, STACK_SEGMENT,
+    State, escape_attr, escape_attr_into, escape_text_into, escape_url_into, escape_words_into,
+    fill_math, fragment_prefix, protect, span_element, webtex_image,
 };
 
 impl State<'_> {
     /// Render a block sequence into `out`, one block per line. A block that renders to nothing (such
     /// as an empty paragraph) contributes neither output nor a separating newline.
     pub(super) fn blocks(&mut self, out: &mut String, blocks: &[Block]) {
+        self.blocks_separated(out, blocks, "\n");
+    }
+
+    /// Render blocks with `separator` between those that print.
+    fn blocks_separated(&mut self, out: &mut String, blocks: &[Block], separator: &str) {
         stacker::maybe_grow(STACK_RED_ZONE, STACK_SEGMENT, || {
             let mut wrote_any = false;
             for block in blocks {
                 let checkpoint = out.len();
                 if wrote_any {
-                    out.push('\n');
+                    out.push_str(separator);
                 }
                 let body_start = out.len();
                 self.block(out, block);
@@ -52,8 +61,24 @@ impl State<'_> {
     }
 
     fn block(&mut self, out: &mut String, block: &Block) {
+        let nested = self.nested;
+        self.nested = nested || !matches!(block, Block::Div(..));
+        self.block_content(out, block, nested);
+        self.nested = nested;
+    }
+
+    /// Render one block; `nested` tells whether the block itself sits inside a non-division block.
+    fn block_content(&mut self, out: &mut String, block: &Block, nested: bool) {
         match block {
-            Block::Plain(inlines) => self.inlines(out, inlines),
+            Block::Plain(inlines) => {
+                let start = out.len();
+                self.inlines(out, inlines);
+                // A plain block with inlines keeps its line even when they print nothing.
+                if out.len() == start && !inlines.is_empty() {
+                    out.push(OPAQUE);
+                    out.push(OPAQUE_END);
+                }
+            }
             Block::Para(inlines) => {
                 if inlines.is_empty() {
                     return;
@@ -62,20 +87,34 @@ impl State<'_> {
                 self.inlines(out, inlines);
                 out.push_str("</p>");
             }
-            Block::Header(level, attr, inlines) => self.heading(out, *level, attr, inlines),
+            Block::Header(level, attr, inlines) => {
+                // A heading outside any section lists its identifier first.
+                let order = if nested {
+                    AttrOrder::Standard
+                } else {
+                    AttrOrder::Header
+                };
+                self.heading(out, *level, attr, inlines, order);
+            }
             Block::CodeBlock(attr, text) => self.code_block(out, attr, text),
             Block::RawBlock(format, text) => {
-                out.push_str(&raw_passthrough(&format.0, text, self.flavor));
+                // Empty raw markup for this dialect still holds its line.
+                if is_html_raw_format(&format.0, self.flavor) && text.is_empty() {
+                    out.push(OPAQUE);
+                    out.push(OPAQUE_END);
+                } else {
+                    out.push_str(&raw_passthrough(&format.0, text, self.flavor));
+                }
             }
-            Block::BlockQuote(blocks) => {
-                out.push_str("<blockquote>\n");
-                self.blocks(out, blocks);
-                out.push_str("\n</blockquote>");
-            }
+            Block::BlockQuote(blocks) => self.block_quote(out, blocks),
             Block::BulletList(items) => self.bullet_list(out, items),
             Block::OrderedList(attrs, items) => self.ordered_list(out, attrs, items),
             Block::DefinitionList(items) => self.definition_list(out, items),
             Block::Div(attr, blocks) => {
+                if let Some(incremental) = self.incremental_region(attr) {
+                    self.incremental_blocks(out, blocks, incremental);
+                    return;
+                }
                 if blocks.len() == 1
                     && attr
                         .attributes
@@ -93,15 +132,22 @@ impl State<'_> {
                     };
                     let mut content = String::new();
                     self.blocks(&mut content, blocks);
-                    if let Some(end) = content.find('>') {
+                    let mut attributes = String::new();
+                    render_attr_into(&mut attributes, &attr, AttrOrder::Standard, self.flavor);
+                    // raw markup is no element of this writer's to carry the attributes
+                    let raw = matches!(blocks.as_slice(), [Block::RawBlock(..)]);
+                    if !raw && let Some(end) = content.find('>') {
                         let position = if content[..end].ends_with(" /") {
                             end - 2
                         } else {
                             end
                         };
-                        let mut attributes = String::new();
-                        render_attr_into(&mut attributes, &attr, AttrOrder::Standard, self.flavor);
                         content.insert_str(position, &attributes);
+                    }
+                    if content.is_empty() && !attributes.is_empty() {
+                        // the wrapper's own attributes keep its line when its block renders nothing
+                        content.push(OPAQUE);
+                        content.push(OPAQUE_END);
                     }
                     out.push_str(&content);
                     return;
@@ -115,8 +161,53 @@ impl State<'_> {
         }
     }
 
-    /// Render a heading. A heading deeper than level six becomes a `heading` paragraph.
-    fn heading(&mut self, out: &mut String, level: i64, attr: &Attr, inlines: &[Inline]) {
+    /// A block quote; on a slide, a quote holding only a list instead toggles whether that list
+    /// reveals its items one at a time, and writes no quote.
+    fn block_quote(&mut self, out: &mut String, blocks: &[Block]) {
+        let toggles = self.flavor == Flavor::Slides
+            && matches!(
+                blocks,
+                [Block::BulletList(_) | Block::OrderedList(..) | Block::DefinitionList(_)]
+            );
+        if toggles {
+            self.incremental_blocks(out, blocks, !self.incremental);
+        } else {
+            out.push_str("<blockquote>\n");
+            self.blocks(out, blocks);
+            out.push_str("\n</blockquote>");
+        }
+    }
+
+    /// Renders `blocks` with their lists revealing items one at a time exactly when `incremental`.
+    fn incremental_blocks(&mut self, out: &mut String, blocks: &[Block], incremental: bool) {
+        let outer = std::mem::replace(&mut self.incremental, incremental);
+        self.blocks(out, blocks);
+        self.incremental = outer;
+    }
+
+    /// The incremental setting a slide division sets for the lists inside it: a division whose only
+    /// attribute is the class `incremental` or `nonincremental`, which renders no element.
+    fn incremental_region(&self, attr: &Attr) -> Option<bool> {
+        if self.flavor != Flavor::Slides || !attr.id.is_empty() || !attr.attributes.is_empty() {
+            return None;
+        }
+        match attr.classes.as_slice() {
+            [class] if class == "incremental" => Some(true),
+            [class] if class == "nonincremental" => Some(false),
+            _ => None,
+        }
+    }
+
+    /// Render a heading with its attributes in `order`. A heading deeper than level six becomes a
+    /// `heading` paragraph.
+    fn heading(
+        &mut self,
+        out: &mut String,
+        level: i64,
+        attr: &Attr,
+        inlines: &[Inline],
+        order: AttrOrder,
+    ) {
         let (tag, attr) = if level > 6 {
             let mut classes = vec![Text::from("heading")];
             classes.extend(attr.classes.iter().cloned());
@@ -131,14 +222,9 @@ impl State<'_> {
         };
         let _ = write!(out, "<{tag}");
         if self.flavor.is_html5_family() {
-            render_attr_into(out, &attr, AttrOrder::Header, self.flavor);
+            render_attr_into(out, &attr, order, self.flavor);
         } else {
-            render_attr_into(
-                out,
-                &heading_attr_html4(&attr),
-                AttrOrder::Header,
-                self.flavor,
-            );
+            render_attr_into(out, &heading_attr_html4(&attr), order, self.flavor);
         }
         out.push('>');
         self.inlines(out, inlines);
@@ -146,14 +232,34 @@ impl State<'_> {
     }
 
     /// Render a division. In html5 dialects a division with the section class becomes a
-    /// `<section>`; html4 keeps a `<div>` but drops that class from a heading's section.
+    /// `<section>`; html4 keeps a `<div>` but drops that class from a heading's section. A heading's
+    /// section that adds nothing but an identifier dissolves into its heading.
     fn division(&mut self, out: &mut String, attr: &Attr, blocks: &[Block]) {
-        let heading = section_heading(attr, blocks).is_some();
+        let led = section_heading(attr, blocks).is_some();
+        // Outside nested blocks, only a division that became its heading's section opens one.
+        let heading = led && (self.nested || merges_into_section(attr, blocks));
+        if heading
+            && !self.section_divs
+            && !matches!(self.flavor, Flavor::Epub2 | Flavor::Epub3)
+            && let Some((Block::Header(level, heading, inlines), rest)) = blocks.split_first()
+            && let Some(id) = dissolved_section_id(attr, heading)
+        {
+            let heading = Attr {
+                id: id.clone(),
+                ..heading.as_ref().clone()
+            };
+            self.heading(out, *level, &heading, inlines, AttrOrder::Header);
+            if !rest.is_empty() {
+                out.push('\n');
+                self.blocks(out, rest);
+            }
+            return;
+        }
         let section = match self.flavor {
             Flavor::Html5 | Flavor::Slides | Flavor::Epub3 => {
                 attr.classes.iter().any(|class| class == SECTION_CLASS)
             }
-            Flavor::Html4 => heading,
+            Flavor::Html4 => heading && !self.section_divs,
             Flavor::Epub2 => false,
         };
         let tag = if section && self.flavor.is_html5_family() {
@@ -161,7 +267,7 @@ impl State<'_> {
         } else {
             "div"
         };
-        let attr = if section {
+        let mut attr = if section {
             Cow::Owned(Attr {
                 id: attr.id.clone(),
                 classes: without_section_class(attr).cloned().collect(),
@@ -170,15 +276,29 @@ impl State<'_> {
         } else {
             Cow::Borrowed(attr)
         };
+        if self.section_divs
+            && led
+            && let Some(Block::Header(level, ..)) = blocks.first()
+        {
+            let class = Text::from(format!("level{level}"));
+            let classes = &mut attr.to_mut().classes;
+            classes.retain(|existing| *existing != class);
+            let after_marker = classes.first().is_some_and(|first| first == SECTION_CLASS);
+            classes.insert(usize::from(after_marker), class);
+        }
         let _ = write!(out, "<{tag}");
         render_attr_into(out, &attr, AttrOrder::Standard, self.flavor);
         out.push_str(">\n");
         match blocks.split_first() {
             // Keep the line after a section heading even when the rest renders empty.
-            Some((first, rest)) if heading && !rest.is_empty() => {
+            Some((first, rest)) if led && !rest.is_empty() => {
                 self.block(out, first);
                 out.push('\n');
                 self.blocks(out, rest);
+            }
+            // Whitespace between columns would show as a gap in an inline-block layout.
+            _ if attr.classes.iter().any(|class| class == "columns") => {
+                self.blocks_separated(out, blocks, "");
             }
             _ => self.blocks(out, blocks),
         }
@@ -217,10 +337,13 @@ impl State<'_> {
         }
         out.push_str("<pre");
         render_attr_into(out, &attr, AttrOrder::Standard, self.flavor);
-        out.push_str("><code>");
-        out.push(FLUSH);
+        out.push('>');
+        out.push(OPAQUE);
+        out.push_str("<code>");
         escape_attr_into(out, &text);
-        out.push_str("</code></pre>");
+        out.push_str("</code>");
+        out.push(OPAQUE_END);
+        out.push_str("</pre>");
     }
 
     #[cfg(feature = "highlight")]
@@ -269,41 +392,52 @@ impl State<'_> {
     }
 
     /// Emit the colorized form of inline code, returning whether it applied. It does not when
-    /// highlighting is off or the span names no known language, leaving the caller to render the
-    /// plain `<code>`. The class list leads with the `sourceCode` marker and the resolved language,
-    /// then carries the span's remaining classes; the id and key/value pairs follow.
+    /// highlighting is off, or when the span neither names a known language nor numbers its lines,
+    /// leaving the caller to render the plain `<code>`. The class list leads with the `sourceCode`
+    /// marker and the resolved language, then carries the span's remaining classes once each; a
+    /// `startFrom` other than 1 sets the line counter, and the id and key/value pairs follow.
     #[cfg(feature = "highlight")]
     fn code_inline_highlighted(&self, out: &mut String, attr: &Attr, text: &str) -> bool {
         let Some(highlighter) = self.highlighter.clone() else {
             return false;
         };
-        let Some(language) = attr
+        let numbered = attr.classes.iter().any(is_number_lines_class);
+        let language = attr
             .classes
             .iter()
-            .find(|class| highlighter.registry().is_known(class.as_str()))
-        else {
+            .find(|class| highlighter.registry().is_known(class.as_str()));
+        if language.is_none() && !numbered {
             return false;
+        }
+        let lines = match language {
+            Some(language) => highlighter
+                .highlight(language.as_str(), text)
+                .unwrap_or_default(),
+            None => plain_source_lines(text),
         };
-        let lines = highlighter
-            .highlight(language.as_str(), text)
-            .unwrap_or_default();
 
         out.push_str("<code");
         out.push(BREAK);
-        out.push_str("class=\"sourceCode ");
-        let canonical = highlighter
-            .registry()
-            .canonical_name(language.as_str())
-            .unwrap_or(language.as_str());
-        escape_attr_into(out, canonical);
+        out.push_str("class=\"sourceCode");
+        let mut seen = BTreeSet::from(["sourceCode"]);
+        if let Some(language) = language {
+            let canonical = highlighter
+                .registry()
+                .canonical_name(language.as_str())
+                .unwrap_or(language.as_str());
+            out.push(' ');
+            escape_attr_into(out, canonical);
+            seen.insert(canonical);
+        }
         for class in &attr.classes {
-            if class.is_empty() || class.as_str() == canonical || class == "sourceCode" {
+            if !seen.insert(class.as_str()) {
                 continue;
             }
             out.push(' ');
             escape_attr_into(out, class.as_str());
         }
         out.push('"');
+        push_counter_reset(out, BREAK, start_line(attr));
         render_id_into(out, &attr.id, self.flavor);
         render_keyvals_into(out, &attr.attributes, self.flavor);
         out.push('>');
@@ -336,7 +470,7 @@ impl State<'_> {
             format!("{}{}", anchor_prefix(&attr.id, self.flavor), attr.id)
         };
         let block_id_attr = escape_attr(&block_id);
-        let start = if numbered { start_line(attr) } else { 1 };
+        let start = start_line(attr);
 
         out.push_str("<div");
         out.push(BREAK);
@@ -346,15 +480,16 @@ impl State<'_> {
         render_keyvals_into(out, &attr.attributes, self.flavor);
         out.push('>');
 
-        // one break point lets the `<pre>` tag wrap; everything after is one unbroken run
+        // one break point lets the `<pre>` tag wrap; nothing after it on the line breaks
         out.push_str("<pre");
         out.push(BREAK);
         out.push_str("class=\"sourceCode");
         if numbered {
             out.push_str(" numberSource");
         }
+        // Empty classes stay, so the joined list keeps their separators.
         for class in &attr.classes {
-            if class.is_empty() {
+            if class == "sourceCode" {
                 continue;
             }
             out.push(' ');
@@ -362,19 +497,14 @@ impl State<'_> {
         }
         out.push_str("\">");
 
+        out.push(OPAQUE);
         out.push_str("<code class=\"sourceCode");
         if let Some(language) = language {
             out.push(' ');
             escape_attr_into(out, language);
         }
         out.push('"');
-        if numbered && start != 1 {
-            let _ = write!(
-                out,
-                " style=\"counter-reset: source-line {};\"",
-                start.saturating_sub(1)
-            );
-        }
+        push_counter_reset(out, ' ', start);
         out.push('>');
 
         let anchor = source_anchor_attrs(self.flavor, numbered);
@@ -393,7 +523,9 @@ impl State<'_> {
             out.push_str("</span>");
         }
 
-        out.push_str("</code></pre></div>");
+        out.push_str("</code>");
+        out.push(OPAQUE_END);
+        out.push_str("</pre></div>");
     }
 
     fn bullet_list(&mut self, out: &mut String, items: &[Vec<Block>]) {
@@ -401,13 +533,14 @@ impl State<'_> {
         if self.flavor == Flavor::Epub2 && items.is_empty() {
             return;
         }
-        if !items.is_empty() && items.iter().all(|item| checkbox_state(item).is_some()) {
+        // A list without items counts as a task list: every one of its items is a task.
+        if items.iter().all(|item| checkbox_state(item).is_some()) {
             out.push_str("<ul class=\"task-list\">\n");
         } else {
             out.push_str("<ul>\n");
         }
         self.list_items(out, items, None);
-        out.push_str("\n</ul>");
+        out.push_str("</ul>");
     }
 
     fn ordered_list(&mut self, out: &mut String, attrs: &ListAttributes, items: &[Vec<Block>]) {
@@ -434,10 +567,11 @@ impl State<'_> {
         }
         out.push_str(">\n");
         self.list_items(out, items, explicit_markers.then_some(attrs));
-        out.push_str("\n</ol>");
+        out.push_str("</ol>");
     }
 
-    /// Render each list item's blocks (newline-joined, no surrounding padding) wrapped in `<li>`.
+    /// Render each list item's blocks (no surrounding padding) wrapped in `<li>`, each item followed
+    /// by a newline.
     fn list_items(
         &mut self,
         out: &mut String,
@@ -445,13 +579,13 @@ impl State<'_> {
         numbering: Option<&ListAttributes>,
     ) {
         for (index, item) in items.iter().enumerate() {
-            if index > 0 {
-                out.push('\n');
-            }
-            out.push_str("<li>");
+            out.push_str(if self.incremental {
+                "<li class=\"fragment\">"
+            } else {
+                "<li>"
+            });
             if let Some(attrs) = numbering {
-                let number = attrs.start.saturating_add(offset_as_i64(index));
-                let mut prefix = ordered_marker(number, attrs.style, attrs.delim);
+                let mut prefix = ordered_marker(attrs.start, index, attrs.style, attrs.delim);
                 prefix.push(BREAK);
                 let checked = checkbox_state(item);
                 if let Some(checked) = checked {
@@ -470,7 +604,7 @@ impl State<'_> {
                     None => self.blocks(out, item),
                 }
             }
-            out.push_str("</li>");
+            out.push_str("</li>\n");
         }
     }
 
@@ -535,13 +669,18 @@ impl State<'_> {
         if self.flavor == Flavor::Epub2 && items.is_empty() {
             return;
         }
+        let class = if self.incremental {
+            " class=\"fragment\""
+        } else {
+            ""
+        };
         out.push_str("<dl>");
         for (term, definitions) in items {
-            out.push_str("\n<dt>");
+            let _ = write!(out, "\n<dt{class}>");
             self.inlines(out, term);
             out.push_str("</dt>");
             for definition in definitions {
-                out.push_str("\n<dd>\n");
+                let _ = write!(out, "\n<dd{class}>\n");
                 self.blocks(out, definition);
                 out.push_str("\n</dd>");
             }
@@ -600,6 +739,7 @@ impl State<'_> {
     }
 
     fn table(&mut self, out: &mut String, table: &Table) {
+        let table = &*normalized_table(table);
         out.push_str("<table");
         render_attr_into(out, &table.attr, AttrOrder::Standard, self.flavor);
         out.push_str(&table_width_style(&table.col_specs));
@@ -701,18 +841,16 @@ impl State<'_> {
         out.push('>');
         out.push('\n');
         let head_columns = usize::try_from(head_columns).unwrap_or(0);
-        for (index, (column, cell)) in grid.place(&row.cells).into_iter().enumerate() {
-            if index > 0 {
-                out.push('\n');
-            }
+        for (column, cell) in grid.place(&row.cells) {
             self.cell(
                 out,
                 cell,
                 aligns.get(column),
                 header || column < head_columns,
             );
+            out.push('\n');
         }
-        out.push_str("\n</tr>");
+        out.push_str("</tr>");
     }
 
     fn cell(&mut self, out: &mut String, cell: &Cell, col_align: Option<&Alignment>, header: bool) {
@@ -752,7 +890,7 @@ impl State<'_> {
 
     fn inline(&mut self, out: &mut String, inline: &Inline) {
         match inline {
-            Inline::Str(text) => escape_text_into(out, text),
+            Inline::Str(text) => escape_words_into(out, text),
             Inline::Emph(inlines) => self.wrap(out, "em", inlines),
             Inline::Strong(inlines) => self.wrap(out, "strong", inlines),
             Inline::Strikeout(inlines) => self.wrap(out, "del", inlines),
@@ -804,22 +942,22 @@ impl State<'_> {
                     out.push_str("</span>");
                     return;
                 }
-                let (open, close) = match self.math {
+                let ((open, close), quotes) = match self.math {
                     MathOutput::Webtex(url) => {
                         out.push_str(&webtex_image(url, text, kind));
                         return;
                     }
-                    MathOutput::Delimited => delimiters,
-                    MathOutput::Raw => ("", ""),
+                    MathOutput::Delimited => (delimiters, true),
+                    MathOutput::Raw => (("", ""), true),
                     MathOutput::Plain | MathOutput::Mathml => match kind {
-                        MathType::InlineMath => ("$", "$"),
-                        MathType::DisplayMath => ("$$", "$$"),
+                        MathType::InlineMath => (("$", "$"), false),
+                        MathType::DisplayMath => (("$$", "$$"), false),
                     },
                 };
                 let _ = write!(
                     out,
                     "<span{BREAK}class=\"math {class}\">{open}{}{close}</span>",
-                    fill_math(text)
+                    fill_math(text, quotes)
                 );
             }
             Inline::RawInline(format, text) => {
@@ -857,88 +995,64 @@ impl State<'_> {
         let _ = write!(out, "</{tag}>");
     }
 
-    /// Render a span. A class naming a dedicated HTML element (see [`SEMANTIC_SPAN_TAGS`]) promotes
-    /// the span to that element: the first such class becomes the outermost tag and carries the id,
-    /// key/value attributes, and any non-semantic classes following it; further semantic classes
-    /// nest inside it as bare elements. Classes preceding the first semantic one are dropped. With no
-    /// semantic class the span renders as a generic `<span>`.
+    /// Render a span. A class naming a dedicated element (see [`span_element`]) promotes the span
+    /// to that element: the first such class becomes the outermost tag and carries the id, key/value
+    /// attributes, and any other classes following it; further such classes nest inside it as bare
+    /// elements, in class order. Classes preceding the first one are dropped. With no such class the
+    /// span renders as a generic `<span>`.
     fn span(&mut self, out: &mut String, attr: &Attr, inlines: &[Inline]) {
-        let underline = attr.classes.iter().any(|class| class == "underline");
-        let stripped;
-        let attr = if underline {
-            stripped = Attr {
-                id: attr.id.clone(),
-                classes: attr
-                    .classes
-                    .iter()
-                    .filter(|class| class.as_str() != "underline")
-                    .cloned()
-                    .collect(),
-                attributes: attr.attributes.clone(),
-            };
-            &stripped
-        } else {
-            attr
-        };
-
-        let first = attr
+        let Some(first) = attr
             .classes
             .iter()
-            .position(|class| SEMANTIC_SPAN_TAGS.contains(&class.as_str()));
-        let Some(first) = first else {
-            let bare_underline = underline
-                && attr.id.is_empty()
-                && attr.classes.is_empty()
-                && attr.attributes.is_empty();
-            if !bare_underline {
-                out.push_str("<span");
-                render_attr_into(out, attr, AttrOrder::Standard, self.flavor);
-                out.push('>');
-            }
-            if underline {
-                out.push_str("<u>");
-            }
+            .position(|class| span_element(class).is_some())
+        else {
+            out.push_str("<span");
+            render_attr_into(out, attr, AttrOrder::Standard, self.flavor);
+            out.push('>');
             self.inlines(out, inlines);
-            if underline {
-                out.push_str("</u>");
-            }
-            if !bare_underline {
-                out.push_str("</span>");
-            }
+            out.push_str("</span>");
             return;
         };
         let mut tags = Vec::new();
         let mut remaining = Vec::new();
         for class in attr.classes.iter().skip(first) {
-            if SEMANTIC_SPAN_TAGS.contains(&class.as_str()) {
-                tags.push(class.as_str());
-            } else {
-                remaining.insert(0, class.clone());
+            match span_element(class) {
+                Some(tag) => tags.push(tag),
+                None => remaining.insert(0, class.clone()),
             }
         }
-        let outer = Attr {
-            id: attr.id.clone(),
-            classes: remaining,
-            attributes: attr.attributes.clone(),
-        };
         for (index, tag) in tags.iter().enumerate() {
-            if index == 0 {
-                let _ = write!(out, "<{tag}");
-                render_attr_into(out, &outer, AttrOrder::Standard, self.flavor);
-                out.push('>');
-            } else {
-                let _ = write!(out, "<{tag}>");
+            let _ = write!(out, "<{}", tag.name);
+            if let Some(class) = tag.class {
+                let _ = write!(out, " class=\"{class}");
+                if index == 0 {
+                    let mut seen = BTreeSet::new();
+                    for other in &remaining {
+                        if seen.insert(other.as_str()) {
+                            out.push(' ');
+                            escape_attr_into(out, other);
+                        }
+                    }
+                }
+                out.push('"');
             }
-        }
-        if underline {
-            out.push_str("<u>");
+            if index == 0 {
+                let outer = Attr {
+                    id: attr.id.clone(),
+                    classes: if tag.class.is_some() {
+                        Vec::new()
+                    } else {
+                        std::mem::take(&mut remaining)
+                    },
+                    attributes: attr.attributes.clone(),
+                };
+                render_attr_into(out, &outer, AttrOrder::Standard, self.flavor);
+            }
+            out.push('>');
         }
         self.inlines(out, inlines);
-        if underline {
-            out.push_str("</u>");
-        }
         for tag in tags.iter().rev() {
-            let _ = write!(out, "</{tag}>");
+            let _ = write!(out, "</{}>", tag.name);
         }
     }
 
@@ -957,9 +1071,9 @@ impl State<'_> {
         if let Some(fragment) = target.url.strip_prefix('#') {
             out.push_str(fragment_prefix(self.flavor));
             out.push_str(anchor_prefix(fragment, self.flavor));
-            escape_attr_into(out, fragment);
+            escape_url_into(out, fragment, self.flavor);
         } else {
-            escape_attr_into(out, &target.url);
+            escape_url_into(out, &target.url, self.flavor);
         }
         out.push('"');
         render_attr_into(out, attr, AttrOrder::Standard, self.flavor);
@@ -972,31 +1086,42 @@ impl State<'_> {
     }
 
     fn note(&mut self, out: &mut String, blocks: &[Block]) {
-        let number = self.footnotes.len() + 1;
+        let index = self.footnotes.len();
+        self.footnotes.push(String::new());
+        let number = self.note_order.reserve(index);
+        let outer = self.note_order.enter(index);
+        let entry = self.note_entry(out, blocks, number);
+        self.note_order.leave(outer);
+        if let Some(slot) = self.footnotes.get_mut(index) {
+            *slot = entry;
+        }
+    }
+
+    /// Write the reference to note `number` and return the note's entry in the footnote section.
+    fn note_entry(&mut self, out: &mut String, blocks: &[Block], number: usize) -> String {
         let prefix = fragment_prefix(self.flavor);
         match self.flavor {
             Flavor::Epub3 => {
                 let mut body = String::new();
                 self.blocks(&mut body, blocks);
-                self.footnotes.push(format!(
-                    "<aside{BREAK}epub:type=\"footnote\"{BREAK}role=\"doc-footnote\"{BREAK}id=\"fn{number}\">\n{body}\n</aside>"
-                ));
                 let _ = write!(
                     out,
                     "<a{BREAK}href=\"{prefix}fn{number}\"{BREAK}class=\"footnote-ref\"{BREAK}id=\"fnref{number}\"{BREAK}epub:type=\"noteref\"{BREAK}role=\"doc-noteref\">{number}</a>"
                 );
+                format!(
+                    "<aside{BREAK}epub:type=\"footnote\"{BREAK}role=\"doc-footnote\"{BREAK}id=\"fn{number}\">\n{body}\n</aside>"
+                )
             }
             Flavor::Epub2 => {
                 let backlink = format!(
-                    "<a{BREAK}href=\"{prefix}fnref{number}\"{BREAK}class=\"footnote-back\">{number}</a>. "
+                    "<a{BREAK}href=\"{prefix}fnref{number}\"{BREAK}class=\"footnote-back\">{number}</a>.{BREAK}"
                 );
                 let body = self.note_body_epub2(blocks, &backlink);
-                self.footnotes
-                    .push(format!("<div{BREAK}id=\"fn{number}\">\n{body}\n</div>"));
                 let _ = write!(
                     out,
                     "<a{BREAK}href=\"{prefix}fn{number}\"{BREAK}class=\"footnote-ref\"{BREAK}id=\"fnref{number}\">{number}</a>"
                 );
+                format!("<div{BREAK}id=\"fn{number}\">\n{body}\n</div>")
             }
             Flavor::Html5 | Flavor::Slides | Flavor::Html4 => {
                 let backlink_role = if self.flavor.is_html5_family() {
@@ -1008,8 +1133,6 @@ impl State<'_> {
                     "<a{BREAK}href=\"{prefix}fnref{number}\"{BREAK}class=\"footnote-back\"{backlink_role}>\u{21a9}\u{fe0e}</a>"
                 );
                 let body = self.note_body(blocks, &backlink);
-                self.footnotes
-                    .push(format!("<li{BREAK}id=\"fn{number}\">{body}</li>"));
                 let ref_role = if self.flavor.is_html5_family() {
                     format!("{BREAK}role=\"doc-noteref\"")
                 } else {
@@ -1019,17 +1142,20 @@ impl State<'_> {
                     out,
                     "<a{BREAK}href=\"{prefix}fn{number}\"{BREAK}class=\"footnote-ref\"{BREAK}id=\"fnref{number}\"{ref_role}><sup>{number}</sup></a>"
                 );
+                format!("<li{BREAK}id=\"fn{number}\">{body}</li>")
             }
         }
     }
 
     /// Render a footnote's blocks, appending the backlink inline after the final block's content
     /// when that block is a paragraph (wrapped in `<p>`) or an unwrapped `Plain`; for any other
-    /// trailing block the backlink follows on its own line. The body is returned as its own value
-    /// because notes are gathered for a trailing section.
+    /// trailing block the backlink follows on its own line, and a note without blocks gets no
+    /// backlink at all. The body is returned as its own value because notes are gathered for a
+    /// trailing section.
     fn note_body(&mut self, blocks: &[Block], backlink: &str) -> String {
         let mut body = String::new();
         match blocks.split_last() {
+            None => {}
             Some((Block::Para(inlines), rest)) => {
                 self.blocks(&mut body, rest);
                 append_trailing_newline(&mut body);
@@ -1078,8 +1204,11 @@ impl State<'_> {
                 }
             }
             _ => {
-                let _ = writeln!(body, "<p>{}</p>", backlink.trim_end());
-                self.blocks(&mut body, blocks);
+                let _ = write!(body, "<p>{}</p>", backlink.trim_end_matches(BREAK));
+                if !blocks.is_empty() {
+                    body.push('\n');
+                    self.blocks(&mut body, blocks);
+                }
             }
         }
         body
@@ -1115,7 +1244,8 @@ impl State<'_> {
                 );
             }
         }
-        for (index, note) in self.footnotes.iter().enumerate() {
+        let notes = self.note_order.arrange(self.footnotes.iter().collect());
+        for (index, note) in notes.into_iter().enumerate() {
             if index > 0 {
                 out.push('\n');
             }
@@ -1142,6 +1272,19 @@ fn source_anchor_attrs(flavor: Flavor, numbered: bool) -> &'static str {
         " aria-hidden=\"true\" tabindex=\"-1\""
     } else {
         " tabindex=\"-1\""
+    }
+}
+
+/// Write the style that makes the line counter start at `start`, after `separator`; a first line
+/// of 1 needs none.
+#[cfg(feature = "highlight")]
+fn push_counter_reset(out: &mut String, separator: char, start: i64) {
+    if start != 1 {
+        let _ = write!(
+            out,
+            "{separator}style=\"counter-reset: source-line {};\"",
+            start.saturating_sub(1)
+        );
     }
 }
 

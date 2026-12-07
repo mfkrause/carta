@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+marked added removed 😄 \f[I]both\f[R] non\ breaking

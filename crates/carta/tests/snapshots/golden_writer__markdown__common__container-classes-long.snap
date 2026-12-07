@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+::: {.alpha .beta .gamma .delta .epsilon .zeta .eta .theta .iota .kappa .lambda .mu}
+text
+:::
+
+:::: outer
+::: {.inner .second .third .fourth .fifth .sixth .seventh .eighth .ninth}
+nested
+:::
+::::

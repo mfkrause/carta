@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+xay
+.PP
+xaby
+.PP
+x ay b z
+.PP
+a:bx
+.PP
+x\f[CR]c\f[R]a\f[CR]d\f[R]y

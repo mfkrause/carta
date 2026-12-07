@@ -2,12 +2,13 @@
 
 use std::fmt::Write as _;
 
-use carta_ast::{
-    Attr, Block, Document, Format, Inline, MathType, QuoteType, Row, Table, Target, to_plain_text,
-};
+use carta_ast::{Attr, Block, Document, Format, Inline, MathType, QuoteType, Row, Table, Target};
 use carta_core::{Result, WrapMode, Writer, WriterOptions};
 
-use crate::common::{self, GridSlot, RawTrim, RowSpanGrid, attribute_value, simple_table_rows};
+use crate::common::normalized_table;
+use crate::common::{
+    GridSlot, NoteOrder, RowSpanGrid, attribute_value, plain_text_with_quotes, simple_table_rows,
+};
 
 /// Renders a document to Jira wiki markup (no trailing newline).
 #[derive(Debug, Default, Clone, Copy)]
@@ -15,13 +16,22 @@ pub struct JiraWriter;
 
 impl Writer for JiraWriter {
     fn render_document(&self, document: &Document, options: &WriterOptions) -> Result<String> {
-        let mut state = State {
-            wrap: options.wrap,
-            ..State::default()
+        let render = |note_order| {
+            let mut state = State {
+                wrap: options.wrap,
+                note_order,
+                ..State::default()
+            };
+            let out = state.blocks(&document.blocks);
+            (state, out)
         };
-        let mut out = state.blocks(&document.blocks);
-        if !state.notes.is_empty() {
-            for (index, note) in state.notes.iter().enumerate() {
+        let (mut state, mut out) = render(NoteOrder::default());
+        if let Some(plan) = state.note_order.plan(state.notes.len()) {
+            (state, out) = render(plan);
+        }
+        let notes = state.note_order.arrange(state.notes);
+        if !notes.is_empty() {
+            for (index, note) in notes.iter().enumerate() {
                 let _ = write!(out, "\n\n\\[{}] {note}", index + 1);
             }
             out.push('\n');
@@ -37,8 +47,9 @@ impl Writer for JiraWriter {
 /// block is laid out.
 #[derive(Debug, Default)]
 struct State {
-    /// Footnote bodies in encounter order, emitted as a numbered section after the document.
+    /// Footnote bodies by slot, emitted as a numbered section after the document.
     notes: Vec<String>,
+    note_order: NoteOrder,
     wrap: WrapMode,
     /// Marker run of the enclosing lists, which a nested list extends.
     markers: String,
@@ -57,17 +68,20 @@ struct Part {
 #[derive(PartialEq, Eq)]
 enum Kind {
     /// Paragraph text: it takes its closing newline from the context and an anchor joins its line.
-    Paragraph,
+    /// `breaks` records a hard line break in the paragraph's own flow, which rules out `bq.`.
+    Paragraph {
+        breaks: bool,
+    },
     /// A list, whose own markers stand in for the marker of an item it opens.
     List,
     Other,
 }
 
 impl Part {
-    fn paragraph(text: String) -> Self {
+    fn paragraph(text: String, breaks: bool) -> Self {
         Self {
             text,
-            kind: Kind::Paragraph,
+            kind: Kind::Paragraph { breaks },
         }
     }
 
@@ -100,7 +114,7 @@ impl State {
         parts
             .into_iter()
             .map(|part| match part.kind {
-                Kind::Paragraph => part.text + end,
+                Kind::Paragraph { .. } => part.text + end,
                 Kind::List | Kind::Other => part.text,
             })
             .collect::<Vec<_>>()
@@ -119,14 +133,17 @@ impl State {
             for block in blocks {
                 let part = match block {
                     Block::Plain(inlines) | Block::Para(inlines) => {
-                        Part::paragraph(self.inlines(inlines))
+                        Part::paragraph(self.inlines(inlines), self.breaks_flow(inlines))
                     }
-                    Block::LineBlock(lines) => Part::paragraph(self.line_block(lines)),
+                    Block::LineBlock(lines) => Part::paragraph(
+                        self.line_block(lines),
+                        lines.len() > 1 || lines.iter().any(|line| self.breaks_flow(line)),
+                    ),
                     Block::RawBlock(format, text) => {
-                        if !format.0.eq_ignore_ascii_case("jira") {
+                        if format.0 != "jira" {
                             continue;
                         }
-                        Part::paragraph(text.to_string())
+                        Part::paragraph(text.to_string(), false)
                     }
                     Block::Div(attr, inner) | Block::Figure(attr, _, inner)
                         if !self.opens_panel(attr) =>
@@ -170,14 +187,13 @@ impl State {
     fn block_quote(&mut self, blocks: &[Block]) -> String {
         let mut parts = Vec::new();
         self.parts(blocks, &mut parts);
-        // `bq.` holds one physical line; anything else takes the block `{quote}` form.
+        // `bq.` holds a single paragraph without a hard break; anything else takes `{quote}`.
         if let [
             Part {
                 text,
-                kind: Kind::Paragraph,
+                kind: Kind::Paragraph { breaks: false },
             },
         ] = parts.as_slice()
-            && !text.contains('\n')
         {
             return format!("bq. {text}");
         }
@@ -272,6 +288,7 @@ impl State {
 
     /// A table: every row on its own line, each line closed by a newline.
     fn table(&mut self, table: &Table) -> String {
+        let table = &*normalized_table(table);
         let compact = std::mem::replace(&mut self.compact, true);
         let mut out = String::new();
         let mut grid = RowSpanGrid::new(table.col_specs.len());
@@ -320,10 +337,10 @@ impl State {
             let earlier = index.checked_sub(1).and_then(|at| inlines.get(at));
             let before = if earlier.is_some_and(|inline| self.breaks_line(inline)) {
                 Some(LINE_BREAK)
+            } else if matches!(earlier, Some(Inline::Note(_))) {
+                Some(OPAQUE_CONTENT)
             } else {
-                out.chars()
-                    .next_back()
-                    .or(if index == 0 { prev } else { None })
+                trailing_char(&out).or(if index == 0 { prev } else { None })
             };
             let next = match inlines.get(index + 1) {
                 Some(following) if self.breaks_line(following) => Some(LINE_BREAK),
@@ -343,6 +360,18 @@ impl State {
             Inline::SoftBreak => self.wrap == WrapMode::Preserve,
             _ => false,
         }
+    }
+
+    /// Whether a line break sits in the flow of `inlines` itself. Quotes, citations and uncolored
+    /// spans belong to that flow; a break inside emphasis, a link or a color macro does not.
+    fn breaks_flow(&self, inlines: &[Inline]) -> bool {
+        inlines.iter().any(|inline| match inline {
+            Inline::Span(attr, inner) if attribute_value(attr, "color").is_none() => {
+                self.breaks_flow(inner)
+            }
+            Inline::Quoted(_, inner) | Inline::Cite(_, inner) => self.breaks_flow(inner),
+            other => self.breaks_line(other),
+        })
     }
 
     fn inline(&mut self, inline: &Inline, prev: Option<char>, next: Option<char>) -> String {
@@ -462,7 +491,7 @@ impl State {
     /// `mailto:` destination; otherwise the label, a bar, and the destination.
     fn link(&mut self, inlines: &[Inline], target: &Target) -> String {
         let label = self.inlines(inlines);
-        let plain = to_plain_text(inlines);
+        let plain = plain_text_with_quotes(inlines);
         if label.is_empty()
             || plain == target.url
             || target.url.strip_prefix("mailto:") == Some(plain.as_str())
@@ -476,15 +505,22 @@ impl State {
     /// Collect a footnote and return its reference. The body is laid out as a document of its
     /// own, outside any list, cell or panel around the reference.
     fn note(&mut self, blocks: &[Block]) -> String {
+        let index = self.notes.len();
+        self.notes.push(String::new());
+        let number = self.note_order.reserve(index);
         let markers = std::mem::take(&mut self.markers);
         let compact = std::mem::take(&mut self.compact);
         let in_panel = std::mem::take(&mut self.in_panel);
+        let outer = self.note_order.enter(index);
         let body = self.blocks(blocks);
+        self.note_order.leave(outer);
         self.markers = markers;
         self.compact = compact;
         self.in_panel = in_panel;
-        self.notes.push(body);
-        format!("[{}]", self.notes.len())
+        if let Some(slot) = self.notes.get_mut(index) {
+            *slot = body;
+        }
+        format!("[{number}]")
     }
 }
 
@@ -493,8 +529,10 @@ impl State {
 fn anchor(id: &str, start: usize, parts: &mut Vec<Part>) {
     let anchor = format!("{{anchor:{id}}}");
     match parts.get_mut(start) {
-        Some(first) if first.kind == Kind::Paragraph => first.text.insert_str(0, &anchor),
-        _ => parts.insert(start, Part::paragraph(anchor)),
+        Some(first) if matches!(first.kind, Kind::Paragraph { .. }) => {
+            first.text.insert_str(0, &anchor);
+        }
+        _ => parts.insert(start, Part::paragraph(anchor, false)),
     }
 }
 
@@ -505,7 +543,7 @@ fn image(attr: &Attr, inlines: &[Inline], target: &Target) -> String {
     if !target.title.is_empty() {
         params.push(format!("title={}", target.title));
     }
-    let alt = to_plain_text(inlines);
+    let alt = plain_text_with_quotes(inlines);
     if !alt.is_empty() {
         params.push(format!("alt={alt}"));
     }
@@ -523,6 +561,11 @@ fn image(attr: &Attr, inlines: &[Inline], target: &Target) -> String {
 /// character inside text is ordinary content.
 const LINE_BREAK: char = '\u{2028}';
 
+/// Stands in for a neighbor that reads as word content but is neither a letter nor a digit: a
+/// footnote reference (whatever brackets it renders with), or a text emoticon or icon the writer
+/// escapes into literal text.
+const OPAQUE_CONTENT: char = '\u{fffc}';
+
 /// The span markers whose bare form opens or closes Jira inline markup. An open parenthesis is also
 /// markup-significant but is escaped by its own rule, so it is not listed here.
 const SPAN_MARKERS: &[char] = &['*', '_', '+', '-', '^', '~', '!', '|', '[', ']', '&'];
@@ -537,9 +580,9 @@ const NEUTRAL_PUNCT: &[char] = &[
 /// Whether an emphasis span needs braced markers because the character before it is word-like.
 /// A leading marker is recognized bare only after a markup boundary; it must be braced after a word
 /// character or the neutral punctuation that Jira does not treat as a boundary. Only the plain space
-/// and newline that an inter-element break renders to count as a boundary; every other space
-/// (non-breaking, en/em, the typographic spaces math spacing emits) is word-like to Jira, so a
-/// marker resting against one is braced.
+/// and an inter-element line break count as a boundary; every other space (non-breaking, en/em, the
+/// typographic spaces math spacing emits) is word-like to Jira, so a marker resting against one is
+/// braced.
 fn bracket_before(prev: Option<char>) -> bool {
     match prev {
         None => false,
@@ -548,11 +591,10 @@ fn bracket_before(prev: Option<char>) -> bool {
     }
 }
 
-/// Whether a character is one of the two whitespace characters Jira treats as a markup boundary: the
-/// plain space and the newline that inter-element breaks render to. All other Unicode whitespace is
-/// word-like for the leading-marker test.
+/// Whether a character is a markup boundary: the plain space or an inter-element line break. Every
+/// other whitespace character, a newline inside text included, is word-like to Jira.
 fn is_word_boundary(ch: char) -> bool {
-    ch == ' ' || ch == '\n' || ch == LINE_BREAK
+    ch == ' ' || ch == LINE_BREAK
 }
 
 /// Whether an emphasis span needs braced markers because the character after it is alphanumeric, the
@@ -561,12 +603,29 @@ fn bracket_after(next: Option<char>) -> bool {
     next.is_some_and(char::is_alphanumeric)
 }
 
+/// The neighbor rendered output presents to the inline after it: its last character, except that an
+/// escaped `:(` emoticon reads as content rather than as the open parenthesis it ends with.
+fn trailing_char(rendered: &str) -> Option<char> {
+    if rendered.ends_with("\\:(") {
+        Some(OPAQUE_CONTENT)
+    } else {
+        rendered.chars().next_back()
+    }
+}
+
 /// The first character an inline contributes to the output, used to test the flanking of a preceding
 /// emphasis span. Container inlines defer to their first child; markers and structural inlines return
 /// their own opening character.
 fn leading_char(inline: &Inline) -> Option<char> {
     match inline {
-        Inline::Str(text) => normalize_whitespace(text).chars().next(),
+        Inline::Str(text) => {
+            let chars: Vec<char> = normalize_whitespace(text).chars().collect();
+            if smiley_follows(&chars, 0) || emoticon_icon(&chars, 0).is_some() {
+                Some(OPAQUE_CONTENT)
+            } else {
+                chars.first().copied()
+            }
+        }
         Inline::Space | Inline::SoftBreak => Some(' '),
         Inline::LineBreak => Some(LINE_BREAK),
         Inline::Emph(_) => Some('_'),
@@ -576,7 +635,8 @@ fn leading_char(inline: &Inline) -> Option<char> {
         Inline::Superscript(_) => Some('^'),
         Inline::Subscript(_) => Some('~'),
         Inline::Code(_, _) => Some('{'),
-        Inline::Link(..) | Inline::Note(_) => Some('['),
+        Inline::Link(..) => Some('['),
+        Inline::Note(_) => Some(OPAQUE_CONTENT),
         Inline::Image(..) => Some('!'),
         Inline::Quoted(kind, _) => match kind {
             QuoteType::SingleQuote => Some('\''),
@@ -626,9 +686,13 @@ fn code_block(attr: &Attr, text: &str) -> String {
     }
 }
 
-/// Emit a raw-passthrough payload verbatim when its format is Jira markup; otherwise drop it.
+/// Emit a raw-passthrough payload verbatim when its format is exactly `jira`; otherwise drop it.
 fn raw_passthrough(format: &Format, text: &str) -> String {
-    common::raw_passthrough(format, text, "jira", RawTrim::Keep)
+    if format.0 == "jira" {
+        text.to_owned()
+    } else {
+        String::new()
+    }
 }
 
 /// Normalize the spacing of literal text: each run of ASCII spaces collapses to one, and a single
@@ -674,27 +738,26 @@ fn escape_text_with(text: &str, prev: Option<char>, after: Option<char>) -> Stri
     }
     let chars: Vec<char> = text.chars().collect();
     let mut out = String::with_capacity(text.len());
-    let at = |offset: usize| -> Option<char> { chars.get(offset).copied().or(after) };
+    let in_string = |offset: usize| chars.get(offset).copied();
     let mut offset = 0;
     while let Some(&ch) = chars.get(offset) {
-        let before = match offset.checked_sub(1) {
-            Some(earlier) => chars.get(earlier).copied(),
-            None => prev,
+        // An escaped emoticon beside this character reads as content, not as its punctuation.
+        let before = if neutralized_before(&chars, offset) {
+            Some(OPAQUE_CONTENT)
+        } else {
+            match offset.checked_sub(1) {
+                Some(earlier) => in_string(earlier),
+                None => prev,
+            }
         };
-        let next = at(offset + 1);
+        let next = in_string(offset + 1).or(after);
+        let effective_next = if neutralized_after(&chars, offset) {
+            Some(OPAQUE_CONTENT)
+        } else {
+            next
+        };
         if ch == '\\' {
-            // Escaped emoticon neighbors count as content when choosing literal backslashes.
-            let effective_before = if neutralized_before(&chars, offset) {
-                Some('a')
-            } else {
-                before
-            };
-            let effective_next = if neutralized_after(&chars, offset, after) {
-                Some('a')
-            } else {
-                next
-            };
-            if backslash_is_literal(effective_before, effective_next) {
+            if backslash_is_literal(before, effective_next) {
                 out.push('\\');
             } else {
                 out.push_str("&bsol;");
@@ -704,7 +767,7 @@ fn escape_text_with(text: &str, prev: Option<char>, after: Option<char>) -> Stri
         }
         if ch == '(' {
             // Recognized icon: escape the opening `(` so the text stays literal; body stays bare.
-            if let Some(body_len) = emoticon_icon(&chars, offset, after) {
+            if let Some(body_len) = emoticon_icon(&chars, offset) {
                 out.push_str("\\(");
                 let body_end = offset + 1 + body_len;
                 for &body_char in chars.get(offset + 1..body_end).unwrap_or_default() {
@@ -714,20 +777,17 @@ fn escape_text_with(text: &str, prev: Option<char>, after: Option<char>) -> Stri
                 offset = body_end + 1;
                 continue;
             }
-            // A neighbor escaped as an emoticon body reads as content, not markup-significant.
-            let effective_before = if neutralized_before(&chars, offset) {
-                Some('a')
-            } else {
-                before
-            };
-            if needs_paren_escape_in(&chars, offset, effective_before, next, after) {
+            if needs_paren_escape_in(&chars, offset, before, next, after) {
                 out.push('\\');
             }
             out.push('(');
             offset += 1;
             continue;
         }
-        if (ch == ':' || ch == ';') && opens_emoticon(ch, next, at(offset + 2), before) {
+        // An emoticon reads only within its own text; the text's end bounds it.
+        if (ch == ':' || ch == ';')
+            && opens_emoticon(ch, in_string(offset + 1), in_string(offset + 2), before)
+        {
             out.push('\\');
             out.push(ch);
             if let Some(&body) = chars.get(offset + 1) {
@@ -736,26 +796,7 @@ fn escape_text_with(text: &str, prev: Option<char>, after: Option<char>) -> Stri
             offset += 2;
             continue;
         }
-        if is_marker(ch) {
-            // An escaped emoticon opener reads as content for the run tests; substitute a sentinel.
-            let effective_before = if neutralized_before(&chars, offset) {
-                Some('a')
-            } else {
-                before
-            };
-            let effective_next = if neutralized_after(&chars, offset, after) {
-                Some('a')
-            } else {
-                next
-            };
-            if needs_escape(ch, effective_before, effective_next) {
-                out.push('\\');
-            }
-            out.push(ch);
-            offset += 1;
-            continue;
-        }
-        if needs_escape(ch, before, next) {
+        if needs_escape(ch, before, effective_next) {
             out.push('\\');
         }
         out.push(ch);
@@ -764,16 +805,13 @@ fn escape_text_with(text: &str, prev: Option<char>, after: Option<char>) -> Stri
     out
 }
 
-/// Whether the character just after the marker at `marker` is the leading punctuation of a text
-/// emoticon (or the open parenthesis of an icon), which the writer escapes into literal text, so it
-/// reads as ordinary content beside the marker rather than as a markup boundary.
-fn neutralized_after(chars: &[char], marker: usize, after: Option<char>) -> bool {
+/// Whether the character just after the marker at `marker` opens an emoticon the writer escapes.
+/// That is a text emoticon of the boundary-after family or an icon; escaped into literal text, it
+/// reads as ordinary content beside the marker rather than as a markup boundary. The `;P` and `;D`
+/// winks do not count: their escape leaves the marker beside them significant.
+fn neutralized_after(chars: &[char], marker: usize) -> bool {
     let pos = marker + 1;
-    match chars.get(pos) {
-        Some(&(':' | ';')) => opens_emoticon_at(chars, pos),
-        Some(&'(') => emoticon_icon(chars, pos, after).is_some(),
-        _ => false,
-    }
+    smiley_follows(chars, pos) || emoticon_icon(chars, pos).is_some()
 }
 
 /// Whether the character just before the marker at `marker` is part of a text emoticon the writer
@@ -789,7 +827,7 @@ fn neutralized_before(chars: &[char], marker: usize) -> bool {
             let opens_smiley = pos
                 .checked_sub(1)
                 .is_some_and(|lead| smiley_follows(chars, lead));
-            opens_smiley || emoticon_icon(chars, pos, None).is_some()
+            opens_smiley || emoticon_icon(chars, pos).is_some()
         }
         _ => false,
     }
@@ -815,8 +853,12 @@ const EMOTICON_ICONS: &[&str] = &[
 
 /// If an open parenthesis at `paren` begins a recognized icon (one of [`EMOTICON_ICONS`] followed by
 /// a closing parenthesis and a word boundary), return the body's length in characters. The trailing
-/// boundary keeps a word-continued sequence like `foo(x)bar` from being read as an icon.
-fn emoticon_icon(chars: &[char], paren: usize, after: Option<char>) -> Option<usize> {
+/// boundary keeps a word-continued sequence like `foo(x)bar` from being read as an icon; the end of
+/// the text bounds it whatever follows.
+fn emoticon_icon(chars: &[char], paren: usize) -> Option<usize> {
+    if chars.get(paren) != Some(&'(') {
+        return None;
+    }
     let body_start = paren + 1;
     for icon in EMOTICON_ICONS {
         let body_len = icon.chars().count();
@@ -824,11 +866,11 @@ fn emoticon_icon(chars: &[char], paren: usize, after: Option<char>) -> Option<us
         let Some(body) = chars.get(body_start..close) else {
             continue;
         };
-        if body.iter().copied().eq(icon.chars()) && chars.get(close) == Some(&')') {
-            let trailing = chars.get(close + 1).copied().or(after);
-            if emoticon_boundary(trailing) {
-                return Some(body_len);
-            }
+        if body.iter().copied().eq(icon.chars())
+            && chars.get(close) == Some(&')')
+            && emoticon_boundary(chars.get(close + 1).copied())
+        {
+            return Some(body_len);
         }
     }
     None
@@ -1000,13 +1042,13 @@ fn is_marker(ch: char) -> bool {
     SPAN_MARKERS.contains(&ch)
 }
 
-/// Whether a neighbor counts as content for the transition test: not whitespace, not a backslash,
-/// and not one of the Jira-significant punctuation characters that delimit markup. A backslash
-/// abutting a marker renders as the `&bsol;` entity, so it is a boundary, not content.
+/// Whether a neighbor counts as content for the transition test: not a markup boundary, not a
+/// backslash, and not one of the Jira-significant punctuation characters that delimit markup. A
+/// backslash abutting a marker renders as the `&bsol;` entity, so it is a boundary, not content.
 fn is_content(neighbor: Option<char>) -> bool {
     match neighbor {
         None => false,
-        Some(ch) => ch != '\\' && !ch.is_whitespace() && !NEUTRAL_PUNCT.contains(&ch),
+        Some(ch) => ch != '\\' && !is_word_boundary(ch) && !NEUTRAL_PUNCT.contains(&ch),
     }
 }
 

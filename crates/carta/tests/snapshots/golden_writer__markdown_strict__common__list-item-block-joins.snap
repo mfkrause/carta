@@ -1,0 +1,26 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+- p
+
+  <table>
+  <tbody>
+  <tr>
+  <td>c</td>
+  </tr>
+  </tbody>
+  </table>
+
+  a
+
+- p
+
+  b
+
+  c
+
+- b
+
+  l  
+  m

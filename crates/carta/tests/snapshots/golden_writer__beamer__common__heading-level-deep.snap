@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+Before.
+
+\begin{block}{Deep}
+\protect\phantomsection\label{deep}
+After.
+\end{block}
+\end{frame}

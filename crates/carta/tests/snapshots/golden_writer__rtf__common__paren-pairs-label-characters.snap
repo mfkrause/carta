@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 Half\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 Dot\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 x  (a (b\line (c {\i  (d}( ; {\field{\*\fldinst{HYPERLINK "#a\u189 ?"}}{\fldrslt{\ul
+half
+}}}
+ {\field{\*\fldinst{HYPERLINK "#b\u183 ?\u8255 ?"}}{\fldrslt{\ul
+dot
+}}}
+\par}

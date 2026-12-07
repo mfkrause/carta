@@ -1,0 +1,211 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{longtable}[]{@{}l@{}}
+\caption{second, which replaces the first}\tabularnewline
+\toprule\noalign{}
+ \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+ \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+a \\
+\end{longtable}
+
+\begin{longtable}[]{@{}l@{}}
+\caption{replaces both lines}\tabularnewline
+\toprule\noalign{}
+ \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+ \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+b \\
+\end{longtable}
+
+\begin{longtable}[]{@{}l@{}}
+\caption{second \{indented\} continues it - and an indented marker\\
+even after a blank line}\tabularnewline
+\toprule\noalign{}
+ \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+ \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+j \\
+\end{longtable}
+
+\begin{itemize}
+\item
+  \begin{longtable}[]{@{}l@{}}
+  \caption{second}\tabularnewline
+  \toprule\noalign{}
+   \\
+  \midrule\noalign{}
+  \endfirsthead
+  \toprule\noalign{}
+   \\
+  \midrule\noalign{}
+  \endhead
+  \bottomrule\noalign{}
+  \endlastfoot
+  k \\
+  \end{longtable}
+
+  \begin{quote}
+  a block at the caption's column ends it
+  \end{quote}
+\item
+  tight item
+\item
+  \begin{longtable}[]{@{}l@{}}
+  \caption{second}\tabularnewline
+  \toprule\noalign{}
+   \\
+  \midrule\noalign{}
+  \endfirsthead
+  \toprule\noalign{}
+   \\
+  \midrule\noalign{}
+  \endhead
+  \bottomrule\noalign{}
+  \endlastfoot
+  l \\
+  \end{longtable}
+
+  \section{a heading too}\label{a-heading-too}
+\item
+  tight item
+\end{itemize}
+
+\begin{longtable}[]{@{}l@{}}
+\caption{kept \^{} indented past the mark, stays text}\tabularnewline
+\toprule\noalign{}
+ \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+ \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+c \\
+\end{longtable}
+
+Text.
+
+\begin{itemize}
+\item
+  \begin{longtable}[]{@{}l@{}}
+  \caption{replaces it from the left}\tabularnewline
+  \toprule\noalign{}
+   \\
+  \midrule\noalign{}
+  \endfirsthead
+  \toprule\noalign{}
+   \\
+  \midrule\noalign{}
+  \endhead
+  \bottomrule\noalign{}
+  \endlastfoot
+  d \\
+  \end{longtable}
+\item
+  \begin{longtable}[]{@{}l@{}}
+  \caption{kept \^{} indented past the mark}\tabularnewline
+  \toprule\noalign{}
+   \\
+  \midrule\noalign{}
+  \endfirsthead
+  \toprule\noalign{}
+   \\
+  \midrule\noalign{}
+  \endhead
+  \bottomrule\noalign{}
+  \endlastfoot
+  e \\
+  \end{longtable}
+\end{itemize}
+
+\begin{quote}
+\begin{longtable}[]{@{}l@{}}
+\caption{replaces the quote}\tabularnewline
+\toprule\noalign{}
+ \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+ \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+f \\
+\end{longtable}
+\end{quote}
+
+\begin{longtable}[]{@{}l@{}}
+\caption{item\\
+\^{} a new paragraph in the caption}\tabularnewline
+\toprule\noalign{}
+ \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+ \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+g \\
+\end{longtable}
+
+\begin{verbatim}
+code
+\end{verbatim}
+
+\begin{quote}
+\begin{longtable}[]{@{}l@{}}
+\caption{first \^{} lazy text of the quote}\tabularnewline
+\toprule\noalign{}
+ \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+ \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+h \\
+\end{longtable}
+\end{quote}
+
+\begin{longtable}[]{@{}l@{}}
+\caption{last}\tabularnewline
+\toprule\noalign{}
+ \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+ \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+i \\
+\end{longtable}

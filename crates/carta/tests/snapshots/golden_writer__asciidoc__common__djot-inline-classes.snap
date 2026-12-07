@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#marked# [.inserted]#added# [.deleted]#removed# [.emoji]#😄#
+[#m .mark .x]#_both_# non breaking

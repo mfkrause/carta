@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<span id="h|^`"></span>
+= Heading [https://example.com link] [[File:pic.png]] =
+
+[[#h|^`|back]]
+
+{| id="t|^`" class="wikitable"
+|+ caption
+|-
+| cell
+|}
+
+<div id="d|^`">
+div
+
+</div>
+
+<pre>code</pre>

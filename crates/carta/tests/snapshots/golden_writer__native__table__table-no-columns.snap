@@ -1,0 +1,48 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para [ Str "a" ]
+, Table
+    ( "" , [] , [] )
+    (Caption Nothing [])
+    []
+    (TableHead ( "" , [] , [] ) [])
+    [ TableBody ( "" , [] , [] ) (RowHeadColumns 0) [] [] ]
+    (TableFoot ( "" , [] , [] ) [])
+, Para [ Str "b" ]
+, BlockQuote
+    [ Table
+        ( "" , [] , [] )
+        (Caption Nothing [])
+        []
+        (TableHead ( "" , [] , [] ) [])
+        [ TableBody ( "" , [] , [] ) (RowHeadColumns 0) [] [] ]
+        (TableFoot ( "" , [] , [] ) [])
+    , Para [ Str "c" ]
+    ]
+, BulletList
+    [ [ Plain [ Str "d" ]
+      , Table
+          ( "" , [] , [] )
+          (Caption Nothing [ Plain [ Str "cap" ] ])
+          []
+          (TableHead ( "" , [] , [] ) [])
+          [ TableBody ( "" , [] , [] ) (RowHeadColumns 0) [] [] ]
+          (TableFoot ( "" , [] , [] ) [])
+      ]
+    ]
+, Para
+    [ Str "e"
+    , Note
+        [ Table
+            ( "" , [] , [] )
+            (Caption Nothing [])
+            []
+            (TableHead ( "" , [] , [] ) [])
+            [ TableBody ( "" , [] , [] ) (RowHeadColumns 0) [] [] ]
+            (TableFoot ( "" , [] , [] ) [])
+        , Para [ Str "n" ]
+        ]
+    ]
+]

@@ -1,0 +1,316 @@
+---
+source: crates/carta/tests/docx.rs
+expression: output
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+<w:abstractNum w:abstractNumId="990">
+<w:nsid w:val="0000A990" />
+<w:multiLevelType w:val="multilevel" />
+<w:lvl w:ilvl="0">
+<w:numFmt w:val="bullet" />
+<w:lvlText w:val=" " />
+<w:lvlJc w:val="left" />
+<w:pPr>
+<w:ind w:left="720" w:hanging="360" />
+</w:pPr>
+</w:lvl>
+<w:lvl w:ilvl="1">
+<w:numFmt w:val="bullet" />
+<w:lvlText w:val=" " />
+<w:lvlJc w:val="left" />
+<w:pPr>
+<w:ind w:left="1440" w:hanging="360" />
+</w:pPr>
+</w:lvl>
+<w:lvl w:ilvl="2">
+<w:numFmt w:val="bullet" />
+<w:lvlText w:val=" " />
+<w:lvlJc w:val="left" />
+<w:pPr>
+<w:ind w:left="2160" w:hanging="360" />
+</w:pPr>
+</w:lvl>
+<w:lvl w:ilvl="3">
+<w:numFmt w:val="bullet" />
+<w:lvlText w:val=" " />
+<w:lvlJc w:val="left" />
+<w:pPr>
+<w:ind w:left="2880" w:hanging="360" />
+</w:pPr>
+</w:lvl>
+<w:lvl w:ilvl="4">
+<w:numFmt w:val="bullet" />
+<w:lvlText w:val=" " />
+<w:lvlJc w:val="left" />
+<w:pPr>
+<w:ind w:left="3600" w:hanging="360" />
+</w:pPr>
+</w:lvl>
+<w:lvl w:ilvl="5">
+<w:numFmt w:val="bullet" />
+<w:lvlText w:val=" " />
+<w:lvlJc w:val="left" />
+<w:pPr>
+<w:ind w:left="4320" w:hanging="360" />
+</w:pPr>
+</w:lvl>
+<w:lvl w:ilvl="6">
+<w:numFmt w:val="bullet" />
+<w:lvlText w:val=" " />
+<w:lvlJc w:val="left" />
+<w:pPr>
+<w:ind w:left="5040" w:hanging="360" />
+</w:pPr>
+</w:lvl>
+<w:lvl w:ilvl="7">
+<w:numFmt w:val="bullet" />
+<w:lvlText w:val=" " />
+<w:lvlJc w:val="left" />
+<w:pPr>
+<w:ind w:left="5760" w:hanging="360" />
+</w:pPr>
+</w:lvl>
+<w:lvl w:ilvl="8">
+<w:numFmt w:val="bullet" />
+<w:lvlText w:val=" " />
+<w:lvlJc w:val="left" />
+<w:pPr>
+<w:ind w:left="6480" w:hanging="360" />
+</w:pPr>
+</w:lvl>
+</w:abstractNum>
+<w:abstractNum w:abstractNumId="99519">
+<w:nsid w:val="00A99519" />
+<w:multiLevelType w:val="multilevel" />
+<w:lvl w:ilvl="0">
+<w:start w:val="4000" />
+<w:numFmt w:val="lowerRoman" />
+<w:lvlText w:val="%1." />
+<w:lvlJc w:val="left" />
+<w:pPr>
+<w:ind w:left="720" w:hanging="360" />
+</w:pPr>
+</w:lvl>
+<w:lvl w:ilvl="1">
+<w:start w:val="4000" />
+<w:numFmt w:val="lowerRoman" />
+<w:lvlText w:val="%2." />
+<w:lvlJc w:val="left" />
+<w:pPr>
+<w:ind w:left="1440" w:hanging="360" />
+</w:pPr>
+</w:lvl>
+<w:lvl w:ilvl="2">
+<w:start w:val="4000" />
+<w:numFmt w:val="lowerRoman" />
+<w:lvlText w:val="%3." />
+<w:lvlJc w:val="left" />
+<w:pPr>
+<w:ind w:left="2160" w:hanging="360" />
+</w:pPr>
+</w:lvl>
+<w:lvl w:ilvl="3">
+<w:start w:val="4000" />
+<w:numFmt w:val="lowerRoman" />
+<w:lvlText w:val="%4." />
+<w:lvlJc w:val="left" />
+<w:pPr>
+<w:ind w:left="2880" w:hanging="360" />
+</w:pPr>
+</w:lvl>
+<w:lvl w:ilvl="4">
+<w:start w:val="4000" />
+<w:numFmt w:val="lowerRoman" />
+<w:lvlText w:val="%5." />
+<w:lvlJc w:val="left" />
+<w:pPr>
+<w:ind w:left="3600" w:hanging="360" />
+</w:pPr>
+</w:lvl>
+<w:lvl w:ilvl="5">
+<w:start w:val="4000" />
+<w:numFmt w:val="lowerRoman" />
+<w:lvlText w:val="%6." />
+<w:lvlJc w:val="left" />
+<w:pPr>
+<w:ind w:left="4320" w:hanging="360" />
+</w:pPr>
+</w:lvl>
+<w:lvl w:ilvl="6">
+<w:start w:val="4000" />
+<w:numFmt w:val="lowerRoman" />
+<w:lvlText w:val="%7." />
+<w:lvlJc w:val="left" />
+<w:pPr>
+<w:ind w:left="5040" w:hanging="360" />
+</w:pPr>
+</w:lvl>
+<w:lvl w:ilvl="7">
+<w:start w:val="4000" />
+<w:numFmt w:val="lowerRoman" />
+<w:lvlText w:val="%8." />
+<w:lvlJc w:val="left" />
+<w:pPr>
+<w:ind w:left="5760" w:hanging="360" />
+</w:pPr>
+</w:lvl>
+<w:lvl w:ilvl="8">
+<w:start w:val="4000" />
+<w:numFmt w:val="lowerRoman" />
+<w:lvlText w:val="%9." />
+<w:lvlJc w:val="left" />
+<w:pPr>
+<w:ind w:left="6480" w:hanging="360" />
+</w:pPr>
+</w:lvl>
+</w:abstractNum>
+<w:abstractNum w:abstractNumId="99629">
+<w:nsid w:val="00A99629" />
+<w:multiLevelType w:val="multilevel" />
+<w:lvl w:ilvl="0">
+<w:start w:val="5000" />
+<w:numFmt w:val="upperRoman" />
+<w:lvlText w:val="%1)" />
+<w:lvlJc w:val="left" />
+<w:pPr>
+<w:ind w:left="720" w:hanging="360" />
+</w:pPr>
+</w:lvl>
+<w:lvl w:ilvl="1">
+<w:start w:val="5000" />
+<w:numFmt w:val="upperRoman" />
+<w:lvlText w:val="%2)" />
+<w:lvlJc w:val="left" />
+<w:pPr>
+<w:ind w:left="1440" w:hanging="360" />
+</w:pPr>
+</w:lvl>
+<w:lvl w:ilvl="2">
+<w:start w:val="5000" />
+<w:numFmt w:val="upperRoman" />
+<w:lvlText w:val="%3)" />
+<w:lvlJc w:val="left" />
+<w:pPr>
+<w:ind w:left="2160" w:hanging="360" />
+</w:pPr>
+</w:lvl>
+<w:lvl w:ilvl="3">
+<w:start w:val="5000" />
+<w:numFmt w:val="upperRoman" />
+<w:lvlText w:val="%4)" />
+<w:lvlJc w:val="left" />
+<w:pPr>
+<w:ind w:left="2880" w:hanging="360" />
+</w:pPr>
+</w:lvl>
+<w:lvl w:ilvl="4">
+<w:start w:val="5000" />
+<w:numFmt w:val="upperRoman" />
+<w:lvlText w:val="%5)" />
+<w:lvlJc w:val="left" />
+<w:pPr>
+<w:ind w:left="3600" w:hanging="360" />
+</w:pPr>
+</w:lvl>
+<w:lvl w:ilvl="5">
+<w:start w:val="5000" />
+<w:numFmt w:val="upperRoman" />
+<w:lvlText w:val="%6)" />
+<w:lvlJc w:val="left" />
+<w:pPr>
+<w:ind w:left="4320" w:hanging="360" />
+</w:pPr>
+</w:lvl>
+<w:lvl w:ilvl="6">
+<w:start w:val="5000" />
+<w:numFmt w:val="upperRoman" />
+<w:lvlText w:val="%7)" />
+<w:lvlJc w:val="left" />
+<w:pPr>
+<w:ind w:left="5040" w:hanging="360" />
+</w:pPr>
+</w:lvl>
+<w:lvl w:ilvl="7">
+<w:start w:val="5000" />
+<w:numFmt w:val="upperRoman" />
+<w:lvlText w:val="%8)" />
+<w:lvlJc w:val="left" />
+<w:pPr>
+<w:ind w:left="5760" w:hanging="360" />
+</w:pPr>
+</w:lvl>
+<w:lvl w:ilvl="8">
+<w:start w:val="5000" />
+<w:numFmt w:val="upperRoman" />
+<w:lvlText w:val="%9)" />
+<w:lvlJc w:val="left" />
+<w:pPr>
+<w:ind w:left="6480" w:hanging="360" />
+</w:pPr>
+</w:lvl>
+</w:abstractNum>
+<w:num w:numId="1000">
+<w:abstractNumId w:val="990" />
+</w:num>
+<w:num w:numId="1001">
+<w:abstractNumId w:val="99519" />
+<w:lvlOverride w:ilvl="0">
+<w:startOverride w:val="4000" />
+</w:lvlOverride>
+<w:lvlOverride w:ilvl="1">
+<w:startOverride w:val="4000" />
+</w:lvlOverride>
+<w:lvlOverride w:ilvl="2">
+<w:startOverride w:val="4000" />
+</w:lvlOverride>
+<w:lvlOverride w:ilvl="3">
+<w:startOverride w:val="4000" />
+</w:lvlOverride>
+<w:lvlOverride w:ilvl="4">
+<w:startOverride w:val="4000" />
+</w:lvlOverride>
+<w:lvlOverride w:ilvl="5">
+<w:startOverride w:val="4000" />
+</w:lvlOverride>
+<w:lvlOverride w:ilvl="6">
+<w:startOverride w:val="4000" />
+</w:lvlOverride>
+<w:lvlOverride w:ilvl="7">
+<w:startOverride w:val="4000" />
+</w:lvlOverride>
+<w:lvlOverride w:ilvl="8">
+<w:startOverride w:val="4000" />
+</w:lvlOverride>
+</w:num>
+<w:num w:numId="1002">
+<w:abstractNumId w:val="99629" />
+<w:lvlOverride w:ilvl="0">
+<w:startOverride w:val="5000" />
+</w:lvlOverride>
+<w:lvlOverride w:ilvl="1">
+<w:startOverride w:val="5000" />
+</w:lvlOverride>
+<w:lvlOverride w:ilvl="2">
+<w:startOverride w:val="5000" />
+</w:lvlOverride>
+<w:lvlOverride w:ilvl="3">
+<w:startOverride w:val="5000" />
+</w:lvlOverride>
+<w:lvlOverride w:ilvl="4">
+<w:startOverride w:val="5000" />
+</w:lvlOverride>
+<w:lvlOverride w:ilvl="5">
+<w:startOverride w:val="5000" />
+</w:lvlOverride>
+<w:lvlOverride w:ilvl="6">
+<w:startOverride w:val="5000" />
+</w:lvlOverride>
+<w:lvlOverride w:ilvl="7">
+<w:startOverride w:val="5000" />
+</w:lvlOverride>
+<w:lvlOverride w:ilvl="8">
+<w:startOverride w:val="5000" />
+</w:lvlOverride>
+</w:num>
+</w:numbering>

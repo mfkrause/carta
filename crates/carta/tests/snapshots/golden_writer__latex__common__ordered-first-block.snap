@@ -1,0 +1,33 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \begin{quote}
+  quoted
+  \end{quote}
+
+  after
+\item
+\begin{verbatim}
+code
+\end{verbatim}
+
+  more
+\item
+  \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+\item
+  x
+
+  y
+
+  z
+\item
+  text
+
+  \begin{quote}
+  nested
+  \end{quote}
+\end{enumerate}

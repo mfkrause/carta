@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+| s  | s   | s t   | t   | -  s    | #+begin_quote     | #+begin_note      | :X:         | - t :: d       | #+caption: c              | | a   |                  |
+|    |     |       |     | - t \\  | q                 | n                 |             |                | f                         | #+caption: c             |
+|    |     |       |     |   u     |                   |                   | d           |                |                           |                          |
+|    |     |       |     |         | r                 | o                 |             |                |                           |                          |
+|    |     |       |     |         | #+end_quote       | #+end_note        | :END:       |                |                           |                          |
+#+caption:  x y\\
+z
+
+#+caption: w v
+body

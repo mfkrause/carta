@@ -1,0 +1,6 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+++\*++ a++\#++b a++\++!b a++\++.b ++\++’ a++\\++b x++\`++a++`++ a++\_++b
+++\++a end++\++

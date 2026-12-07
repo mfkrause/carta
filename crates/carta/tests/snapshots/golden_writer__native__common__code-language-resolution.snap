@@ -1,0 +1,34 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ CodeBlock ( "" , [ "h" ] , [] ) "x = 1 # c"
+, CodeBlock ( "" , [ "H" ] , [] ) "x = 1 # c"
+, CodeBlock ( "" , [ "m" ] , [] ) "x = 1 # c"
+, CodeBlock ( "" , [ "cl" ] , [] ) "x = 1 # c"
+, CodeBlock ( "" , [ "s" ] , [] ) "x = 1 # c"
+, CodeBlock ( "" , [ "asm" ] , [] ) "x = 1 # c"
+, CodeBlock ( "" , [ "txt" ] , [] ) "x = 1 # c"
+, CodeBlock ( "" , [ "Js" ] , [] ) "x = 1 # c"
+, CodeBlock ( "" , [ "Py" ] , [] ) "x = 1 # c"
+, CodeBlock ( "" , [ "YACC" ] , [] ) "x = 1 # c"
+, CodeBlock ( "" , [ "y" ] , [] ) "x = 1 # c"
+, CodeBlock ( "" , [ "CSharp" ] , [] ) "x = 1 # c"
+, CodeBlock ( "" , [ "csharp" ] , [] ) "x = 1 # c"
+, CodeBlock ( "" , [ "x.py" ] , [] ) "x = 1 # c"
+, CodeBlock ( "" , [ "zshrc" ] , [] ) "x = 1 # c"
+, CodeBlock ( "" , [ "ui.rc" ] , [] ) "x = 1 # c"
+, CodeBlock ( "" , [ "control" ] , [] ) "x = 1 # c"
+, CodeBlock ( "" , [ "htm" ] , [] ) "x = 1 # c"
+, Para
+    [ Code ( "" , [ "h" ] , [] ) "x = 1"
+    , Space
+    , Code ( "" , [ "Js" ] , [] ) "x = 1"
+    , Space
+    , Code ( "" , [ "txt" ] , [] ) "x = 1"
+    , Space
+    , Code ( "" , [ "YACC" ] , [] ) "x = 1"
+    , Space
+    , Code ( "" , [ "csharp" ] , [] ) "x = 1"
+    ]
+]

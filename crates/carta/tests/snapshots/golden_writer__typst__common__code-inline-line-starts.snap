@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+`a
+.b
+'c`
+
+Text `.q
+.r` after.
+
+/ `term
+.line`: #block[
+body
+]
+
+#emph[`s
+.t`]
+
+raw\.b
+
+\.lead

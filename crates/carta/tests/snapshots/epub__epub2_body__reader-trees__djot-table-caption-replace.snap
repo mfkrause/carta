@@ -1,0 +1,212 @@
+---
+source: crates/carta/tests/epub.rs
+expression: content
+---
+<!-- EPUB/nav.xhtml -->
+<div id="toc"><h1 id="toc-title">UNTITLED</h1><ol class="toc"><li id="toc-li-1"><a href="text/ch001.xhtml#section">UNTITLED</a></li></ol></div>
+<!-- EPUB/text/ch001.xhtml -->
+<div id="section" class="section level1 unnumbered">
+<h1 class="unnumbered"></h1>
+<div class="one">
+<div>
+<div class="table-caption" style="font-style: italic; margin-bottom: 0.4em; text-align: center">
+<p>second, which replaces the first</p>
+</div>
+<table>
+<tbody>
+<tr>
+<td><p>a</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="two">
+<div>
+<div class="table-caption" style="font-style: italic; margin-bottom: 0.4em; text-align: center">
+<p>replaces both lines</p>
+</div>
+<table>
+<tbody>
+<tr>
+<td><p>b</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="three">
+<div>
+<div class="table-caption" style="font-style: italic; margin-bottom: 0.4em; text-align: center">
+<p>second {indented} continues it - and an indented marker</p>
+<p>even after a blank line</p>
+</div>
+<table>
+<tbody>
+<tr>
+<td><p>j</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<ul>
+<li><div>
+<div class="table-caption" style="font-style: italic; margin-bottom: 0.4em; text-align: center">
+<p>second</p>
+</div>
+<table>
+<tbody>
+<tr>
+<td><p>k</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+<p>a block at the caption’s column ends it</p>
+</blockquote></li>
+<li>tight item</li>
+<li><div>
+<div class="table-caption" style="font-style: italic; margin-bottom: 0.4em; text-align: center">
+<p>second</p>
+</div>
+<table>
+<tbody>
+<tr>
+<td><p>l</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="a-heading-too" class="section level1">
+<h1>a heading too</h1>
+</div></li>
+<li>tight item</li>
+</ul>
+<div>
+<div class="table-caption" style="font-style: italic; margin-bottom: 0.4em; text-align: center">
+<p>kept ^ indented past the mark, stays text</p>
+</div>
+<table>
+<tbody>
+<tr>
+<td><p>c</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Text.</p>
+<ul>
+<li><div>
+<div class="table-caption" style="font-style: italic; margin-bottom: 0.4em; text-align: center">
+<p>replaces it from the left</p>
+</div>
+<table>
+<tbody>
+<tr>
+<td><p>d</p></td>
+</tr>
+</tbody>
+</table>
+</div></li>
+<li><div>
+<div class="table-caption" style="font-style: italic; margin-bottom: 0.4em; text-align: center">
+<p>kept ^ indented past the mark</p>
+</div>
+<table>
+<tbody>
+<tr>
+<td><p>e</p></td>
+</tr>
+</tbody>
+</table>
+</div></li>
+</ul>
+<blockquote>
+<div>
+<div class="table-caption" style="font-style: italic; margin-bottom: 0.4em; text-align: center">
+<p>replaces the quote</p>
+</div>
+<table>
+<tbody>
+<tr>
+<td><p>f</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</blockquote>
+<div>
+<div class="table-caption" style="font-style: italic; margin-bottom: 0.4em; text-align: center">
+<ul>
+<li>item</li>
+</ul>
+<p>^ a new paragraph in the caption</p>
+</div>
+<table>
+<tbody>
+<tr>
+<td><p>g</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<pre><code>code
+</code></pre>
+<blockquote>
+<div>
+<div class="table-caption" style="font-style: italic; margin-bottom: 0.4em; text-align: center">
+<p>first ^ lazy text of the quote</p>
+</div>
+<table>
+<tbody>
+<tr>
+<td><p>h</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</blockquote>
+<div>
+<div class="table-caption" style="font-style: italic; margin-bottom: 0.4em; text-align: center">
+<p>last</p>
+</div>
+<table>
+<tbody>
+<tr>
+<td><p>i</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- EPUB/text/title_page.xhtml -->
+<div class="titlepage"></div>
+<!-- EPUB/toc.ncx -->
+<?xml version="1.0" encoding="UTF-8"?>
+<ncx version="2005-1" xmlns="http://www.daisy.org/z3986/2005/ncx/">
+  <head>
+    <meta name="dtb:uid" content="urn:uuid:9452e022-b559-92db-3e0f-45e51d43e8ef" />
+    <meta name="dtb:depth" content="1" />
+    <meta name="dtb:totalPageCount" content="0" />
+    <meta name="dtb:maxPageNumber" content="0" />
+  </head>
+  <docTitle>
+    <text>UNTITLED</text>
+  </docTitle>
+  <navMap>
+    <navPoint id="navPoint-0">
+      <navLabel>
+        <text></text>
+      </navLabel>
+      <content src="text/title_page.xhtml" />
+    </navPoint>
+    <navPoint id="navPoint-1">
+      <navLabel>
+        <text></text>
+      </navLabel>
+      <content src="text/ch001.xhtml#section" />
+    </navPoint>
+  </navMap>
+</ncx>

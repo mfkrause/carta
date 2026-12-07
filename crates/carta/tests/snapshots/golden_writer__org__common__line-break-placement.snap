@@ -1,0 +1,31 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+one\\
+\\
+two
+
+open \\
+inner
+
+close\\
+inner\\
+\\
+after
+
+text\\
+=code=\\
+after
+
+before\\
+ indented
+
+note[fn:1]\\
+next
+
+[fn:1] body
+
+       #+begin_example
+       code
+       #+end_example

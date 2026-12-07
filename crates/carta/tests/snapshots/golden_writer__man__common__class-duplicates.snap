@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+link span [IMAGE: image] \f[CR]plain\f[R] \f[CR]f(x)\f[R] kbd
+.SS Heading
+.PP
+div
+.IP
+.EX
+plain block
+.EE
+.IP
+.EX
+f(x)
+.EE

@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+== p[.c]## ## ++[++
+
+“: "`x:y`" `a:b`::
+  d
+
+https://example.org[ a b ] `code` `x"y`

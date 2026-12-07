@@ -1,0 +1,25 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#+begin_quote
+#+end_quote
+
+between
+
+#+begin_quote
+quoted
+
+#+begin_quote
+#+end_quote
+#+end_quote
+
+- item
+
+  #+begin_quote
+  #+end_quote
+
+1. 
+
+   #+begin_quote
+   #+end_quote

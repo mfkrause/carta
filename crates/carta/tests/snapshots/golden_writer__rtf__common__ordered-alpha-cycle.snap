@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa0 \li360 \fi-360 y.\tx360\tab y\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 z.\tx360\tab z\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 a.\tx360\tab past\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 b.\tx360\tab b\sa180\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 Z)\tx360\tab Z\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 A)\tx360\tab A\sa180\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 (a)\tx360\tab zero\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 (b)\tx360\tab next\sa180\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 A.\tx360\tab negative\sa180\par}

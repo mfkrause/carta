@@ -216,6 +216,9 @@ fn render_text(
     }
 
     let mut document = document;
+    if to_base == "latex" {
+        writer_options.top_level_division = latex_division(&document, writer_options);
+    }
     if matches!(to_base, "latex" | "beamer") {
         let mut embedded_image = false;
         carta_core::walk::for_each_document_image_target(&mut document, &mut |target| {
@@ -241,12 +244,13 @@ fn render_text(
                     .unwrap_or(standalone::DEFAULT_TOC_DEPTH),
                 writer_options.number_sections,
                 writer.toc_link_anchors(),
-            ));
+                &writer_options.number_offset,
+            )?);
         }
-        carta_core::sections::number_sections(&mut document.blocks);
-        writer.write(&document, writer_options)?
+        carta_core::sections::number_sections(&mut document.blocks, &writer_options.number_offset)?;
+        writer.write_body(&document, writer_options)?
     } else {
-        writer.write(&document, writer_options)?
+        writer.write_body(&document, writer_options)?
     };
 
     #[cfg(feature = "standalone")]
@@ -255,7 +259,66 @@ fn render_text(
             .map(Output::Text);
     }
 
-    Ok(Output::Text(body))
+    Ok(Output::Text(body.0))
+}
+
+/// The division a LaTeX document's top heading level opens: the requested one, or under the default
+/// a chapter when the document class is a book class.
+fn latex_division(document: &Document, options: &WriterOptions) -> TopLevelDivision {
+    match options.top_level_division {
+        TopLevelDivision::Default
+            if document_class(document, options).is_some_and(|class| is_book_class(&class)) =>
+        {
+            TopLevelDivision::Chapter
+        }
+        division => division,
+    }
+}
+
+/// The LaTeX document class a standalone render declares when one is named: a `documentclass`
+/// variable, else the metadata entry.
+pub(crate) fn document_class(document: &Document, options: &WriterOptions) -> Option<String> {
+    #[cfg(feature = "standalone")]
+    {
+        use carta_core::template::Value;
+        if let Some(Value::Str(class)) = options.variable_values.get("documentclass") {
+            return Some(class.clone());
+        }
+        if let Some((_, class)) = options
+            .variables
+            .iter()
+            .find(|(key, _)| key == "documentclass")
+        {
+            return Some(class.clone());
+        }
+    }
+    #[cfg(not(feature = "standalone"))]
+    let _ = options;
+    match document.meta.get("documentclass")? {
+        ast::MetaValue::MetaString(text) => Some(text.to_string()),
+        ast::MetaValue::MetaInlines(inlines) => Some(ast::to_plain_text(inlines)),
+        ast::MetaValue::MetaBlocks(blocks) => {
+            Some(ast::to_plain_text(ast::single_block_inlines(blocks)))
+        }
+        _ => None,
+    }
+}
+
+/// Whether a LaTeX document class divides its text into chapters.
+pub(crate) fn is_book_class(class: &str) -> bool {
+    matches!(
+        class,
+        "book"
+            | "report"
+            | "memoir"
+            | "scrbook"
+            | "scrreprt"
+            | "extbook"
+            | "extreport"
+            | "ctexbook"
+            | "ctexrep"
+            | "tufte-book"
+    )
 }
 
 /// Merge metadata defaults, document values, and writer overrides in that order.
@@ -345,4 +408,57 @@ pub fn format_extensions(format: Option<&str>) -> Result<Vec<(Extension, bool)>>
         .collect();
     entries.sort_by_key(|(extension, _)| extension.name());
     Ok(entries)
+}
+
+#[cfg(all(test, feature = "write-latex", feature = "standalone"))]
+#[allow(clippy::unwrap_used, clippy::panic)]
+mod tests {
+    use super::*;
+    use ast::{Block, Inline, MetaValue};
+    use carta_core::template::Value;
+
+    fn latex(class: Option<&str>, options: &WriterOptions) -> String {
+        let mut document = Document {
+            blocks: vec![Block::Header(
+                1,
+                Box::default(),
+                vec![Inline::Str("A".into())],
+            )],
+            ..Document::default()
+        };
+        if let Some(class) = class {
+            document.meta.insert(
+                "documentclass".into(),
+                MetaValue::MetaInlines(vec![Inline::Str(class.into())]),
+            );
+        }
+        match render_document("latex", document, MediaBag::new(), options).unwrap() {
+            Output::Text(text) => text,
+            Output::Bytes(_) => panic!("expected text"),
+        }
+    }
+
+    #[test]
+    fn a_book_class_opens_chapters_unless_a_variable_names_another_class() {
+        let options = WriterOptions::default();
+        assert_eq!(latex(Some("report"), &options), "\\chapter{A}");
+        assert_eq!(latex(Some("amsbook"), &options), "\\section{A}");
+        let mut overridden = WriterOptions::default();
+        overridden
+            .variable_values
+            .insert("documentclass".into(), Value::Str("article".into()));
+        assert_eq!(latex(Some("book"), &overridden), "\\section{A}");
+    }
+
+    #[test]
+    fn chapters_give_a_standalone_document_a_book_class() {
+        let mut options = WriterOptions::default();
+        options.standalone = true;
+        options.toc = true;
+        options.top_level_division = TopLevelDivision::Chapter;
+        let text = latex(None, &options);
+        assert!(text.contains("]{book}"), "{text}");
+        assert!(text.contains("\\mainmatter\n\\chapter{A}"), "{text}");
+        assert!(text.contains("\\setcounter{tocdepth}{2}"), "{text}");
+    }
 }

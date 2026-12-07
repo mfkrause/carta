@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  marked added removed 😄 <anchor xml:id="m" /><emphasis>both</emphasis>
+  non breaking
+</para>

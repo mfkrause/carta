@@ -1,0 +1,5 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<math display="inline">m</math>1 and <math display="block">m</math>2 and ''<math display="inline">m</math>12'' and <math display="inline">m</math>a and [[u|<math display="inline">m</math>3]]

@@ -1,0 +1,31 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "leading space starts this paragraph.\n",
+    "\n",
+    "more deeply indented text keeps one leading space.\n",
+    "\n",
+    "- - - thrice nested bullet item\n",
+    "\n",
+    "<!-- -->\n",
+    "\n",
+    "- indented marker is still a bullet\n",
+    "\n",
+    "----\n",
+    "\n",
+    "-  bullet with extra leading space in its text"
+   ],
+   "id": "a1a113be-c818-437b-b360-3215dbc4fad8"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

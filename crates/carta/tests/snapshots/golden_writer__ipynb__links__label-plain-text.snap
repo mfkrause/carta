@@ -1,0 +1,34 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "[‘u’](‘u’)\n",
+    "\n",
+    "[*u*](u) [`u`](u) [u](u)\n",
+    "\n",
+    "[x\"y](x\"y) [a&b](a&b)\n",
+    "\n",
+    "<http://x/a%20b> [](http://x)\n",
+    "\n",
+    "![“a ‘b’”](i.png)\n",
+    "\n",
+    "<figure>\n",
+    "<img src=\"f.png\" alt=\"“c”\" />\n",
+    "<figcaption aria-hidden=\"true\">“c”</figcaption>\n",
+    "</figure>\n",
+    "\n",
+    "## “h” x"
+   ],
+   "id": "615fb60f-012f-4af2-a9c5-4ca0ae775c38"
+  }
+ ],
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {}
+}

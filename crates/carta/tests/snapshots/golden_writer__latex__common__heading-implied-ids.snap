@@ -1,0 +1,16 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\section{Overview}\label{intro}
+
+Text.
+
+\section{intro}\label{intro}
+
+\begin{quote}
+\mbox{}%
+\subsection{Quoted}\label{intro}
+\end{quote}
+
+\subsection{details}

@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}{Top}
+\protect\phantomsection\label{top}
+t
+
+\begin{quote}
+\begin{block}{h}
+p
+\end{block}
+\end{quote}
+
+\begin{quote}
+a
+
+\begin{block}{g}
+f
+\end{block}
+\end{quote}
+
+n\footnote<\value{beamerpauses}->[frame]{a
+
+  \begin{block}{g}
+  f
+  \end{block}}
+\end{frame}

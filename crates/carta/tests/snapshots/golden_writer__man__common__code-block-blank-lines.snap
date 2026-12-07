@@ -1,0 +1,58 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.IP
+.EX
+
+.EE
+.PP
+a
+.IP
+.EX
+
+
+leading
+.EE
+.SH h
+.IP
+.EX
+
+after heading
+.EE
+.IP
+.EX
+
+in div
+.EE
+.IP \(bu 2
+item
+.IP
+.EX
+
+after list
+.EE
+.IP \(bu 2
+tight
+.RS 2
+.IP
+.EX
+
+
+in item
+.EE
+.RE
+.IP
+.EX
+inner
+
+blank
+
+.EE
+.IP
+.EX
+trailing
+
+.EE
+.PP
+end

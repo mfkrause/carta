@@ -1,0 +1,26 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a[^1]b[^2].
+
+*emph[^3]*, [link[^4]](http://e.com).
+
+- i[^5]
+
+`<footnote>
+</footnote>`{=docbook}[^6]
+
+[^1]:
+
+[^2]:
+
+    ------------------------------------------------------------------------
+
+[^3]: e
+
+[^4]: l
+
+[^5]: j
+
+[^6]: q

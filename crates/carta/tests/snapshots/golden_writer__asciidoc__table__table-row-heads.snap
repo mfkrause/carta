@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[cols="<,,>",options="header,footer",]
+|===
+|k |x |y
+|a |b |wide cell
+|c |d |e
+|sum | |9
+|===

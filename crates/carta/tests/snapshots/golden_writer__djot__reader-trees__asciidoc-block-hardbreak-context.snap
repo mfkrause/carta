@@ -1,0 +1,72 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{.example options="hardbreaks"}
+:::
+one\
+two
+
+:::
+
+after block
+
+{.sidebar options="hardbreaks"}
+:::
+one\
+two
+
+:::
+
+after block
+
+{options="hardbreaks"}
+:::
+one\
+two
+
+:::
+
+after block
+
+{options="hardbreaks"}
+> one\
+> two
+
+after block
+
+{.table}
+- - one\
+    two
+
+after block
+
+{.table}
+- - one\
+    two
+
+after block
+
+{.table}
+- - _one\
+    two_
+
+after block
+
+{.table}
+- - one\
+    two
+
+after block
+
+{.table}
+- - `one`\
+    `two`
+
+after block
+
+{.table}
+- - *one\
+    two*
+
+after block

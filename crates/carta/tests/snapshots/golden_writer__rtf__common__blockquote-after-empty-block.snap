@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 x\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab a\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \par}
+{\pard \ql \f0 \sa180 \li720 \fi0 q\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 end\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 c\line
+\line
+\par}
+{\pard \ql \f0 \sa0 \li0 \fi0 \par}
+{\pard \ql \f0 \sa180 \li720 \fi0 r\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 last\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 p\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab \par}
+{\pard \ql \f0 \sa180 \li1080 \fi0 q\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 p\par}
+{\pard \ql \f0 \sa180 \li360 \fi-360 \bullet \tx360\tab \par}
+{\pard \ql \f0 \sa180 \li1080 \fi0 r\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 p\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 1.\tx360\tab \par}
+{\pard \ql \f0 \sa180 \li1080 \fi0 s\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 p\par}
+{\pard \ql \f0 \sa0 \li0 \fi0 t\par}
+{\pard \ql \f0 \sa0 \li360 \fi0 \par}
+{\pard \ql \f0 \sa180 \li1080 \fi0 u\sa180\par}

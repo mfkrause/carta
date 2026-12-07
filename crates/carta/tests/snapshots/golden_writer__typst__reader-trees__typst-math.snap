@@ -1,0 +1,18 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Inline math $x^2 + y^2 = z^2$ inside a sentence.
+
+$ sum_(i = 1)^n i = frac(n\(n + 1\), 2) $
+
+Fractions and roots: $a / b$, $sqrt(x)$, $root(3, x)$.
+
+Matrices:
+
+$ mat(delim: "(", 1, 2; 3, 4) $
+
+Cases:
+
+$ {x upright(" if ") y\
+z upright(" otherwise") $

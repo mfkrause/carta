@@ -1,0 +1,36 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a b) d
+
+\begin{itemize}
+\item
+  \emph{a } p) d
+\item
+  a
+
+  c. x
+\item
+  a iv) x ab. y
+\item
+  q
+
+  \begin{quote}
+  q \#. z
+  \end{quote}
+\end{itemize}
+
+\begin{description}
+\tightlist
+\item[t]
+a B. x
+\end{description}
+
+\begin{itemize}
+\tightlist
+\item
+  x\textsubscript{ b) }
+\item
+  n\footnote{a b) d}
+\end{itemize}

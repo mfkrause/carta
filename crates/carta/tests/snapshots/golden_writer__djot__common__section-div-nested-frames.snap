@@ -1,0 +1,57 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{#intro .section}
+::::::
+# Intro
+
+first
+
+> {#quoted}
+> # Quoted
+>
+> inside
+
+{.box}
+:::
+boxed
+
+{#boxed}
+# Boxed
+
+held
+
+:::
+
+{.columns}
+:::::
+{.column}
+:::
+{#left}
+# Left
+
+west
+
+:::
+
+{.column}
+:::
+east
+
+:::
+
+:::::
+
+::::::
+
+{.group}
+:::
+{#grouped}
+# Grouped
+
+member
+
+:::
+
+loose

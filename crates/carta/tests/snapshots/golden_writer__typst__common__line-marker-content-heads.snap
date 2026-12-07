@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+- \+ a
+- \-
+
++ \1. a
+
+x#footnote[\+ a]
+
+#link("u")[\+ a]
+
+#figure(
+  align(center)[#table(
+    columns: 1,
+    align: (auto,),
+    table.header([x
+
+      ],),
+    table.hline(),
+    [\+ a
+
+    ],
+  )]
+  , kind: table
+  )

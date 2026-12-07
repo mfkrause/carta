@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+h1. {anchor:}
+\- a
+
+\(1) a
+
+\-a
+
+a. b

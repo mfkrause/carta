@@ -1,0 +1,226 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+#block[
+#figure(
+  align(center)[#table(
+    columns: 1,
+    align: (auto,),
+    table.header(,),
+    table.hline(),
+    [a
+
+    ],
+  )]
+  , caption: [second, which replaces the first
+
+  ]
+  , kind: table
+  )
+
+]
+#block[
+#figure(
+  align(center)[#table(
+    columns: 1,
+    align: (auto,),
+    table.header(,),
+    table.hline(),
+    [b
+
+    ],
+  )]
+  , caption: [replaces both lines
+
+  ]
+  , kind: table
+  )
+
+]
+#block[
+#figure(
+  align(center)[#table(
+    columns: 1,
+    align: (auto,),
+    table.header(,),
+    table.hline(),
+    [j
+
+    ],
+  )]
+  , caption: [second {indented} continues it - and an indented marker
+
+  even after a blank line
+
+  ]
+  , kind: table
+  )
+
+]
+- #figure(
+    align(center)[#table(
+      columns: 1,
+      align: (auto,),
+      table.header(,),
+      table.hline(),
+      [k
+
+      ],
+    )]
+    , caption: [second
+
+    ]
+    , kind: table
+    )
+
+  #quote(block: true)[
+  a block at the caption's column ends it
+  ]
+
+- tight item
+
+- #figure(
+    align(center)[#table(
+      columns: 1,
+      align: (auto,),
+      table.header(,),
+      table.hline(),
+      [l
+
+      ],
+    )]
+    , caption: [second
+
+    ]
+    , kind: table
+    )
+
+  = a heading too
+  <a-heading-too>
+
+- tight item
+
+#figure(
+  align(center)[#table(
+    columns: 1,
+    align: (auto,),
+    table.header(,),
+    table.hline(),
+    [c
+
+    ],
+  )]
+  , caption: [kept ^ indented past the mark, stays text
+
+  ]
+  , kind: table
+  )
+
+Text.
+
+- #figure(
+    align(center)[#table(
+      columns: 1,
+      align: (auto,),
+      table.header(,),
+      table.hline(),
+      [d
+
+      ],
+    )]
+    , caption: [replaces it from the left
+
+    ]
+    , kind: table
+    )
+
+- #figure(
+    align(center)[#table(
+      columns: 1,
+      align: (auto,),
+      table.header(,),
+      table.hline(),
+      [e
+
+      ],
+    )]
+    , caption: [kept ^ indented past the mark
+
+    ]
+    , kind: table
+    )
+
+#quote(block: true)[
+#figure(
+  align(center)[#table(
+    columns: 1,
+    align: (auto,),
+    table.header(,),
+    table.hline(),
+    [f
+
+    ],
+  )]
+  , caption: [replaces the quote
+
+  ]
+  , kind: table
+  )
+]
+
+#figure(
+  align(center)[#table(
+    columns: 1,
+    align: (auto,),
+    table.header(,),
+    table.hline(),
+    [g
+
+    ],
+  )]
+  , caption: [- item
+
+  ^ a new paragraph in the caption
+
+  ]
+  , kind: table
+  )
+
+```
+code
+```
+
+#quote(block: true)[
+#figure(
+  align(center)[#table(
+    columns: 1,
+    align: (auto,),
+    table.header(,),
+    table.hline(),
+    [h
+
+    ],
+  )]
+  , caption: [first ^ lazy text of the quote
+
+  ]
+  , kind: table
+  )
+]
+
+#figure(
+  align(center)[#table(
+    columns: 1,
+    align: (auto,),
+    table.header(,),
+    table.hline(),
+    [i
+
+    ],
+  )]
+  , caption: [last
+
+  ]
+  , kind: table
+  )

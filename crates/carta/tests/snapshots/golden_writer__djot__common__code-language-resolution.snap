@@ -1,0 +1,95 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{.h}
+```
+x = 1 # c
+```
+
+{.H}
+```
+x = 1 # c
+```
+
+{.m}
+```
+x = 1 # c
+```
+
+{.cl}
+```
+x = 1 # c
+```
+
+{.s}
+```
+x = 1 # c
+```
+
+{.asm}
+```
+x = 1 # c
+```
+
+{.txt}
+```
+x = 1 # c
+```
+
+{.Js}
+```
+x = 1 # c
+```
+
+{.Py}
+```
+x = 1 # c
+```
+
+{.YACC}
+```
+x = 1 # c
+```
+
+{.y}
+```
+x = 1 # c
+```
+
+{.CSharp}
+```
+x = 1 # c
+```
+
+{.csharp}
+```
+x = 1 # c
+```
+
+{.x.py}
+```
+x = 1 # c
+```
+
+{.zshrc}
+```
+x = 1 # c
+```
+
+{.ui.rc}
+```
+x = 1 # c
+```
+
+{.control}
+```
+x = 1 # c
+```
+
+{.htm}
+```
+x = 1 # c
+```
+
+`x = 1`{.h} `x = 1`{.Js} `x = 1`{.txt} `x = 1`{.YACC} `x = 1`{.csharp}

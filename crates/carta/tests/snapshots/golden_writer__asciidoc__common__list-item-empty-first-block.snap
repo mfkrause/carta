@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+* 
+[arabic]
+. b
+
+separator
+
+* 
+** a
+* x
+
+separator
+
+. 
+* c
+. d

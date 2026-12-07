@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+\begin{frame}
+\textbar=== \textbackslash\textbar{} a \textbar{} b \textbar===
+\end{frame}

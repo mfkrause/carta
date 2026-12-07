@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  bare classed keyed <literal>code</literal>
+  <emphasis role="strikethrough"><literal>struck</literal></emphasis>
+</para>

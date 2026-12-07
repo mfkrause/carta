@@ -1,0 +1,40 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 a\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 x\line
+\line
+\line
+\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 b{\super\chftn}{\*\footnote\chftn\~\plain\pard {\pard \ql \f0 \sa180 \li0 \fi0 \f1 n\line
+\line
+\line
+\par}
+}\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab c\par}
+{\pard \ql \f0 \sa180 \li360 \fi0 \f1 y\line
+\line
+\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab c\sa180\par}
+{\pard \ql \f0 \sa180 \li720 \fi0 \f1 q\line
+\line
+\line
+\par}
+{\pard \ql \f0 \sa0 \li0 \fi0 t\par}
+{\pard \ql \f0 \sa180 \li360 \fi0 d\par}
+{\pard \ql \f0 \sa180 \li360 \fi0 \f1 d\line
+\line
+\line
+\par}
+{\pard \ql \f0 \sa180 \li360 \fi0 e\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 f\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 v\line
+\line
+\line
+\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 g\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 z\line
+\line
+\line
+\par}

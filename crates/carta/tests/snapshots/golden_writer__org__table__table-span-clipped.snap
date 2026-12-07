@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+| x | y | z |
+| p | q |   |
+| r |   | s |
+
+| a | b | c | d |
+| e |   | f |   |
+|   | h | i | j |

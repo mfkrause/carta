@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+\f[I]m\f[R]1 and
+.RS
+\f[I]m\f[R]
+.RE2 and \f[I]\f[R]m\f[I]12\f[R] and \f[I]m\f[R]a and \f[I]m\f[R]3

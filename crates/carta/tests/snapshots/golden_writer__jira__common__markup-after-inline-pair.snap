@@ -1,0 +1,11 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{_}a{_}b{*}c{*}
+
+{*}a{*}b{_}c{_}
+
+{^}a{^}b{*}c{*}
+
+{_}a{_}b{-}c{-}

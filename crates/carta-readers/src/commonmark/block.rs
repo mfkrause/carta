@@ -214,6 +214,9 @@ enum Kind {
     },
     TexDefinition(tex_definition::Definition),
     ThematicBreak,
+    /// A line of attribute blocks; its attributes go to the next block opened (see
+    /// [`Parser::pending_attr`]).
+    Attributes,
     /// A dash-ruled table candidate, accumulating its physical lines (each `\n`-terminated). Its
     /// exact extent is settled when the block closes: the lines are parsed into a table, with any
     /// surplus rows after the table re-fed as following blocks, or, when they form no table, the
@@ -307,6 +310,8 @@ struct Node {
     pipe_table: bool,
     html_indent: usize,
     html_indent_pending: bool,
+    /// Attributes from a preceding attribute line, applied to the block this node builds.
+    attr: Option<Box<Attr>>,
 }
 
 impl Node {
@@ -324,6 +329,7 @@ impl Node {
             pipe_table: false,
             html_indent: 0,
             html_indent_pending: false,
+            attr: None,
         }
     }
 }
@@ -369,6 +375,10 @@ struct Parser {
     source_line: usize,
     directories: super::origin::Directories,
     skip_lines: usize,
+    /// Attributes from the latest attribute line, waiting for the next block to open.
+    pending_attr: Option<Attr>,
+    /// The source line of the latest attribute line, so a directly following one adds to it.
+    last_attribute_line: Option<usize>,
 }
 
 impl Parser {
@@ -386,6 +396,8 @@ impl Parser {
             source_line: 0,
             directories: super::origin::Directories::new(),
             skip_lines: 0,
+            pending_attr: None,
+            last_attribute_line: None,
         }
     }
 
@@ -412,6 +424,10 @@ impl Parser {
         let index = self.nodes.len();
         node.parent = parent;
         node.source_line = self.source_line;
+        // A list item is no block of its own; its first block takes the attributes.
+        if !matches!(node.kind, Kind::Attributes | Kind::Item(_)) {
+            node.attr = self.pending_attr.take().map(Box::new);
+        }
         self.nodes.push(node);
         if let Some(parent_node) = self.nodes.get_mut(parent) {
             parent_node.children.push(index);

@@ -122,7 +122,15 @@ fn place(table: &GridTable, columns: usize) -> Layout {
                 if col >= columns {
                     break;
                 }
-                let col_span = cell.col_span.max(1).min(columns - col);
+                // A span stops short of a column a row span from above still covers.
+                let free = occupancy.get(row_index).map_or(1, |slots| {
+                    slots
+                        .iter()
+                        .skip(col)
+                        .take_while(|slot| slot.is_none())
+                        .count()
+                });
+                let col_span = cell.col_span.max(1).min(free);
                 // A span may not cross its section boundary.
                 let row_span = cell.row_span.max(1).min(rows.len() - offset);
                 let id = placed.len();
@@ -402,7 +410,10 @@ pub(crate) fn place_columns(rows: &[&Row], columns: usize) -> Vec<Vec<(usize, us
             if col >= columns {
                 break;
             }
-            let col_span = span_count(cell.col_span).min(columns - col);
+            let free = occupied.get(row_index).map_or(1, |slots| {
+                slots.iter().skip(col).take_while(|held| !**held).count()
+            });
+            let col_span = span_count(cell.col_span).min(free);
             let row_span = span_count(cell.row_span).min(rows.len() - row_index);
             for covered_row in row_index..row_index + row_span {
                 for covered_col in col..col + col_span {

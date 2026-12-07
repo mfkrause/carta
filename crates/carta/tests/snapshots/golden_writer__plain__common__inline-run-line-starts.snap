@@ -1,0 +1,20 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+ Options
+
+Intro.
+
+site after
+
+broken
+  first
+
+home.rc
+  second
+
+ padded
+  third
+
+raw

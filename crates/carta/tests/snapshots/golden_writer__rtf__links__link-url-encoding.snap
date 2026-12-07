@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 {\field{\*\fldinst{HYPERLINK "u|v w"}}{\fldrslt{\ul
+pipe
+}}}
+ {\field{\*\fldinst{HYPERLINK "a[b]^\{c\}`d"}}{\fldrslt{\ul
+brackets
+}}}
+ {\field{\*\fldinst{HYPERLINK "caf\u233 ?.html"}}{\fldrslt{\ul
+accent
+}}}
+ {\field{\*\fldinst{HYPERLINK "a%20b\\c#d"}}{\fldrslt{\ul
+kept
+}}}
+ {\field{\*\fldinst{HYPERLINK "#x y\u233 ?"}}{\fldrslt{\ul
+fragment
+}}}
+ {\cf1 [image: a b|c.png]\cf0}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\cf1 [image: v|w.mp4]\cf0} {\cf1 [image: s.ogg]\cf0} {\cf1 [image: f.webm]\cf0}\par}

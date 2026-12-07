@@ -1,0 +1,9 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x<ref>a<ref>b<ref>e</ref></ref> a2<ref>f</ref></ref> y<ref>c<ref>d</ref></ref>
+
+z<ref>g</ref>
+
+<references />

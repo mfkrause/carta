@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+deep
+
+_{_{_{_{_{_{_{_{_{_{_{_{_layers_}_}_}_}_}_}_}_}_}_}_}_}_

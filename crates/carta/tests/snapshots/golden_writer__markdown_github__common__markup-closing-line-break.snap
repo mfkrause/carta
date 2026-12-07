@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x *a  *
+y
+
+x ***a  ***
+y
+
+x *a  
+  *
+y
+
+x~~a  ~~
+y
+
+x <sup>a  
+\ </sup> y
+
+x *  
+a* y

@@ -1,0 +1,14 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Blank: #box(image("blank.png", alt: " "))
+
+Trailing: #box(image("u.png", alt: "x "))
+
+Leading: #box(image("v.png", alt: " x"))
+
+Unnamed: #box(image("dir/name.png"))
+
+Long:
+#box(image("long.png", alt: "an alternative text long enough to pass the line width"))

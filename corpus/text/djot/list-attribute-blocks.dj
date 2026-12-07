@@ -1,0 +1,30 @@
+- - nested
+
+  {.dropped}
+
+- loose after an attribute block
+
+Rule.
+
+- - nested
+
+  {%comment%}
+
+- loose after a comment block
+
+Rule.
+
+- # heading
+
+  {%comment%}
+
+- tight after a heading section
+
+Rule.
+
+- {.held}
+- - first list
+  + second list
+
+  {.newer}
+  * third list

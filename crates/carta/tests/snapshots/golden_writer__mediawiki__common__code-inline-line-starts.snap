@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<code>a
+.b
+'c</code>
+
+Text <code>.q
+.r</code> after.
+
+; <code>term
+.line</code>
+: body
+
+''<code>s
+.t</code>''
+
+raw.b
+
+.lead

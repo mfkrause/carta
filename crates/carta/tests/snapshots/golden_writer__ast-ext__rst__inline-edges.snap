@@ -1,0 +1,8 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x :sup:`up` y :sub:`down`\ z w :sup:`two` v :sub:`b
+c`
+
+d ``code`` ```` ``x y``

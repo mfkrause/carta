@@ -1,0 +1,97 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<table>
+  <title>Lead text
+  onetwo
+  Heading <literal>x|y</literal>
+  <literal>block</literal>
+  term: defbare:
+
+  h1h2
+  c1
+  c1bc2
+  d1d2
+  figure
+  l1
+  l2
+
+  quoted
+  o1
+  o2
+  tail</title>
+  <tgroup cols="1">
+    <colspec align="left" />
+    <tbody>
+      <row>
+        <entry>
+          a
+        </entry>
+      </row>
+    </tbody>
+  </tgroup>
+</table>
+<table>
+  <title> </title>
+  <tgroup cols="1">
+    <colspec align="left" />
+    <tbody>
+      <row>
+        <entry>
+          a
+        </entry>
+      </row>
+    </tbody>
+  </tgroup>
+</table>
+<informaltable>
+  <tgroup cols="1">
+    <colspec align="left" />
+    <tbody>
+      <row>
+        <entry>
+          a
+        </entry>
+      </row>
+    </tbody>
+  </tgroup>
+</informaltable>
+<informaltable>
+  <tgroup cols="1">
+    <colspec align="left" />
+    <tbody>
+      <row>
+        <entry>
+          a
+        </entry>
+      </row>
+    </tbody>
+  </tgroup>
+</informaltable>
+<table>
+  <title>Labelled</title>
+  <tgroup cols="1">
+    <colspec align="left" />
+    <tbody>
+      <row>
+        <entry>
+          a
+        </entry>
+      </row>
+    </tbody>
+  </tgroup>
+</table>
+<table>
+  <title>only: </title>
+  <tgroup cols="1">
+    <colspec align="left" />
+    <tbody>
+      <row>
+        <entry>
+          a
+        </entry>
+      </row>
+    </tbody>
+  </tgroup>
+</table>

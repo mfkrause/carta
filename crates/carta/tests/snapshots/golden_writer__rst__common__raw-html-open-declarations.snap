@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.. raw:: html
+
+   <div><?php x ?>
+
+a
+
+.. raw:: html
+
+   <section><!DOCTYPE html>
+
+b
+
+.. raw:: html
+
+   <div><![CDATA[c]]>
+
+c

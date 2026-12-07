@@ -553,7 +553,6 @@ fn target_specific_options_fail_before_reading_files() {
         vec!["--webtex"],
         vec!["--embed-resources"],
         vec!["--self-contained"],
-        vec!["--top-level-division", "chapter"],
     ] {
         let mut arguments = vec!["-t", "plain"];
         arguments.extend(flags);
@@ -585,6 +584,7 @@ fn filenames_select_readers_case_insensitively() {
         ("rst", "**text**", "<p><strong>text</strong></p>\n"),
         ("org", "Some *text*", "<p>Some <strong>text</strong></p>\n"),
         ("typ", "*text*", "<p><strong>text</strong></p>\n"),
+        ("dj", "*text*", "<p><strong>text</strong></p>\n"),
         ("json", SAMPLE_JSON, "<p>hi</p>\n"),
         ("native", "[Para [Str \"hi\"]]", "<p>hi</p>\n"),
     ] {
@@ -622,6 +622,7 @@ fn filenames_select_writers_case_insensitively() {
         ("md", "*text*\n"),
         ("txt", "*text*\n"),
         ("typ", "#emph[text]\n"),
+        ("dj", "_text_\n"),
         ("htm", "<p><em>text</em></p>\n"),
         ("unknown", "<p><em>text</em></p>\n"),
     ] {
@@ -1623,6 +1624,55 @@ fn number_sections_prefixes_headings() {
     assert!(!plain.stdout.contains("data-number"), "{}", plain.stdout);
 }
 
+#[cfg(feature = "write-html")]
+#[test]
+fn number_offset_numbers_body_and_contents_without_number_sections() {
+    let result = run(
+        &[
+            "-f",
+            "commonmark",
+            "-t",
+            "html",
+            "-s",
+            "--toc",
+            "--number-offset=2",
+        ],
+        TWO_HEADINGS,
+    );
+    assert!(result.success, "stderr: {}", result.stderr);
+    assert!(
+        result.stdout.contains("<h1 data-number=\"3\"")
+            && result.stdout.contains("<h2 data-number=\"3.1\""),
+        "{}",
+        result.stdout
+    );
+    let nav = toc_nav(&result.stdout);
+    assert!(nav.contains("toc-section-number\">3.1<"), "{nav}");
+
+    for (arguments, numbered) in [
+        (["--number-sections=false", "--number-offset=2"], true),
+        (["--number-offset=2", "--number-sections=false"], false),
+    ] {
+        let result = run(
+            &[&["-f", "commonmark", "-t", "html"][..], &arguments].concat(),
+            TWO_HEADINGS,
+        );
+        assert!(result.success, "stderr: {}", result.stderr);
+        assert_eq!(
+            result.stdout.contains("data-number=\"3\""),
+            numbered,
+            "{arguments:?}: {}",
+            result.stdout
+        );
+    }
+
+    let invalid = run(
+        &["-f", "commonmark", "-t", "html", "--number-offset=1,,2"],
+        TWO_HEADINGS,
+    );
+    assert!(!invalid.success, "{}", invalid.stdout);
+}
+
 #[cfg(feature = "write-docbook")]
 #[test]
 fn top_level_division_names_the_outermost_sections() {
@@ -1650,6 +1700,40 @@ fn top_level_division_names_the_outermost_sections() {
             result.stdout
         );
     }
+}
+
+#[cfg(all(
+    feature = "write-latex",
+    feature = "write-html",
+    feature = "write-plain"
+))]
+#[test]
+fn division_and_section_options_apply_to_every_target() {
+    let latex = run(
+        &[
+            "-f",
+            "commonmark",
+            "-t",
+            "latex",
+            "--top-level-division=chapter",
+        ],
+        "# A\n",
+    );
+    assert_eq!(latex.stdout, "\\chapter{A}\n", "{}", latex.stderr);
+    let html = run(
+        &["-f", "commonmark", "-t", "html", "--section-divs"],
+        "# A\n",
+    );
+    assert_eq!(
+        html.stdout, "<section class=\"level1\">\n<h1>A</h1>\n</section>\n",
+        "{}",
+        html.stderr
+    );
+    let plain = run(
+        &["-t", "plain", "--top-level-division=part", "--section-divs"],
+        "Text",
+    );
+    assert_eq!(plain.stdout, "Text\n", "{}", plain.stderr);
 }
 
 #[cfg(feature = "write-native")]

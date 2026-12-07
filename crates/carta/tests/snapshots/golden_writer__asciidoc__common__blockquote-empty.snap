@@ -1,0 +1,29 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+____
+____
+
+between
+
+____
+--
+quoted
+
+____
+____
+
+--
+____
+
+* item
++
+____
+____
+
+[arabic]
+. {blank}
++
+____
+____

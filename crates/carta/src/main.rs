@@ -112,7 +112,8 @@ struct Cli {
     /// Accept the ASCII flag for ODT output, which preserves Unicode text.
     #[arg(long = "ascii")]
     ascii: bool,
-    /// Column grid a tab in the input advances to (default 4).
+    /// Spaces per tab: the column grid a tab in the input advances to, and the indent unit of
+    /// list markers, code, and notes in markdown and plain output (default 4).
     #[arg(long = "tab-stop", value_name = "N", allow_hyphen_values = true, value_parser = parse_tab_stop)]
     tab_stop: Option<usize>,
     /// Leave tabs as written in the input.
@@ -122,6 +123,9 @@ struct Cli {
     /// hierarchy is named.
     #[arg(long = "top-level-division", value_name = "default|section|chapter|part", default_value = "default", value_parser = parse_top_level_division)]
     top_level_division: TopLevelDivision,
+    /// Wrap each heading and the content under it in a section element, in HTML output.
+    #[arg(long = "section-divs")]
+    section_divs: bool,
     /// Shift every heading level by this amount, promoting a heading past the top level into the
     /// document's title and one past that into a paragraph.
     #[arg(
@@ -133,6 +137,15 @@ struct Cli {
     /// Number section headings (`1`, `1.1`, …).
     #[arg(short = 'N', long = "number-sections")]
     number_sections: bool,
+    /// Start the section counters at these values, one per heading level from level 1, in HTML
+    /// output. Implies `--number-sections`.
+    #[arg(
+        long = "number-offset",
+        value_name = "N[,N...]",
+        allow_hyphen_values = true,
+        value_parser = parse_number_offset
+    )]
+    number_offset: Option<NumberOffset>,
     /// Include an automatically generated table of contents in the standalone output.
     #[arg(long = "toc", visible_alias = "table-of-contents")]
     toc: bool,
@@ -397,6 +410,16 @@ fn run(cli: &Cli) -> Result<()> {
     convert_document(from, to, cli)
 }
 
+/// Copy the heading numbering, division, sectioning and contents options onto `options`.
+fn heading_options(cli: &Cli, options: &mut WriterOptions) {
+    options.number_sections = cli.number_sections;
+    options.number_offset = cli.number_offset.clone().unwrap_or_default().0;
+    options.top_level_division = cli.top_level_division;
+    options.section_divs = cli.section_divs;
+    options.toc = cli.toc;
+    options.toc_depth = cli.toc_depth;
+}
+
 fn convert_document(from: &str, to: &str, cli: &Cli) -> Result<()> {
     // Base format without `+ext`/`-ext` toggles: passed to filters, keys the default template.
     let to_base = carta::parse_format_spec(to)?.0;
@@ -427,10 +450,8 @@ fn convert_document(from: &str, to: &str, cli: &Cli) -> Result<()> {
     writer_options.template_datadir = data_dir.as_ref().map(|dir| dir.join("templates"));
     writer_options.wrap = cli.wrap;
     writer_options.columns = cli.columns;
-    writer_options.number_sections = cli.number_sections;
-    writer_options.top_level_division = cli.top_level_division;
-    writer_options.toc = cli.toc;
-    writer_options.toc_depth = cli.toc_depth;
+    writer_options.tab_stop = cli.tab_stop;
+    heading_options(cli, &mut writer_options);
     writer_options.math_method = math_method(cli);
     #[cfg(feature = "highlight")]
     {
@@ -782,7 +803,31 @@ fn parse_toc_depth(value: &str) -> std::result::Result<usize, String> {
 }
 
 fn parse_tab_stop(value: &str) -> std::result::Result<usize, String> {
-    let source = value;
+    parse_cli_int(value)
+        .filter(|stop| *stop > 0)
+        .and_then(|stop| usize::try_from(stop).ok())
+        .ok_or_else(|| format!("'{value}' is not a column count greater than 0"))
+}
+
+/// The per-level section counter offsets given to `--number-offset`.
+#[derive(Debug, Clone, Default)]
+struct NumberOffset(Vec<i64>);
+
+fn parse_number_offset(value: &str) -> std::result::Result<NumberOffset, String> {
+    if trim_cli_whitespace(value).is_empty() {
+        return Ok(NumberOffset(Vec::new()));
+    }
+    value
+        .split(',')
+        .map(parse_cli_int)
+        .collect::<Option<Vec<_>>>()
+        .map(NumberOffset)
+        .ok_or_else(|| format!("'{value}' is not a comma-separated list of integers"))
+}
+
+/// Parse an integer argument: optionally parenthesized and negated, in decimal or with a `0x`/`0o`
+/// prefix, wrapping on overflow.
+fn parse_cli_int(value: &str) -> Option<i64> {
     let mut value = trim_cli_whitespace(value);
     while let Some(inner) = value
         .strip_prefix('(')
@@ -791,8 +836,8 @@ fn parse_tab_stop(value: &str) -> std::result::Result<usize, String> {
         value = trim_cli_whitespace(inner);
     }
     let negative = value.starts_with('-');
-    if negative {
-        value = trim_cli_whitespace(&value[1..]);
+    if let Some(rest) = value.strip_prefix('-') {
+        value = trim_cli_whitespace(rest);
     }
 
     let (radix, digits) = if let Some(digits) = value
@@ -808,13 +853,13 @@ fn parse_tab_stop(value: &str) -> std::result::Result<usize, String> {
     } else {
         (10_u64, value)
     };
-    let parsed = parse_wrapping_int(digits, radix)
-        .map(|stop| if negative { stop.wrapping_neg() } else { stop });
-    match parsed.filter(|stop| *stop > 0) {
-        Some(stop) => usize::try_from(stop)
-            .map_err(|_| format!("'{source}' is not a column count greater than 0")),
-        None => Err(format!("'{source}' is not a column count greater than 0")),
-    }
+    parse_wrapping_int(digits, radix).map(|number| {
+        if negative {
+            number.wrapping_neg()
+        } else {
+            number
+        }
+    })
 }
 
 fn parse_wrapping_int(digits: &str, radix: u64) -> Option<i64> {

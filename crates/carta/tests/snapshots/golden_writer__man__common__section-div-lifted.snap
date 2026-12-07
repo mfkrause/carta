@@ -1,0 +1,17 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.SS Top
+.SS Slide
+lead
+.SS Mid
+body
+.SS Lifted
+.PP
+tail
+.RS
+.SS Quoted
+.SS Deep
+inside
+.RE

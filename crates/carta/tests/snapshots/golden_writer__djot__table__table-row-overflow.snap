@@ -1,0 +1,16 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+| head                                                                         | h |
+|----------------------------------------------------------------------------|-|
+| body                                                                         | b |
+| A row whose first cell holds enough words to wrap well past the fill column. | w |
+| body                                                                         | b |
+| foot                                                                         | f |
+
+| Sixty-nine columns of text leave no room at all for one more cell so. | t |
+| body                                                                  | b |
+
+| body                                                                        | b |
+| xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx | t |

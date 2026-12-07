@@ -128,6 +128,12 @@ fn weight(document: &Document) -> usize {
     nodes_weight(pending)
 }
 
+/// The output a rendering of `blocks` alone may reach before it is out of all proportion to them.
+#[must_use]
+pub fn blocks_ceiling(blocks: &[Block]) -> usize {
+    BASE.saturating_add(blocks_weight(blocks).saturating_mul(PER_WEIGHT))
+}
+
 /// The resource weight of a block sequence.
 pub fn blocks_weight(blocks: &[Block]) -> usize {
     nodes_weight(blocks.iter().map(Node::Block).collect())

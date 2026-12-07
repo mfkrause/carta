@@ -1,0 +1,16 @@
+- [ ] wash the car
+- [x] buy bread
+- [X] call home
+
+text
+
+* [x] star
+- [ ] dash
++ [x] plus
+- plain
+
+text
+
+- [x] [^undefined]
+- [ ]
+  [^missing]

@@ -1,0 +1,13 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Blank: [[file:blank.png]]
+
+Trailing: [[file:u.png]]
+
+Leading: [[file:v.png]]
+
+Unnamed: [[file:dir/name.png]]
+
+Long: [[file:long.png]]

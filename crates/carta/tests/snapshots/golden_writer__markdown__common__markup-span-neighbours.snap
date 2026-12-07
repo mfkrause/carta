@@ -1,0 +1,24 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+*a*[ ]{.c wrapper="1"} b
+
+*a*-b x-*y*
+
+`a` `b`
+
+*a*cb *d*-
+
+*a*[^1] **s**`-x`{=rst}
+
+\-*`<i>`{=html}a* *b`</i>`{=html}*-
+
+[a]{.mark}'s "[b]{.mark}" [c]{.mark}---[d]{.mark}...
+[e]{.mark}[f]{.mark}
+
+[a **b**]{.mark}'s [*c* d]{.mark}'s x[]{.mark}y
+
+a--`x`--b *y*---$z$
+
+[^1]: n

@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Symbols and escapes: _x_ ≤ {_}y{_} ∈ ℝ50%#1.
+
+Fences and scripts: $\left\( \{a,b\} &bsol;right)\left\lbrack \{c;d\} &bsol;right\rbrack\mathfrak\{p\}\^\{2\}a\_\{1\}\^\{2\}&bsol;sqrt\{b + c\}&bsol;sqrt[3\]\{d\}$.
+
+Accents and limits: $\hat\{v\}&bsol;sum\limits\_\{i = 1\}\^\{n\}i\_\{2\}$.
+
+
+$$\left\( &bsol;frac\{p\}\{q\} &bsol;right) = &bsol;begin\{bmatrix\}
+1 & 0 &bsol;&bsol;
+0 & 1
+\end\{bmatrix\}$$
+
+
+
+~3~^4^_F_~1~^2^

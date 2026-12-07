@@ -1,0 +1,28 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+x'' a''
+
+x''' a'''
+
+x''a ''y
+
+x('' a''
+
+x<sup> a</sup>
+
+x<sub>a </sub>y
+
+x<s> struck </s>y
+
+b ''<sup><br />
+a</sup>'' c
+
+b ''<sup>a<br />
+</sup>'' c
+
+x <sup><br />
+a</sup> y
+
+w<sup> two </sup>v

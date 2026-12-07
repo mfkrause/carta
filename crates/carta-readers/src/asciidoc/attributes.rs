@@ -1,4 +1,5 @@
-use super::inline::{ListKind, Lookahead, alpha_numeric};
+use super::inline::{ListKind, Lookahead};
+use crate::char_class::is_letter_or_number;
 use carta_ast::{Attr, Block, Document, Inline};
 use std::collections::BTreeMap;
 
@@ -55,8 +56,10 @@ fn field_length(text: &str, first: bool) -> usize {
 /// Shorthand puts an id, role, or option marker after a bare positional word, which may be
 /// absent, and the space after it. Such a field names no value and quotes none.
 pub(super) fn shorthand(text: &str) -> bool {
-    super::trim_space_start(text.trim_start_matches(|c| alpha_numeric(c) || c == '-' || c == '_'))
-        .starts_with(['.', '#', '%'])
+    super::trim_space_start(
+        text.trim_start_matches(|c| is_letter_or_number(c) || c == '-' || c == '_'),
+    )
+    .starts_with(['.', '#', '%'])
 }
 
 /// Offset of the equals sign after the name of the field at the start of `text`.

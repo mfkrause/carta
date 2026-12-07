@@ -1,0 +1,7 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{Word} and {word} keep the brace.
+
+Spans {x} and {y} too.

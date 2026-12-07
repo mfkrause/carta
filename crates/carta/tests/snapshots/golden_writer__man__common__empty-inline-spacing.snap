@@ -1,0 +1,18 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.PP
+a \f[CR]\f[R] b
+.PP
+\f[CR]\f[R] starts
+.PP
+ends \f[CR]\f[R]
+.PP
+line
+.PD 0
+.P
+.PD
+\f[CR]\f[R] break
+.PP
+raw  html

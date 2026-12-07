@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+Options
+=======
+
+Intro.
+
+`site <https://example.org>`__ after
+------------------------------------
+
+broken
+   first
+`home <https://example.org>`__.rc
+   second
+ padded
+   third
+
+| raw
+|

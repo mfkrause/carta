@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+<para>
+  <emphasis>m</emphasis>1 and <emphasis>m</emphasis>2 and
+  <emphasis><emphasis>m</emphasis>12</emphasis> and
+  <emphasis>m</emphasis>a and
+  <link xlink:href="u"><emphasis>m</emphasis>3</link>
+</para>

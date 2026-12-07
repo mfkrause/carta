@@ -1,0 +1,12 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+latexmath:[$m$]1 and
+
+[latexmath]
+++++
+\[m\]
+++++
+2 and _latexmath:[$m$]12_ and latexmath:[$m$]a and
+link:u[latexmath:[$m$]3]

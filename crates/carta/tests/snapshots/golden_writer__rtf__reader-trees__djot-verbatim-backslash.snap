@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 Use {\f1 C:\\} and {\f1 D:\\} drives.\par}
+{
+\trowd \trgaph120
+\cellx4320\cellx8640
+\trkeep\intbl
+{
+{{\pard\intbl \ql \f0 \sa180 \li0 \fi0 {\f1 C:\\}\par}
+\cell}
+{{\pard\intbl \ql \f0 \sa180 \li0 \fi0 {\f1 D:\\}\par}
+\cell}
+}
+\intbl\row}
+{\pard \ql \f0 \sa180 \li0 \fi0 \par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\f1 a\\}b{\f1  c}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Path {\f1 C:\\}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Open {\f1 a\\}b and {\f1 \\}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 End {\f1 a\\}b\par}

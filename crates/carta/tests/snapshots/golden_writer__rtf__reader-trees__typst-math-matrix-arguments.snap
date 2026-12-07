@@ -1,0 +1,19 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{\pard \ql \f0 \sa180 \li0 \fi0 Alignment: $\\begin\{pmatrix\}
+1 & 2
+\\end\{pmatrix\}$.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Rows: $\\begin\{pmatrix\}
+1 & 2 \\\\
+3 & 4
+\\end\{pmatrix\}$.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Vector: $\\begin\{pmatrix\}
+a \\\\
+b
+\\end\{pmatrix\}$.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Cases: $\\begin\{cases\}
+a \\\\
+b
+\\end\{cases\}$.\par}

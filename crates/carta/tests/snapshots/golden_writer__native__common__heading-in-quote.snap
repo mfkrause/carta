@@ -1,0 +1,10 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ BlockQuote
+    [ Para [ Str "q" ]
+    , Header 2 ( "quoted" , [] , [] ) [ Str "Quoted" ]
+    , Para [ Str "i" ]
+    ]
+]

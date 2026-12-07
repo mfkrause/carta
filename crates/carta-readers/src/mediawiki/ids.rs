@@ -1,6 +1,6 @@
 //! Heading identifier construction.
 
-use carta_ast::{Inline, slug_gfm, to_plain_text};
+use carta_ast::{Inline, is_letter, slug_gfm, to_plain_text};
 use carta_core::Extension;
 
 use crate::emoji;
@@ -35,27 +35,28 @@ impl Parser<'_> {
     }
 }
 
-/// Builds a heading identifier under the `auto_identifiers` scheme: lowercase, keep alphanumerics
-/// with `_` and `.`, collapse each whitespace run to a single `_`, turn each hyphen into its own
-/// `_`, drop other punctuation without breaking an adjacent whitespace run, and strip a leading run
-/// of non-letters.
+/// Builds a heading identifier under the `auto_identifiers` scheme: lowercase, then keep letters
+/// and numbers (by general category) with `_` and `.`, collapse each whitespace run to a single `_`,
+/// turn each hyphen into its own `_`, drop other characters without breaking an adjacent whitespace
+/// run, and strip a leading run of non-letters.
 fn mediawiki_slug(text: &str) -> String {
     let mut out = String::new();
+    // The `_` of a whitespace run waits for a kept character, so `a !` yields `a`.
     let mut in_ws = false;
-    for ch in text.chars() {
+    for ch in text.chars().flat_map(char::to_lowercase) {
         if ch.is_whitespace() {
-            if !in_ws {
-                out.push('_');
-                in_ws = true;
-            }
-        } else if ch == '-' {
+            in_ws = true;
+            continue;
+        }
+        let kept = ch == '-' || is_letter(ch) || ch.is_numeric() || ch == '_' || ch == '.';
+        if !kept {
+            continue;
+        }
+        if in_ws {
             out.push('_');
             in_ws = false;
-        } else if ch.is_alphanumeric() || ch == '_' || ch == '.' {
-            out.extend(ch.to_lowercase());
-            in_ws = false;
         }
-        // Other punctuation is transparent: emits nothing, leaves the whitespace collapse intact, so `Foo : Bar` yields one `_`.
+        out.push(if ch == '-' { '_' } else { ch });
     }
-    out.chars().skip_while(|c| !c.is_alphabetic()).collect()
+    out.chars().skip_while(|c| !is_letter(*c)).collect()
 }

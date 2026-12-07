@@ -1,0 +1,22 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{#a}
+| x |
+
+^ ``
+
+{#b .c}
+| x |
+
+^ ``
+
+{#d}
+| x |
+
+^ {__}
+
+| x |
+
+^ ``

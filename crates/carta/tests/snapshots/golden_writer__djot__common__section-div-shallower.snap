@@ -1,0 +1,25 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+{#slides}
+# Slides
+
+intro
+
+{#outer .section}
+:::
+### Outer
+
+### Sibling
+
+x
+
+:::
+
+{#deeper}
+### Deeper
+
+#### Child
+
+y

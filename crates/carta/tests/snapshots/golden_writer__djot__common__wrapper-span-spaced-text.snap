@@ -1,0 +1,21 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+a bc{.s}
+
+a bc{.s k="v"} e
+
+{} c{.s}
+
+a \--b{.c}
+
+a $b{.c}
+
+a	bx{.c}d
+
+y {.c}zb{.d .c}
+
+y {.c}zb{.d .c k="v"}
+
+y zab{.d .c}

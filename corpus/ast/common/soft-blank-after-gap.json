@@ -1,0 +1,130 @@
+{
+  "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+  ],
+  "meta": {},
+  "blocks": [
+    {
+      "t": "BulletList",
+      "c": [
+        [
+          {
+            "t": "Para",
+            "c": []
+          },
+          {
+            "t": "BlockQuote",
+            "c": [
+              {
+                "t": "Para",
+                "c": []
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "a"
+        }
+      ]
+    },
+    {
+      "t": "BulletList",
+      "c": [
+        [
+          {
+            "t": "Plain",
+            "c": [
+              {
+                "t": "Str",
+                "c": "e"
+              }
+            ]
+          },
+          {
+            "t": "BulletList",
+            "c": [
+              [
+                {
+                  "t": "Para",
+                  "c": []
+                },
+                {
+                  "t": "BlockQuote",
+                  "c": [
+                    {
+                      "t": "Para",
+                      "c": []
+                    }
+                  ]
+                }
+              ]
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "t": "DefinitionList",
+      "c": [
+        [
+          [],
+          [
+            [
+              {
+                "t": "Para",
+                "c": []
+              },
+              {
+                "t": "BlockQuote",
+                "c": [
+                  {
+                    "t": "Para",
+                    "c": []
+                  }
+                ]
+              }
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "Para",
+      "c": [
+        {
+          "t": "Str",
+          "c": "z"
+        }
+      ]
+    },
+    {
+      "t": "BulletList",
+      "c": [
+        [
+          {
+            "t": "Para",
+            "c": []
+          },
+          {
+            "t": "BlockQuote",
+            "c": [
+              {
+                "t": "Para",
+                "c": []
+              }
+            ]
+          }
+        ]
+      ]
+    }
+  ]
+}

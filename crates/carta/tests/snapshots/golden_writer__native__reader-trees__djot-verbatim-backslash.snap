@@ -1,0 +1,67 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+[ Para
+    [ Str "Use"
+    , Space
+    , Code ( "" , [] , [] ) "C:\\"
+    , Space
+    , Str "and"
+    , Space
+    , Code ( "" , [] , [] ) "D:\\"
+    , Space
+    , Str "drives."
+    ]
+, Table
+    ( "" , [] , [] )
+    (Caption Nothing [])
+    [ ( AlignDefault , ColWidthDefault )
+    , ( AlignDefault , ColWidthDefault )
+    ]
+    (TableHead ( "" , [] , [] ) [ Row ( "" , [] , [] ) [] ])
+    [ TableBody
+        ( "" , [] , [] )
+        (RowHeadColumns 0)
+        []
+        [ Row
+            ( "" , [] , [] )
+            [ Cell
+                ( "" , [] , [] )
+                AlignDefault
+                (RowSpan 1)
+                (ColSpan 1)
+                [ Para [ Code ( "" , [] , [] ) "C:\\" ] ]
+            , Cell
+                ( "" , [] , [] )
+                AlignDefault
+                (RowSpan 1)
+                (ColSpan 1)
+                [ Para [ Code ( "" , [] , [] ) "D:\\" ] ]
+            ]
+        ]
+    ]
+    (TableFoot ( "" , [] , [] ) [])
+, Para
+    [ Code ( "" , [] , [] ) "a\\"
+    , Str "b"
+    , Code ( "" , [] , [] ) " c"
+    ]
+, Para [ Str "Path" , Space , Code ( "" , [] , [] ) "C:\\" ]
+, Para
+    [ Str "Open"
+    , Space
+    , Code ( "" , [] , [] ) "a\\"
+    , Str "b"
+    , Space
+    , Str "and"
+    , Space
+    , Code ( "" , [] , [] ) "\\"
+    ]
+, Para
+    [ Str "End"
+    , Space
+    , Code ( "" , [] , [] ) "a\\"
+    , Str "b"
+    ]
+]

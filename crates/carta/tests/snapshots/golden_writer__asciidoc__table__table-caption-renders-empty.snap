@@ -1,0 +1,27 @@
+---
+source: crates/carta/tests/golden_writer.rs
+expression: output
+---
+.``
+[cols="",]
+|===
+|x
+|===
+
+.``
+[cols="",]
+|===
+|x
+|===
+
+.__
+[cols="",]
+|===
+|x
+|===
+
+.``
+[cols="",]
+|===
+|x
+|===
