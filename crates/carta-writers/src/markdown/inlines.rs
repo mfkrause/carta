@@ -731,6 +731,7 @@ pub(super) fn oneline(pieces: &[Piece]) -> String {
     for piece in pieces {
         match piece {
             Piece::Text(text) => out.push_str(text),
+            Piece::LineStart(_) => {}
             Piece::Space | Piece::Soft | Piece::Hard => out.push(' '),
         }
     }
@@ -746,6 +747,7 @@ pub(super) fn oneline_collapsed(pieces: &[Piece]) -> String {
     for piece in pieces {
         match piece {
             Piece::Text(text) if text.is_empty() => {}
+            Piece::LineStart(_) => {}
             Piece::Text(text) => {
                 out.push_str(text);
                 after_space = false;

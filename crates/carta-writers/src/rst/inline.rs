@@ -175,6 +175,7 @@ impl State {
                     spaced &= text.is_empty();
                     out.push_str(&text);
                 }
+                Piece::LineStart(_) => {}
                 Piece::Hard if keep_breaks => {
                     out.truncate(out.trim_end_matches(' ').len());
                     if !out.ends_with('\n') {
@@ -895,6 +896,7 @@ pub(super) fn flatten(tokens: Vec<Token>) -> String {
     for piece in to_pieces(tokens) {
         match piece {
             Piece::Text(text) => out.push_str(&text),
+            Piece::LineStart(_) => {}
             Piece::Space | Piece::Soft | Piece::Hard => out.push(' '),
         }
     }

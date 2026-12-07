@@ -656,6 +656,7 @@ fn measure_pieces(pieces: &[Piece]) -> (usize, usize) {
                 minword = minword.max(word);
                 word = 0;
             }
+            Piece::LineStart(_) => {}
             Piece::Hard => {
                 natural = natural.max(line);
                 minword = minword.max(word);

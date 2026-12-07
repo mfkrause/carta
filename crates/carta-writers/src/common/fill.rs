@@ -90,7 +90,7 @@ pub(crate) fn fill_indented(
 }
 
 /// A unit of inline content awaiting line filling: an unbreakable text run, a breakable space, a
-/// soft line break from the source, or a forced line break.
+/// soft line break from the source, a forced line break, or text shown only at a line start.
 #[cfg_attr(
     not(any(
         feature = "asciidoc",
@@ -112,6 +112,11 @@ pub(crate) enum Piece {
     /// [`WrapMode::Auto`] and [`WrapMode::None`] it is inter-word space like [`Piece::Space`].
     Soft,
     Hard,
+    /// Text written only where it opens a line, such as an escape for a word that would read as
+    /// syntax there; the first line counts only when laid out from the margin, with no hanging
+    /// marker before it. It claims no column, and groups (see [`fill_groups`]) must not hold it.
+    #[cfg_attr(not(feature = "org"), allow(dead_code))]
+    LineStart(Text),
 }
 
 impl Piece {
@@ -320,7 +325,7 @@ pub(crate) fn drop_closing_soft_breaks(pieces: &mut Vec<Piece>) {
     let end = pieces
         .iter()
         .rposition(|piece| match piece {
-            Piece::Text(text) => !text.is_empty(),
+            Piece::Text(text) | Piece::LineStart(text) => !text.is_empty(),
             Piece::Space | Piece::Hard => true,
             Piece::Soft => false,
         })
@@ -358,6 +363,8 @@ pub(crate) fn term_lines(pieces: &[Piece], keep_soft: bool) -> String {
     for piece in pieces {
         match piece {
             Piece::Text(text) => out.push_str(text),
+            Piece::LineStart(text) if out.is_empty() || out.ends_with('\n') => out.push_str(text),
+            Piece::LineStart(_) => {}
             Piece::Soft if keep_soft => end_term_line(&mut out),
             Piece::Space | Piece::Soft => out.push(' '),
             Piece::Hard => end_term_line(&mut out),
@@ -384,6 +391,8 @@ pub(crate) fn spaced_lines(pieces: &[Piece], wrap: WrapMode) -> String {
     for piece in pieces {
         match piece {
             Piece::Text(text) => out.push_str(text),
+            Piece::LineStart(text) if out.is_empty() || out.ends_with('\n') => out.push_str(text),
+            Piece::LineStart(_) => {}
             Piece::Soft if matches!(wrap, WrapMode::Preserve) => out.push('\n'),
             Piece::Space | Piece::Soft => out.push(' '),
             Piece::Hard => out.push('\n'),
@@ -497,7 +506,7 @@ impl Sink for LineVecSink {
 /// out under a marker keeps the gap the source put between the marker position and its first word.
 /// `groups` names disjoint, ascending half-open index ranges that are placed atomically (see
 /// [`fill_groups`]).
-#[allow(clippy::too_many_lines, clippy::too_many_arguments)]
+#[allow(clippy::too_many_arguments)]
 fn fill_pieces<S: Sink>(
     sink: &mut S,
     pieces: &[Piece],
@@ -508,17 +517,18 @@ fn fill_pieces<S: Sink>(
     groups: &[(usize, usize)],
     scopes: &[IndentScope],
 ) {
-    let mut column = initial;
-    let mut at_line_start = initial == 0 && !keep_leading;
+    let mut line = Line {
+        column: initial,
+        at_start: initial == 0 && !keep_leading,
+        width,
+    };
     let mut pending_space = false;
     // Consecutive text pieces form one unbreakable word, placed once its full width is known.
-    let mut word: Vec<&str> = Vec::new();
-    let mut word_width = 0;
+    let mut word = Word::default();
     let mut next_group = 0;
     let mut index = 0;
     let indents = scope_indents(scopes, pieces.len());
     let boundaries = scope_boundaries(pieces, scopes);
-    let mut word_indent = 0;
     while index < pieces.len() {
         if let Some(&(start, end)) = groups.get(next_group) {
             if index >= end {
@@ -526,24 +536,12 @@ fn fill_pieces<S: Sink>(
                 continue;
             }
             if index == start && end > start && end <= pieces.len() {
-                let abuts = !word.is_empty();
-                place_word(
-                    sink,
-                    &mut column,
-                    &mut at_line_start,
-                    pending_space,
-                    &word,
-                    word_width,
-                    0,
-                    width,
-                    word_indent,
-                );
-                word.clear();
-                word_width = 0;
+                let abuts = !word.parts.is_empty();
+                line.place(sink, pending_space, &mut word, 0);
                 place_group(
                     sink,
-                    &mut column,
-                    &mut at_line_start,
+                    &mut line.column,
+                    &mut line.at_start,
                     pending_space && !abuts,
                     pieces.get(start..end).unwrap_or(&[]),
                     preserve_softs,
@@ -557,118 +555,61 @@ fn fill_pieces<S: Sink>(
         }
         match pieces.get(index) {
             Some(Piece::Text(text)) => {
-                if !word.is_empty()
+                if !word.parts.is_empty()
                     && let Some(trailing) = boundaries.get(index).copied().flatten()
                 {
-                    place_word(
-                        sink,
-                        &mut column,
-                        &mut at_line_start,
-                        pending_space,
-                        &word,
-                        word_width,
-                        trailing,
-                        width,
-                        word_indent,
-                    );
-                    word.clear();
-                    word_width = 0;
+                    line.place(sink, pending_space, &mut word, trailing);
                     pending_space = false;
                 }
                 // Empty text is no word: the spaces on either side of it collapse into one.
                 let text: &str = text.as_ref();
                 if !text.is_empty() {
-                    if word.is_empty() {
-                        word_indent = indents.get(index).copied().unwrap_or(0);
+                    if word.parts.is_empty() {
+                        word.indent = indents.get(index).copied().unwrap_or(0);
                     }
-                    word.push(text);
+                    word.parts.push(text);
                     // A multi-line word is measured by its first and last lines alone.
                     if !text.contains('\n') {
-                        word_width += display_width(text);
+                        word.width += display_width(text);
                     }
+                }
+            }
+            Some(Piece::LineStart(text)) => {
+                if !text.is_empty() {
+                    word.line_starts.push((word.parts.len(), text.as_ref()));
                 }
             }
             // A soft break splits lines only under Preserve; otherwise it is inter-word space.
             Some(Piece::Soft) if preserve_softs => {
-                place_word(
-                    sink,
-                    &mut column,
-                    &mut at_line_start,
-                    pending_space,
-                    &word,
-                    word_width,
-                    0,
-                    width,
-                    word_indent,
-                );
-                word.clear();
-                word_width = 0;
-                if !at_line_start {
-                    sink.newline();
-                    column = 0;
-                    at_line_start = true;
-                }
+                line.place(sink, pending_space, &mut word, 0);
+                line.end(sink);
                 pending_space = false;
             }
             Some(Piece::Space | Piece::Soft) => {
-                place_word(
-                    sink,
-                    &mut column,
-                    &mut at_line_start,
-                    pending_space,
-                    &word,
-                    word_width,
-                    0,
-                    width,
-                    word_indent,
-                );
-                word.clear();
-                word_width = 0;
+                line.place(sink, pending_space, &mut word, 0);
                 pending_space = true;
             }
             Some(Piece::Hard) => {
-                place_word(
-                    sink,
-                    &mut column,
-                    &mut at_line_start,
-                    pending_space,
-                    &word,
-                    word_width,
-                    0,
-                    width,
-                    word_indent,
-                );
-                word.clear();
-                word_width = 0;
-                if !at_line_start {
-                    sink.newline();
-                    column = 0;
-                    at_line_start = true;
-                }
+                line.place(sink, pending_space, &mut word, 0);
+                line.end(sink);
                 pending_space = false;
             }
             None => {}
         }
         index += 1;
     }
-    place_word(
-        sink,
-        &mut column,
-        &mut at_line_start,
-        pending_space,
-        &word,
-        word_width,
-        0,
-        width,
-        word_indent,
-    );
+    line.place(sink, pending_space, &mut word, 0);
 }
 
 /// Whether `pieces` open with a breakable space and the first word after it does not fit beside
 /// that space within `width`: the line break then takes the space's place, leaving the content to
 /// open with an empty line.
 fn opens_with_overflowing_space(pieces: &[Piece], width: usize) -> bool {
-    let is_empty_text = |piece: &&Piece| matches!(piece, Piece::Text(text) if text.is_empty());
+    let is_empty_text = |piece: &&Piece| match piece {
+        Piece::Text(text) => text.is_empty(),
+        Piece::LineStart(_) => true,
+        Piece::Space | Piece::Soft | Piece::Hard => false,
+    };
     let mut rest = pieces.iter().skip_while(is_empty_text);
     if !matches!(rest.next(), Some(Piece::Space | Piece::Soft)) {
         return false;
@@ -677,8 +618,11 @@ fn opens_with_overflowing_space(pieces: &[Piece], width: usize) -> bool {
     for piece in
         rest.skip_while(|piece| matches!(piece, Piece::Space | Piece::Soft) || is_empty_text(piece))
     {
-        let Piece::Text(text) = piece else { break };
-        let text: &str = text.as_ref();
+        let text: &str = match piece {
+            Piece::Text(text) => text.as_ref(),
+            Piece::LineStart(_) => continue,
+            Piece::Space | Piece::Soft | Piece::Hard => break,
+        };
         if let Some((head, _)) = text.split_once('\n') {
             first_line += display_width(head);
             break;
@@ -860,64 +804,127 @@ fn line_end_column(rendered: &str, start_col: usize) -> usize {
     }
 }
 
-/// Place a gathered word onto the current line, inserting a line break in place of the preceding
-/// space when keeping the word would overflow `width`. A no-op for an empty word.
-///
-/// A word usually has no embedded line break, but a multi-line literal (a footnote body set over
-/// several paragraphs) does. Such a word's first line is what must fit after the preceding space,
-/// and its last line sets the column the following text continues from; only its first line shares
-/// the line it lands on, so the rest cannot push later words off the column.
-///
-/// `trailing` is the width of text that must fit on the line with the word but is placed later.
-#[allow(clippy::too_many_arguments)]
-fn place_word<S: Sink>(
-    sink: &mut S,
-    column: &mut usize,
-    at_line_start: &mut bool,
-    pending_space: bool,
-    word: &[&str],
-    word_width: usize,
-    trailing: usize,
+/// A word gathered from consecutive text pieces, awaiting placement.
+#[derive(Default)]
+struct Word<'a> {
+    parts: Vec<&'a str>,
     width: usize,
     indent: usize,
-) {
-    if word.is_empty() {
+    /// Line-start texts, each with the number of parts before it.
+    line_starts: Vec<(usize, &'a str)>,
+}
+
+/// The fill position: the column reached, whether the current line holds nothing yet, and the
+/// width lines must not exceed.
+struct Line {
+    column: usize,
+    at_start: bool,
+    width: usize,
+}
+
+impl Line {
+    /// End the current line unless it holds nothing yet.
+    fn end<S: Sink>(&mut self, sink: &mut S) {
+        if !self.at_start {
+            sink.newline();
+            self.column = 0;
+            self.at_start = true;
+        }
+    }
+
+    /// Place a gathered word onto the current line, inserting a line break in place of the
+    /// preceding space when keeping the word would overflow the width, and leave the word empty.
+    /// A no-op for an empty word.
+    ///
+    /// A word usually has no embedded line break, but a multi-line literal (a footnote body set
+    /// over several paragraphs) does. Such a word's first line is what must fit after the
+    /// preceding space, and its last line sets the column the following text continues from; only
+    /// its first line shares the line it lands on, so the rest cannot push later words off the
+    /// column.
+    ///
+    /// `trailing` is the width of text that must fit on the line with the word but is placed later.
+    fn place<S: Sink>(
+        &mut self,
+        sink: &mut S,
+        pending_space: bool,
+        word: &mut Word<'_>,
+        trailing: usize,
+    ) {
+        if word.parts.is_empty() {
+            word.line_starts.clear();
+            return;
+        }
+        let (first_line, multiline, last_line) = word_line_metrics(&word.parts, word.width);
+        let indent = word.indent;
+        let opens_line = if self.at_start {
+            if indent > 0 {
+                sink.write(&" ".repeat(indent));
+                self.column += indent;
+            }
+            self.at_start = false;
+            true
+        } else if pending_space
+            && self.column > 0
+            && self.column + 1 + first_line + trailing > self.width
+        {
+            sink.newline();
+            self.column = indent;
+            if indent > 0 {
+                sink.write(&" ".repeat(indent));
+            }
+            true
+        } else {
+            if pending_space
+                && !word
+                    .parts
+                    .iter()
+                    .find(|part| !part.is_empty())
+                    .is_some_and(|part| part.starts_with('\n'))
+            {
+                sink.write(" ");
+                self.column += 1;
+            }
+            false
+        };
+        write_word(sink, word, opens_line && indent == 0);
+        self.column = if multiline {
+            last_line
+        } else {
+            self.column + word.width
+        };
+        // A space that would open a line the word broke onto is dropped.
+        if multiline && last_line == 0 {
+            self.at_start = true;
+        }
+        word.parts.clear();
+        word.line_starts.clear();
+        word.width = 0;
+    }
+}
+
+/// Write a word's parts, each line-start text only where nothing precedes it on its line;
+/// `opens_line` tells whether the word begins a line.
+fn write_word<S: Sink>(sink: &mut S, word: &Word<'_>, opens_line: bool) {
+    if word.line_starts.is_empty() {
+        for part in &word.parts {
+            sink.write(part);
+        }
         return;
     }
-    let (first_line, multiline, last_line) = word_line_metrics(word, word_width);
-    if *at_line_start {
-        if indent > 0 {
-            sink.write(&" ".repeat(indent));
-            *column += indent;
+    let mut line_starts = word.line_starts.iter().peekable();
+    let mut fresh = opens_line;
+    for (index, part) in word.parts.iter().enumerate() {
+        while let Some((_, text)) = line_starts.next_if(|(at, _)| *at == index) {
+            if fresh {
+                sink.write(text);
+                fresh = false;
+            }
         }
-        *at_line_start = false;
-    } else if pending_space && *column > 0 && *column + 1 + first_line + trailing > width {
-        sink.newline();
-        *column = indent;
-        if indent > 0 {
-            sink.write(&" ".repeat(indent));
-        }
-        *at_line_start = false;
-    } else if pending_space
-        && !word
-            .iter()
-            .find(|part| !part.is_empty())
-            .is_some_and(|part| part.starts_with('\n'))
-    {
-        sink.write(" ");
-        *column += 1;
-    }
-    for part in word {
         sink.write(part);
+        fresh = part.ends_with('\n');
     }
-    *column = if multiline {
-        last_line
-    } else {
-        *column + word_width
-    };
-    // A space that would open a line the word broke onto is dropped.
-    if multiline && last_line == 0 {
-        *at_line_start = true;
+    if fresh && let Some((_, text)) = line_starts.next() {
+        sink.write(text);
     }
 }
 
@@ -962,6 +969,7 @@ fn scope_boundaries(pieces: &[Piece], scopes: &[IndentScope]) -> Vec<Option<usiz
                     width + after(index + 1)
                 }
             }
+            (None, Some(Piece::LineStart(_))) => after(index + 1),
             (None, _) => 0,
         };
         if let Some(slot) = following.get_mut(index) {

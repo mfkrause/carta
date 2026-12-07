@@ -622,6 +622,7 @@ impl State {
         for piece in pieces {
             match piece {
                 Piece::Text(part) => text.push_str(part),
+                Piece::LineStart(_) => {}
                 Piece::Space => text.push(' '),
                 Piece::Soft => text.push(soft),
                 Piece::Hard => text.push('\n'),
@@ -970,6 +971,7 @@ fn join_pieces(pieces: &[Piece], hard: char) -> String {
     for piece in pieces {
         match piece {
             Piece::Text(text) => out.push_str(text),
+            Piece::LineStart(_) => {}
             Piece::Space | Piece::Soft => out.push(' '),
             Piece::Hard => out.push(hard),
         }

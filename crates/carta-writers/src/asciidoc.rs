@@ -950,7 +950,7 @@ fn enclose(content: Vec<Piece>, open: &str, close: &str, out: &mut Vec<Piece>) {
 fn last_character(pieces: &[Piece]) -> Option<char> {
     match pieces.last()? {
         Piece::Text(text) => text.chars().next_back(),
-        Piece::Space | Piece::Soft | Piece::Hard => None,
+        Piece::Space | Piece::Soft | Piece::Hard | Piece::LineStart(_) => None,
     }
 }
 
@@ -1000,6 +1000,7 @@ fn leading_word_width(pieces: &[Piece]) -> usize {
         .skip_while(|piece| matches!(piece, Piece::Space | Piece::Soft))
         .map_while(|piece| match piece {
             Piece::Text(text) => Some(display_width(text)),
+            Piece::LineStart(_) => Some(0),
             Piece::Space | Piece::Soft | Piece::Hard => None,
         })
         .sum()

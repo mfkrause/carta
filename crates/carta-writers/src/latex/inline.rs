@@ -75,6 +75,7 @@ impl InlineLayout {
         for piece in self.flatten_pieces(WrapMode::None) {
             match piece {
                 Piece::Text(text) => out.push_str(&text),
+                Piece::LineStart(_) => {}
                 Piece::Space | Piece::Soft => out.push(' '),
                 Piece::Hard => out.push('\n'),
             }
@@ -94,6 +95,7 @@ impl InlineLayout {
         for (index, piece) in self.pieces.iter().enumerate() {
             match piece {
                 Piece::Text(text) if text.is_empty() => {}
+                Piece::LineStart(_) => flat.push(piece.clone()),
                 Piece::Text(text) => {
                     let indent = indents.get(index).copied().unwrap_or(0);
                     if line_start && indent > 0 && !text.starts_with('\n') {

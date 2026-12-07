@@ -438,6 +438,7 @@ fn push_piece_tokens(tokens: &mut Vec<Token>, pieces: &[Piece]) {
             Piece::Space => tokens.push(Token::Space),
             Piece::Soft => tokens.push(Token::Soft),
             Piece::Hard => tokens.push(Token::Break),
+            Piece::LineStart(_) => {}
         }
     }
 }

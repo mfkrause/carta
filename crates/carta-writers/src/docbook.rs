@@ -677,6 +677,7 @@ impl Renderer {
         for piece in self.pieces(inlines, 0) {
             match piece {
                 Piece::Text(text) => out.push_str(&flush_continuations(text.as_str())),
+                Piece::LineStart(_) => {}
                 Piece::Space | Piece::Soft => out.push(' '),
                 Piece::Hard => {
                     out.push('\n');
@@ -1666,6 +1667,7 @@ fn leading_word_width(pieces: &[Piece]) -> usize {
         .iter()
         .map_while(|piece| match piece {
             Piece::Text(text) => Some(text.as_str()),
+            Piece::LineStart(_) => Some(""),
             Piece::Space | Piece::Soft | Piece::Hard => None,
         })
         .collect();

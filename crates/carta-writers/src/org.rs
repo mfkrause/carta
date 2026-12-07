@@ -47,7 +47,7 @@ const RULE_WIDTH: usize = 14;
 const CELL_WIDTH: usize = 1_000_000;
 
 /// Zero-width space used to keep a line's leading character from being read as Org syntax.
-const ZERO_WIDTH_SPACE: char = '\u{200b}';
+const ZERO_WIDTH_SPACE: &str = "\u{200b}";
 
 /// Renders a document to Org text.
 #[derive(Debug, Default, Clone, Copy)]
@@ -288,16 +288,14 @@ impl State {
         if self.sizing.is_some() {
             return spaced_lines(&run.pieces, self.wrap);
         }
-        let flags = run.guard_flags();
         let pieces = separate_characters(run.pieces);
-        let filled = if initial_column > 0 {
+        if initial_column > 0 {
             fill_groups(&pieces, &[], width, initial_column, hang, self.wrap)
         } else if hang {
             fill_hang(&pieces, width, self.wrap)
         } else {
             fill(&pieces, width, self.wrap)
-        };
-        settle_guards(filled, &flags, !hang && initial_column == 0)
+        }
     }
 
     fn line_block(&mut self, lines: &[Vec<Inline>]) -> String {
@@ -725,9 +723,7 @@ impl State {
         if self.sizing.is_some() {
             return Some(spaced_lines(&run.pieces, WrapMode::None));
         }
-        let flags = run.guard_flags();
-        let text = fill_hang(&run.pieces, usize::MAX, WrapMode::None);
-        Some(settle_guards(text, &flags, false))
+        Some(fill_hang(&run.pieces, usize::MAX, WrapMode::None))
     }
 
     /// Drop what closes a container's content `blocks`, laid out after `start` in `text`: in a
@@ -842,7 +838,7 @@ impl State {
         let mut line_start = false;
         for (index, piece) in rendered.pieces.into_iter().enumerate() {
             // The term never opens a line, so it needs no guards.
-            if rendered.guards.binary_search(&index).is_ok() {
+            if matches!(piece, Piece::LineStart(_)) {
                 continue;
             }
             let interior =
@@ -856,7 +852,7 @@ impl State {
                 line_start = match piece {
                     Piece::Hard => true,
                     Piece::Text(_) => false,
-                    Piece::Space | Piece::Soft => line_start,
+                    Piece::Space | Piece::Soft | Piece::LineStart(_) => line_start,
                 };
                 run.push(piece);
                 bound = false;
@@ -1488,14 +1484,12 @@ fn separate_characters(pieces: Vec<Piece>) -> Vec<Piece> {
 }
 
 /// Inline content as fill pieces. A literal word that opens with `*`, `#`, or `|` would read as a
-/// heading, keyword, or table row at the start of a line, so a zero-width-space guard piece precedes
-/// it; layout keeps the guard only where the word does open a line (see [`settle_guards`]). Markup
-/// delimiters such as the `*` of a bold span are unambiguous and stay unguarded.
+/// heading, keyword, or table row at the start of a line, so a zero-width space precedes it as a
+/// [`Piece::LineStart`], written only where the word does open a line. Markup delimiters such as
+/// the `*` of a bold span are unambiguous and stay unguarded.
 #[derive(Default)]
 struct Run {
     pieces: Vec<Piece>,
-    /// Indices of the guard pieces, ascending.
-    guards: Vec<usize>,
     /// Whether text has been pushed since the last space or break.
     in_word: bool,
 }
@@ -1504,6 +1498,7 @@ impl Run {
     fn push(&mut self, piece: Piece) {
         match &piece {
             Piece::Text(text) => self.in_word |= !text.is_empty(),
+            Piece::LineStart(_) => {}
             Piece::Space | Piece::Soft | Piece::Hard => self.in_word = false,
         }
         self.pieces.push(piece);
@@ -1512,64 +1507,28 @@ impl Run {
     /// Push literal text, guarding it when it opens a word with a character Org reads as syntax.
     fn push_literal(&mut self, text: String) {
         if !self.in_word && text.starts_with(['*', '#', '|']) {
-            self.guards.push(self.pieces.len());
-            let mut buffer = [0u8; 4];
-            self.push(Piece::text(&*ZERO_WIDTH_SPACE.encode_utf8(&mut buffer)));
+            self.push(Piece::LineStart(ZERO_WIDTH_SPACE.into()));
         }
         self.push(Piece::text(text));
     }
-
-    /// For each zero-width space in the pieces, in order, whether it is a guard rather than text.
-    fn guard_flags(&self) -> Vec<bool> {
-        let mut flags = Vec::new();
-        if self.guards.is_empty() {
-            return flags;
-        }
-        let mut guards = self.guards.iter().peekable();
-        for (index, piece) in self.pieces.iter().enumerate() {
-            if let Piece::Text(text) = piece {
-                let guard = guards.next_if_eq(&&index).is_some();
-                let count = text.matches(ZERO_WIDTH_SPACE).count();
-                flags.extend(std::iter::repeat_n(guard, count));
-            }
-        }
-        flags
-    }
 }
 
-/// Keep each guard that opens a line of laid-out `text` and drop the others. `flags` marks, for each
-/// zero-width space of `text` in order, whether it is a guard; `opens_line` says whether `text`
-/// itself begins a line rather than continuing one.
-fn settle_guards(text: String, flags: &[bool], opens_line: bool) -> String {
-    if !flags.contains(&true) {
-        return text;
-    }
-    let mut out = String::with_capacity(text.len());
-    let mut flags = flags.iter();
-    let mut line_start = opens_line;
-    for ch in text.chars() {
-        if ch == ZERO_WIDTH_SPACE && flags.next() == Some(&true) && !line_start {
-            continue;
-        }
-        out.push(ch);
-        line_start = ch == '\n';
-    }
-    out
-}
-
-/// Join a run's pieces on one line per hard break, each space printing as one space, and settle its
-/// guards.
+/// Join a run's pieces on one line per hard break, each space printing as one space. `opens_line`
+/// says whether the text begins a line rather than continuing one.
 fn flatten_run(run: Run, opens_line: bool) -> String {
-    let flags = run.guard_flags();
     let mut out = String::new();
     for piece in run.pieces {
         match piece {
             Piece::Text(text) => out.push_str(&text),
+            Piece::LineStart(text) if opens_line && out.is_empty() || out.ends_with('\n') => {
+                out.push_str(&text);
+            }
+            Piece::LineStart(_) => {}
             Piece::Space | Piece::Soft => out.push(' '),
             Piece::Hard => out.push('\n'),
         }
     }
-    settle_guards(out, &flags, opens_line)
+    out
 }
 
 /// Whether `word` reads as a list marker at the start of an Org line: `-`, or any run of digits,

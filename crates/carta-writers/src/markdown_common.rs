@@ -191,6 +191,7 @@ pub(crate) fn heading_lines(pieces: &[Piece]) -> String {
         match piece {
             Piece::Text(text) => out.push_str(text),
             Piece::Space | Piece::Soft => out.push(' '),
+            Piece::LineStart(_) => {}
             Piece::Hard if out.ends_with('\n') => {}
             Piece::Hard => out.push('\n'),
         }
