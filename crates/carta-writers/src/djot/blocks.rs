@@ -519,7 +519,12 @@ impl State {
         extra: &Wrappers<'_>,
         column: i64,
     ) -> Vec<String> {
-        let hashes = "#".repeat(usize::try_from(level).unwrap_or(0));
+        let level = usize::try_from(level).unwrap_or(0);
+        budget::charge(level);
+        if budget::exhausted() {
+            return Vec::new();
+        }
+        let hashes = "#".repeat(level);
         let mut pairs = Pairs::from_attr(attr);
         extra.apply(&mut pairs);
         // A section's own identifier equal to the one its text implies is omitted, and every

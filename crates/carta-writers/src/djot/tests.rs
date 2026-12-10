@@ -134,6 +134,21 @@ fn code_fence_outgrows_every_backtick_line() {
     assert_eq!(fenced("a ```\n``"), "```\na ```\n``\n```");
 }
 
+#[test]
+fn heading_too_deep_to_write_fails() {
+    use carta_ast::{Block, Document};
+    use carta_core::{Error, Writer, WriterOptions};
+
+    let document = Document {
+        blocks: vec![Block::Header(i64::MAX, Box::default(), Vec::new())],
+        ..Document::default()
+    };
+    assert!(matches!(
+        super::DjotWriter.write(&document, &WriterOptions::default()),
+        Err(Error::OutputTooLarge)
+    ));
+}
+
 /// Renders `blocks` as Djot with lines filled to `columns`.
 fn render(blocks: Vec<carta_ast::Block>, columns: usize) -> String {
     use carta_core::{Writer, WriterOptions};
