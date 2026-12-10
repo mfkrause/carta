@@ -1190,28 +1190,30 @@ impl State<'_> {
                 body.push_str(backlink);
                 self.inlines(&mut body, inlines);
                 body.push_str("</p>");
-                if !rest.is_empty() {
-                    body.push('\n');
-                    self.blocks(&mut body, rest);
-                }
+                self.note_rest_epub2(&mut body, rest);
             }
             Some((Block::Plain(inlines), rest)) => {
                 body.push_str(backlink);
                 self.inlines(&mut body, inlines);
-                if !rest.is_empty() {
-                    body.push('\n');
-                    self.blocks(&mut body, rest);
-                }
+                self.note_rest_epub2(&mut body, rest);
             }
             _ => {
                 let _ = write!(body, "<p>{}</p>", backlink.trim_end_matches(BREAK));
-                if !blocks.is_empty() {
-                    body.push('\n');
-                    self.blocks(&mut body, blocks);
-                }
+                self.note_rest_epub2(&mut body, blocks);
             }
         }
         body
+    }
+
+    /// Appends the blocks after an EPUB2 note's backlink on a new line, or nothing when they
+    /// render empty.
+    fn note_rest_epub2(&mut self, body: &mut String, blocks: &[Block]) {
+        let mut rest = String::new();
+        self.blocks(&mut rest, blocks);
+        if !rest.is_empty() {
+            body.push('\n');
+            body.push_str(&rest);
+        }
     }
 
     pub(super) fn push_footnote_section(&self, out: &mut String) {

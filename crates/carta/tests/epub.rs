@@ -618,6 +618,13 @@ fn epub_strips_forbidden_control_characters() {
 }
 
 #[test]
+fn epub2_note_ends_without_a_blank_line_for_dropped_blocks() {
+    let markdown = "a[^1]\n\n[^1]: x\n\n    \\begin{center}\n    y\n    \\end{center}\n";
+    let transcript = describe_archive(&epub_bytes(markdown, "epub2", &WriterOptions::default()));
+    assert!(transcript.contains("1</a>. x</p>\n</div>"), "{transcript}");
+}
+
+#[test]
 fn epub_empty_document_keeps_a_linear_spine_item() {
     for target in ["epub3", "epub2"] {
         for toc in [true, false] {
