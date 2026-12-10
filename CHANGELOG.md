@@ -5,6 +5,26 @@ All notable changes to carta are documented in this file.
 Version sections below are generated from the Conventional Commit history at release time and
 curated in the release pull request, so there is no manually maintained _Unreleased_ section.
 
+## [0.0.17](https://github.com/mfkrause/carta/compare/v0.0.16...v0.0.17) - 2026-12-10
+
+### Added
+
+- *(djot)* add djot reader and writer
+
+### Fixed
+
+- *(epub)* end an epub2 note without a blank line when its later blocks render empty
+- *(markdown)* keep a list item's closing independent of the blank lines that close its note bodies
+- *(djot)* fail a heading whose marker passes the output budget
+
+### Other
+
+- *(template)* carry block layout on template values instead of the body name
+- *(writers)* emit org line-start guards through a line-start fill piece instead of a post-pass
+- *(writers)* share the markdown block-join layout and carry closing blank lines with rendered text
+- *(writers)* share text-grid table layout between plain and markdown through a table host trait
+- *(writers)* share one raw HTML tokenizer with a policy for edge rules
+
 ## [0.0.16](https://github.com/mfkrause/carta/compare/v0.0.15...v0.0.16) - 2026-11-30
 
 ### Fixed
