@@ -58,7 +58,7 @@ unicode-normalization = { workspace = true, optional = true }
 caseless = { workspace = true, optional = true }
 # Parses JSON metadata files; YAML files go through the in-crate parser.
 serde_json = { workspace = true, optional = true }
-granit-parser = { version = "2", default-features = false, features = ["std", "error_messages"], optional = true }
+granit-parser = { version = "3", default-features = false, features = ["std", "error_messages"], optional = true }
 # Backs the pattern selectors of Typst show rules.
 regex-automata = { workspace = true, optional = true }
 regex-syntax = { workspace = true, optional = true }
