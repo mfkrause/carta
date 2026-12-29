@@ -23,6 +23,7 @@ pub(crate) fn parse_records(input: &str, delimiter: char, quoting: bool) -> Vec<
     let mut records = Vec::new();
     let mut record = Vec::new();
     let mut field = String::new();
+    let mut quoted = false;
     let mut chars = input
         .strip_prefix('\u{feff}')
         .unwrap_or(input)
@@ -33,6 +34,7 @@ pub(crate) fn parse_records(input: &str, delimiter: char, quoting: bool) -> Vec<
         match chars.next() {
             None => break,
             Some('"') if quoting && field.is_empty() => {
+                quoted = true;
                 read_quoted_field(&mut chars, &mut field);
             }
             Some(c) if c == delimiter => {
@@ -45,16 +47,18 @@ pub(crate) fn parse_records(input: &str, delimiter: char, quoting: bool) -> Vec<
                 }
                 record.push(std::mem::take(&mut field));
                 records.push(std::mem::take(&mut record));
+                quoted = false;
             }
             Some('\n') => {
                 record.push(std::mem::take(&mut field));
                 records.push(std::mem::take(&mut record));
+                quoted = false;
             }
             Some(c) => field.push(c),
         }
     }
 
-    if !field.is_empty() || !record.is_empty() {
+    if quoted || !field.is_empty() || !record.is_empty() {
         record.push(field);
         records.push(record);
     }
@@ -286,6 +290,20 @@ mod tests {
     fn quoting_protects_delimiter_and_escapes_quote() {
         let records = parse_records("\"a,b\",\"c\"\"d\"\n", ',', true);
         assert_eq!(records, vec![vec!["a,b".to_owned(), "c\"d".to_owned()]]);
+    }
+
+    #[test]
+    fn keeps_final_empty_quoted_record() {
+        let expected = vec![vec!["name".to_owned()], vec![String::new()]];
+        assert_eq!(parse_records("name\n\"\"", ',', true), expected);
+        assert_eq!(parse_records("name\n\"\"\n", ',', true), expected);
+        assert_eq!(parse_records("name\r\n\"\"", ',', true), expected);
+        assert_eq!(parse_records("\"\"", ',', true), vec![vec![String::new()]]);
+        assert!(parse_records("", ',', true).is_empty());
+        assert_eq!(
+            parse_records("name\n", ',', true),
+            vec![vec!["name".to_owned()]]
+        );
     }
 
     #[test]
